@@ -1,0 +1,79 @@
+# Portfolio Site
+
+> This is where I keep my software docs.
+
+This file contains links to documentation sections following the llmstxt.org standard.
+
+## Table of Contents
+
+- [『AIドキュメントアシスタント「Artie」の設計』](https://pvega62.github.io/software/ja/docs/artie-case-study.md): AIドキュメントアシスタント「Artie」の設計に関するケーススタディです。
+- [JAX 上で `ak.mean` を微分可能にする](https://pvega62.github.io/software/ja/docs/cm-pr/ak-mean-jax.md): 微分不可能なカウントカーネルを置き換え、JAX が `ak.mean` を自動微分できるようにします。
+- [「F-ordered配列のprotobufのやり取りを修正する」](https://pvega62.github.io/software/ja/docs/cm-pr/numpy-f-ordered-arrays.md): 「F-ordered配列のprotobufエンコード/デコード処理を修正する」
+- [DatadogのログインストグーションAPIを使用してイベントを取り込む](https://pvega62.github.io/software/ja/docs/data-pipelines/api-ingest-stream.md): ログデータやイベントデータをDatadogに送信し、処理やパイプライン経由での配信を行うためのAPIリファレンス
+- [並列クラウドおよび AI オブザーバビリティを始める前に](https://pvega62.github.io/software/ja/docs/data-pipelines/before-you-begin.md): Datadog ログパイプラインと Galileo 大規模言語モデル（LLM）オブザーバビリティを扱うための前提条件、ツール、背景情報。
+- [イベントストリームとオブザーバビリティパイプライン](https://pvega62.github.io/software/ja/docs/data-pipelines/concept-observability-pipelines.md): イベントストリーム、オブザーバビリティパイプラインのアーキテクチャ、そして Datadog と Galileo が現代のテレメトリスタックで担う役割の概念的概要。
+- [クラウドアプリのログをパイプラインにルーティングする](https://pvega62.github.io/software/ja/docs/data-pipelines/route-cloud-app-logs-guide.md): クラウドアプリから Datadog Log Ingestion API に JSON ログを送信し、取り込みを確認するためのステップバイステップガイド。
+- [Postman モックサーバーを作成する](https://pvega62.github.io/software/ja/docs/data-pipelines/creating-postman-mock-server.md): Datadog Log Ingestion API をシミュレートする Postman モックサーバーを設定します。実際のデータを送信せずに、リクエスト形式とパイプラインのワークフローをテストします。
+- [Google Chrome へのテーマのインストールと適用](https://pvega62.github.io/software/ja/docs/google-chrome-theme-installation.md): Google Chrome でカスタムテーマをインストール、適用、およびリセットするための手順ガイド。
+- [『はじめに』](https://pvega62.github.io/software/ja/docs/intro.md): MarkdownおよびMDX形式のソフトウェアドキュメントサンプル集。開発者ガイド、手書きのAPIリファレンス、Sweepy製品ドキュメントを含む。
+- [認証とスコープ](https://pvega62.github.io/software/ja/docs/platform-api/authentication.md): 『同意画面に同意するか、curlを使用してトークンを生成し、署名されたOAuth 2.0トークンを持ってセキュアなルートを呼び出します。10種類のスコープと401エラーと403エラーの違いについても解説しています。』
+- [動物医療におけるコンプライアンスと自治体のライセンス制度](https://pvega62.github.io/software/ja/docs/platform-api/compliance-and-licensing.md): 「ISO規格に準拠したマイクロチップの追跡システム、狂犬病の隔離ポリシー、自治体が定めるペットライセンス料金、および去勢・避妊処置の確認。」
+- [Blüdhaven Petsのドメインモデル](https://pvega62.github.io/software/ja/docs/platform-api/domain-model.md): 「Blüdhaven Petsにおけるコアエンティティ間の関係性、法的なマイクロチップ追跡システム、獣医検疫処理、およびエンティティのライフサイクルについて。」
+- [エラーと問題の詳細](https://pvega62.github.io/software/ja/docs/platform-api/errors.md): 「RFC 9457で定められた問題の詳細の形式、プラットフォームが発生させる9種類のエラータイプ、およびクライアントがそれらに対処する方法。」
+- [里親縁組手数料、預金金、および返金について](https://pvega62.github.io/software/ja/docs/platform-api/fees-and-refunds.md): 「Blüdhaven Petsがどのように里親縁組手数料、予約金、市の許可手続きにかかる費用、および返金対象となる期間を計算するか。」
+- [アドオプションの保留処理と並行処理](https://pvega62.github.io/software/ja/docs/platform-api/holds-and-concurrency.md): 「並行処理の隔離、30分間の予約保留、自動的なTTL期限切れ処理、および409コンフリクト解決機能。」
+- [インタラクティブAPIリファレンス](https://pvega62.github.io/software/ja/docs/platform-api/reference.md): 『Blüdhaven PetsのOpenAPI 3.1契約内容をScalarの3ペインリファレンスで探索・テストできます。』
+- [Blüdhaven Pets APIの紹介](https://pvega62.github.io/software/ja/docs/platform-api/intro.md): 『Blüdhaven PetsのエンタープライズAPIの概要。市町村による動物の受け入れ、獣医師による健康診断、里親希望者の予約管理、店舗在庫情報などをカバーしている。』
+- [カーソルを使ったページネーション](https://pvega62.github.io/software/ja/docs/platform-api/pagination.md): GET /animals のカーソルエンベロープ、limit の境界値、空配列ではなく最終ページで停止するページループについて説明します。
+- [レートリミットとバックオフ](https://pvega62.github.io/software/ja/docs/platform-api/rate-limits.md): 「クレデンシャルごとの割り当て量、429エラー時に送信される‘Retry-After’ヘッダー、そして忙しい導入週末でも継続するバックオフループ。」
+- [リファレンス内でのテストリクエスト](https://pvega62.github.io/software/ja/docs/platform-api/test-requests.md): 「Try Itコンソールがデプロイされたサイト上のリクエストにどのように応答するか、サンドボックスゲートウェイを呼び出す方法、トークンやAPIキーを使用してセキュリティ要件を満たす方法。」
+- [失敗したリクエストのトラブルシューティング](https://pvega62.github.io/software/ja/docs/platform-api/troubleshooting.md): Blüdhaven Petsの統合において最初に発生する障害の症状（401エラーから突然の処理停止まで）。
+- [バージョン管理と変更ポリシー](https://pvega62.github.io/software/ja/docs/platform-api/versioning.md): 「v1パス、日付付きの契約バージョン。このバージョンは予告なくリリースされ、クライアントが規則を破るのを防ぐための4つのルールが存在する。」
+- [Webhookの署名と検証](https://pvega62.github.io/software/ja/docs/platform-api/webhooks.md): 「送信側プラットフォームイベントにおけるHMAC～SHA256の署名を検証し、タイムスタンプを用いてリプレイ攻撃を防ぎ、サンドボックスゲートウェイからのディスパッチをテストする。」
+- [残高の照会](https://pvega62.github.io/software/ja/docs/stripe-api/balance/obtain-balance.md): 「サポートされているすべての通貨における、支払い可能な現在の資金額および未決済の資金額を照会します。」
+- [残高取引情報の取得](https://pvega62.github.io/software/ja/docs/stripe-api/balance/retrieve-balance-transaction.md): 「個別の勘定簿イベントに関する総額、手数料の内訳、および純額の決済状況を確認します。」
+- [認証とキー管理](https://pvega62.github.io/software/ja/docs/stripe-api/concepts/authentication.md): Stripeのキータイプを選択し、HTTPSを通じて送信してください。スコープを絞り込み、本番環境に影響を与えずにキーをローテーションさせましょう。
+- [エラーと再試行](https://pvega62.github.io/software/ja/docs/stripe-api/concepts/errors.md): Stripeのエラーメッセージを確認し、再試行可能な失敗と永続的な失敗を区別し、バックオフ処理およびイデンポテンシー（idempotency）キーを使用して再試行を行う。
+- [ネストされたオブジェクトの展開](https://pvega62.github.io/software/ja/docs/stripe-api/concepts/expansion.md): expand を使ってオブジェクト ID を完全なネストオブジェクトに置き換え、metadata で独自の識別子を添付します。
+- [イデンポテントなリクエスト](https://pvega62.github.io/software/ja/docs/stripe-api/concepts/idempotency.md): イデンポテント性キーを送信することで、再試行されたPOSTは重複請求を発生させずに元の結果を返します。
+- [Stripeを通じてお金がどのように動くか](https://pvega62.github.io/software/ja/docs/stripe-api/concepts/money-flow.md): PaymentIntentからCharge、取引残高、支払い金額、そしてキャンセル、返金、紛争までのプロセスを追ってください。
+- [ページネーションとリストエンドポイント](https://pvega62.github.io/software/ja/docs/stripe-api/concepts/pagination.md): Stripeのリストエンドポイントを使用し、カーソルによるページネーションを実現する。サーバーサイドでフィルタリングを行い、オフセットベースのクライアントが誤動作するのを防ぐ。
+- [テストモードとテストカード](https://pvega62.github.io/software/ja/docs/stripe-api/concepts/test-mode.md): Stripeのテストモードを使用してすべての支払いパスを実行し、各結果を引き起こすカード番号や、本番用のキーに切り替える前のチェックリストを確認します。
+- [APIのバージョニングとアップグレード](https://pvega62.github.io/software/ja/docs/stripe-api/concepts/versioning.md): 各アカウントやリクエストごとにStripe APIのバージョンを固定し、本番環境に導入する前にアップグレードをテストし、レスポンスの解析が引き続き互換性を保つようにする。
+- [PaymentIntentの作成](https://pvega62.github.io/software/ja/docs/stripe-api/payment-intent/create-payment-intent.md): 「Customerのチェックアウトおよび決済プロセス全体を開始し、追跡するためのPaymentIntentを作成します。」
+- [すべてのPayment Intentsを一覧表示](https://pvega62.github.io/software/ja/docs/stripe-api/payment-intent/list-payment-intents.md): 「カーソルベースのページングを使用して、過去のPaymentIntentsを照会およびフィルタリングします。」
+- [支払い意図の検索](https://pvega62.github.io/software/ja/docs/stripe-api/payment-intent/search-payment-intents.md): 「Stripeの検索クエリ言語を使用して、過去の支払い意図（PaymentIntents）を検索します。」
+- [カード支払いの受け付け](https://pvega62.github.io/software/ja/docs/stripe-api/quickstart/accept-a-payment.md): サーバーエンドポイントとクライアントの確認処理を通じてカード支払いを実現し、その結果を検証して注文を完了させる。
+- [支払いウェブフックの処理](https://pvega62.github.io/software/ja/docs/stripe-api/quickstart/handle-webhooks.md): Stripeのウェブフック署名を検証し、迅速に応答し、重複する配送を排除し、重要なイベントに基づいて注文を完了させる。
+- [返金の申請を行う](https://pvega62.github.io/software/ja/docs/stripe-api/refund/create-refund.md): 「決済が完了した請求やPaymentIntentに対して、全額または一部の返金を行います。」
+- [すべての払い戻し一覧](https://pvega62.github.io/software/ja/docs/stripe-api/refund/list-refunds.md): 「チャージやPaymentIntentでフィルタリングされた、履歴的な払い戻しデータをページごとに取得する。」
+- [払い戻しの請求](https://pvega62.github.io/software/ja/docs/stripe-api/refund/retrieve-refund.md): 発行された払い戻しについて、決済状況、宛先カードの詳細、およびアクワイザー参照番号を確認します。
+- [払い戻し情報の更新](https://pvega62.github.io/software/ja/docs/stripe-api/refund/update-refund.md): 「既存の払い戻し記録に関連付けられたカスタムキー値メタデータを更新します。」
+- [Stripe APIの紹介](https://pvega62.github.io/software/ja/docs/stripe-api/intro.md): 「Stripe APIについて学びましょう。お金の移動、リクエストの認証、バージョン管理、エラーレポートの方法などを解説します。」
+- [Postmanを使用してStripe APIに接続する](https://pvega62.github.io/software/ja/docs/stripe-api/using-postman.md): 「Postmanを使用してStripe APIに接続します。」
+- [「「92%」が異なる意味を持つとき」](https://pvega62.github.io/software/ja/docs/sweepy/case-study.md): Sweepyのターミナルインターフェース内で自ら文脈を示すテキストに関するUXライティングケーススタディです。スコアラベル、ステータス行、プロンプトヒント、ステージラベル、およびMCP（Model Context Protocol）によるレイティング処理について説明しています。
+- [初めてのスウィーピー（Sweepy）実行](https://pvega62.github.io/software/ja/docs/sweepy/first-sweep.md): 「初めての自動求職処理を実行し、Sweepyがリアルタイムで求人を検索・確認・評価する様子を見てください。」
+- [より適切なマッチングのための履歴書の書式設定](https://pvega62.github.io/software/ja/docs/sweepy/guides/resume-tips.md): 履歴書を適切に書式設定することで、Sweepyや求人管理システムがリストアップしたすべてのスキルを正しく認識できるようにしましょう。
+- [Sweepyがあなたの履歴書をどのように評価するか、およびその限界](https://pvega62.github.io/software/ja/docs/sweepy/guides/scoring-and-limits.md): Sweepyがどのようにして履歴書と求人情報をマッチング率に変換するか、その数値が測れないもの、そしてマッチング率を上げる方法をご覧ください。
+- [Sweepyのインストール](https://pvega62.github.io/software/ja/docs/sweepy/installation.md): PythonとGitをインストールし、リポジトリをクローンして、コンピューターにSweepyを設定します。
+- [Sweepyについて](https://pvega62.github.io/software/ja/docs/sweepy/intro.md): SweepyがGreenhouse、Ashby、Lever、Workableなどの求人プラットフォームでの仕事探しを自動化する方法を学びましょう。
+- [コマンドラインリファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/cli-reference.md): Sweepyのすべてのコマンドやフラグ、5段階のスウィープパイプライン、ドキュメント変換処理、デバッグ出力、スケジュールされた実行内容を確認できます。
+- [プロファイル設定リファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/configuration-reference.md): Sweepyのプロファイルが受け入れるすべての設定項目を確認できます。検索フィルター、履歴トラック、求人情報源、レポートのレイアウト、エクスポート形式などが含まれます。
+- [Sweepy開発者リファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/developer-reference.md): Sweepyの各パイプラインステージをそれを実行するモジュールにマッピングし、そのモジュールの一覧、依存関係、およびサポートされているPythonバージョンを確認します。
+- [AIアシスタントとMCPを使ってSweepyを実行する](https://pvega62.github.io/software/ja/docs/sweepy/reference/mcp-integration.md): Sweepyの内蔵MCPサーバーをAntigravity、Claude Desktop、またはVS Codeに接続し、会話の中からSweepyを実行できる。
+- [Sweepy MCPツールリファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/mcp-tool-reference.md): Sweepy MCPの13個のツールすべてを参照できます。各ツールのパラメータ、デフォルト値、返されるペイロード、およびMCPの動作に関するヒントが記載されています。
+- [取得元とプラットフォームの対応](https://pvega62.github.io/software/ja/docs/sweepy/reference/sources-and-platforms.md): Sweepy が問い合わせる既定の求人ソース、エンジンが各ソースを動かす条件、対応するプラットフォームを確認します。
+- [Sweepyのセットアップ](https://pvega62.github.io/software/ja/docs/sweepy/setup.md): YAML形式の設定ファイルまたはインタラクティブなセットアップウィザードを使用して、検索プロフィールを設定してください。
+- [結果の理解](https://pvega62.github.io/software/ja/docs/sweepy/understanding-results.md): PDFレポートカードの読み方、マッチ率の確認方法、アプリケーションバッジの意味、CSVデータの活用方法を学びましょう。
+- [multiGetObjects](https://pvega62.github.io/software/ja/docs/typescript-tutorial/api-reference/api-get-multi-objects.md): Sui TypeScript SDKにおけるSuiClientのmultiGetObjectsメソッドの詳細なAPIリファレンスです。パラメータースキーマ、レスポンスエンベロープ、部分的な失敗処理、チャンクング戦略、およびオンチェーン上での複数オブジェクトの一括照会のためのコード例について解説...
+- [getObject](https://pvega62.github.io/software/ja/docs/typescript-tutorial/api-reference/api-get-object.md): Sui TypeScript SDK内のSuiClient getObjectメソッドに関する詳細なAPIリファレンスです。パラメータースキーマ、SuiObjectDataOptionsフラグ、レスポンスデータの構造、エラー処理、およびオンチェーン上のオブジェクトを照会するためのコード例につい...
+- [getOwnedObjects](https://pvega62.github.io/software/ja/docs/typescript-tutorial/api-reference/api-get-owned-objects.md): Sui TypeScript SDK の SuiClient `getOwnedObjects` メソッドの詳細な API リファレンスです。パラメータスキーマ、カーソルベースのページネーション、Move 構造体フィルター、所有オブジェクトを照会するコード例を解説します。
+- [「SuiClient – アプリのための「郵便局職員」」](https://pvega62.github.io/software/ja/docs/typescript-tutorial/sui-client-concept.md): SuiClientがアプリとSuiブロックチェーンネットワークとの間の通信をどのように処理するか。
+- [オブジェクトデータの取得方法](https://pvega62.github.io/software/ja/docs/typescript-tutorial/sui-data-fetcher.md): Sui `devnet`からオブジェクトデータを取得する方法に関するチュートリアルです。
+- [トランザクションを送信するための「write」操作の使用](https://pvega62.github.io/software/ja/docs/typescript-tutorial/write-transaction-tutorial.md): SuiClientを使用してトランザクションを実行し、Suiトークンを送信する方法に関するチュートリアルです。
+- [Writageを使用したMicrosoft WordからGitHub Wikiへのワークフロー](https://pvega62.github.io/software/ja/docs/word-github-wiki-writage.md): WritageとGitHub Desktopを使用して、Microsoft Wordから直接GitHub Wikiページを作成、編集、公開するためのステップバイステップガイド。
+- [ポップ・フィロソフィー――マーベルの『シビル・ウォー』を通して義務論と功利主義を考察する](https://pvega62.github.io/software/ja/blog/pop-philosophy.md): 義務論と功利主義。キャプテン・アメリカとアイアンマン。それはまさに表裏一体の関係だ。
+- [ニューヨーク・ニックスがNBAファイナルに進出しました！](https://pvega62.github.io/software/ja/blog/knicks-finals.md): 私の愛するニューヨーク・ニックスが、27年ぶりにNBAファイナルに進出しました。
+- [ニューヨーク・ニックスが世界チャンピオンに輝きました！](https://pvega62.github.io/software/ja/blog/knicks-champs.md): 私の愛するニューヨーク・ニックスが世界チャンピオンになりました！
+- [ニューヨーク・ニックスが世界制覇を果たす――その夏から1年後](https://pvega62.github.io/software/ja/blog/knicks-summer-later.md): 3か月後、ニックスの歴史的な2026年NBAチャンピオンシップ優勝を振り返る。
+- [AIドキュメントアシスタントの開発を通じて学んだテクニカルライティング](https://pvega62.github.io/software/ja/blog/building-artie.md): Artieの開発を通じて、検索強化生成と、執筆の技法としてのプロンプトエンジニアリングについて学んだこと。
