@@ -1,8 +1,0 @@
-{
-  "label": "Sui TypeScript SDK, end to end",
-  "position": 3,
-  "link": {
-    "type": "generated-index",
-    "description": "A hands-on series for the Sui TypeScript SDK. Configure SuiClient, select a network, read on-chain objects, and send signed transactions, with a method-level reference for the query APIs."
-  }
-}

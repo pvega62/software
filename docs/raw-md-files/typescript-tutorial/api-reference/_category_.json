@@ -1,8 +1,0 @@
-{
-  "label": "SDK reference",
-  "position": 4,
-  "link": {
-    "type": "generated-index",
-    "description": "SDK reference documentation for the Sui TypeScript SDK methods, including parameter schemas, response envelopes, and code examples."
-  }
-}

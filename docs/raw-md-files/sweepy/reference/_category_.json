@@ -1,9 +1,0 @@
-{
-  "label": "Command and configuration reference",
-  "position": 8,
-  "collapsible": true,
-  "link": {
-    "type": "generated-index",
-    "description": "Look up every command, configuration key, and job source Sweepy supports, plus the tools it exposes to AI assistants."
-  }
-}

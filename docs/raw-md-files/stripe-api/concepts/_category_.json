@@ -1,9 +1,0 @@
-{
-  "label": "Concepts",
-  "position": 2,
-  "collapsed": false,
-  "link": {
-    "type": "generated-index",
-    "description": "Shared behavior behind every Stripe endpoint. These pages cover the money lifecycle, request authentication, retry safety, list pagination, object expansion, version pinning, and test mode."
-  }
-}

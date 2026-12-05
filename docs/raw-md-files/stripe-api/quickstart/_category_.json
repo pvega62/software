@@ -1,9 +1,0 @@
-{
-  "label": "Quickstart",
-  "position": 3,
-  "collapsed": false,
-  "link": {
-    "type": "generated-index",
-    "description": "End-to-end walkthroughs that connect the concepts to a working integration: collect a card payment, then fulfill the order from a webhook."
-  }
-}
