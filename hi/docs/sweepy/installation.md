@@ -9,7 +9,7 @@
 3. **पिप (pip)** – यह इंजन को आवश्यक अतिरिक्त लाइब्रेरियाँ (libraries) इंस्टॉल करता है। विंडोज़ एवं मैकओएस के लिए आधिकारिक इंस्टॉलरों में पिप (pip) शामिल है; लिनक्स डिस्ट्रिब्यूशनों में पिप सिस्टम पैकेज मैनेजर (system package manager) के माध्यम से उपलब्ध होता है।
 
 :::note
-यह गाइड उन लोगों के लिए है जिन्होंने पहले कभी टर्मिनल (terminal) नहीं खोला है। यदि आपके पास पहले से पायथन 3.10+ एवं गिट (Git) इंस्टॉल है, तो सीधे [चरण 3](#चरण-3-sweepy-डाउनलोड-करें) पर जाएँ।
+यह गाइड उन लोगों के लिए है जिन्होंने पहले कभी टर्मिनल (terminal) नहीं खोला है। यदि आपके पास पहले से पायथन 3.10+ एवं गिट (Git) इंस्टॉल है, तो सीधे [चरण 3](#step-3-download-sweepy) पर जाएँ।
 :::
 
 ## चरण 1: अपना टर्मिनल खोलें
@@ -20,7 +20,7 @@
 
 **विंडोज़ कुंजी** दबाएँ, **PowerShell** टाइप करें, फिर **Windows PowerShell** चुनें।
 
-```powershell title="Terminal"
+```powershell title="टर्मिनल"
 Windows PowerShell
 Copyright (C) Microsoft Corporation. All rights reserved.
 
@@ -31,7 +31,7 @@ PS C:\Users\YourName>
 
 **Command + Space** दबाएँ, **Terminal** टाइप करें, फिर **Enter** दबाएँ।
 
-```bash title="Terminal"
+```bash title="टर्मिनल"
 Last login: Mon Oct 19 14:40:23 on ttys000
 yourname@MacBook-Pro ~ %
 ```
@@ -40,25 +40,25 @@ yourname@MacBook-Pro ~ %
 
 अधिकांश लिनक्स डिस्ट्रीब्यूशनों पर एक टर्मिनल विंडो खोलने के लिए **Ctrl + Alt + T** दबाएँ।
 
-```bash title="Terminal"
+```bash title="टर्मिनल"
 yourname@ubuntu:~$
 ```
 
 प्रॉम्प्ट में एक चमकता हुआ कर्सर होता है; यह दर्शाता है कि टर्मिनल कमांड देने के लिए तैयार है।
 
-## चरण 2: पाइथन की जाँच करें और इंस्टॉल करें
+## चरण 2: पायथन की जाँच एवं इंस्टॉलेशन
 
 “Sweepy” के लिए **Python 3.10 या उससे नई संस्करण** की आवश्यकता है। जाँचें कि क्या आपके पास पहले से ही पायथन है।
 
 अपने टर्मिनल में निम्नलिखित कमांड टाइप करें एवं **Enter** दबाएँ:
 
-```powershell title="Terminal"
+```powershell title="टर्मिनल"
 python --version
 ```
 
 macOS एवं लिनक्स पर, कमांड है `python3 --version`।
 
-यदि आपको `Python 3.10.x` या उससे अधिक का संस्करण दिखाई दे, तो पायथन पहले से ही आपके पास है; [चरण 3](#चरण-3-sweepy-डाउनलोड-करें) पर जाएँ।
+यदि आपको `Python 3.10.x` या उससे अधिक का संस्करण दिखाई दे, तो पायथन पहले से ही आपके पास है; [चरण 3](#step-3-download-sweepy) पर जाएँ।
 
 यदि आपको कोई त्रुटि संदेश (जैसे `'python' is not recognized`) या संस्करण (जैसे 3.10 से कम) दिखाई देता है, तो नीचे दिए गए इंस्टॉलेशन चरणों का पालन करें।
 
@@ -68,11 +68,11 @@ macOS एवं लिनक्स पर, कमांड है `python3 --ver
 2. सबसे नया **विंडोज इंस्टॉलर (64-बिट)** डाउनलोड लिंक चुनें।
 3. डाउनलोड की गई फ़ाइल चलाएँ।
 4. **यह चरण महत्वपूर्ण है:** इंस्टॉलर के पहले स्क्रीन पर, नीचे दिए गए चेकबॉक्स (“Add python.exe to PATH”) को चुनें। इससे पायथन आपके सिस्टम में इंस्टॉल हो जाएगा।
-5. **इंस्टॉल करें** चुनें और इंस्टॉलेशन पूरा होने तक प्रतीक्षा करें।
+5. “Install Now” चुनें एवं इंस्टॉलेशन पूरा होने का इंतज़ार करें।
 
 फिर एक नई टर्मिनल विंडो में इंस्टॉलेशन की पुष्टि करें।
 
-```powershell title="Terminal"
+```powershell title="टर्मिनल"
 PS C:\Users\YourName> python --version
 Python 3.13.1
 ```
@@ -89,7 +89,7 @@ Python 3.13.1
 
 फिर एक नई टर्मिनल विंडो में इंस्टॉलेशन की पुष्टि करें।
 
-```bash title="Terminal"
+```bash title="टर्मिनल"
 yourname@MacBook-Pro ~ % python3 --version
 Python 3.13.1
 ```
@@ -98,7 +98,7 @@ Python 3.13.1
 
 अपने टर्मिनल में निम्नलिखित दो कमांड चलाएँ:
 
-```bash title="Terminal"
+```bash title="टर्मिनल"
 sudo apt update
 sudo apt install python3 python3-pip python3-venv
 ```
@@ -109,14 +109,14 @@ Fedora या Red Hat Enterprise Linux पर, `apt` को `dnf` से बद�
 
 फिर एक नई टर्मिनल विंडो में इंस्टॉलेशन की पुष्टि करें।
 
-```bash title="Terminal"
+```bash title="टर्मिनल"
 yourname@ubuntu:~$ python3 --version
 Python 3.12.3
 ```
 
 Windows, macOS, एवं Linux पर इंस्टॉलेशन की पुष्टि हो जाएगी। अपना टर्मिनल बंद करें, फिर दोबारा खोलें एवं “version” कमांड चलाएँ; यदि संस्करण क्रमांक 3.10 या उससे अधिक है, तो Python इंस्टॉल हो चुका है।
 
-## चरण 3: Sweepy डाउनलोड करें
+## चरण 3: Sweepy डाउनलोड करें \{#step-3-download-sweepy\}
 
 :::note[Sweepy की सोर्स फ़ाइलें डाउनलोड करना]
 एक विधि चुनें। नीचे वर्णित **Git** का उपयोग करें, या [Sweepy रिलीज पेज](https://github.com/pvega62/sweepy/releases) से एक ZIP फ़ाइल डाउनलोड करें।
@@ -134,7 +134,7 @@ Git, प्रोजेक्ट फ़ाइलों की प्रतिय
 
 सबसे पहले, जाँच लें कि Git पहले से ही इंस्टॉल है या नहीं:
 
-```powershell title="Terminal"
+```powershell title="टर्मिनल"
 git --version
 ```
 
@@ -149,7 +149,7 @@ git --version
 3. सभी डिफ़ॉल्ट सेटिंग्स को स्वीकार करें एवं **Install** (इंस्टॉल करें) पर क्लिक करें।
 4. अपना टर्मिनल बंद करें एवं फिर दोबारा खोलें; फिर पुष्टि करें।
 
-```powershell title="Terminal"
+```powershell title="टर्मिनल"
 PS C:\Users\YourName> git --version
 git version 2.45.1
 ```
@@ -158,7 +158,7 @@ git version 2.45.1
 
 यह कमांड चलाएँ, तथा macOS आपसे Xcode Command Line Tools को इंस्टॉल करने के लिए कहेगा; इसमें Git भी शामिल है।
 
-```bash title="Terminal"
+```bash title="टर्मिनल"
 yourname@MacBook-Pro ~ % git --version
 xcode-select: note: install requested for command line developer tools
 ```
@@ -167,26 +167,26 @@ xcode-select: note: install requested for command line developer tools
 
 **Linux**
 
-```bash title="Terminal"
+```bash title="टर्मिनल"
 yourname@ubuntu:~$ sudo apt install git
 ```
 
 अब, Sweepy को डाउनलोड करें।
 
-```bash title="Terminal"
+```bash title="टर्मिनल"
 yourname@ubuntu:~$ git --version
 git version 2.45.1
 ```
 
 अब, निम्नलिखित कमांड चलाकर Sweepy डाउनलोड करें:
 
-```powershell title="Terminal"
+```powershell title="टर्मिनल"
 git clone https://github.com/pvega62/sweepy.git
 ```
 
 Git, उस नए फ़ोल्डर को उसी डायरेक्टरी में रख देगा जिस पर आपने कमांड चलाई थी। विंडोज़ पर, `sweepy` में एक नया PowerShell विंडो खुल जाएगा।
 
-```powershell title="Terminal"
+```powershell title="टर्मिनल"
 cd sweepy
 ```
 
@@ -194,29 +194,32 @@ cd sweepy
 जब आप उस कमांड को चलाते हैं, तो Git नई फ़ोल्डर को उसी डायरेक्टरी में रखता है जिस पर आपका टर्मिनल इशारा कर रहा है। विंडोज़ पर, एक नया PowerShell विंडो `C:\Users\YourName\` में खुल जाता है।
 :::
 
-## चरण 4: निर्भरताएँ स्थापित करें
+## Sweepy के काम करने के लिए कुछ अतिरिक्त लाइब्रेरियों की आवश्यकता है
 
 Sweepy काम करने के लिए कुछ अतिरिक्त लाइब्रेरियों (libraries) पर निर्भर है।
 
 - **pymupdf:** आपके रिज्यूमे पीडीएफ फाइल से टेक्स्ट पढ़ता है एवं उसे निकालता है।
 - **python-docx:** `.docx` के रिज्यूमे (resume) पढ़ता है एवं उन्हें परिवर्तित करता है।
 - **python-jobspy:** जॉब बोर्ड्स से डेटा सुरक्षित रूप से एकत्र करता है, बिना API कुंजी की आवश्यकता के।
-- **beautifulsoup4:** Greenhouse, Lever, Workable, एवं Built In NYC स्रोतों से डेटा प्राप्त करता है।
+- **beautifulsoup4:** नियोक्ता और राष्ट्रीय बोर्ड पाठकों से HTML को पार्स करता है।
 - **reportlab:** क्लिककर खोले जा सकने वाले लिंक्स वाली स्टाइल्ड PDF रिपोर्ट तैयार करता है।
 - **requests:** वेब अनुरोध (web requests) भेजता है ताकि यह जाँचा जा सके कि URL अभी भी सक्रिय हैं या नहीं।
 - **pyyaml** एवं **questionary:** इंटरैक्टिव कॉन्फ़िगरेशन विजार्ड (interactive configuration wizard) को संचालित करते हैं; **prompt-toolkit** कीबोर्ड नियंत्रण प्रदान करता है।
 - **pandas:** एकत्रित डेटा को संरचित करता है एवं CSV फ़ाइलों में निर्यात करता है।
+- **tzdata:** Windows पर IANA समय क्षेत्र डेटाबेस प्रदान करता है, इसलिए `export.timezone` `Europe/London` जैसा नाम स्वीकार करता है।
 - **mcp** एवं **anyio:** “Model Context Protocol” सर्वर चलाते हैं, जो Sweepy को AI असिस्टेंट से जोड़ता है।
 
+चेकआउट में भूगोल बंडल और सेक्टर फ़ाइलें डेटा के रूप में शामिल हैं, पैकेजों के रूप में नहीं। `data/geo/` में 34,255 शहरों, 252 देशों और US ZIP तालिकाओं के लिए चार फ़ाइलें हैं, और `data/sectors/` में 23 सेक्टर फ़ाइलें हैं। चेकआउट लगभग 6 MB भूगोल और केवल `cities.csv` के लिए लगभग 3.2 MB पर पहुँचता है। अन्य देशों की डाक तालिकाएँ वैकल्पिक हैं। `python tools/fetch_geo_data.py --postal <CC>` के साथ एक बिल्ड करें, जो `data/geo/postal/<CC>.csv` को git के बाहर लिखता है।
+
 :::caution[Python 3.13]
-यदि आप **Python 3.13** का उपयोग कर रहे हैं, तो पहले [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) को इंस्टॉल करें एवं “Desktop development with C++” कार्यभार (workload) का चयन करें। Python 3.13 इतना नया है कि कुछ पैकेज (जैसे `pymupdf`), स्रोत कोड से संकलित (compile) होने हेतु इन उपकरणों की आवश्यकता हो सकती है। Python 3.12 या पुराने संस्करणों पर इस चरण को छोड़ दें।
+यदि आप **Python 3.13** का उपयोग कर रहे हैं, तो पहले [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) इंस्टॉल करें एवं “Desktop development with C++” वर्कलोड चुनें। कुछ पैकेज (जैसे `pymupdf`) Python 3.13 में स्रोत कोड से ही कंपाइल हो सकते हैं; इसलिए इस चरण को Python 3.12 या पुराने संस्करणों पर छोड़ दें।
 
 Sweepy के स्वचालित परीक्षण Python 3.10 से 3.12 तक के संस्करणों को कवर करते हैं।
 :::
 
 हर पैकेज को एक ही कमांड से इंस्टॉल करें:
 
-```powershell title="Terminal"
+```powershell title="टर्मिनल"
 pip install -e .
 ```
 
@@ -228,19 +231,19 @@ pip install -e .
 क्या आपको `pip` के लिए “command not found” त्रुटि मिली? इसके बजाय `pip3 install -e .` का प्रयास करें। कुछ सिस्टमों पर, Python 3 में `pip3` कमांड के रूप में उपयोग में आता है।
 :::
 
-## अपनी इंस्टॉलेशन की पुष्टि करें
+## अपनी स्थापना (installation) की जाँच करें।
 
 इस त्वरित जाँच को चलाकर यह सुनिश्चित करें कि सब कुछ सही तरीके से स्थापित हुआ है।
 
-```powershell title="Terminal"
+```powershell title="टर्मिनल आउटपुट"
 sweepy --version
 ```
 
 यदि आपका शेल (shell) `sweepy` नहीं पा पा रहा है, तो टर्मिनल को फिर से खोलें या `python swee.py --version` चलाएँ।
 
 ```text title="Terminal output"
-Sweepy v3.1.0
-Python 3.13.1 | pymupdf 1.28.2 | reportlab 5.0.1
+Sweepy v4.0.0
+Python 3.13.5 | pymupdf 1.28.2 | reportlab 5.0.1
 Ready to sweep.
 ```
 

@@ -1,12 +1,12 @@
-# Hacer que `ak.mean` sea diferenciable en JAX
+# Hacer que ak.mean sea diferenciable bajo JAX
 
-> Sustituir un núcleo de conteo no diferenciable para que JAX aplique autodiferenciación a `ak.mean`
+> Reemplazar un núcleo de conteo no diferenciable para que JAX pueda realizar autodiferenciación a través de ak.mean
 
 :::note[Contexto de la muestra]
 La descripción del problema, el parche implementado, el ejemplo para reproducir el error y los resultados de las pruebas provienen de un ejercicio que se me asignó. El mensaje del commit y la descripción de la solicitud de pull request son míos.
 :::
 
-## Descripción del problema
+## Enunciado del problema
 
 > > Se ha reportado un problema en la rama `main`.
 >
@@ -36,7 +36,7 @@ jax.value_and_grad(mean_jet_pt, argnums=0)(jets)
 ```
 
 Result:''
-```text title="Error output"
+```text title="Salida de error"
 RuntimeError: Cannot differentiate through count_zero
 
 This error occurred while calling
@@ -58,7 +58,7 @@ data = jnp.array([1, 7, 3, 5], dtype=float)
 jax.value_and_grad(mean, argnums=0)(data)
 ```
 
-### Diferencia de código
+### Diferencias de código
 
 La diferencia de contenido que se muestra a continuación corresponde a un archivo representativo. La solicitud de pull (pull request) aplica el mismo cambio a cinco archivos más.
 
@@ -119,18 +119,16 @@ Fixes #2595.
 
 Al llamar a `jax.value_and_grad` sobre una función que a su vez llama a `ak.mean`, ya no se genera el error `RuntimeError`. Este cambio resuelve el problema #2595 y continúa con las mejoras propuestas en el caso #2591.
 
-### Problema
+### Error: Aparece cuando se realiza la llamada correspondiente
 
-Error: Aparece cuando se realiza la llamada correspondiente
-
-La diferenciación a través de `ak.mean` con JAX falla en los siguientes casos:
+La diferenciación a través de `ak.mean` con JAX falla con:
 
 ```text title="Error"
 RuntimeError: Cannot differentiate through count_zero
 ```
 
-Este error aparece cuando ejecutas:
-```text title="Traceback snippet"
+Solución:
+```text title="Fragmento de traza"
     ak.mean(
         <Array [[...], [...], ..., [...], [...]] type='140 * var * float32'>
     )
@@ -153,13 +151,11 @@ La misma sustitución se aplica a todas las operaciones estadísticas que utiliz
 - `src/awkward/operations/ak_moment.py`
 - `src/awkward/operations/ak_linear_fit.py`
 
-### Pruebas
+### Diferencias de código
 
-Pruebas: El patrón de reproducción ahora devuelve el valor correcto y el gradiente esperado para cada elemento
+El patrón de reproductor ahora devuelve el valor correcto y el gradiente esperado de `1/N` por elemento:
 
-El patrón «reproducer» ahora devuelve el valor correcto y el gradiente esperado de `1/N` por elemento:
-
-```python title="Verification"
+```python title="Verificación"
 import awkward as ak
 import jax
 
@@ -176,6 +172,6 @@ Las pruebas existentes del backend de NumPy se pasan sin cambios para los casos 
 - Este parche solo depende de las dependencias existentes.
 - La sustitución `x * 0 + 1` implica realizar un paso por cada elemento de `x` y elimina el kernel no diferenciable del grafo.
 
-### Cómo probarlo
+### Cómo realizar las pruebas
 1. Ejecute el código de reproducción anterior; `jax.value_and_grad(lambda x: ak.mean(x))(arr)` debe devolver un valor y un gradiente sin generar errores en `RuntimeError`.
 2. Ejecute el conjunto completo de pruebas (`pytest tests/`) para confirmar que `ak.mean`, `ak.var`, `ak.std`, `ak.covar`, `ak.corr`, `ak.moment` y `ak.linear_fit` se comporten de manera idéntica en el backend de NumPy.

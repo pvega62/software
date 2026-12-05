@@ -6,7 +6,7 @@
 
 ## ما يُرجعه رد الخدمة 429
 
-```http title="429 Too Many Requests"
+```http title="429 عدد كبير جدًا من الطلبات"
 HTTP/1.1 429 Too Many Requests
 content-type: application/problem+json
 retry-after: 12
@@ -97,7 +97,7 @@ def call_with_retry(request, attempts=4):
 
 نظام الاختبار الذي يحد من عدد المحاولات لا يوفر أي معلومات مفيدة حول آليات التعامل مع الأخطاء، لذا فإن هناك اختلافاً متعمداً بين بوابتي الاختبار والإنتاج.
 
-## الدروس والمراجع ذات الصلة
+## الإرشادات ذات الصلة
 
 - [تفاصيل الأخطاء والمشاكل](https://pvega62.github.io/software/ar/docs/platform-api/errors.md): جدول يوضح أنواع الأخطاء التي قد تحدث أثناء إعادة المحاولات.
 - [التصفح التدريجي للصفحات](https://pvega62.github.io/software/ar/docs/platform-api/pagination.md): غالباً ما يكون سبب حدوث خطأ “429” هو تصفح الصفحات بشكل متكرر.

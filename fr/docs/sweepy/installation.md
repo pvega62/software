@@ -9,7 +9,7 @@ Dans cette vidéo-tutoriel, vous allez installer Sweepy sur votre ordinateur. Vo
 3. **pip** : il installe les bibliothèques supplémentaires nécessaires à l’application. Les installations officielles pour Windows et macOS incluent pip ; les distributions Linux l’intègrent via leur gestionnaire de paquets système.
 
 :::note
-Ce guide vous guide pas à pas, même si vous n’avez jamais utilisé de terminal auparavant. Si vous disposez déjà de Python 3.10+ et de Git installés, passez directement à [Étape 3](#étape-3--télécharger-sweepy).
+Ce guide vous guide pas à pas, même si vous n’avez jamais utilisé de terminal auparavant. Si vous disposez déjà de Python 3.10+ et de Git installés, passez directement à [Étape 3](#step-3-download-sweepy).
 :::
 
 ## Étape 1 : Ouvrez votre terminal
@@ -46,11 +46,11 @@ yourname@ubuntu:~$
 
 La ligne de commande se termine par un curseur qui clignote ; ce curseur indique que votre terminal est prêt à recevoir des commandes.
 
-## Étape 2 : Vérification et installation de Python
+## Étape 2 : Vérifier et installer Python
 
 Sweepy nécessite **Python 3.10 ou une version plus récente**. Vérifiez si vous l’avez déjà.
 
-Tapez cette commande dans votre terminal et appuyez sur **Entrée** :
+Sautez cette étape si vous avez Python 3.10 ou une version ultérieure.
 
 ```powershell title="Terminal"
 python --version
@@ -58,14 +58,14 @@ python --version
 
 Sur macOS et Linux, la commande est `python3 --version`.
 
-Si vous voyez `Python 3.10.x` ou une version supérieure, vous disposez déjà de Python. Passez à [Étape 3](#étape-3--télécharger-sweepy).
+Si vous voyez `Python 3.10.x` ou une version supérieure, vous disposez déjà de Python. Passez à [Étape 3](#step-3-download-sweepy).
 
 Si vous voyez un message d’erreur tel que `'python' is not recognized` ou une version inférieure à 3.10, suivez les étapes d’installation indiquées ci-dessous.
 
 **Windows**
 
 1. Visitez la [page de téléchargement de Python pour Windows](https://www.python.org/downloads/windows/).
-2. Sélectionnez le lien de téléchargement du dernier **programme d'installation Windows (64 bits)**.
+2. 3. Exécutez le fichier téléchargé.
 3. Cette étape est cruciale. Sur la première page de l’installateur, cochez la case d’option intitulée “Ajouter python.exe à l’ PATH”. Cela permettra à Python d’être accessible depuis votre terminal.
 4. **Cette étape est cruciale.** Sur la première écran de l’installateur, cochez la case d’option intitulée **“Ajouter python.exe à PATH”** en bas de l’écran. Cette action permettra d’ajouter Python dans votre environnement de travail (représenté par PATH), afin que le terminal puisse l’y trouver et l’utiliser.
 5. Choisissez **Installer maintenant** et attendez la fin de l’installation.
@@ -84,7 +84,7 @@ Si vous sautez l’étape « Ajouter python.exe à PATH », votre terminal ne re
 **macOS**
 
 1. Visitez la [page de téléchargement de Python pour macOS](https://www.python.org/downloads/macos/).
-2. Téléchargez la dernière version du **programme d'installation universel2 pour macOS 64 bits**.
+2. Téléchargez l’installer universel pour macOS 64 bits le plus récent.
 3. Ouvrez le fichier `.pkg` téléchargé et suivez les instructions d’installation.
 
 Confirmez ensuite l’installation dans une nouvelle fenêtre de terminal.
@@ -116,7 +116,7 @@ Python 3.12.3
 
 Les étapes pour Windows, macOS et Linux se terminent par la même vérification. Fermez votre terminal, ouvrez-le à nouveau et exécutez la commande de version. Un numéro de version supérieur ou égal à 3.10 signifie que Python est prêt à l’usage.
 
-## Étape 3 : Télécharger Sweepy
+## Étape 3 : Télécharger Sweepy \{#step-3-download-sweepy\}
 
 :::note[Télécharger les fichiers source de Sweepy]
 Choisissez une méthode : utilisez **Git**, décrit ci-dessous, ou téléchargez un fichier ZIP depuis la [page de version de Sweepy](https://github.com/pvega62/sweepy/releases).
@@ -201,12 +201,15 @@ Sweepy nécessite plusieurs bibliothèques supplémentaires pour fonctionner cor
 - **pymupdf :** lit et extrait le texte de votre CV sous format PDF.
 - **python-docx** : lit et convertit les CV (résumés de carrière) au format `.docx`.
 - **python-jobspy** : Extrait des offres d’emploi de manière sécurisée sans nécessiter de clé API.
-- **beautifulsoup4** : Analyse le contenu des sources Greenhouse, Lever, Workable et Built In NYC.
+- **beautifulsoup4 :** analyse HTML provenant des lecteurs de l'employeur et du conseil national.
 - **reportlab** : Genère un rapport PDF avec des liens cliquables.
 - **requests** : Envoie des demandes web pour vérifier si les URL sont toujours actives.
 - **pyyaml** et **questionary** : Gèrent l’assistant de configuration interactif ; **prompt-toolkit** fournit les contrôles de clavier nécessaires.
 - **pandas** : Structure les données extraites et crée des fichiers CSV.
+- **tzdata :** fournit la base de données de fuseaux horaires IANA sous Windows, de sorte que `export.timezone` accepte un nom tel que `Europe/London`.
 - **mcp** et **anyio** : Exécutent le serveur du Model Context Protocol, qui permet à Sweepy de se connecter à un assistant intelligent.
+
+Le déploiement inclut également le bundle de géographie et les fichiers de secteur en tant que données, et non en tant que paquets. `data/geo/` contient quatre fichiers pour 34 255 villes, 252 pays et les tables ZIP des États-Unis, et `data/sectors/` contient les 23 fichiers de secteur. Le déploiement représente près de 6 Mo de géographie et environ 3,2 Mo pour `cities.csv` seul. Les tables postales pour d'autres pays sont optionnelles. Construisez-en une avec `python tools/fetch_geo_data.py --postal <CC>`, qui écrit `data/geo/postal/<CC>.csv` en dehors de git.
 
 :::caution[Python 3.13]
 Si vous utilisez **Python 3.13**, installez d’abord les [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) et sélectionnez le profil de travail **“Développement desktop avec C++”**. Python 3.13 est assez récent pour que certains paquets, comme `pymupdf`, nécessitent la compilation à partir du code source et ces outils. Omettez cette étape pour Python 3.12 ou des versions antérieures.
@@ -238,9 +241,9 @@ sweepy --version
 
 Si votre shell ne trouve pas `sweepy`, réouvrez le terminal ou essayez plutôt `python swee.py --version`. Vous verrez un message d’information.
 
-```text title="Terminal output"
-Sweepy v3.1.0
-Python 3.13.1 | pymupdf 1.28.2 | reportlab 5.0.1
+```text title="Sortie du terminal"
+Sweepy v4.0.0
+Python 3.13.5 | pymupdf 1.28.2 | reportlab 5.0.1
 Ready to sweep.
 ```
 

@@ -71,7 +71,7 @@ app.listen(4242, () => console.log("Listening on port 4242"));
 
 - **`amount`使用最小的货币单位**；`2120`的收费标准是21.20美元，而非2,120美元。
 - **`Idempotency-Key`会重用订单ID**；如果请求失败，系统会返回原始的PaymentIntent对象，而不会重新创建一个新的。
-- **`metadata[order_id]`会将PaymentIntent对象与订单关联起来**；Webhook处理程序可以直接读取该对象，无需查询数据库。
+- **`metadata[order_id]`会将PaymentIntent对象与订单关联起来**；Webhook 处理程序可以直接读取该对象，无需查询数据库。
 
 :::warning
 每个订单的`client_secret`对象只能用于浏览器端；不要将其记录在日志中，也不要在不同客户之间重复使用。
@@ -223,9 +223,9 @@ function showDecline(message, code) {
 4. 确认支付计划以及系统中记录的银行账户信息。
 5. 为 `5xx` 类型的响应以及失败的 Webhook 请求启用警报功能。
 
-## 下一步操作：
+## 下一步操作
 
 - [处理支付Webhook](https://pvega62.github.io/software/zh/docs/stripe-api/quickstart/handle-webhooks.md)，以完成来自已验证事件的订单。
 - 关键字后面的重试规则涉及[幂等请求](https://pvega62.github.io/software/zh/docs/stripe-api/concepts/idempotency.md)。
 - [错误与重试机制](https://pvega62.github.io/software/zh/docs/stripe-api/concepts/errors.md)：用于处理拒绝代码（decline codes）以及实现重试策略（backoff policy）。
-- 创建一个支付意图（Payment Intent）。0提供完整的参数列表。
+- [创建支付意图](https://pvega62.github.io/software/zh/docs/stripe-api/payment-intent/create-payment-intent.md) for the full parameter list.

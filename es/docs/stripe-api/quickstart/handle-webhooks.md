@@ -19,18 +19,18 @@ sequenceDiagram
     autonumber
     participant C as Cliente
     participant S as Tu servidor
-    participant A as Stripe API
-    participant W as Gestor de webhooks
-    C->>S: Envía el formulario de pago
+    participant A as API de Stripe
+    participant W as Gestor de webhook
+    C->>S: Submit checkout form
     S->>A: POST /v1/payment_intents
-    A-->>S: PaymentIntent y client_secret
+    A-->>S: PaymentIntent and client_secret
     S-->>C: client_secret
-    C->>A: Confirma con el método de pago
-    A-->>C: Estado requires_action o succeeded
+    C->>A: Confirm with payment method
+    A-->>C: Status requires_action or succeeded
     A->>W: payment_intent.succeeded
-    W->>W: Verifica la firma
+    W->>W: Verify signature
     W->>A: 200 OK
-    W->>S: Procesa el pedido
+    W->>S: Fulfill the order
 ```
 
 Los pasos numerados siguen un orden específico. El paso 7 indica que el evento llega después de que el cliente ya ha visto el resultado del proceso, por lo que el cliente no puede actuar como desencadenante del cumplimiento del pedido.
@@ -116,8 +116,8 @@ Stripe espera unos 20 segundos para recibir una respuesta. Un gestor (handler) q
 
 Divide el proceso de procesamiento en dos etapas:
 
-1. **Confirmar.** Verifica la firma y devuelve `200`.
-2. **Proceso.** Pasa el evento a un trabajador que pueda volver a intentar la tarea lenta.
+1. El ejemplo proporcionado llama a `200` directamente después de recibir la respuesta; sin embargo, esta llamada debería ser retrasada hasta que el proceso tome más tiempo del previsto.
+2. Un tipo de evento desconocido no constituye un error. Stripe puede agregar nuevos tipos de eventos con el tiempo, y un gestor que no maneje correctamente estos tipos puede fallar al intentar procesar un pedido.
 
 El ejemplo siguiente llama a la función `dispatch` de forma inmediata después de la respuesta; debes mover esa llamada a una cola de espera si el proceso lleva más tiempo de lo previsto.
 
@@ -184,11 +184,12 @@ async function handlePaymentFailed(intent) {
 }
 ```
 
+Pruebe el punto final de conexión localmente: La herramienta de línea de comandos de Stripe envía eventos de prueba a un servidor local, lo que permite observar el proceso de entrega sin necesidad de implementación.
+
 ## Prueba el punto final de forma local
 
 La herramienta de línea de comandos de Stripe reenvía eventos de prueba en tiempo real a un servidor local, para que puedas ver cómo se realiza una entrega sin tener que implementarla.
 
-No vuelvas a intentar un pago que ya ha sido rechazado cuando te apetezca. La entidad emisora ha bloqueado la tarjeta, y un segundo intento solo añadirá otro rechazo al historial de la cuenta.
 ```bash
 stripe login
 stripe listen --forward-to localhost:4242/webhooks/stripe

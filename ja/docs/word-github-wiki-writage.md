@@ -13,10 +13,10 @@ WritageはMicrosoft WordにMarkdownサポートを追加します。Word内でMa
 - [Microsoft Word用Writageアドイン](https://www.writage.com/)
 
   :::note
-  Writageには14日間の無料試用期間があります。その後はライセンスの購入が必要です。
+Writageには14日間の無料トライアルが含まれます。その後、ライセンスを購入する必要があります。
   :::
 
-- [Microsoft Wordデスクトップアプリ バージョン2010以降](https://www.microsoft.com/en-us/microsoft-365/download-office)
+- [Microsoft Wordデスクトップアプリバージョン2010以降](https://www.microsoft.com/en-us/microsoft-365/download-office)
 - [GitHub Desktop](https://desktop.github.com/download/)
 - 初期化済みのWikiを備えたGitHubリポジトリ
 

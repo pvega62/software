@@ -81,7 +81,7 @@ Keep one clean resume for most applications. Sweepy can send a different file pe
 
 Through the Model Context Protocol (MCP), your assistant receives the extracted text of each resume track in `resume_documents`. It scores that text the way the posting's ATS parses it. A term inside a table, header, footer, image, or sidebar weighs less than the same term in an `Experience` or `Skills` section.
 
-A model can also record the loss. Expect a `concerns` line such as "skills in the sidebar may not parse" when your layout hides content. Apply the same fix the formatting table names: one column of real text.
+A model can also record the loss. Expect a `concerns` line such as “skills in the sidebar may not parse” when your layout hides content. Apply the same fix the formatting table names: one column of real text.
 
 ## Keywords come from `must_have_skills`
 
@@ -159,6 +159,18 @@ The [configuration reference](https://pvega62.github.io/software/docs/sweepy/ref
 ## How rankings work
 
 The match percentage measures shared vocabulary. A role that fits through context can still score low. High overlap flags a posting for a closer look. You decide whether to apply.
+
+## Write the resume in the market's language
+
+A search in Madrid, Berlin, or São Paulo returns postings written in Spanish, German, or Portuguese. Sweepy can send the local job titles, but scoring still compares words. An English resume shares almost nothing with a Spanish posting. Every card scores near zero.
+
+These routes narrow the gap:
+
+- **Add a track per language.** Give `resume.tracks[]` a Spanish or German resume with its own `route_keywords`, and Sweepy routes each posting to the resume written for it.
+- **Copy the posting's words into `resume.synonyms`.** Writing `jefe de almacén` beside `warehouse manager` lets one group cover both languages.
+- **Rank by pay and board order.** Drop `min_salary` and read the CSV in board order when a local-language sweep is the only option.
+
+[Locale caveats](https://pvega62.github.io/software/docs/sweepy/locale-caveats.md) lists the routing and the parser limits that apply outside the United States.
 
 :::tip[Connecting Sweepy to AI]
 Sweepy compares terms, and it never guesses at intent. [Connect a large language model (LLM) through the Model Context Protocol (MCP)](https://pvega62.github.io/software/docs/sweepy/reference/mcp-integration.md) when you want Sweepy to use context and advanced reasoning in its results.

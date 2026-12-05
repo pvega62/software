@@ -10,7 +10,7 @@ El parche, el ejemplo de ejecución y el título del problema citado provienen d
 
 > ### Pruebas:
 
-### Pruebas
+### Diferencias de código
 ```python
 import numpy
 
@@ -38,7 +38,7 @@ numpy.testing.assert_array_equal(
 )
 ```
 
-### …
+### Diferencias de código
 
 #### `protobufs/npproto/ndarray.proto`
 
@@ -162,7 +162,7 @@ Closes #63
 
 El protocolo Protobuf daña los arrays de NumPy que utilizan el orden de almacenamiento propio de Fortran al procesarlos; los valores de los elementos se distribuyen en posiciones incorrectas. El decodificador no genera ningún error, y quien llama al método recibe un array desordenado.
 
-```python title="Round-trip test"
+```python title="Prueba de ida y vuelta"
 arrF = numpy.array([[1, 2, 3], [4, 5, 6]], order="F")
 numpy.testing.assert_array_equal(
     arrF,
@@ -182,13 +182,13 @@ numpy.testing.assert_array_equal(
 
 Registrar el orden de almacenamiento de los datos durante la codificación y reproducirlo durante la decodificación.
 
-* *`protobufs/npproto/ndarray.proto` y el resultado generado por `mcbackend/npproto/__init__.py` reciben un campo de cadena llamado `order` en el mensaje `Ndarray`.
+* `protobufs/npproto/ndarray.proto` y el `mcbackend/npproto/__init__.py` generado obtienen un campo de cadena `order` en el mensaje `Ndarray`.
 * `mcbackend/npproto/utils.py` writes `order="CF"[arr.flags.f_contiguous]` Durante el proceso de codificación (encode), un arreglo ordenado en Fortran almacena… `"F"`Durante el proceso de decodificación… `ndarray_to_numpy` Se transpone y se remodela cuando… `nda.order == "F"`Ese paso reconstruye el formato del código Fortran a partir de los bytes ordenados en formato C.
 * *`mcbackend/test_npproto.py` incorpora el valor de *`test_byteorders`* como parámetro para configurar tanto *`shape`* como *`order`*.
 
 ### Pruebas
 
-*`TestUtils.test_byteorders` parametriza tanto `shape` como `order`. Cada uno de los componentes `(5,)`, `(2, 3)`, `(2, 3, 5)` y `(5, 2, 1, 7)` se ejecuta dos veces, una vez para cada ordenación posible de los datos en memoria. En cada caso, se verifica que `nda.order` coincida con `arr.flags.f_contiguous`; luego el arreglo es procesado nuevamente mediante codificación y decodificación.
+`TestUtils.test_byteorders` parametriza conjuntamente `shape` y `order`. Cada uno de `(5,)`, `(2, 3)`, `(2, 3, 5)` y `(5, 2, 1, 7)` se ejecuta dos veces, una por orden de memoria. Cada caso afirma que `nda.order` coincide con `arr.flags.f_contiguous`, y luego realiza ida y vuelta sobre el arreglo mediante codificación y decodificación.
 
 *`TestUtils.test_conversion`* cubre los tipos de datos siguientes: entero, flotante, escalar, cadena de texto, objeto y fecha-hora.
 
@@ -200,7 +200,7 @@ Registrar el orden de almacenamiento de los datos durante la codificación y rep
 
 ### Cómo realizar las pruebas
 
-```bash title="Verify the fix"
+```bash title="Verificar la corrección"
 pytest mcbackend/test_npproto.py
 ```
 

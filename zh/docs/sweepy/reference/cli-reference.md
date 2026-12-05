@@ -4,10 +4,11 @@
 
 Sweepy 可以通过一个命令进行安装（`sweepy`），输入该命令后按 **Enter** 键即可。当需要使用非默认设置时，可添加相应的参数。所有配置文件、扫描操作和报告都从这里开始。
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy
 ```
-Alex 每天早上会使用这两个命令：首先使用 `--run` 使用上次保存的配置文件进行扫描；然后使用 `--logs` 查看扫描过程中出现的错误信息。
+
+Alex 每天早上运行 `--run`，当某次运行看起来有误时则使用 `--logs`。
 
 :::note
 所有命令都需要在 `sweepy` 文件夹内执行。如果上次操作后关闭了终端，请重新打开终端后再运行 `cd sweepy`。
@@ -25,8 +26,8 @@ Alex 每天早上会使用这两个命令：首先使用 `--run` 使用上次保
 
 | 标志 | 功能说明 |
 |:-----|:-------------|
-| `--run` | 使用您上次保存的配置文件来执行扫描操作。 |
-| `--profile <path>` | 从 YAML 配置文件中执行扫描操作。 |
+| `--run` | 使用您上次保存的配置文件运行扫描。 |
+| `--profile <path>` | 从 YAML 配置文件运行扫描。 |
 | `--setup` | 打开搜索启动界面，用于执行搜索或设置个人资料。 |
 | `--non-interactive` | 根据用户设置的标志（flags）来构建或更新个人资料，而非通过提示进行操作。请将其与 `--setup` 配合使用。 |
 
@@ -36,7 +37,16 @@ Alex 每天早上会使用这两个命令：首先使用 `--run` 使用上次保
 |:-----|:-------------|
 | `--no-dedupe` | 将来自不同板块的重复帖子合并到一起进行处理。 |
 | `--include-seen` | 该报告还包含了之前一次数据扫描的结果。 |
+| `--include-dead` | 重新检查过去一天内已确认失效的帖子。 |
+| `--no-backfill` | 对于未附带帖子文本且处于顶位的职位，跳过获取帖子文本的操作。 |
 | `--reset-history` | 会忽略该用户资料中已报告的帖子。 |
+
+### 关键服务
+
+| 标志 | 功能说明 |
+|:-----|:-------------|
+| `--check-keys` | 打印哪些关键服务的环境变量已设置。 |
+| `--live` | 使用 `--check-keys` 时，向每个就绪服务索取三条真实数据行。 |
 
 ### 文档
 
@@ -71,16 +81,15 @@ Alex 每天早上会使用这两个命令：首先使用 `--run` 使用上次保
 
 ### 无头模式配置
 
-当您使用 `--setup` 时，这些标志会用于生成配置文件。每个配置值都需要对应的标志；除非配置文件中已经提供了这些值，否则 `--name`、`--titles`、`--location` 和 `--resume` 是必需的。
+当您添加 `--setup --non-interactive` 时，这些标志会填充一个配置文件。新配置文件需要 `--name`、`--titles` 或 `--sector`、`--location` 和 `--resume`。现有的 `--profile` 可提供其中任意一项。
 
 | 标志 | 功能说明 |
 |:-----|:-------------|
 | `--sources <names>` | 启用这些引擎（以逗号分隔）。 |
-| `--jobspy-sites <sites>` | 设置 JobSpy 的数据源（以逗号分隔）。 |
+| `--jobspy-sites <sites>` | 设置 JobSpy 招聘板，以逗号分隔。 |
 | `--hirehunt-sources <sources>` | 设置 HireHunt 的数据源（以逗号分隔）。 |
 | `--jobdrop-sites <sites>` | 设置 JobDrop 的数据源（以逗号分隔）。 |
 | `--openroles-companies <slugs>` | 设置 OpenRoles 的相关域名（以逗号分隔）。 |
-| `--apify-actor <actor>` | 设置 Apify 的代理 ID。 |
 | `--timeout <seconds>` | 设置每个数据源的请求超时时间。 |
 | `--cache-ttl <seconds>` | 设置日志缓存的有效期。 |
 | `--no-cache` | 禁用发现缓存。 |
@@ -89,24 +98,30 @@ Alex 每天早上会使用这两个命令：首先使用 `--run` 使用上次保
 | `--job-tracking` / `--no-job-tracking` | 开启或关闭 CSV 文件中的任务跟踪功能。 |
 | `--name <name>` | 设置个人资料的名称。 |
 | `--titles <titles>` | 以逗号分隔的形式设置目标标题。 |
+| `--sector <codes>` | 设置行业代码，以逗号分隔，或对整个目录使用 `all`。 |
 | `--location <location>` | 设置目标位置。 |
+| `--locations <places>` | 保留多个位置，以逗号分隔。用于过滤时覆盖 `--location`。 |
+| `--zip <code>` | 为半径搜索设置邮政编码。结账包含美国表格。在 `tools/fetch_geo_data.py` 上使用 `--postal <CC>` 构建另一个国家。 |
+| `--radius <distance>` | 设置围绕 `--zip` 或 `--location` 的半径。美国以英里为单位，其他地区以公里为单位。 |
+| `--radius-unit {mi,km}` | 设置 `--radius` 的单位。 |
+| `--nationwide` / `--no-nationwide` | 忽略位置过滤器并保留所有帖子。 |
 | `--resume <path>` | 设置简历文件的路径。 |
 | `--portfolio <value>` | 用于为“sweep”功能添加一个资源库（portfolio），以便从中选取内容。支持输入URL、本地PDF文件、Markdown格式的文本文件或HTML类型的文件。若需添加更多资源来源，可重复使用该选项；若要将某个资源关联到某份简历中，请在资源名称前加上`TRACK=`前缀。 |
 | `--portfolio-track <track>` | 为没有 `TRACK=` 前缀的 `--portfolio` 值设置简历跟踪信息。 |
 
-Sweepy 会先处理参数 `--logs`、`--version`、`--update`、`--check-update` 和 `--list-engines`、`--install-engines`，然后再转换文档内容；参数 `--setup` 会在最后执行；每个命令仅运行一次任务。
+Sweepy 首先处理 `--logs`、`--version`、`--update`、`--check-update`、`--check-keys`、`--list-engines` 和 `--install-engines`，然后转换文档。随后执行 `--setup`，最后运行扫描。每个命令运行一个作业。
 
 ## 使用 `--run` 运行最后一个保存的个人资料。
 
-保存一次配置文件后，只需通过一条简短的命令即可完成整个扫描过程；Sweepy 会自动使用您上次保存的配置文件（`profiles/.last_profile`）。
+保存一次配置文件，然后用一条简短命令进行扫描。Sweepy 将您最后保存的配置文件存储在 `profiles/.last_profile` 中并复用它。
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --run
 ```
 
 Sweepy 会按以下顺序查找个人资料：
 
-1. ## 使用 `profiles/.last_profile` 创建个人资料：
+1. 使用 `profiles/.last_profile` 创建个人资料：
 2. 最新的个人资料信息位于 `profiles/` 中。
 3. 先执行 3. `profiles/custom_profile.yaml`，然后执行 `profiles/paralegal_nyc.yaml`，最后执行 `config.sample.yaml`。
 
@@ -116,7 +131,7 @@ Sweepy 会按以下顺序查找个人资料：
 
 向导会打开搜索启动界面，并为您创建一个名为YAML的配置文件。
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --setup
 ```
 
@@ -126,10 +141,10 @@ sweepy --setup
 | 加载配置文件 | 允许您选择已保存的配置文件，以便在下一次扫描时使用。 |
 | Sweepy的工具箱 | 打开下面列出的工具箱条目。 |
 | 创建个人资料 | 以简单的英语形式提问，随后会保存一个新的个人资料。 |
-| 扫描设置 | 可更改关键词的权重、卡片显示的限制、报告格式、历史记录的显示方式，以及 CSV 文件中的任务跟踪列内容。 |
+| 扫描设置 | 更改关键词权重、卡片限制、报告样式、历史行为以及 CSV 中的作业跟踪列。 |
 | 退出 Sweepy | 保存您的更改并返回到命令行界面。 |
 
-**Sweepy's Toolbox**中包含以下功能：
+**Sweepy 的工具箱** 包含十个条目：
 
 | 工具箱条目 | 其功能 |
 |:--------------|:-------------|
@@ -140,7 +155,7 @@ sweepy --setup
 | 切换调试日志功能 | 用于切换配置文件中 `debug` 的值。 |
 | 显示帮助 | 为向导提供使用指南。 |
 | 显示最近日志 | 打印最新的调试日志条目。 |
-| 将文档转换为PDF格式（可选） | 可将DOCX、DOC、TXT、MD或PDF格式的文件转换为PDF格式，并将其返回到工具箱中。 |
+| 将文档转换为 PDF（奖励） | 转换 DOCX、DOC、TXT、MD 或 PDF 文件，并返回至工具箱。 |
 | 更新 Sweepy | 下载最新代码并重新安装依赖项。 |
 | 退出 | 用于关闭工具箱中的向导界面。 |
 
@@ -163,7 +178,7 @@ sweepy --setup
 
 添加 `--profile` 以在不使用启动平台（launchpad）的情况下打开一个配置文件进行编辑。
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --setup --profile profiles/paralegal_nyc.yaml
 ```
 
@@ -173,61 +188,96 @@ sweepy --setup --profile profiles/paralegal_nyc.yaml
 
 当需要在所有机器上使用相同的配置时，可以通过脚本自动生成个人资料；此时需要添加 `--setup --non-interactive` 并将每个配置项作为参数传递。
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --setup --non-interactive `
   --name "Alex Rivera" `
-  --titles "Technical Writer,UX Writer" `
+  --titles "Paralegal,Legal Assistant" `
   --location "New York, NY" `
-  --resume C:\Users\Alex\sweepy\resume.pdf `
+  --resume C:\Users\Alex\sweepy\Alex_Rivera_Resume.pdf `
   --sources jobspy,openroles `
   --openroles-companies figma,stripe,notion `
   --timeout 120 --no-cache
 ```
 
-Sweepy 在写入文件之前会检查所有已启用的工具；如果缺少某个配置项（例如 OpenRoles 公司名称），它会输出 `Error:` 并以代码 `1` 结束执行。如果没有 `--profile`，Sweepy 会使用用户的名字和职位名称来生成文件名（例如：Alex 的个人资料会被保存到 `profiles/alex_rivera_technical_writer.yaml`）。若需更新现有文件，请添加 `--profile <path>` 参数。
+Sweepy 在写入文件之前会检查每一个已启用的引擎。若缺少值，例如 OpenRoles 公司短链接，将打印 `Error:` 并以代码 `1` 退出。
+
+若没有 `--profile`，Sweepy 会根据您的姓名和第一个头衔构建文件名，因此 Alex 的配置文件会保存到 `profiles/alex_rivera_paralegal.yaml`。要更新现有文件，则添加 `--profile <path>`。
+
+### 为另一个国家构建配置文件
+
+对于美国境外的搜索，行业、国家、半径和时区就足够了：
+
+```powershell title="终端"
+sweepy --setup --non-interactive `
+  --name "London Sales" `
+  --sector 41 `
+  --location "London, UK" `
+  --radius 40 --radius-unit km `
+  --sources jobspy,ats,keyed_api `
+  --profile profiles/london.yaml
+```
+
+`--sector`填充标题列表，国家网关从该地点读取`GB`，而`--radius-unit km`设置公里数。[区域注意事项](https://pvega62.github.io/software/zh/docs/sweepy/locale-caveats.md)页面列出了外国配置文件仍需要的设置，[行业](https://pvega62.github.io/software/zh/docs/sweepy/reference/sectors.md)解释了每个代码所涵盖的内容。
+
+## 使用`--check-keys`检查您的密钥
+
+Adzuna、Jooble、USAJobs和Findwork均从环境变量中读取其密钥。打印每个密钥的状态：
+
+```powershell title="终端"
+sweepy --check-keys
+```
+
+添加`--live`以向每个已就绪的服务请求三条真实数据行：
+
+```powershell title="终端"
+sweepy --check-keys --live
+```
+
+`--live`可验证密钥在实时API上是否有效。它针对每个已就绪的服务消耗一次请求，缺少对应密钥的提供商会被标记为跳过，而非导致命令失败。[来源与平台](https://pvega62.github.io/software/zh/docs/sweepy/reference/sources-and-platforms.md#keyed-aggregators)列出了这些变量。
 
 ## Sweepy 的更新流程：
 
 在 Sweepy 的工具箱 中执行 “更新 Sweepy” 命令即可完成相同更新操作。
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --update
 ```
 
-Sweepy 会从远程服务器获取数据（`origin`），快速推进当前开发分支的进度，并执行`python -m pip install -r requirements.txt`命令；如果被跟踪的文件包含未提交的更改，它将拒绝执行操作，因此不会覆盖本地编辑的内容。建议使用只读模式来检查是否有更新。
+Sweepy获取`origin`远程资源，转发当前分支，并运行`python -m pip install -r requirements.txt`。当受追踪文件包含未提交的更改时，它会拒绝运行，因此绝不会丢弃本地编辑。建议优先使用只读检查来确认是否存在更新：
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --check-update
 ```
 
-**“Sweepy”** 在 **“Sweepy 的工具箱”** 中运行的是相同的更新。
+在**Sweepy的工具箱**中**更新Sweepy**会执行相同的更新。
 
-## 覆盖特定命令的执行结果：
+## 列出并安装引擎
 
-列出所有引擎、它们读取的板卡以及安装状态：
-```powershell title="Terminal"
+覆盖特定命令的执行结果：
+
+```powershell title="终端"
 sweepy --list-engines
 ```
 
 下载可选引擎：
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --install-engines all
 ```
 
-当 JobSpy 持有冲突的配置时，`all` 配置会跳过 JobDrop 功能；需要单独通过`--allow-engine-conflicts`命令安装 JobDrop。
+当JobSpy持有与其冲突的固定版本时，`all`集合会跳过JobDrop。使用`--allow-engine-conflicts`单独安装JobDrop：
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --install-engines jobdrop --allow-engine-conflicts
 ```
 
-安装某个引擎后，该引擎会处于关闭状态。您可以在配置文件中的 `sources.enabled` 处将其启用，或者在无头（headless）设置过程中通过 `--sources` 参数来激活它。如果安装失败，命令会以代码 `1` 退出。[可选的引擎列表](https://pvega62.github.io/software/zh/docs/sweepy/reference/sources-and-platforms.md#可选引擎) 中列出了所有可用的引擎。
+安装某个引擎后，该引擎会处于关闭状态。您可以在配置文件中的 `sources.enabled` 处将其启用，或者在无头（headless）设置过程中通过 `--sources` 参数来激活它。如果安装失败，命令会以代码 `1` 退出。[可选的引擎列表](https://pvega62.github.io/software/zh/docs/sweepy/reference/sources-and-platforms.md#optional-engines) 中列出了所有可用的引擎。
 
 ## 使用 `--profile` 运行一次扫描操作。
 
 为每个城市或角色类型创建一个独立的个人资料（profile），然后用 `--profile` 指向您想要查看的个人资料。其余的工作由 Sweepy 完成。
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --profile profiles/paralegal_nyc.yaml
 ```
 
@@ -239,59 +289,76 @@ sweepy --profile profiles/paralegal_nyc.yaml
 
 ## 覆盖某次运行结果
 
-`--run` 和 `--profile` 允许设置三个覆盖选项（overrides）。每个覆盖选项仅适用于相应的命令，且不会影响其他配置项或配置文件的整体结构。
+`--run`和`--profile`接受五个覆盖项。每个覆盖项仅适用于该命令，且不会修改配置文件。
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --run --no-dedupe
 sweepy --run --include-seen
+sweepy --run --include-dead
+sweepy --run --no-backfill
 sweepy --run --reset-history
 ```
 
-当两个板块发布相同的内容时，`--no-dedupe`会保留这两个板块的列表信息；“sweep”功能仅会报告新的帖子；而个人资料中的`history.retention_days`设置默认显示期限为四天。`--include-seen`功能还会显示被隐藏的帖子。单独运行`--reset-history`可以清除这些历史记录并直接退出程序，无需执行“sweep”操作。
+- **`--no-dedupe`**在两个板块发布相同职位时保留每个板块的列表。
+- **`--include-seen`**报告已被较早扫描覆盖的帖子。扫描仅报告新帖子，且`history.retention_days`默认将该时间窗口设为四天。
+- **`--include-dead`**重新检查上一天内已确认失效的帖子。
+- **`--no-backfill`**跳过对未附带正文即到达的顶部职位的帖子文本获取操作。
+- **`--reset-history`**清除已存储的历史记录，然后执行扫描。单独运行该命令可清除历史记录并退出，而不执行扫描。
 
 ## 扫描过程中会发生什么
 
-每次扫描都遵循相同的五个步骤。
+每次运行均按相同顺序遵循相同的五个阶段。
 
 | 阶段 | 发生的事情 |
 |:------|:-------------|
-| 1. 配置文件加载 | 读取您的YAML文件并检查其中的设置。 |
-| 2. 发现功能 | 该功能会在您启用的平台上运行数据抓取工具（scrapers），并收集相关内容。 |
+| 1. 配置文件加载 | 读取您的YAML文件并检查设置。它还会解析国家和区域设置，随后规划板块标题。 |
+| 2. 发现 | 运行已启用的引擎并收集帖子。国家门控和区域筛选会应用于每个结果。 |
 | 3. 验证 | 删除无效链接并检测“软404”重定向。无法被验证的文件会继续留在处理流程中。 |
 | 4. 分析 | 解析您的简历PDF或DOCX文件，检查其中是否存在重复的术语，然后为每个职位生成相应的应用提示。 |
-| 5. 生成 | 生成带有日期戳的PDF、CSV和JSON文件；将`png`文件添加到输出格式中（用于页面图片）。 |
+| 5. 生成 | 构建带日期戳的PDF、CSV和JSON文件，以及交接链接。将`png`添加到导出格式中以获取页面图像。 |
 
 在执行过程中，终端会依次显示每个处理阶段的进度（从`[1/5]`到`[5/5]`）。[首次运行](https://pvega62.github.io/software/zh/docs/sweepy/first-sweep.md)时会显示全部输出结果。
+
+### 第2阶段所决定的内容
+
+发现阶段在开始评分前会执行四次检查：
+
+1. **国家网关**会下发一条提及另一国家的帖子，因此纽约个人资料将不再接收`Toronto, Canada (Remote)`。
+2. **区域过滤器**保留您设置的位置、半径和州。邮政编码从其国家表扩展而来；`radius_km`通过地名词典扩展，该词典列出了没有邮政表的国家的地点。
+3. **区域规划器**会在`max_locale_queries`预算范围内，为个人资料所在国家替换为本地标题。
+4. **偏移量和凭证过滤器**仅在个人资料设置了相关条款时才丢弃帖子，若过滤器会导致扫描结果为空则会将其撤出。
+
+日志会为每个决策打印一行，因此在新市场首次运行时，阅读日志需要一分钟。
 
 ## 将DOCX文件转换为PDF格式（使用`--docx`）
 
 将`--docx`文件导入Sweepy程序，程序会将其转换为PDF格式并保存后退出。
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --docx path/to/resume.docx
 ```
 
 接着Sweepy会询问您希望将PDF文件保存到哪里。
 
-```text title="Terminal output"
+```text title="终端输出"
 Where should the PDF go? (leave blank to save next to the DOCX):
 ```
 
-如果答案为空，请按 **Enter** 键，PDF 文件将保存到 DOCX 文件旁边，且文件名与 DOCX 文件名相同。若要将其保存到其他位置，请输入完整路径。无论采用哪种方式，Sweepy 都会显示 `PDF saved:` 以及最终保存位置。
+如果您输入空内容并按回车键，PDF文件会与DOCX文件同名保存在同一文件夹中；如果您输入完整路径，则可以将其保存到其他位置。无论哪种方式，Sweepy都会显示`PDF saved:`文件的保存位置。
 
 :::note
 如果您的电脑安装了Microsoft Word，Sweepy会优先使用`docx2pdf`文件来生成PDF；否则会使用DOCX文件。
 :::
 
-## 使用`--convert`转换任何文档
+## 使用`--convert`转换任何文档 \{#convert-any-document-with---convert\}
 
 `--convert`会自动运行并生成新的PDF文件（该文件会保存在原始文件旁边）。只需指定`.docx`、`.doc`、`.txt`、`.md`或`.pdf`文件作为输入即可。
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --convert path/to/resume.docx
 ```
 
-```text title="Terminal output"
+```text title="终端输出"
 PDF saved: C:\Users\Alex\sweepy\resume.pdf
 ```
 
@@ -306,19 +373,19 @@ PDF saved: C:\Users\Alex\sweepy\resume.pdf
 
 如果某个文件缺失或不被支持，程序会输出 “`Error:`” 并以代码 “`1`” 退出。这样一来，该命令就可以安全地用于脚本和定时任务中。
 
-生成PDF文件后，只需在个人资料中指定`resume.path`文件的路径，然后运行[sweep](https://pvega62.github.io/software/zh/docs/sweepy/first-sweep.md)命令即可。
+生成PDF文件后，只需在个人资料中指定`resume.path`文件的路径，然后运行[首次使用Sweepy](https://pvega62.github.io/software/zh/docs/sweepy/first-sweep.md)命令即可。
 
 ## 使用`--version`检查版本信息
 
-通过此命令确认引擎及其依赖库是否已正确安装。
+使用此命令确认引擎及其库已安装。
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --version
 ```
 
-```text title="Terminal output"
-Sweepy v3.1.0
-Python 3.13.1 | pymupdf 1.28.2 | reportlab 5.0.1
+```text title="终端输出"
+Sweepy v4.0.0
+Python 3.13.5 | pymupdf 1.28.2 | reportlab 5.0.1
 Ready to sweep.
 ```
 
@@ -330,13 +397,13 @@ Ready to sweep.
 
 | 方法 | 设置位置 | 日志保留时间 |
 |:-------|:-----------------|:------------------|
-| `--debug` flag | 将其添加到您的终端命令中。 | 该设置仅对当前运行有效（即仅在当前命令执行期间生效）。 |
-| `debug: true` | 将它添加到您的 YAML 个人资料中。 | 每次运行时都会显示该内容，直到您将其删除为止。 |
-| 将其设置为环境变量（| `SWEEPY_DEBUG=1` |）。该设置会在每次终端运行期间持续生效，直到您关闭终端为止。 |
+| `--debug`标志 | 将其添加到您的终端命令中。 | 仅对该次运行有效。 |
+| `debug: true` | 将其添加到您的YAML个人资料中。 | 在您移除它之前的每次运行均有效。 |
+| `SWEEPY_DEBUG=1` | 将其设置为环境变量。 | 在您关闭终端之前的每次运行均有效。 |
 
 可以将此标志添加到任何扫描任务中；
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --debug --profile profiles/paralegal_nyc.yaml
 ```
 
@@ -349,22 +416,22 @@ debug: true
 
 或者，您也可以通过设置环境变量来实现相同的功能。
 
-```powershell title="Terminal"
+```powershell title="终端"
 $env:SWEEPY_DEBUG = "1"
 sweepy --profile profiles/paralegal_nyc.yaml
 ```
 
 在 macOS 或 Linux 系统中，将第一行替换为 `export SWEEPY_DEBUG=1`。
 
-Sweepy 将日志文件写入位于应用文件夹内的 `logs/` 文件中；需要将这些日志发送到其他位置时，可以使用 `--log-dir` 来完成传输。
+Sweepy会将日志写入应用文件夹内的`logs/`。使用`--log-dir`可将日志发送至其他位置：
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --debug --log-dir C:\Users\Alex\sweepy-logs --profile profiles/paralegal_nyc.yaml
 ```
 
 要在不打开文件的情况下阅读最新的条目，请运行：
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --logs
 ```
 
@@ -372,34 +439,36 @@ sweepy --logs
 `--logs` 命令会持续输出 `No debug logs found. Run Sweepy with --debug to enable logging.`，直到生成调试日志为止。
 :::
 
-## 安排每日运行任务
+## 安排每日运行任务 \{#schedule-daily-runs\}
 
 招聘团队整周都在发布新的职位信息。每天早上运行相同的命令，您就能尽早获取到这些招聘信息。
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --profile profiles/paralegal_nyc.yaml
 ```
 
-当系统检测到新的帖子时，Sweepy会生成相应的报告文件。这些报告文件的名称中会包含用户信息、日期和时间，例如`paralegal_nyc_2026-10-08-081500.pdf`和`paralegal_nyc_2026-10-08-081500.csv`所示。当Sweepy通过MCP（一种数据处理工具）执行扫描任务时，它会在文件名中添加额外的标识符`mcp`（如`paralegal_nyc_mcp_2026-10-08-081500.pdf`所示），以便区分不同的报告文件。报告中的日期和时间来自`export.timezone`中的时钟系统；该时钟系统的默认设置是`local`。您也可以将日期和时间设置为`UTC`所示的值，或者使用IANA中的命名规则（例如`America/New_York`），或者通过`-05:00`指定时区差来为文件添加时间戳。这样的时间戳机制可以防止同一次搜索产生的文件相互覆盖，从而确保`results`中保存了完整的搜索历史记录。
+当某次运行发现新帖子时，Sweepy会写入报告文件。Sweepy会将个人资料、日期和时间放入每个报告文件名中，如`paralegal_nyc_2026-10-08-081500.pdf`和`paralegal_nyc_2026-10-08-081500.csv`所示。通过MCP运行的扫描会在名称后添加`mcp`，如`paralegal_nyc_mcp_2026-10-08-081500.pdf`所示，这样您就可以区分这两条路径。
 
-“Sweeps”仅扫描新的帖子；默认情况下，它会将扫描到的每个帖子记录在系统中四天。如果某天早上没有发现新帖子，“Sweeps”会输出`No new postings since your last sweep`并停止生成报告文件；同样地，当所有被检测到的链接都已失效时，它也会停止生成报告文件。
+日期和时间来自`export.timezone`中的时钟，该时钟默认为`local`。将其设置为`UTC`、一个如`America/New_York`所示的IANA名称，或一个如`-05:00`所示的偏移量，以便用另一个时区对文件进行标记。该标记可防止一次运行覆盖另一次运行，因此`results`保存了您搜索的完整历史记录。
+
+Sweeps 仅扫描新发布的帖子，默认情况下 Sweepy 会记住其扫描到的每个帖子四天；若某一天早晨未发现新内容，该运行会输出 `No new postings since your last sweep`，且不会写入报告文件；当所有发现的链接均已过期时，也会出现相同情况。
 
 ### 在 Windows 上安排任务（或日程）
 
-1. 从“开始”菜单中打开**任务计划程序**。
-2. 选择 **创建基本任务**，并将其命名为 `Sweepy morning sweep` 之类的名称。
-3. 选择“**每日**”，然后选择一个开始时间，例如上午8:00。
+1. 从“开始”菜单中打开“任务调度器”。
+2. 选择“创建基本任务”（Create Basic Task），并为其命名，例如`Sweepy morning sweep`。
+3. 选择“Daily”（每日）模式，然后设置开始时间为例如上午8:00。
 4. 对于该操作，请选择“**启动一个程序**”。
 5. 将 **Program/script** 设置为您的 Python 可执行文件。在 PowerShell 中运行 `(Get-Command python).Source`，以打印该文件的路径。
-6. 将 **添加参数** 设置为 `swee.py` 的完整路径加上配置文件：`"C:\Users\Alex\sweepy\swee.py" --profile profiles\paralegal_nyc.yaml`。
-7. 将 **Start in** 设置为您的 `sweepy` 文件夹。引擎会从该文件夹中查找 `profiles` 并写入 `results`。
+6. 将参数 “Add arguments” 添加到路径 “`swee.py`” 的完整路径中，并与配置文件 “`"C:\Users\Alex\sweepy\swee.py" --profile profiles\paralegal_nyc.yaml`” 结合使用。
+7. 将 “Start in” 设置为您的 `sweepy` 文件夹。引擎会从该文件夹中查找文件 `profiles` 并生成文件 `results`。
 
 ### 在 macOS 和 Linux 上安排任务（或日程）
 
 1. 使用 `crontab -e` 打开您的 crontab 文件。
 2. 每天早上8:00（根据您机器所使用的时区），会自动运行一次清理任务。
 
-```bash title="Terminal"
+```bash title="终端"
 0 8 * * * cd /path/to/sweepy && python3 swee.py --profile profiles/paralegal_nyc.yaml
 ```
 

@@ -2,13 +2,13 @@
 
 > Iniciar un reembolso total o parcial para un cargo ya procesado o una solicitud de pago (PaymentIntent).
 
-Restricciones:
+Emite un reembolso total o parcial de un cobro o PaymentIntent capturado. Devuelve los fondos liquidados al método de pago original del cliente en la moneda de la transacción.
 
 POST `https://api.stripe.com/v1/refunds`
 
 :::note[Límites del saldo]
 
-Ejemplos:
+No puedes reembolsar más que el resto no reembolsado de un cobro capturado. Stripe rechaza el reembolso de un cobro ya reembolsado por completo y rechaza cualquier importe que supere el saldo restante.
 
 :::
 
@@ -91,7 +91,7 @@ print(f"Refund status: {refund.status}")
 
 `200: OK`
 
-```json title="Response"
+```json title="Respuesta"
 {
   "id": "re_1Nispe2eZvKYlo2Cd31jOCgZ",
   "object": "refund",
@@ -111,7 +111,7 @@ print(f"Refund status: {refund.status}")
 
 | Atributo | Tipo | Descripción |
 |-----------|------|-------------|
-| `id` | cadena | Identificador único del reembolso, prefijado con `re_`. |
+| `id` | cadena | Identificador único para el reembolso, prefijado con `re_`. |
 | `object` | cadena | Identificador constante; siempre devuelve `refund`. |
 | `amount` | entero | Importe total reembolsado en la unidad monetaria más pequeña. |
 | `balance_transaction` | cadena | Identificador del registro de la transacción de compensación que muestra el movimiento de fondos. |
@@ -122,14 +122,14 @@ print(f"Refund status: {refund.status}")
 
 ## Respuestas de error
 
-| HTTP Estado | Tipo de error | Código | Resolución |
+| HTTP Estado | Tipo de error | Código | Solución |
 |-------------|------------|------|------------|
 | `400` | `invalid_request_error` | `charge_already_refunded` | Consulte el estado de la carga en su base de datos local; el saldo de la carga ya es cero. |
 | `400` | `invalid_request_error` | `amount_too_large` | Indique una cantidad menor o igual al saldo restante de la carga no reembolsada. |
 
 `400: Bad Request`
 
-```json title="Response"
+```json title="Respuesta"
 {
   "error": {
     "type": "invalid_request_error",

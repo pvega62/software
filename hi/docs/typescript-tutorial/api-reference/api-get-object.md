@@ -13,9 +13,9 @@
 
 ---
 
-## सिग्नेचर
+## पैरामीटर
 
-```typescript title="Signature"
+```typescript title="हस्ताक्षर"
 client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 ```
 
@@ -23,7 +23,7 @@ client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 
 यह विधि एक ऑब्जेक्ट स्वीकार करती है। इसमें नीचे दिए गए गुण (प्रॉपर्टीज़) शामिल हैं।
 
-| पैरामीटर | प्रकार | आवश्यक | विवरण |
+| पैरामीटर | प्रकार (Type) | आवश्यक है या नहीं | विवरण (Description) |
 | :--- | :--- | :--- | :--- |
 | `id` | `string` | **हाँ** | 32-बाइट का हेक्साडेसिमल ऑब्जेक्ट आईडी, जैसे कि `0x123...`। |
 | `options` | `SuiObjectDataOptions` | नहीं | प्रतिक्रिया डेटा फील्डों के लिए फ्लैग। प्रत्येक फ्लैग का डिफ़ॉल्ट मान `false` है। |
@@ -48,7 +48,7 @@ client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 
 एक `Promise` लौटाया जाता है, जो एक `SuiObjectResponse` को निर्दिष्ट करता है; प्रतिक्रिया में सफलता या त्रुटि संबंधी जानकारी होती है:
 
-```text title="SuiObjectResponse envelope"
+```text title="SuiObjectResponse एन्वेलप"
 ┌─────────────────────────────────────────────────────────────┐
 │                     SuiObjectResponse                       │
 ├──────────────────────────────┬──────────────────────────────┤
@@ -62,7 +62,7 @@ client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 ### सफलता प्रतिक्रिया: `data`
 जब ऑब्जेक्ट मौजूद होता है, तो उसका `data` प्रॉपर्टी में `SuiObjectData` होता है।
 
-```json title="Response: success"
+```json title="प्रतिक्रिया: सफलता"
 {
   "data": {
     "objectId": "0x...",
@@ -83,7 +83,7 @@ client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 ### त्रुटि प्रतिक्रिया: `error`
 जब कोई लेन-देन ऑब्जेक्ट को हटा देता है या उसे किसी अन्य ऑब्जेक्ट में समाहित कर देता है, तो `error` प्रॉपर्टी में विवरण होते हैं; यदि आईडी मौजूद नहीं है, तो भी विवरण होते हैं।
 
-```json title="Response: error"
+```json title="प्रतिक्रिया: त्रुटि"
 {
   "error": {
     "code": "notExists",

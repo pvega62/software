@@ -9,12 +9,12 @@ En este tutorial, aprenderá a instalar Sweepy en su ordenador. Necesita tres he
 3. **pip**: Instala las bibliotecas adicionales que necesita el programa. Los instaladores oficiales para Windows y macOS incluyen pip; las distribuciones de Linux lo añaden a través del administrador de paquetes del sistema.
 
 :::note
-Esta guía le guiará paso a paso, incluso si nunca ha abierto un terminal antes. Si ya tiene instalado Python 3.10+ y Git, pase directamente a [Paso 3](#paso-3-descarga-sweepy).
+Esta guía le guiará paso a paso, incluso si nunca ha abierto un terminal antes. Si ya tiene instalado Python 3.10+ y Git, pase directamente a [Paso 3](#step-3-download-sweepy).
 :::
 
-## Paso 1: Abre tu terminal
+## Paso 1: Abra su terminal
 
-Un terminal, también conocido como «línea de comandos», es una ventana de texto en la que escribes comandos. Aquí le das instrucciones al ordenador en lugar de seleccionar iconos.
+Paso 2: Compruebe e instale Python.
 
 **Windows**
 
@@ -46,7 +46,7 @@ yourname@ubuntu:~$
 
 La pantalla muestra un cursor parpadeante al final de la instrucción; ese cursor indica que el terminal está listo para recibir comandos.
 
-## Paso 2: Comprueba e instala Python
+## Paso 2: Comprobar e instalar Python
 
 Sweepy requiere **Python 3.10 o una versión más reciente**. Compruebe si ya lo tiene instalado.
 
@@ -58,7 +58,7 @@ python --version
 
 En macOS y Linux, la comando es `python3 --version`.
 
-Si ve `Python 3.10.x` o un número superior, ya cuenta con Python. Pase directamente a [Paso 3](#paso-3-descarga-sweepy).
+Si ve `Python 3.10.x` o un número superior, ya cuenta con Python. Pase directamente a [Paso 3](#step-3-download-sweepy).
 
 Si ve un mensaje de error como `'python' is not recognized` o una versión inferior a 3.10, siga los pasos de instalación que se indican a continuación.
 
@@ -68,7 +68,7 @@ Si ve un mensaje de error como `'python' is not recognized` o una versión infer
 2. Selecciona el enlace de descarga del instalador más reciente para **Windows**.
 3. Ejecute el archivo descargado.
 4. **Este paso es crítico.** En la primera pantalla del instalador, seleccione la casilla de verificación etiquetada “Añadir python.exe a PATH” que se encuentra en la parte inferior. Esta acción añade Python a su sistema, de modo que el terminal pueda encontrarlo fácilmente.
-5. Selecciona **Instalar ahora** y espera a que termine la instalación.
+5. Seleccione “Instalar ahora” y espere a que finalice la instalación.
 
 Luego confirme la instalación en una nueva ventana del terminal.
 
@@ -116,7 +116,7 @@ Python 3.12.3
 
 Las opciones de instalación para Windows, macOS y Linux terminan con el mismo proceso de verificación. Cierre su terminal, ábralo de nuevo y ejecute el comando para verificar la versión de Python (número 3.10 o superior indica que está listo para usar).
 
-## Paso 3: Descarga Sweepy
+## Paso 3: Descargar Sweepy \{#step-3-download-sweepy\}
 
 :::note[Descargar los archivos de origen de Sweepy]
 Elija un método de instalación: utilice **Git** (descrito a continuación) o descargue un archivo ZIP de la [página de lanzamiento de Sweepy](https://github.com/pvega62/sweepy/releases).
@@ -194,19 +194,22 @@ cd sweepy
 Git colocará esta carpeta en el directorio al que apuntaba su terminal cuando ejecutó el comando. En Windows, se abrirá una nueva ventana de PowerShell dentro de `C:\Users\YourName\`.
 :::
 
-## Paso 4: Instala las dependencias
+## Paso 4: Instale las dependencias necesarias
 
 Sweepy requiere varias bibliotecas adicionales para funcionar correctamente:
 
 - **pymupdf**: lee y extrae texto de tu currículo en formato PDF.
 - **python-docx:** lee y convierte los currículos (resumes) almacenados en archivos con la extensión `.docx`.
-- **python-jobspy:** recopila información de las bolsas de empleo de forma segura sin necesidad de una clave API.
-- **beautifulsoup4:** analiza el código HTML de las fuentes Greenhouse, Lever, Workable y Built In NYC.
-- **reportlab:** genera el informe en PDF con formato y enlaces en los que se puede hacer clic.
-- **solicitudes:** envía solicitudes web para comprobar si las URL siguen activas.
-- **pyyaml** y **questionary:** se encargan del asistente de configuración interactivo. **prompt-toolkit** proporciona los controles de teclado.
+- Instale todos los paquetes con un solo comando.
+- **beautifulsoup4:** analiza HTML desde los lectores de empleador y junta nacional.
+- Mientras Python descarga e instala los paquetes, el texto se desplazará en la pantalla. Una vez finalizada la instalación, el cursor volverá a su posición inicial.
+- **requests:** envía solicitudes web para comprobar si las URLs siguen activas.
+- Verifique la instalación:
 - **pandas**: estructura los datos de los empleos recopilados y genera exportaciones en formato de hoja de cálculo CSV.
+- **tzdata:** proporciona la base de datos de zonas horarias IANA en Windows, por lo que `export.timezone` acepta un nombre como `Europe/London`.
 - **mcp** y **anyio**: Ejecutan el servidor opcional del Protocolo de Contexto del Modelo (Model Context Protocol), que conecta a Sweepy con un asistente de inteligencia artificial.
+
+El checkout también incluye el lote de geografía y los archivos de sector como datos, no como paquetes. `data/geo/` contiene cuatro archivos para 34,255 ciudades, 252 países y las tablas ZIP de EE. UU., y `data/sectors/` contiene los 23 archivos de sector. El checkout suma cerca de 6 MB de geografía y aproximadamente 3.2 MB solo para `cities.csv`. Las tablas postales de otros países son opcionales. Construye una con `python tools/fetch_geo_data.py --postal <CC>`, que escribe `data/geo/postal/<CC>.csv` fuera de git.
 
 :::caution[Python 3.13]
 Si usas **Python 3.13**, instala primero las [Herramientas de compilación de Microsoft C++](https://visualstudio.microsoft.com/visual-cpp-build-tools/) y selecciona la opción **«Desarrollo de escritorio con C++»**. Python 3.13 es tan reciente que algunos paquetes, como `pymupdf`, pueden compilarse desde el código fuente y necesitar esas herramientas. Omite este paso si usas Python 3.12 o una versión anterior.
@@ -228,7 +231,7 @@ El texto se desplaza mientras Python descarga e instala cada paquete. Cuando el 
 ¿Recibió un error de “comando no encontrado” al usar `pip`? Intente usar `pip3 install -e .` en su lugar. En algunos sistemas, Python 3 utiliza `pip3` como nombre del comando.
 :::
 
-## Comprueba tu instalación
+## Verifique su instalación
 
 Realice esta rápida comprobación para asegurarse de que todo esté instalado correctamente:
 
@@ -238,9 +241,9 @@ sweepy --version
 
 Si tu shell no puede encontrar `sweepy`, reinicia el terminal o ejecuta `python swee.py --version` en su lugar. Verás un mensaje de confirmación.
 
-```text title="Terminal output"
-Sweepy v3.1.0
-Python 3.13.1 | pymupdf 1.28.2 | reportlab 5.0.1
+```text title="Salida de terminal"
+Sweepy v4.0.0
+Python 3.13.5 | pymupdf 1.28.2 | reportlab 5.0.1
 Ready to sweep.
 ```
 

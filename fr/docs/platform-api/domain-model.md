@@ -12,15 +12,15 @@ Ce document décrit la logique commerciale, les machines d’état et les invari
 
 ## Entités principales
 
-**Diagram**
+**Diagramme**
 
 ```mermaid
 flowchart TD
-    Branch["Retail Branch"] --> Animal["Animal"]
-    Animal <--> Health["Health Record"]
-    Animal <--> Hold["Adoption Hold"]
-    Animal --> Inventory["Inventory"]
-    Hold --> Applicant["Applicant"]
+    Branch["Branche de vente au détail"] --> Animal["Animal"]
+    Animal <--> Health["Dossier médical"]
+    Animal <--> Hold["Retard d'adoption"]
+    Animal --> Inventory["Inventaire"]
+    Hold --> Applicant["Candidat"]
 ```
 
 **ASCII**
@@ -41,15 +41,15 @@ flowchart TD
                          +-------------------+     +--------------------+
 ```
 
-### Succursale
+### Succursale \{#branch\}
 
 Trois installations servent Blüdhaven ; leurs identifiants sont définis dans l’枚举 `BranchId`. Chaque enregistrement d’accueil, chaque demande d’adoption et chaque commande de fourniture correspond à l’un de ces identifiants.
 
 | Champs | Types | Contraintes | Description |
 |---|---|---|---|
-| `id` | string | `BranchId` enum | `loc_harbor_04`, `loc_downtown_01`, or `loc_westend_08`. |
+| `id` | chaîne de caractères | `BranchId` énumération | `loc_harbor_04`, `loc_downtown_01`, ou `loc_westend_08`. |
 | `name` | chaîne_de_caractères | – | Nom commercial de l’installation |
-| `kind` | string | Enum | `intake`, `retail`, or `transitional`. |
+| `kind` | chaîne de caractères | Énumération | `intake`, `retail`, ou `transitional`. |
 | `city` | Chaîne de caractères | - | Municipalité desservie par l’établissement. |
 | `address` | Chaîne de caractères | - | Adresse de rue pour les visites des clients. |
 | `phone` | Chaîne de caractères | `+1` Code pays | Numéro de la réception. |
@@ -70,7 +70,7 @@ L’entité centrale qui suit l’animal de compagnie d’un individu tout au lo
 | `weight_kg` | Chiffre | Valeur flottante | Poids corporel en kilogrammes lors du dernier examen. |
 | `microchip_id` | Chaîne de caractères | Composé d’exactement 15 chiffres | Identifiant de micro-puce conforme aux normes ISO 11784 et ISO 11785. |
 | `status` | Chaîne de caractères | Enum | Étape de la machine d'état. |
-| `intake_branch_id` | string | `BranchId` enum | L’établissement d’origine se trouve parmi les trois mentionnés dans [Branch](#succursale). |
+| `intake_branch_id` | string | `BranchId` enum | L’établissement d’origine se trouve parmi les trois mentionnés dans [Branch](#branch). |
 | `intake_date` | Chaîne de caractères (date) | Format ISO 8601 | Moment officiel de la soumission ou de l’adoption de l’animal. |
 | `adoption_fee_cents` | Entier | Centimes | Taxe de placement. La branche Harbor facture 15 000 centimes pour un chien. |
 | `temperament_tags` | Un tableau de chaînes de caractères | Texte libre | Détermine les critères utilisés par les filtres d’adoption, tels que `good-with-cats`. |
@@ -110,17 +110,17 @@ Mécanisme de réservation exclusif permettant de bloquer l’animal pendant les
 
 Chaque animal suit strictement un ensemble d’états prédéfinis. Un état non enregistré ou non certifié ramène l’animal à l’état initial (`422 Unprocessable Content`).
 
-**Diagram**
+**Diagramme**
 
 ```mermaid
 flowchart TD
     Intake["INTAKE"] --> Vet["VET_CLEARANCE"]
-    Vet -->|Passes exam and rabies log| Available["AVAILABLE"]
-    Vet -->|Fails quarantine or illness| Quarantine["MEDICAL_QUARANTINE"]
-    Quarantine -->|Cured and certified| Available
+    Vet -->|Passe l'examen et registre de la rage| Available["AVAILABLE"]
+    Vet -->|Échoue à la quarantaine ou est malade| Quarantine["MEDICAL_QUARANTINE"]
+    Quarantine -->|Guéri et certifié| Available
     Available --> Reserved["RESERVED_HOLD"]
-    Reserved -->|Adoption fee paid and license filed| Adopted["ADOPTED"]
-    Reserved -->|30-min TTL expires or cancelled| Available
+    Reserved -->|Frais d'adoption payés et licence déposée| Adopted["ADOPTED"]
+    Reserved -->|TTL de 30 min expire ou est annulé| Available
 ```
 
 **ASCII**
@@ -156,7 +156,7 @@ flowchart TD
 
 ## Règles de concurrence et délais de réserve de 30 minutes
 
-Pour éviter les conditions de concurrence lorsqu’un client en magasin et un candidat en ligne tentent de réserver le même animal au même moment :
+Conformité réglementaire et municipale
 
 1. La fonction **Atomic hold placement** vérifie que l’animal cible stocke la valeur `status: "AVAILABLE"` avant d’écrire l’enregistrement de verrouillage contenant la valeur `POST /adoptions/holds`.
 2. **Réponse aux conflits** : La fonction **Conflict Response** utilise la norme RFC 9457 `ProblemDetails` pour gérer les cas où un animal est déjà soumis à une mesure de rétention (hold). Dans ces cas, elle renvoie automatiquement le `409 Conflict` HTTP correspondant.

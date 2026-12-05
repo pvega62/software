@@ -14,11 +14,11 @@ Cette page explique comment Sweepy lit votre CV. Pour connaître la formule d’
 
 Sweepy lit les fichiers PDF et Word à l’adresse `resume.path`. Indiquez l’emplacement du fichier Word à l’adresse `.docx`, et Sweepy lit directement ses paragraphes et ses tableaux. Il n’est pas nécessaire de convertir le CV en format Word au préalable. Conservez l’option `.docx` si votre éditeur propose les deux formats. Un convertisseur tiers peut réorganiser le contenu des fichiers, et Sweepy lira alors le nouveau ordre des éléments.
 
-Lorsque vous avez besoin d’une copie sous forme PDF, utilisez le convertisseur intégré à Sweepy : il génère un fichier PDF simple et bien structuré à partir des mêmes paragraphes et tableaux. L’extraction des données conserve les mêmes mots que dans les fichiers sources. Pour plus d’informations, consultez [Convertir n’importe quel document avec `--convert`](https://pvega62.github.io/software/fr/docs/sweepy/reference/cli-reference.md#convertissez-nimporte-quel-document-avec---convert).
+Lorsque vous avez besoin d’une copie sous forme PDF, utilisez le convertisseur intégré à Sweepy : il génère un fichier PDF simple et bien structuré à partir des mêmes paragraphes et tableaux. L’extraction des données conserve les mêmes mots que dans les fichiers sources. Pour plus d’informations, consultez [Convertir n’importe quel document avec `--convert`](https://pvega62.github.io/software/fr/docs/sweepy/reference/cli-reference.md#convert-any-document-with---convert).
 
 Ces problèmes empêchent l’extraction des données.
 
-- **Fichiers autres que PDF ou DOCX.** Seuls les fichiers PDF ou DOCX contiennent du texte que Sweepy peut analyser. Un fichier `.pages`, `.odt`, `.doc` ou `.txt` ne fournit aucune information au moteur. Le convertisseur de Sweepy prend en charge les fichiers `.txt` et `.md`, et traite les fichiers `.doc` via Microsoft Word. Exportez d'abord un fichier `.pages` ou `.odt` depuis son application d'origine.
+- Les fichiers qui ne sont ni PDF ni de type DOCX ne seront pas pris en compte par Sweepy. Seul un fichier PDF ou de type DOCX permettra à Sweepy d’analyser son contenu. Les fichiers de types `.pages`, `.odt`, `.doc` ou `.txt` n’apporteront aucune information utile à l’outil. Le convertisseur de Sweepy gère les fichiers de types `.txt` et `.md`, ainsi que les fichiers de type `.doc` via Microsoft Word. Pour exporter un fichier de type `.pages` ou `.odt`, utilisez d’abord l’application officielle de Sweepy.
 - **Pages scannées sans couche de texte.** Une scanne donne à Sweepy une image des mots, mais pas les mots eux-mêmes. Sweepy ne détecte aucune couche de texte, donc la note obtenue est fixée à `must_have_skills`.
 - **PDFs protégés par mot de passe.** Sweepy ne peut pas ouvrir les fichiers chiffrés. Supprimez le mot de passe avant de sauvegarder le fichier.
 - **Fichiers manquants ou endommagés.** Un chemin incorrect génère une alerte et l’extraction est ignorée. Seul le paramètre `must_have_skills` est alors pris en compte pour calculer la note.
@@ -31,25 +31,25 @@ Si Sweepy ne peut pas lire votre CV et que vous laissez le champ `must_have_skil
 Effectuez une reconnaissance optique de caractères (OCR) sur l’image scannéeée avant de l’envoyer à Sweepy. L’OCR ajoute une couche de texte lisible, permettant à l’outil de comprendre le contenu du fichier. La plupart des applications de scan et des éditeurs de PDF proposent cette fonctionnalité.
 :::
 
-### Effectuez le test de copier-coller
+### Testez l’opération de copier-coller. Ouvrez votre CV, sélectionnez tout le texte, puis collez-le dans un éditeur de texte simple. Le texte brut révèle l’ordre des éléments extraits, ce qui peut être masqué par certains formats de présentation
 
 Sur Windows, ouvrez le PDF avec Edge, Chrome ou Acrobat. Appuyez sur Ctrl+A puis Ctrl+C, puis collez le contenu dans Notepad.
 
 :::tip[Raccourcis de copie par plateforme]
 - **Sur macOS**, ouvrez le PDF avec Preview et appuyez sur **⌘+A**, puis **⌘+C*. Activez le mode texte simple en utilisant **⇧+⌘+T** avant de coller.
 - **Sur Linux**, ouvrez le PDF avec Evince ou Okular, puis appuyez sur **Ctrl+A** suivi de **Ctrl+C** ; collez le texte dans un éditeur comme gedit ou Kate.
-- Sous **Linux**, ouvrez le fichier PDF dans Evince ou Okular, puis appuyez sur **Ctrl+A**, puis sur **Ctrl+C**. Collez le texte dans un éditeur tel que gedit ou Kate.
+- Sur un clavier macOS, **⌘** correspond à la touche Command et **⇧** à la touche Shift.
 
-Sur un clavier macOS, **⌘** correspond à la touche Commande et **⇧** à la touche Maj.
+Si le texte collé est désordonné, vide ou incompréhensible, Sweepy interprète le fichier de la même manière. Vérifiez la qualité du fichier avant de l’analyser.
 :::
 
 Formatages problématiques. Certains formats de texte peuvent empêcher Sweepy de fonctionner correctement.
 
-## Une mise en forme qui perturbe la lecture continue
+## Un formatage qui perturbe la lisibilité du texte
 
 Les outils d’extraction de texte lisent le contenu de la page horizontalement. Les changements de mise en page modifient l’ordre des données retournées. Les systèmes de suivi des candidats utilisent le même type d’extraction.
 
-| Mise en page | Ce que lit Sweepy |
+| Formatage | Ce que Sweepy lit… |
 |:-----------|:-----------------|
 | **Deux ou plusieurs colonnes** | Les colonnes peuvent se mélanger et perturber l’ordre du texte, car l’outil lit horizontalement. |
 | **Tableaux, boîtes de texte et barres latérales** | Le contenu peut être affiché de manière désordonnée ou fusionner avec des éléments voisins. |
@@ -59,7 +59,7 @@ Les outils d’extraction de texte lisent le contenu de la page horizontalement.
 | **Ligatures et polices décoratives** | Les ligatures `fi` et `fl`, ainsi que les glyphes inhabituels, peuvent être interprétés comme du “bruit” (des données inutiles) lors de l’analyse des données. |
 | **Emojis et symboles de liste personnalisés** | Ils peuvent être ignorés ou déformés ; utilisez plutôt un simple trait d’union ou des symboles de liste standards. |
 
-## Ce que préfèrent les systèmes de gestion des candidatures
+## Ce que préfèrent les systèmes de suivi des candidats
 
 Les systèmes de suivi des candidats (ATS – Application Tracking Systems) analysent des centaines de CV en utilisant le même type de traitement que Sweepy. Ils fournissent ainsi une seule colonne contenant du texte net et utile.
 
@@ -129,7 +129,7 @@ Considérez la liste `must_have_skills` comme la liste officielle des termes à 
 Chaque terme compte dans le calcul du taux de chevauchement des mots-clés. Même une longue liste n’abaissera pas trop la note pour les postes qui n’en comprennent que peu ; limitez-la aux termes que vous possédez réellement.
 :::
 
-## Ajout de termes spécifiques au secteur
+## Ajout de termes spécifiques à votre secteur d’activité \{#adding-industry-specific-terms\}
 
 Le système de recherche prend en compte la casse et les formes plurielles. Sweepy dispose d’une liste d’alias préétablie pour les acronymes techniques courants, par exemple :
 
@@ -154,11 +154,23 @@ Sweepy considère chaque terme d’un groupe comme interchangeable : une publica
 - Un groupe doit contenir au moins deux termes ; Sweepy ignore les groupes avec un seul terme.
 - Pour que la correspondance soit validée, toute la phrase doit être identique. Indiquez « `legal research` » et « `legal researcher` » comme des termes distincts si vous souhaitez que les deux soient pris en compte.
 
-Les documents de [référence de configuration](https://pvega62.github.io/software/fr/docs/sweepy/reference/configuration-reference.md#synonymes-pour-résumé) décrivent ces paramètres champ par champ.
+Les documents de [référence de configuration](https://pvega62.github.io/software/fr/docs/sweepy/reference/configuration-reference.md#resume-synonyms) décrivent ces paramètres champ par champ.
 
-## Fonctionnement des classements
+## Comment fonctionnent les classements
 
 Le pourcentage de correspondance mesure le vocabulaire commun. Un rôle qui convient dans le contexte peut néanmoins obtenir un faible score ; un fort niveau de chevauchement attire l’attention sur une publication. C’est à vous de décider s’il faut l’examiner plus en détail.
+
+## Rédigez le CV dans la langue du marché
+
+Une recherche à Madrid, Berlin ou São Paulo renvoie des offres rédigées en espagnol, en allemand ou en portugais. Sweepy peut envoyer les intitulés d'emploi locaux, mais le scoring compare toujours les mots. Un CV en anglais n'a presque rien en commun avec une offre en espagnol. Chaque fiche obtient un score proche de zéro.
+
+Ces parcours réduisent l'écart :
+
+- **Ajoutez un parcours par langue.** Donnez à `resume.tracks[]` un CV en espagnol ou en allemand avec son propre `route_keywords`, et Sweepy dirige chaque offre vers le CV rédigé pour elle.
+- **Copiez les mots de l'offre dans `resume.synonyms`.** Écrire `jefe de almacén` à côté de `warehouse manager` permet à un seul groupe de couvrir les deux langues.
+- **Classez par rémunération et ordre du tableau.** Supprimez `min_salary` et lisez le CSV dans l'ordre du tableau lorsque le balayage dans une langue locale est la seule option.
+
+[Précautions relatives aux locales](https://pvega62.github.io/software/fr/docs/sweepy/locale-caveats.md) énumère les règles de routage et les limites du parseur applicables en dehors des États-Unis.
 
 :::tip[Connecter Sweepy à l’IA]
 Sweepy compare les termes sans jamais deviner l’intention de l’auteur. [Connectez un grand modèle linguistique (LLM) via le Model Context Protocol (MCP)](https://pvega62.github.io/software/fr/docs/sweepy/reference/mcp-integration.md) si vous souhaitez que Sweepy utilise le contexte et un raisonnement avancé dans ses résultats.

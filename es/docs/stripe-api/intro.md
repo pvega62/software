@@ -21,11 +21,11 @@ Un pago deja un rastro de cinco objetos. Siguiendo estos objetos, podrá rastrea
 ```mermaid
 flowchart TD
     A["Cliente"] -->|"Método de pago"| B["PaymentIntent"]
-    B -->|"Confirma"| C["Cobro"]
+    B -->|"Confirma"| C["Cobrar"]
     C -->|"Bruto"| D["Saldo"]
     C -->|"Comisiones"| E["Transacción de saldo"]
     E -.->|"Neto"| D
-    D -->|"Desembolso"| F["Cuenta bancaria"]
+    D -->|"Pago"| F["Cuenta bancaria"]
 ```
 
 Un pago comienza como una “intención” (PaymentIntent); esta registra el monto y el estado del pago hasta que el método de pago lo confirma. La confirmación genera un “cargamento” (Charge) y transfiere el dinero. Posteriormente, una transacción (BalanceTransaction) registra el monto bruto, la comisión de Stripe y el monto neto. Los fondos liquidados se reflejan en el saldo y se envían a través de un proceso de pago (Payout).
@@ -118,9 +118,9 @@ Un tiempo de espera en la red puede hacer que no estés seguro de si Stripe ha p
 
 ## Diseño de la estructura de referencia
 
-- **Conceptos**: Estas páginas explican el comportamiento común de cada punto final (endpoint). Comienza aquí.
+- **Conceptos**: Estas páginas explican el comportamiento común de cada punto de conexión (endpoint). Comienza aquí.
 - **Guía rápida**: [Aceptar pagos con tarjeta](https://pvega62.github.io/software/es/docs/stripe-api/quickstart/accept-a-payment.md) y [Gestionar eventos de pago](https://pvega62.github.io/software/es/docs/stripe-api/quickstart/handle-webhooks.md) te ayudarán a crear una integración funcional basada en estos conceptos.
-- **Referencia de puntos finales**: Cada página detalla un punto final, incluyendo sus parámetros, atributos de respuesta y ejemplos de errores.
+- **Referencia de puntos de conexión**: Cada página detalla un punto de conexión, incluyendo sus parámetros, atributos de respuesta y ejemplos de errores.
 - **Guías prácticas**: [Usar Postman para conectarte a la API de Stripe](https://pvega62.github.io/software/es/docs/stripe-api/using-postman.md) te permite realizar solicitudes autenticadas sin escribir código.
 
 ## Pasos siguientes

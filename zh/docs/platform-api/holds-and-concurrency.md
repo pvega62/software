@@ -8,13 +8,13 @@ Blüdhaven Pets通过三个实体零售门店和一个在线公共门户平台�
 
 当求职者开始面试或在线完成注册流程时，您的客户端应用程序必须请求暂时暂停相关操作（即“临时冻结”相关流程）。
 
-**Diagram**
+**图表**
 
 ```mermaid
 flowchart LR
-    Animal["Available Animal"] --> Post["POST /adoptions/holds"]
-    Post --> Hold["30-Minute Hold Granted"]
-    Post -->|Second concurrent request| Conflict["HTTP 409 Conflict"]
+    Animal["可供领养的动物"] --> Post["POST /adoptions/holds"]
+    Post --> Hold["已授予30分钟暂存权限"]
+    Post -->|第二个并发请求| Conflict["HTTP 409 冲突"]
 ```
 
 **ASCII**
@@ -31,7 +31,7 @@ flowchart LR
 3. **过期时间（TTL）**：服务器会在数据创建后 1,800 秒时为其分配一个不可更改的过期时间戳。
 4. **分辨率（Resolution）**。
    - 如果申请人完成相关文件填写并支付领养费用，工作人员会提交申请，此时领养流程将进入 `CONVERTED` 阶段。
-   - 如果30分钟内未完成，后台自动回收机制会将该保留标记为`EXPIRED`，并将该动物恢复为`AVAILABLE`状态。
+   - 若30分钟过去仍未完成，自动后台收割器会标记暂存`EXPIRED`并将动物放回`AVAILABLE`。
 
 ## 暂停预订
 
@@ -48,11 +48,11 @@ curl -X POST https://api.bludhavenpets.com/v1/adoptions/holds \
   }'
 ```
 
-### 响应成功
+### 成功响应
 
 `201 Created`
 
-```json title="Response"
+```json title="响应"
 {
   "id": "hld_77a28f",
   "animal_id": "pet_krypto_210",
@@ -65,11 +65,11 @@ curl -X POST https://api.bludhavenpets.com/v1/adoptions/holds \
 }
 ```
 
-## 处理 409 冲突冲突
+## 处理 409 冲突碰撞
 
 当其他员工或在线申请者抢先认领某只动物时，系统会返回一个相应的提示信息。 HTTP `409 Conflict` 使用 RFC 9457 标准 `ProblemDetails` standard.
 
-```json title="409 Conflict Response"
+```json title="409 冲突响应"
 {
   "type": "https://api.bludhavenpets.com/errors/adoption-hold-conflict",
   "title": "Adoption Hold Conflict",
@@ -79,7 +79,7 @@ curl -X POST https://api.bludhavenpets.com/v1/adoptions/holds \
 }
 ```
 
-## 提前解除限制（或：提前释放资源）
+## 提前解除保留
 
 一旦面试失败或申请人离开，咨询员会立即解锁（相关系统）。否则，在接下来的半小时内，这只动物对其他领养者来说将处于“不可见”状态（即无法被看到）。
 

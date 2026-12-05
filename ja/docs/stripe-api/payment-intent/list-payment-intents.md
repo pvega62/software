@@ -2,13 +2,13 @@
 
 > 「カーソルベースのページングを使用して、過去のPaymentIntentsを照会およびフィルタリングします。」
 
-この呼び出しは常にサーバー側から実行してください。クライアントサイドコードでは秘密のAPIキーを露出しないでください。
+作成日の新しい順に並べた PaymentIntent の一覧を、カーソルページネーションで返します。
 
 GET `https://api.stripe.com/v1/payment_intents`
 
 :::note[セキュリティ]
-
 この呼び出しは、必ずサーバー側から実行してください。クライアント側のコードで秘密のAPIキーを公開しないでください。
+
 :::
 
 ## 例
@@ -52,7 +52,7 @@ print(f"Fetched {len(payment_intents.data)} records")
 
 ## パラメータ
 
-### パラメータ | タイプ | 必須か | 説明
+### クエリパラメータ
 
 | パラメータ | 型 | 必須 | 説明 |
 |-----------|------|----------|-------------|
@@ -60,22 +60,22 @@ print(f"Fetched {len(payment_intents.data)} records")
 | `starting_after` | string | オプション | カーソルポインター。このレコードより前に生成された結果の次のスライスを取得するためのオブジェクトIDを渡します。|
 | `ending_before` | string | オプション | カーソルポインター。このレコードより前の結果のスライスを取得するためのオブジェクトIDを渡します。|
 | `customer` | string | オプション | 特定の顧客IDに関連するPaymentIntentsのみを返すように結果をフィルタリングします。|
-| `created` | object | オプション | `created[gte]=1690000000`などの比較演算子を使用してUnixタイムスタンプでフィルタリングします。|
-| `expand[]` | 文字列の配列 | オプション | 返された各要素のネストされた属性を展開します（例：`expand[]=data.latest_charge`）。|
+| `created` | オブジェクト | オプション | `created[gte]=1690000000` のような比較演算子を使用してUnixタイムスタンプでフィルタリングする。 |
+| `expand[]` | array of strings | オプション | 返された各要素のネストされた属性を展開します（例：`expand[]=data.latest_charge`）。|
 
-## レスポンス内容
+## レスポンス
 
-| Code | ステータス | 説明|
+| コード | ステータス | 説明 |
 |------|--------|-------------|
 | `200` | OK | PaymentIntentsのページングされたリストを返します。|
 | `400` | Bad Request | パラメータ検証エラー（例：制限値が100を超えている）。|
-| `401` | Unauthorized | シークレットキーが欠落しているか有効期限が切れています。|
+| `401` | 認可されていません | シークレットキーが欠落しているか有効期限が切れています。|
 
 ### レスポンス例
 
-`200: OK`
+`200: OK` エンドポイント
 
-```json title="Response"
+```json title="レスポンス"
 {
   "object": "list",
   "data": [
@@ -97,22 +97,22 @@ print(f"Fetched {len(payment_intents.data)} records")
 
 ### レスポンス属性
 
-| 属性 | 型 | 説明 |
+| 属性 | タイプ | 説明|
 |-----------|------|-------------|
 | `object` | 文字列 | 定数識別子。常に `list` を返す。 |
 | `data` | オブジェクトの配列 | クエリフィルターにマッチする PaymentIntent オブジェクトを含む配列。 |
-| `has_more` | ブール値 | 現在のウィンドウを超えて追加レコードが存在する場合は `true` に設定する。 |
+| `has_more` | ブール値 | 現在の表示範囲を超えて追加のレコードが存在する場合は `true` に設定。 |
 | `url` | 文字列 | コレクションの相対リソースアドレス。 |
 
 ## エラー応答
 
 | HTTP 状態 | エラータイプ | コード | 解決策 |
 |-------------|------------|------|------------|
-| `400` | `invalid_request_error` | `parameter_invalid_integer` | `limit` を1から100の整数値として指定する。 |
+| `400` | `invalid_request_error` | `parameter_invalid_integer` | `limit` を、1から100の範囲内の整数値として入力してください。 |
 
-`400: Bad Request`
+`400: Bad Request` エンドポイント
 
-```json title="Response"
+```json title="レスポンス"
 {
   "error": {
     "type": "invalid_request_error",

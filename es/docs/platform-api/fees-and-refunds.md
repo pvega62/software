@@ -4,7 +4,7 @@
 
 Una solicitud de adopción en Blüdhaven Pets incluye cuatro categorías de costos. Cada categoría sigue sus propias reglas de reembolso. Los empleados de la tienda y las integraciones de pago deben aplicar la regla correcta a cada categoría; de lo contrario, el reembolso no se podrá realizar al final del mes.
 
-## Partidas de gastos de la solicitud
+## Líneas de costo de la aplicación
 
 | Ítem | Campo | Cantidad | Reembolsable |
 |---|---|---|---|
@@ -27,13 +27,15 @@ El adoptante que no acude a la recogida programada pierde el depósito después 
 
 :::
 
-## Tasas municipales de licencia
+## Tarifas de licencia municipales
+
+La Ciudad de Blüdhaven cobra una tarifa de licencia de $25. Blüdhaven Pets recibe esta tarifa en nombre de la ciudad y la envía mensualmente. El dinero no se devuelve al adoptante a través de la API. En caso de cancelación de la adopción, la plataforma anula el registro de licencia ante el Departamento de Control de Animales y realiza el reembolso a través del gobierno municipal, no del procesador de pagos
 
 El Ayuntamiento de Blüdhaven cobra la tasa de licencia de 25 dólares. Blüdhaven Pets se encarga de recaudar la tasa en nombre del ayuntamiento y la ingresa mensualmente. La tasa nunca se devuelve al adoptante a través de la API. Cuando se cancela una adopción, la plataforma anula el registro de la licencia en el Servicio de Control de Animales y emite un abono a través del ayuntamiento, no a través del procesador de pagos.
 
 Se debe tener en cuenta esta distinción en los informes: la línea relativa a la licencia aparece en el total de la aplicación, pero no se incluye en los ingresos reembolsables.
 
-## Plazos para tener derecho a un reembolso
+## Períodos de elegibilidad para reembolsos
 
 La plataforma mide el período de tiempo desde el punto indicado por `submitted_at` en la aplicación, y no desde la fecha de inicio del servicio.
 
@@ -44,13 +46,13 @@ La plataforma mide el período de tiempo desde el punto indicado por `submitted_
 | Después de la recogida, en cualquier momento | Cualquier estado | La reserva se vuelve no reembolsable. Procese una cancelación en su lugar. |
 | Descalificación médica | Cualquier estado | Se aplica la tarifa completa de colocación, incluido el depósito |
 
-### Excepción por inhabilitación médica
+### Anulación de la descalificación médica
 
 Cuando un veterinario detecta una afección que supone la descalificación después de la asignación y antes de la recogida, la plataforma anula todas las reglas de plazo. La API devuelve el importe total de la solicitud, incluido el depósito, y traslada al animal a `MEDICAL_QUARANTINE`.
 
 Activa esta ruta utilizando los elementos `POST /refunds` y `reason: MEDICAL_DISQUALIFICATION`. La solicitud requiere un documento oficial que acredite la aptitud del adoptante (`veterinary_record_id`).
 
-## Motivos de reembolso
+## Razones para el reembolso
 
 `reason` acepta cuatro valores. La tabla de ventanas determina cuál de ellos se aplica.
 
@@ -61,9 +63,9 @@ Activa esta ruta utilizando los elementos `POST /refunds` y `reason: MEDICAL_DIS
 | `RETAIL_SUPPLIES_ONLY` | Solo la línea sobre los suministros se muestra | Suministros sin abrir |
 | `MEDICAL_DISQUALIFICATION` | Un veterinario detecta una condición que descalifica al animal antes de su recogida | El importe total, incluido el depósito. Se necesita `veterinary_record_id` |
 
-## Cómo hacer un reembolso
+## Emisión de un reembolso
 
-```bash title="Issue a partial placement-fee refund"
+```bash title="Emitir un reembolso parcial de la tarifa de colocación"
 curl -X POST https://api.bludhavenpets.com/v1/refunds \
   -H "Authorization: Bearer $BLUDHAVEN_TOKEN" \
   -H "Idempotency-Key: 8f14e45f-ceea-467f-a1c2-3d4e5f607182" \
@@ -96,7 +98,7 @@ La respuesta confirma la separación entre la tarifa de ubicación y los costos 
 }
 ```
 
-## Plazos de los reembolsos
+## Tiempo de reembolso
 
 Los reembolsos por tarjeta se realizan en tres a cinco días hábiles; los créditos en la tienda se abonan de inmediato. Para realizar un reembolso, se necesita que el asesor apruebe la solicitud (`POST /refunds`) y que se cumpla el alcance especificado en `admin:adoptions`).
 

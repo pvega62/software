@@ -18,11 +18,11 @@
 
 يُثبت استدعاء `multiGetObjects` أنه أكثر كفاءة بكثير من استدعاء `getObject` في حلقة تكرارية. فهو يقلل من زمن استجابة الشبكة من خلال دمج استعلامات متعددة عن الكائنات في استدعاء إجراء عن بُعد (RPC) واحد.
 
-```text title="مقارنة بين المعالجة التسلسلية والمعالجة الدفعية"
-getObject التسلسلي (N جولات ذهاب وإياب):
+```text title="مقارنة تسلسلية مقابل دفعية"
+Sequential getObject (N Round Trips):
 App ── getObject(A) ──► Fullnode ──► App ── getObject(B) ──► Fullnode
 
-multiGetObjects الدفعي (رحلة ذهاب وإياب واحدة):
+Batch multiGetObjects (1 Round Trip):
 App ──────────── multiGetObjects([A, B, C]) ────────────► Fullnode
 App ◄─────────── [ResultA, ResultB, ResultC] ─────────── Fullnode
 ```
@@ -33,11 +33,11 @@ App ◄─────────── [ResultA, ResultB, ResultC] ───�
 client.multiGetObjects(input: MultiGetObjectsParams): Promise<SuiObjectResponse[]>
 ```
 
-## المعلمات
+## المعاملات
 
-تقبل هذه الطريقة كائن تكوين يحتوي على الخصائص التالية:
+تقبل الطريقة كائن تكوين (configuration object) يحتوي على الخصائص التالية:
 
-| المعلمة | النوع | مطلوب | الوصف |
+| المعلمة | النوع | إلزامي | الوصف |
 | :--- | :--- | :--- | :--- |
 | `ids` | `string[]` | **نعم** | مصفوفة من معرّفات الكائنات السداسية العشرية بحجم 32 بايت. |
 | `options` | `SuiObjectDataOptions` | لا | علامات التكوين لتشغيل أو إيقاف حقول بيانات محددة. تنطبق على **جميع** الكائنات المطلوبة. |
@@ -48,11 +48,11 @@ client.multiGetObjects(input: MultiGetObjectsParams): Promise<SuiObjectResponse[
 
 ---
 
-## القيمة المرجعة
+## القيمة المُرجعة
 
 تُرجع `Promise` يُحل إلى **مصفوفة** من كائنات `SuiObjectResponse`.
 
-يتطابق ترتيب عناصر المصفوفة تمامًا مع ترتيب المعرّفات الممررة في الطلب:
+تتوافق ترتيب المصفوفة تمامًا مع ترتيب الـ `ids` المُمرَّر في الطلب:
 
 ```json title="الاستجابة"
 [
@@ -70,7 +70,7 @@ client.multiGetObjects(input: MultiGetObjectsParams): Promise<SuiObjectResponse[
 
 ---
 
-## أمثلة الاستخدام
+## أمثلة على الاستخدام
 
 ### جلب بيانات NFT الوصفية وخصائص العرض بشكل مجمّع
 استعلم عن قائمة بمعرفات الرموز غير القابلة للاستبدال (NFT) لعرض الحقول على السلسلة وعناوين URL للصور:
@@ -86,12 +86,12 @@ const results = await client.multiGetObjects({
     }
 });
 
-// معالجة النتائج
+// Process the results
 results.forEach((result) => {
     if (result.data) {
-        console.log("تم العثور على العنصر:", result.data.display?.data?.name);
+        console.log("Found Item:", result.data.display?.data?.name);
     } else {
-        console.warn("فشل تحميل العنصر:", result.error);
+        console.warn("Item failed to load:", result.error);
     }
 });
 ```
@@ -100,9 +100,9 @@ results.forEach((result) => {
 نظرًا لأن معظم عقد RPC العامة تفرض حدًا أقصى قدره 50 عنصرًا لكل طلب، استخدم دالة مساعدة لتقسيم القوائم الكبيرة:
 
 ```javascript title="chunking.js"
-import { chunk } from 'lodash'; // أو دالتك المساعدة الخاصة
+import { chunk } from 'lodash'; // or your own helper
 
-const allIds = [/* ... مصفوفة تحتوي على 200 معرف ... */];
+const allIds = [/* ... array of 200 IDs ... */];
 const CHUNK_SIZE = 50;
 const chunks = chunk(allIds, CHUNK_SIZE);
 
@@ -111,7 +111,7 @@ for (const batch of chunks) {
         ids: batch,
         options: { showType: true }
     });
-    // معالجة batchResults...
+    // Process batchResults...
 }
 ```
 
@@ -131,7 +131,7 @@ for (const batch of chunks) {
 
 ---
 
-## انظر أيضاً
+## انظر أيضًا
 
 - **[`getObject`](https://pvega62.github.io/software/ar/docs/typescript-tutorial/api-reference/api-get-object.md)**: استرداد تفاصيل كائن فردي على السلسلة.
 - **[`getOwnedObjects`](https://pvega62.github.io/software/ar/docs/typescript-tutorial/api-reference/api-get-owned-objects.md)**: سرد جميع الكائنات المملوكة لعنوان معين.

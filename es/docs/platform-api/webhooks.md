@@ -11,7 +11,7 @@ Dos eventos enviados hoy:
 | `adoption.hold.expired` | Una reserva se cancela automáticamente después de 30 minutos sin que se realice ninguna acción | `hold_id`, `animal_id`, `reason` |
 | `veterinary.clearance.filed` | Un veterinario municipal emite un certificado, lo que hace que el animal sea elegible para adopción | `animal_id`, `certificate_number`, `status` |
 
-Cada entrega se realiza mediante un formato específico, con un contenido (JSON) y una firma (`HMAC–SHA256`) incluidas en el encabezado (`X-Bludhaven-Signature`).
+Cada entrega viaja como un `POST` HTTP con un cuerpo JSON y una firma HMAC-SHA256 en el encabezado `X-Bludhaven-Signature`.
 
 ## ¿Por qué verificar las firmas?
 
@@ -32,7 +32,7 @@ X-Bludhaven-Signature: t=1795123456,v1=5d41402abc4b2a76b9719d911017c5926c459992f
 ```
 
 - `t`: La marca de tiempo de la era UNIX, en segundos, cuando el gateway firmó la entrega.
-- `v1`: El resumen hexadecimal en minúsculas generado a partir de los datos contenidos en `t={timestamp},v1={raw_body}`, utilizando tu secreto de firma de webhook.
+- `v1`: El resumen hexadecimal minúsculo HMAC-SHA256 calculado sobre `t={timestamp},v1={raw_body}` utilizando tu secreto de firma de webhook.
 
 ## Comprobar la firma en Node.js
 
@@ -162,7 +162,7 @@ La respuesta incluye la clave secreta utilizada para la firma, la firma calculad
 node scripts/verify-webhook.mjs webhook-dispatch.json
 ```
 
-```text title="Output"
+```text title="Salida"
 event             adoption.hold.expired
 secret            whsec_sandbox_bludhaven_test_secret_9981
 signature header  t=1795123456,v1=5d41402a...
@@ -173,7 +173,7 @@ delivery age      2s (tolerance 300s): fresh
 PASS: HMAC-SHA256 signature verified.
 ```
 
-El verificador lee la respuesta del archivo y recalcula el resumen. Nunca pases el contenido del payload a través de una variable de shell o una cadena de texto tipo `node -e`; de lo contrario, los caracteres anidados se considerarán inválidos y el resultado será `ReferenceError` en lugar de un veredicto correcto.
+El verificador lee la respuesta desde un archivo y vuelve a calcular el resumen. Nunca pases la carga útil a través de una variable de shell ni de una cadena inline `node -e`. El manejo de comillas colapsa JSON anidados en origen inválido, y obtienes un `ReferenceError` en lugar de un veredicto.
 
 Cambie un carácter del contenido del “payload” (carga útil) y el verificador saldrá de estado `1` y pasará a `FAIL: signature does not match`.
 

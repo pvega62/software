@@ -23,7 +23,7 @@ client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 
 El método acepta un objeto que incluye las propiedades siguientes.
 
-| Parámetro | Tipo | Requerido | Descripción |
+| Parámetro | Tipo | Obligatorio | Descripción |
 | :--- | :--- | :--- | :--- |
 | `id` | `string` | **Sí** | El ID de objeto hexadecimal de 32 bytes, como `0x123...`. |
 | `options` | `SuiObjectDataOptions` | No | Indicadores para los campos de datos de la respuesta. Cada indicador tiene el valor predeterminado `false`. |
@@ -44,15 +44,15 @@ De manera predeterminada, `getObject` devuelve un ID, una versión y el digest. 
 
 ---
 
-## Valor de retorno
+## Valor devuelto
 
 Devuelve una `Promise` que se resuelve en un `SuiObjectResponse`. La respuesta contiene datos de éxito o de error:
 
-```text title="Envoltura de respuesta SuiObjectResponse"
+```text title="sobre SuiObjectResponse"
 ┌─────────────────────────────────────────────────────────────┐
 │                     SuiObjectResponse                       │
 ├──────────────────────────────┬──────────────────────────────┤
-│   Éxito: `response.data`     │    Error: `response.error`   │
+│   Success: `response.data`   │    Error: `response.error`   │
 │   - objectId, version        │    - code: "notExists"       │
 │   - type, digest             │    - code: "deleted"         │
 │   - content, owner, display  │    - object_id               │
@@ -68,12 +68,12 @@ Cuando el objeto existe, su propiedad `data` contiene `SuiObjectData`.
     "objectId": "0x...",
     "version": "10",
     "digest": "...",
-    "type": "0x2::coin::Coin<0x2::sui::SUI>", // Presente si showType: true
-    "content": {                              // Presente si showContent: true
+    "type": "0x2::coin::Coin<0x2::sui::SUI>", 
+    "content": {                             
        "dataType": "moveObject",
        "fields": { "balance": "1000000000" }
     },
-    "owner": {                                // Presente si showOwner: true
+    "owner": {                                
        "AddressOwner": "0xabc..." 
     }
   }
@@ -105,11 +105,11 @@ const response = await client.getObject({
 });
 
 if (response.error) {
-    console.log("El objeto no existe.");
+    console.log("Object doesn't exist.");
 } else if (response.data) {
-    console.log("El objeto existe en la versión:", response.data.version);
+    console.log("Object exists at version:", response.data.version);
 } else {
-    console.log("La respuesta no incluye datos del objeto.");
+    console.log("The response didn't include object data.");
 }
 ```
 
@@ -128,9 +128,9 @@ const nft = await client.getObject({
 if (nft.data) {
     const name = nft.data.content?.fields?.name;
     const imageUrl = nft.data.display?.data?.image_url;
-    console.log(`Nombre del NFT: ${name}, Imagen: ${imageUrl}`);
+    console.log(`NFT Name: ${name}, Image: ${imageUrl}`);
 } else {
-    console.warn("No se pudo cargar el elemento:", nft.error);
+    console.warn("Item failed to load:", nft.error);
 }
 ```
 
@@ -146,7 +146,7 @@ const item = await client.getObject({
 const owner = item.data?.owner;
 
 if (owner && owner.AddressOwner === '0xMyAddress...') {
-    console.log("Eres el propietario de este elemento.");
+    console.log("You own this item.");
 }
 ```
 
@@ -154,7 +154,7 @@ if (owner && owner.AddressOwner === '0xMyAddress...') {
 
 ## Errores comunes
 
-| Código de error | Causa | Resolución |
+| Código de error | Causa | Solución |
 | :--- | :--- | :--- |
 | `notExists` | El ID del objeto es un valor hexadecimal válido, pero la red no puede localizar el objeto. | Verifica el ID o confirma que una transacción anterior no haya eliminado el objeto. |
 | `deleted` | Una transacción ha eliminado, quemado o podado el objeto del estado activo. | No es posible recuperar datos históricos de objetos eliminados mediante `getObject`. |
@@ -162,9 +162,9 @@ if (owner && owner.AddressOwner === '0xMyAddress...') {
 
 ---
 
-## Ver también
+## Véase también
 
 - [`multiGetObjects`](https://pvega62.github.io/software/es/docs/typescript-tutorial/api-reference/api-get-multi-objects.md) recupera los detalles de varios objetos en una única solicitud por lotes.
 - [`getOwnedObjects`](https://pvega62.github.io/software/es/docs/typescript-tutorial/api-reference/api-get-owned-objects.md) enumera todos los objetos que pertenecen a una dirección específica.
 - [Cómo obtener datos de objetos](https://pvega62.github.io/software/es/docs/typescript-tutorial/sui-data-fetcher.md) proporciona un tutorial paso a paso que implementa `getObject` en un script de Node.js.
-- [La arquitectura de SuiClient](https://pvega62.github.io/software/es/docs/typescript-tutorial/sui-client-concept.md) explica el diseño conceptual de `SuiClient` y las operaciones de lectura.
+- [Arquitectura de SuiClient](https://pvega62.github.io/software/es/docs/typescript-tutorial/sui-client-concept.md) Explica el diseño conceptual de `SuiClient` y las operaciones de lectura.

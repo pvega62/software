@@ -28,10 +28,10 @@
 | 地域 | サイトアドレス |
   |---|---|
 | 米国東部 | `datadoghq.com` |
-  | US3 West | `us3.datadoghq.com` |
-  | US5 Central | `us5.datadoghq.com` |
-  | EU | `datadoghq.eu` |
-  | AP1 Japan | `ap1.datadoghq.com` |
+| US3 West | `us3.datadoghq.com` |
+| US5 Central | `us5.datadoghq.com` |
+| EU | `datadoghq.eu` |
+| AP1 Japan | `ap1.datadoghq.com` |
 | AP2 オーストラリア | `ap2.datadoghq.com` |
 
 - `curl` または Postman がインストールされていること。
@@ -39,19 +39,19 @@
 
 ## パイプラインの概要
 
-**Diagram**
+**図**
 
 ```mermaid
 flowchart LR
-    A["クラウドアプリ<br/>またはマイクロサービス"] -->|POST /api/v2/logs| B["Datadog<br/>ログ取り込み API"]
-    B --> C["ログパイプライン<br/>• Grok パーサー<br/>• リマッパー<br/>• ルックアッププロセッサ"]
-    C --> D["ルーティングエンジン<br/>• フィルター<br/>• インデックス<br/>• サンプリングルール"]
-    D --> E{{"送信先<br/>ログエクスプローラー · S3 · SIEM · アラート"}}
+    A["クラウドアプリ<br/>またはマイクロサービス"] -->|POST /api/v2/logs| B["Datadog<br/>ログインジェスチョンAPI"]
+    B --> C["ログパイプライン<br/>• Grokパーサ<br/>• リマッパ<br/>• ルックアッププロセッサ"]
+    C --> D["ルーティングエンジン<br/>• フィルタ<br/>• インデックス<br/>• サンプリングルール"]
+    D --> E{{"宛先<br/>ログエクスプローラ · S3 · SIEM · アラート"}}
 ```
 
 **ASCII**
 
-```text title="ASCII diagram"
+```text title="ASCII 図"
  [Cloud App]      POST /api/v2/logs     [Datadog Log]
  [or Microservice] -------------------> [Ingestion API]
                                                |
@@ -105,7 +105,7 @@ POST `https://http-intake.logs.{dd_site}/api/v2/logs`
 
 ### ペイロードの例
 
-```json title="Payload: single log"
+```json title="ペイロード: 単一ログ"
 [
   {
     "message": "Transaction failed: Gateway timeout",
@@ -165,16 +165,16 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 
 `202 Accepted`のレスポンスは、Datadogがペイロードを受け取ったことを確認します。レスポンスボディには空のJSONオブジェクトが含まれています。ログイベントは数秒以内にLog Explorerに表示されます。
 
-```http title="Response: 202 Accepted"
+```http title="レスポンス: 202 Accepted"
 HTTP/1.1 202 Accepted
 Content-Type: application/json
 ```
 
-```json title="Response body: 202 Accepted"
+```json title="レスポンスボディ: 202 Accepted"
 {}
 ```
 
-### 不適切なリクエストが400件ありました。
+### 400 リクエストエラー
 
 ペイロードの検証に失敗した場合、Datadogはこのコードを返します：
 
@@ -182,7 +182,7 @@ Content-Type: application/json
 - 必須の`message`フィールドが省略されている。
 - ペイロードのサイズが5MBの制限を超えています。
 
-```json title="Response: 400 Bad Request"
+```json title="レスポンス: 400 Bad Request"
 {
   "errors": [
     {
@@ -198,7 +198,7 @@ Content-Type: application/json
 
 `DD-API-KEY`ヘッダーがない場合、Datadogは`401 Unauthorized`を返します。APIキーの検証に失敗したり、ログの取り込み権限がない場合は`403 Forbidden`を返します。
 
-```json title="Response: 403 Forbidden"
+```json title="レスポンス: 403 Forbidden"
 {
   "errors": [
     {
@@ -214,7 +214,7 @@ Content-Type: application/json
 
 リクエストのペイロードサイズが5MBを超えた場合、Datadogはこのコードを返します。
 
-```json title="Response: 413 Payload Too Large"
+```json title="レスポンス: 413 Payload Too Large"
 {
   "errors": [
     {
@@ -238,7 +238,7 @@ Datadogは、一時的な障害に対しても`408 Request Timeout`、`500 Inter
 
 配列を渡すことで、1回のリクエストで最大**1,000件**のログエントリを送信できます。Datadogは大量データを扱うサービスにこの方法を推奨しています。
 
-```json title="Payload: batched logs"
+```json title="ペイロード: バッチ化ログ"
 [
   {
     "message": "User login succeeded",
@@ -260,9 +260,9 @@ Datadogは、一時的な障害に対しても`408 Request Timeout`、`500 Inter
 
 **制限事項：**
 
-- ## 一般的な使用例
-- ## トラブルシューティング
-- ## 次のステップ
+- 一般的な使用例
+- トラブルシューティング
+- 次のステップ
 
 ## 一般的な使用例
 

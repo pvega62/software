@@ -10,39 +10,39 @@
 
 ## Introduction
 
-Votre application ne peut pas se connecter directement à la blockchain Sui. Le SDK TypeScript de Sui fournit un client pour les requêtes réseau.
+Votre application ne peut pas se connecter directement à la blockchain Sui. Le SDK TypeScript de Sui fournit un client pour les demandes réseau.
 
 Le **`SuiClient`** est l'interface principale du SDK TypeScript de Sui à cette fin.
 
 ### Analogie avec un bureau de poste
 
-L'architecture Sui suit le même flux de requêtes qu'un bureau de poste :
+L'architecture Sui suit le même flux de demandes qu'un bureau de poste :
 - **Votre application** joue le rôle du client.
 - **`SuiClient`** joue le rôle de l'employé.
 - **Le point de terminaison RPC (Remote Procedure Call)** relie l'employé au bureau de poste approprié.
 
-L'application transmet ses requêtes à l'employé. L'employé envoie les requêtes au réseau et renvoie la réponse à l'application.
+L'application transmet ses demandes à l'employé. L'employé envoie les demandes au réseau et renvoie la réponse à l'application.
 
-**Diagram**
+**Diagramme**
 
 ```mermaid
 sequenceDiagram
-    participant A as Votre application (Client)
-    participant B as SuiClient (Guichetier)
-    participant C as Nœud de réseau Sui (Système postal)
-    A->>B: Demande de service
-    B->>C: Traite la demande
-    C-->>B: Délivre le résultat
-    B-->>A: Remet l'élément
+    participant A as Votre application (client)
+    participant B as SuiClient (comptable)
+    participant C as Nœud du réseau Sui (système postal)
+    A->>B: Requests Service
+    B->>C: Processes Request
+    C-->>B: Delivers Result
+    B-->>A: Hands Over Item
 ```
 
 **ASCII**
 
 ```text
-  ┌───────────────────┐  Demande de service  ┌──────────────┐  Traite la demande   ┌────────────────────┐
-  │ Votre application │────────────────────► │  SuiClient   │────────────────────► │ Nœud de réseau Sui │
-  │     (Client)      │◄──────────────────── │ (Guichetier) │◄──────────────────── │  (Système postal)  │
-  └───────────────────┘   Remet l'élément    └──────────────┘ Délivre le résultat  └────────────────────┘
+  ┌──────────────┐ Requests Service  ┌──────────────┐ Processes Request ┌──────────────────┐
+  │   Your App   │─────────────────► │  SuiClient   │─────────────────► │ Sui Network Node │
+  │  (Customer)  │◄───────────────── │   (Clerk)    │◄───────────────── │ (Postal System)  │
+  └──────────────┘  Hands Over Item  └──────────────┘  Delivers Result  └──────────────────┘
   ```
 
 ## Connexion au réseau
@@ -62,9 +62,9 @@ Choisissez un réseau lors de la création du client :
 
 `SuiClient` prend en charge les opérations de lecture et d'écriture. Chaque type remplit un rôle différent dans la conception d'une application.
 
-### 1. Opérations de lecture (requêtes)
+### 1. Opérations de lecture
 
-Il s'agit de requêtes visant à consulter des données existantes sur le registre.
+Il s'agit de demandes visant à consulter des données existantes sur le registre.
 
 - **Coût.** Pas de frais de gaz.
 - **Sécurité.** Aucune signature de portefeuille n'est requise.
@@ -75,7 +75,7 @@ Il s'agit de requêtes visant à consulter des données existantes sur le regist
 
 ### 2. Opérations d'écriture (transactions)
 
-Il s'agit de requêtes visant à **modifier** l'état du registre.
+Il s'agit de demandes visant à **modifier** l'état du registre.
 
 - **Coût.** Les frais de gaz sont payés en jetons Sui. Le MIST est la plus petite unité de Sui.
 - **Sécurité.** L'opération nécessite une signature cryptographique provenant du portefeuille de l'utilisateur.
@@ -87,6 +87,6 @@ Il s'agit de requêtes visant à **modifier** l'état du registre.
 
 ---
 
-## Étapes suivantes
+## Prochaines étapes
 
 Maintenant que vous comprenez l'architecture, l'étape suivante consiste à effectuer une **opération de lecture**. Le guide suivant, [Comment récupérer des données d'objet](https://pvega62.github.io/software/fr/docs/typescript-tutorial/sui-data-fetcher.md), fournit un script permettant d'interroger les données en temps réel du `devnet` de Sui.

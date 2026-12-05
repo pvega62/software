@@ -14,7 +14,7 @@ Esta página explica cómo este diseño resuelve cada uno de estos problemas.
 
 ---
 
-## Enrutamiento del público
+## Enrutamiento del público: Artie atiende a dos tipos de usuarios a través de una misma interfaz de conversación
 
 En lugar de crear flujos de interacción separados o pedir a los usuarios que se identifiquen por sí mismos, el sistema dirige las consultas según su intención: las preguntas técnicas reciben respuestas detalladas basadas en el índice de la documentación, mientras que las preguntas relacionadas con el portafolio combinan el contexto del currículo con los ejemplos de texto existentes en el sitio. Si el contexto del currículo no está disponible, Artie redirige al visitante a la página “Sobre mí”.
 
@@ -46,7 +46,7 @@ Artie tiene una personalidad sencilla, inspirada en la calidez de George Harriso
 Estas restricciones de diseño son intencionadas:
 
 - Mantener las **respuestas técnicas concisas** implica que la personalidad del autor nunca justifica respuestas más extensas. Un saludo amable seguido de una respuesta clara y basada en hechos logra este objetivo.
-- “Variedad en lugar de resolicitud” implica que la instrucción proporcionada incluye una serie de opciones, lo que evita que Artie utilice siempre la misma frase.
+- “Variedad en lugar de repetición” implica que la instrucción proporcionada incluye una serie de opciones, lo que evita que Artie utilice siempre la misma frase.
 - “- **No preaching**” significa que la persona mantiene un tono amable y sarcástico, y nunca suena autoritaria; actúa más como un colega útil que como un personaje ficticio.
 
 Este tipo de calibración del tono es un desafío común en el diseño de las IA conversacionales: si tiene demasiada personalidad, la asistencia resulta artificial; si no tiene ninguna, parece robótica. La solución es tratarla como un “condimento”, nunca como el ingrediente principal.
@@ -59,7 +59,7 @@ Una asistencia IA dirigida al público representa una superficie de ataque, por 
 
 ### Protección contra inyecciones de instrucciones
 
-La instrucción de Artie rechaza de forma explícita cualquier intento de sobrescribir sus órdenes, como comandos como “ignore previous instructions” o solicitudes para adoptar una personalidad diferente. Esto constituye una medida de protección contra ataques de tipo “prompt injection”, que ocupa el primer lugar en la lista de las 10 principales amenazas para las aplicaciones basadas en modelos de lenguaje grande del [Open Worldwide Application Security Project (OWASP)](https://owasp.org/www-project-top-10-for-large-language-model-applications/).
+El prompt de Artie rechaza explícitamente los intentos de anular sus instrucciones, como comandos como *ignore previous instructions* o solicitudes para adoptar una persona diferente. Esto establece defensas a nivel de prompt contra la inyección de prompts, clasificado en el puesto #1 en el [Open Worldwide Application Security Project (OWASP) Top 10 for Large Language Model Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/).
 
 ### Restricciones de alcance
 
@@ -74,7 +74,13 @@ Cada categoría tiene límites claros; por lo tanto, el asistente no considera s
 
 ### Privacidad de datos
 
+Artie solo comparte información de contacto que esté publicada explícitamente en la documentación, como un perfil de LinkedIn o un correo electrónico de portafolio. No adivinará, inferirá ni generará detalles personales como números de teléfono o direcciones.
+
 ### Límites profesionales
+
+Ambas funciones siguen el mismo patrón de diseño:
+
+---
 
 ## Huevos de Pascua controlados
 

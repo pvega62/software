@@ -89,7 +89,7 @@ A model can replace the line through `submit_judgments` with the `alignment` fie
 Through MCP, an assistant can replace that table with its own strategy note. Pass the text to `render_report` as plain prose, and it prints close to what you typed. Ampersands and angle brackets stay the same, while newlines become line breaks and `**bold**` adds emphasis. Sweepy saves the note with the session. A later render keeps it.
 
 ### Clickable links
-Each card links to the posting itself. A native reader supplies the employer's careers page, while an aggregator supplies the source board. Selecting `[Apply on <platform> Job Board]` opens that page in your browser. Sweepy reads roles natively from Greenhouse, Lever, Ashby, Workable, and Built In NYC. The optional `openroles` and `jobdrop` engines add Workday.
+Each card links to the posting itself. A native reader supplies the employer's careers page, while an aggregator supplies the source board. Selecting `[Apply on <platform> Job Board]` opens that page in your browser. Sweepy reads roles natively from ten employer readers, including Greenhouse, Lever, Ashby, Workable, SmartRecruiters, and Workday. The 21 national boards and 18 Computrabajo sites supply their own links. A posting the sweep couldn't read appears in the handoff block as a pre-filled search link for that channel.
 
 ## Application badges and resume tracks
 
@@ -106,12 +106,31 @@ Use the badges to pace yourself. Submit five to ten Slate applications during a 
 
 Alongside the PDF, the engine writes a companion CSV file. CSV stands for Comma Separated Values, and the file holds raw tabular data.
 
-The PDF suits reading and opening links. The CSV supports pipeline tracking. Each row contains the card fields plus a posting excerpt. Sweepy trims that excerpt to 1,000 characters and cuts on a sentence boundary. The excerpt fits the 2,000-character limit of a Notion cell and reads cleanly in Excel. The `badge`, `match_score`, `min_amount`, `max_amount`, `currency`, `key_matches`, `missing_skills`, and `playbook` columns repeat the values the PDF shows as badges, percentages, pay ranges, and application tips. The CSV also includes roles past the PDF limit, which stops at 24 cards by default.
+The PDF suits reading and opening links. The CSV supports pipeline tracking. Each row contains 41 columns. The card fields, a posting excerpt, and the eight tracking columns make up the set. `export.description_chars` sets the excerpt length at 1,000 characters by default and cuts on a sentence boundary. Set it to `0` for the whole body. The excerpt fits the 2,000-character limit of a Notion cell and reads cleanly in Excel. The `badge`, `match_score`, `min_amount`, `max_amount`, `currency`, `key_matches`, `missing_skills`, and `playbook` columns repeat the values the PDF shows as badges, percentages, pay ranges, and application tips.
+
+### Coverage by format
+
+The sweep ranks roles once and writes that list to every file. A role keeps the same rank, score, title, employer, and link in the PDF, the PNG, the CSV, and the JSON. The count differs, because a PDF with 400 cards is unreadable.
+
+The wizard, the command line, and the MCP `run_sweep` tool all call the same pipeline, so all three write the same files.
+
+- **CSV and JSON list every role.** The rows stay in rank order, 1 to N.
+- **The PDF and PNG print the top 24.** `report.max_cards` (24) and `report.max_postings` (300) both bound the page count, and the smaller positive value applies. Set either to `0` to drop that bound.
+- **A capped PDF says so on page one.** It reads "This PDF prints the top 24 of 300 roles. The CSV and JSON files list all 300." The coverage line states `24 of 300 Live Links` in the same sentence.
+- **An empty sweep still writes every requested file.** The PDF states that no role matched, the CSV keeps its header row, and the JSON keeps `[]`. A sweep that finds nothing new because you saw the roles already behaves the same way.
 
 ### Tracking in Microsoft Excel or Google Sheets
 The CSV ends with eight tracking columns: `date_applied`, `status`, `interview_stage`, `offer_amount`, `offer_date`, `follow_up_date`, `contact`, and `notes`. Fill them in as your pipeline moves. Double-click the `.csv` file to open it in Excel, or upload it to Google Sheets.
 
 Sweepy reads the previous exports for the same profile and copies your entries into the newest file. A role you marked **Applied** on Monday still reads **Applied** on Friday. Matching runs on the posting link, so a replaced link still matches through the role title, company, and location. Turn the columns off with `export.tracking: false` in the profile, or from **Sweep Settings**.
+
+### Reading pay and dates
+
+- **`currency` names the label Sweepy stored, not the currency the board printed.** The parser reads `$`, `€`, and `£`, plus USD, EUR, GBP, CAD, and AUD. Any other currency falls back to `USD`, so a dirham or naira card may read `USD`.
+- **A period used as a thousands separator leaves a blank.** `45.000 €` reads as `45.0`, so the range collapses and `min_amount` stays blank. German, Dutch, Italian, and Portuguese postings write pay that way.
+- **The filename clock follows `export.timezone`.** `local` uses the machine, `UTC` pins Coordinated Universal Time, and an IANA name such as `Europe/London` or an offset such as `+01:00` stamps the files with another zone.
+
+[Locale caveats](https://pvega62.github.io/software/docs/sweepy/locale-caveats.md) covers the full routing outside the United States.
 
 ### Importing to Notion
 Notion appends CSV rows to a full-page database. It never updates existing rows, so import one file and track later changes inside Notion.

@@ -8,7 +8,7 @@ GET `https://api.stripe.com/v1/refunds/{id}`
 
 :::note[卡组织追踪]
 
-在退款信用卡支付时，请查看 `destination_details.card.reference` 以获取“收单机构参考编号”（Acquirer Reference Number, ARN）。如果退款处理时间超过标准的 5 至 10 天，客户可以提供此编号给银行以便追踪退款进度。
+退还信用卡付款时，请查看`destination_details.card.reference`以获取收单机构参考号（ARN）。如果资金超过标准的五至十天处理窗口仍延迟，客户可将此参考号提供给其银行，以便追踪款项入账情况。
 
 :::
 
@@ -47,31 +47,31 @@ print(f"Refund status: {refund.status}")
 
 ## 参数
 
-### 参数 | 类型 | 是否必填 | 描述
+### 路径变量
 
-| 参数 | 类型 | 是否必填 | 说明 |
+| 参数 | 类型 | 是否必填 | 描述 |
 |-----------|------|----------|-------------|
 | `id` | 字符串 | 必填项 | 用于标识退款的唯一标识符，前缀为 `re_`。 |
 
 ### 查询参数
 
-| 参数 | 类型 | 是否必填 | 说明 |
+| 参数 | 类型 | 是否必填 | 描述 |
 |-----------|------|----------|-------------|
 | `expand[]` | 字符串数组 | 可选 | 用于在线显示相关资源；支持`expand[]=payment_intent`和`expand[]=balance_transaction`。 |
 
-## 回复
+## 响应结果
 
 | 代码 | 状态 | 描述 |
 |------|--------|-------------|
 | `200` | 成功 | 返回请求的退款信息对象。 |
-| `401` | OK | 返回请求的退款信息。 |
-| `404` | Unauthorized | 密钥缺失或已过期。 |
+| `401` | 权限未获授权 | 密钥缺失或已过期。 |
+| `404` | 未找到 | Stripe 未找到相应的退款记录。 |
 
-### Response example
+### 响应示例
 
 `200: OK`
 
-```json title="Response"
+```json title="响应"
 {
   "id": "re_1Nispe2eZvKYlo2Cd31jOCgZ",
   "object": "refund",
@@ -96,28 +96,28 @@ print(f"Refund status: {refund.status}")
 }
 ```
 
-### 响应属性（Response Attributes）
+### 响应属性
 
 | 属性 | 类型 | 描述 |
 |-----------|------|-------------|
 | `id` | 字符串 | 退款的唯一标识符，前缀为 `re_`。 |
-| `object` | 字符串 | 常量标识符；始终返回 `refund`。 |
+| `object` | 字符串 | 固定标识符。始终返回 `refund`。 |
 | `amount` | 整数 | 以最小货币单位表示的退款总额。 |
 | `balance_transaction` | 字符串 | 在您的账户账本中创建的交易记录的 ID（可扩展）。 |
 | `charge` | 字符串 | 被退款的费用的 ID。 |
 | `destination_details` | 对象 | 显示 Stripe 如何处理资金的详细信息（针对信用卡退款时，包含参考状态、网络类型及 ARN）。 |
 | `payment_intent` | 字符串 | 相关支付意图的 ID。 |
-| `status` | 字符串 | 结算状态；可能的值为 `pending`、`requires_action`、`succeeded`、`failed` 或 `canceled`。 |
+| `status` | 字符串 | 结算状态。可能的值为 `pending`、`requires_action`、`succeeded`、`failed` 或 `canceled`。 |
 
 ## 错误响应
 
 | HTTP | 状态 | 错误类型 | 代码 | 解决方案
 |-------------|------------|------|------------|
-| `404` | `invalid_request_error` | `resource_missing` | 验证当前环境中是否存在该退款标识符。 |
+| `404` | `invalid_request_error` | `resource_missing` | 请确认退款标识符在当前环境中是否存在。 |
 
 `404: Not Found`
 
-```json title="Response"
+```json title="响应"
 {
   "error": {
     "type": "invalid_request_error",
@@ -128,7 +128,7 @@ print(f"Refund status: {refund.status}")
 }
 ```
 
-## 相关端点与概念
+## 相关端点和概念
 
 - [创建退款](https://pvega62.github.io/software/zh/docs/stripe-api/refund/create-refund.md)：发起全额或部分退款操作。
 - [更新退款信息](https://pvega62.github.io/software/zh/docs/stripe-api/refund/update-refund.md)：修改现有退款记录的元数据。

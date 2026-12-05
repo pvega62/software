@@ -14,40 +14,40 @@
 
 ## शुरू करने से पहले
 
-सुनिश्चित करें कि आपके पास ये हैं:
+यह सुनिश्चित करें कि आपके पास निम्नलिखित है:
 - **एक Datadog API कुंजी** जिसके पास लॉग इनजेस्टीशन अनुमतियाँ हों। इसे **Organization Settings** → **API Keys** में खोजें।
 - **आपका Datadog साइट पता**, जैसे `datadoghq.com` या `ap2.datadoghq.com`.
 - **टर्मिनल एक्सेस** `curl` चलाने के लिए, या **Postman**.
 
-## पाइपलाइन अवलोकन
+## पाइपलाइन का अवलोकन
 
-**Diagram**
+**आरेख**
 
 ```mermaid
 flowchart LR
-    A["क्लाउड ऐप"] -->|JSON लॉग| B["लॉग इनजेशन API"]
+    A["क्लाउड ऐप"] -->|JSON लॉग| B["लॉग इनजेस्टन एपीआई"]
     B --> C{"लॉग पाइपलाइन"}
-    C -->|status:ERROR| D["Log Explorer"]
+    C -->|स्थिति:ERROR| D["लॉग एक्सप्लोरर"]
     C -->|कोई मेल नहीं| E["डिफ़ॉल्ट इंडेक्स"]
 ```
 
 **ASCII**
 
 ```text title="ASCII आरेख"
-  [क्लाउड ऐप]
+  [Cloud App]
        |
-       | JSON लॉग
+       | JSON Log
        v
   [Log Ingestion API]
        |
        v
-{ लॉग पाइपलाइन }
+{ Log Pipeline }
        |
        +-----------------------+
        |                       |
-       v status:ERROR          v कोई मेल नहीं
+       v status:ERROR          v No Match
 +-----------------------+    +-----------------------+
-|     Log Explorer      |    |   डिफ़ॉल्ट इंडेक्स    |
+|     Log Explorer      |    |    Default Index      |
 +-----------------------+    +-----------------------+
 ```
 
@@ -112,7 +112,7 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 
 इवेंट कुछ सेकंड में दिखाई देता है:
 
-```text title="Live Tail आउटपुट"
+```text title="लाइव टेल आउटपुट"
 [ERROR] 2025-11-15T08:30:00Z service=payment-gateway msg="Transaction failed..."
 ```
 
@@ -152,8 +152,8 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 
 ## अगले कदम
 
-- [लॉग इनजेक्शन एपीआई](https://pvega62.github.io/software/hi/docs/data-pipelines/api-ingest-stream.md)
-- [इवेंट स्ट्रीम्स और ऑब्ज़र्वेबिलिटी पाइपलाइन्स](https://pvega62.github.io/software/hi/docs/data-pipelines/concept-observability-pipelines.md)
-- [समानांतर ऑब्ज़र्वेबिलिटी अवलोकन](https://pvega62.github.io/software/hi/docs/data-pipelines/before-you-begin.md)
-- [Postman मॉक सर्वर बनाएँ](https://pvega62.github.io/software/hi/docs/data-pipelines/creating-postman-mock-server.md)
+- [क्लाउड ऐप लॉगों का निर्देशन](https://pvega62.github.io/software/hi/docs/data-pipelines/api-ingest-stream.md)
+- [इवेंट स्ट्रीम्स एवं ऑब्जर्वेबिलिटी पाइपलाइन्स](https://pvega62.github.io/software/hi/docs/data-pipelines/concept-observability-pipelines.md)
+- [समानांतर अवलोकन क्षमता का अवलोकन](https://pvega62.github.io/software/hi/docs/data-pipelines/before-you-begin.md)
+- [एक पोस्टमैन मॉक सर्वर बनाएँ](https://pvega62.github.io/software/hi/docs/data-pipelines/creating-postman-mock-server.md)
 - VM लॉग्स, कंटेनर लॉग्स और API इवेंट्स जैसे विभिन्न लॉग प्रकार भेजकर देखें।

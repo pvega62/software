@@ -1,6 +1,6 @@
-# Rendre `ak.mean` différentiable sous JAX
+# Rendre ak.mean différentiable sous JAX
 
-> Remplacer un noyau de comptage non différentiable pour que JAX applique la différenciation automatique à `ak.mean`
+> Remplacer un noyau de comptage non différentiable afin que JAX puisse effectuer une autodifférentiation à travers ak.mean
 
 :::note[Contexte de l’échantillon]
 La description du problème, le correctif proposé, les étapes pour reproduire le problème et les résultats des tests sont extraits d’un exercice à réaliser à domicile qui m’a été confié. Le message de commit ainsi que la description de la demande de pull request sont de ma propre rédaction.
@@ -36,7 +36,7 @@ jax.value_and_grad(mean_jet_pt, argnums=0)(jets)
 ```
 
 Result:''
-```text title="Error output"
+```text title="Sortie d'erreur"
 RuntimeError: Cannot differentiate through count_zero
 
 This error occurred while calling
@@ -58,7 +58,7 @@ data = jnp.array([1, 7, 3, 5], dtype=float)
 jax.value_and_grad(mean, argnums=0)(data)
 ```
 
-### Différence de code
+### Différences de code
 
 La différence de contenu présentée ci-dessous concerne un fichier représentatif. La demande de pull (pull request) applique le même changement à cinq autres fichiers.
 
@@ -123,12 +123,12 @@ L’appel à `jax.value_and_grad` dans une fonction qui elle-même appelle `ak.m
 
 La différenciation effectuée via `ak.mean` avec JAX échoue pour les cas suivants :
 
-```text title="Error"
+```text title="Erreur"
 RuntimeError: Cannot differentiate through count_zero
 ```
 
 Cet erreur apparaît lorsque vous appelez…
-```text title="Traceback snippet"
+```text title="Extrait du traceback"
     ak.mean(
         <Array [[...], [...], ..., [...], [...]] type='140 * var * float32'>
     )
@@ -151,11 +151,11 @@ La même modification s’applique à toutes les opérations statistiques qui ut
 - `src/awkward/operations/ak_moment.py`
 - `src/awkward/operations/ak_linear_fit.py`
 
-### Tests
+### Différences de code
 
 Le modèle de reproduction affiche désormais la valeur correcte ainsi que le gradient attendu pour `1/N` par élément.
 
-```python title="Verification"
+```python title="Vérification"
 import awkward as ak
 import jax
 

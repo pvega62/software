@@ -8,7 +8,7 @@ GET `https://api.stripe.com/v1/payment_intents/search`
 
 :::warning[Latencia de consistencia]
 
-No utilice la API de Búsqueda para el procesamiento en tiempo real de pedidos ni para flujos de confirmación después de la escritura de datos. El indexado de búsquedas se realiza de forma asíncrona; los registros recién creados aparecen en un minuto en condiciones normales. Durante incidentes en la plataforma, el retraso en el indexado puede llegar a una hora. Utilice el punto final [List PaymentIntents](https://pvega62.github.io/software/es/docs/stripe-api/payment-intent/list-payment-intents.md) o eventos de webhook cuando sea necesaria consistencia inmediata.
+No utilice la API de Búsqueda para el procesamiento en tiempo real de pedidos ni para flujos de confirmación después de la escritura de datos. El indexado de búsquedas se realiza de forma asíncrona; los registros recién creados aparecen en un minuto en condiciones normales. Durante incidentes en la plataforma, el retraso en el indexado puede llegar a una hora. Utilice el punto final [Lista todos los intentos de pago](https://pvega62.github.io/software/es/docs/stripe-api/payment-intent/list-payment-intents.md) o eventos de webhook cuando sea necesaria consistencia inmediata.
 
 :::
 
@@ -70,13 +70,13 @@ print(f"Matched {len(results.data)} payment intents")
 |------|--------|-------------|
 | `200` | OK | Devuelve los registros que coinciden con los criterios de búsqueda, junto con los tokens de paginación. |
 | `400` | Bad Request | La consulta de búsqueda contiene un error de sintaxis o utiliza un filtro de campo no soportado. |
-| `401` | Unauthorized | La clave secreta está faltando o ha expirado. |
+| `401` | No autorizado | Clave secreta faltante o caducada. |
 
 ### Ejemplo de respuesta
 
 `200: OK`
 
-```json title="Response"
+```json title="Respuesta"
 {
   "object": "search_result",
   "data": [
@@ -120,7 +120,7 @@ print(f"Matched {len(results.data)} payment intents")
 
 `400: Bad Request`
 
-```json title="Response"
+```json title="Respuesta"
 {
   "error": {
     "type": "invalid_request_error",
@@ -138,7 +138,7 @@ La paginación de búsqueda difiere de los puntos finales estándar de Stripe:
 - Lea el campo `next_page` de la respuesta; si no es nulo, úselo directamente como `page=<next_page>`.
 - Los tokens del cursor de búsqueda caducan después de 30 minutos.
 
-## Puntos finales y conceptos relacionados
+## Puntos de conexión y conceptos relacionados
 
 - [Lista de PaymentIntents](https://pvega62.github.io/software/es/docs/stripe-api/payment-intent/list-payment-intents.md) – Punto final estándar para listar intenciones de pago (PaymentIntents) con consistencia de datos inmediata.
 - [Concepto de paginación](https://pvega62.github.io/software/es/docs/stripe-api/concepts/pagination.md) – Compara el desplazamiento del cursor con el sistema de paginación basado en tokens de búsqueda.

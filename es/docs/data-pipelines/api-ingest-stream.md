@@ -4,7 +4,10 @@
 
 Este punto final admite la ingestión de cargas de datos estructurados y semiestructurados a gran velocidad y en tiempo real.
 
-## Acciones compatibles con esta API
+Acciones soportadas por esta API:
+Consulte las claves de la API y de la aplicación de Datadog (JSON) para administrar las credenciales.
+
+## Antes de comenzar
 
 - Envía registros directamente desde aplicaciones en la nube sin necesidad de instalar el Agente de Datadog.
 - Aplicar procesadores de canalización (pipeline processors), como Grok Parser, Remapper y Lookup Processor, a los datos que ingresan.
@@ -36,19 +39,19 @@ Asegúrese de tener lo siguiente:
 
 ## Descripción general del proceso de ingesta
 
-**Diagram**
+**Diagrama**
 
 ```mermaid
 flowchart LR
-    A["Aplicación en la nube<br/>o microservicio"] -->|POST /api/v2/logs| B["Datadog<br/>API de ingesta de registros"]
-    B --> C["Canalización de registros<br/>• Analizador Grok<br/>• Reasignador<br/>• Procesador de consulta en tablas"]
+    A["Aplicación en la nube<br/>o microservicio"] -->|POST /api/v2/logs| B["API de ingestión de registros Datadog<br/>"]
+    B --> C["Tubería de registros<br/>• Analizador Grok<br/>• Remapeador<br/>• Procesador de consultas"]
     C --> D["Motor de enrutamiento<br/>• Filtros<br/>• Índices<br/>• Reglas de muestreo"]
     D --> E{{"Destinos<br/>Explorador de registros · S3 · SIEM · Alertas"}}
 ```
 
 **ASCII**
 
-```text title="ASCII diagram"
+```text title="ASCII diagrama"
  [Cloud App]      POST /api/v2/logs     [Datadog Log]
  [or Microservice] -------------------> [Ingestion API]
                                                |
@@ -102,7 +105,7 @@ Es necesario incluir `message`. Datadog utiliza `service`, `ddsource` y `ddtags`
 
 ### Ejemplo de contenido de solicitud
 
-```json title="Payload: single log"
+```json title="Carga útil: registro individual"
 [
   {
     "message": "Transaction failed: Gateway timeout",
@@ -162,12 +165,12 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 
 Una respuesta del tipo `202 Accepted` confirma que Datadog ha recibido el contenido del payload. El cuerpo de la respuesta contiene un objeto JSON vacío; los eventos de registro aparecerán en el Log Explorer en pocos segundos.
 
-```http title="Response: 202 Accepted"
+```http title="Respuesta: 202 Acceptado"
 HTTP/1.1 202 Accepted
 Content-Type: application/json
 ```
 
-```json title="Response body: 202 Accepted"
+```json title="Cuerpo de la respuesta: 202 Acceptado"
 {}
 ```
 
@@ -175,11 +178,11 @@ Content-Type: application/json
 
 Datadog devuelve este código cuando el contenido del payload no cumple con los requisitos de validación:
 
-- ### 401: No autorizado y 403: Prohibido
+- 401: No autorizado y 403: Prohibido
 - El contenido del payload omite el campo requerido `message`.
-- ### 413: Tamaño del payload excesivo
+- 413: Tamaño del payload excesivo
 
-```json title="Response: 400 Bad Request"
+```json title="Respuesta: 400 Solicitud incorrecta"
 {
   "errors": [
     {
@@ -191,11 +194,11 @@ Datadog devuelve este código cuando el contenido del payload no cumple con los 
 }
 ```
 
-### 401 no autorizado y 403 prohibido
+### Datadog devuelve este código cuando el tamaño del payload supera los 5 MB
 
 Datadog devuelve `401 Unauthorized` cuando el encabezado `DD-API-KEY` falta. Datadog devuelve `403 Forbidden` cuando la clave de la API no pasa la validación o carece de permisos para la ingesta de registros.
 
-```json title="Response: 403 Forbidden"
+```json title="Respuesta: 403 Prohibido"
 {
   "errors": [
     {
@@ -207,11 +210,11 @@ Datadog devuelve `401 Unauthorized` cuando el encabezado `DD-API-KEY` falta. Dat
 }
 ```
 
-### 413 carga útil demasiado grande
+### Ha enviado demasiadas solicitudes. Envíe menos solicitudes o agrupe los datos de registro en un único payload
 
-Datadog devuelve este código cuando el contenido de la solicitud supera los 5 MB sin comprimir.
+Otros errores que se pueden intentar resolver nuevamente.
 
-```json title="Response: 413 Payload Too Large"
+```json title="Respuesta: 413 Carga útil demasiado grande"
 {
   "errors": [
     {
@@ -223,11 +226,11 @@ Datadog devuelve este código cuando el contenido de la solicitud supera los 5 M
 }
 ```
 
-### 429 demasiadas solicitudes
+### Demasiadas solicitudes
 
 Has enviado demasiadas solicitudes. Envía menos, o agrupa los objetos de registro en un único conjunto de datos (array).
 
-### Otros errores que se pueden reintentar
+### Otros errores que pueden ser intentados de nuevo
 
 Datadog también devuelve los valores `408 Request Timeout`, `500 Internal Server Error` y `503 Service Unavailable` en caso de fallos transitorios. Intente enviar la solicitud nuevamente con un método de reintentos exponencial (exponential backoff). Envíe lotes más pequeños si el problema `408 Request Timeout` persiste.
 
@@ -235,7 +238,7 @@ Datadog también devuelve los valores `408 Request Timeout`, `500 Internal Serve
 
 **Límites:**
 
-```json title="Payload: batched logs"
+```json title="Carga útil: registros agrupados"
 [
   {
     "message": "User login succeeded",
@@ -255,10 +258,10 @@ Datadog también devuelve los valores `408 Request Timeout`, `500 Internal Serve
 ]
 ```
 
-**Límites:**
+Casos de uso comunes:
 
-- Tamaño del payload: **5 MB** sin comprimir.
-- Tamaño de cada registro: **1 MB**.
+- Solución de problemas:
+- **Siguientes pasos:**
 - Entradas del array: **1,000** objetos de registro (log objects).
 
 ## Casos de uso comunes

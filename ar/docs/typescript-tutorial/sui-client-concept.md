@@ -8,7 +8,7 @@
 
 ---
 
-## مقدمة
+## المقدمة
 
 لا يمكن لتطبيقك الاتصال مباشرةً بسلسلة الكتل Sui. توفر حزمة أدوات تطوير البرامج (SDK) لـ Sui بلغة TypeScript عميلاً لطلبات الشبكة.
 
@@ -23,26 +23,26 @@
 
 يقدم التطبيق الطلبات إلى الموظف. يقوم الموظف بإرسال الطلبات إلى الشبكة وإرجاع الاستجابة إلى التطبيق.
 
-**Diagram**
+**رسم تخطيطي**
 
 ```mermaid
 sequenceDiagram
-    participant A as تطبيقك (العميل)
-    participant B as SuiClient (الموظف)
-    participant C as عقدة شبكة Sui (النظام البريدي)
-    A->>B: طلب خدمة
-    B->>C: معالجة الطلب
-    C-->>B: تسليم النتيجة
-    B-->>A: تسليم العنصر
+    participant A as تطبيقك (عميل)
+    participant B as SuiClient (كليرك)
+    participant C as عقدة شبكة Sui (نظام بريدي)
+    A->>B: Requests Service
+    B->>C: Processes Request
+    C-->>B: Delivers Result
+    B-->>A: Hands Over Item
 ```
 
 **ASCII**
 
 ```text
-  تطبيقك (العميل) ──[ طلب خدمة ]──► SuiClient (الموظف)
-  SuiClient (الموظف) ──[ معالجة الطلب ]──► عقدة شبكة Sui (النظام البريدي)
-  عقدة شبكة Sui (النظام البريدي) ──[ تسليم النتيجة ]──► SuiClient (الموظف)
-  SuiClient (الموظف) ──[ تسليم العنصر ]──► تطبيقك (العميل)
+  ┌──────────────┐ Requests Service  ┌──────────────┐ Processes Request ┌──────────────────┐
+  │   Your App   │─────────────────► │  SuiClient   │─────────────────► │ Sui Network Node │
+  │  (Customer)  │◄───────────────── │   (Clerk)    │◄───────────────── │ (Postal System)  │
+  └──────────────┘  Hands Over Item  └──────────────┘  Delivers Result  └──────────────────┘
   ```
 
 ## الاتصال بالشبكة

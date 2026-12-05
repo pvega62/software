@@ -77,7 +77,7 @@ Stripe 使用 API 密钥来验证每个 API 请求；该密钥通过 HTTPS 发�
 如果收到 `403` 类型的响应，说明该密钥没有访问该端点的权限：请在控制面板（Dashboard）中授予相应权限，或更换为具有更广泛访问权限的密钥。
     :::
 
-## 下一步操作：
+## 下一步操作
 
 - [查询账户余额](https://pvega62.github.io/software/zh/docs/stripe-api/balance/obtain-balance.md)。
 - [创建退款请求](https://pvega62.github.io/software/zh/docs/stripe-api/refund/create-refund.md)。

@@ -2,7 +2,7 @@
 
 > Set up your search profile using a YAML config file or the interactive setup wizard.
 
-You've installed Sweepy! Now you need a profile. This guide builds that profile and starts your first sweep.
+You've installed Sweepy. Now you need a profile. This guide builds that profile and starts your first sweep.
 
 A configuration profile sets your target location, the job titles to search for, and the resume to score those jobs against.
 
@@ -55,7 +55,11 @@ What job titles are you looking for?
   (Separate multiple titles with a comma)
   > Paralegal, Legal Assistant, Litigation Support Specialist, Legal Secretary
 
-Where do you want to work? (City, State): New York, NY
+Where do you want to work? (City, Country, or City, State): New York, NY
+
+ZIP or postal code for your search area? (Leave blank to skip): 10032
+
+How far from 10032 should the search reach, in miles? (Leave blank to search the city alone): 25
 
 Do you want to see remote-only roles? (yes/no): no
 
@@ -67,19 +71,41 @@ What is the path to your resume PDF?
 
 What is your minimum target salary? (Leave blank to skip): 65000
 
-Which boards do you want to search? Pick from any engine; downloaded engines are labeled.
+Which boards do you want to search? Employer boards, national boards, and downloaded engines are grouped.
   ── jobspy · built in ──
-  [ ] LinkedIn  [jobspy · built in]
-  [ ] Indeed  [jobspy · built in]
-  [ ] Glassdoor  [jobspy · built in]
-  [ ] ZipRecruiter  [jobspy · built in]
+  ● LinkedIn  [jobspy · built in]
+  ● Indeed  [jobspy · built in]
+  ● Glassdoor  [jobspy · built in]
+  ● ZipRecruiter  [jobspy · built in]
+  ○ Google Jobs  [jobspy · built in]
+  ○ Bayt  [jobspy · built in]
+  ○ Naukri  [jobspy · built in]
+  ○ BDJobs  [jobspy · built in]
   ── ats · built in ──
-  [x] Greenhouse  [ats · built in]
-  [x] Ashby  [ats · built in]
-  [x] Lever  [ats · built in]
-  [x] Workable  [ats · built in]
-  [x] Built In NYC  [ats · built in]
-  ── hirehunt · needs download ──
+  ● Greenhouse  [ats · built in]
+  ● Ashby  [ats · built in]
+  ● Lever  [ats · built in]
+  ● Workable  [ats · built in]
+  ● Workday  [ats · built in]
+  ● SmartRecruiters  [ats · built in]
+  ● Personio  [ats · built in]
+  ● Recruitee  [ats · built in]
+  ● Rippling  [ats · built in]
+  ● Built In NYC  [ats · built in]
+  ● Computrabajo  [ats · built in]
+  ○ Locale boards  [ats · built in]
+  ── free_api · built in ──
+  ○ Remotive  [free_api · built in]
+  ○ RemoteOK  [free_api · built in]
+  ○ Arbeitnow  [free_api · built in]
+  ○ Jobicy  [free_api · built in]
+  ○ Himalayas  [free_api · built in]
+  ○ Working Nomads  [free_api · built in]
+  ── keyed_api · built in ──
+  ○ Adzuna  [keyed_api · built in]
+  ○ Jooble  [keyed_api · built in]
+  ○ USAJobs  [keyed_api · built in]
+  ○ Findwork  [keyed_api · built in]
 
 Do you want to add custom platforms or ATS domains? (yes/no): yes
 
@@ -114,6 +140,10 @@ What would you like to do?
   9. Show recent logs
   10. Start over
 ```
+
+The picker lists the boards Sweepy can search, grouped under the engine that reads each one. A group per optional engine follows the built-in four.
+
+![Wizard board picker listing the jobspy, ats, free_api, and keyed_api groups, with the jobspy feeds and the ats readers checked by default](./screenshots/sweepy-12-board-picker.png)
 
 :::tip
 Re-run `sweepy --setup` at any time to create a new profile or edit an existing one. The wizard writes to the file it names and leaves your other profiles alone.
@@ -200,19 +230,41 @@ resume:
   # exact skill matches to dominate the score.
   keywords_weight: 1.5
 
-# ─── Platform Settings ────────────────────────────
-# Set each platform to true or false to enable or disable it.
-platforms:
-  greenhouse: true
-  ashby: true
-  lever: true
-  workable: true
-  aggregators: false   # Free feeds like Remotive, Adzuna
+# ─── Source Settings ──────────────────────────────
+# The wizard writes `sources`, which names the engines and the boards.
+sources:
+  enabled: [jobspy, ats]
 
-  # Optional: custom ATS endpoints or company career domains
+  jobspy:
+    linkedin: true
+    indeed: true
+    glassdoor: true
+    zip_recruiter: true
+
+  greenhouse:
+    enabled: true
+    boards: []           # empty reads data/sources/greenhouse_boards.txt
+  ashby:
+    enabled: true
+    orgs: []
+  lever:
+    enabled: true
+    companies: []
+  workable:
+    enabled: true
+    slugs: []
+  smartrecruiters:
+    enabled: true
+    slugs: []
+  workday:
+    enabled: true
+    boards: []           # empty reads the 36 verified seeds
+
+# Optional: extra domains Sweepy has no reader for.
+platforms:
   custom:
-    - name: "SmartRecruiters"
-      domain: "smartrecruiters.com"
+    - name: "Dice"
+      domain: "dice.com"
       enabled: true
     - name: "Breezy HR"
       domain: "breezy.hr"
@@ -239,13 +291,18 @@ export:
 
 ## Using preset profiles
 
-Sweepy includes ready-to-use profile presets in the `profiles/` folder. These four cover common searches:
+Sweepy includes ready-to-use profile presets in the `profiles/` folder. These eight cover common searches, and one template covers any career:
 
-| File | Career path | Titles searched |
-|:-----|:------------|:----------------|
+| File | Career path | What it searches |
+|:-----|:------------|:-----------------|
 | `paralegal_nyc.yaml` | Legal | Paralegal, Legal Assistant, Litigation Support Specialist, Legal Secretary |
 | `frontend_developer.yaml` | Software engineering | Front End Developer, React Developer, UI Engineer |
-| `tech_writer.yaml` | Technical writing | Technical Writer, UX Writer, Content Designer |
+| `tech_writer.yaml` | Technical writing | 23 titles, from Technical Writer to Localization Manager |
+| `healthcare.yaml` | Healthcare | Sector 29: nine titles and 52 recognized role names |
+| `retail.yaml` | Retail | Sector 41: eight titles and 45 recognized role names |
+| `warehouse_ops.yaml` | Logistics | Sector 53: seven titles and 37 recognized role names |
+| `london.yaml` | Sales in Britain | Sector 41, `London, UK`, with the British local titles |
+| `k_jenkins_teacher.yaml` | Education | Teacher |
 | `template_custom.yaml` | Any career | Sample titles you swap out. Each setting has a comment. |
 
 To use a preset, pass its filename when you run a sweep:
@@ -313,15 +370,17 @@ Follow these steps to configure the app yourself:
    - Restart the Antigravity desktop app.
 
 3. **Run your search.** Type `/sweepy` in the chat, or ask directly:
-   > *"Create a profile from my resume at `C:/path/to/resume.pdf` searching for Remote Technical Writer roles, and run my first sweep."*
+   > *"Create a profile from my resume at `C:/path/to/resume.pdf` searching for Remote Paralegal roles, and run my first sweep."*
 
 To configure other clients such as VS Code, read the [MCP integration reference](https://pvega62.github.io/software/docs/sweepy/reference/mcp-integration.md).
 
 ## Check where Sweepy looks for jobs
 
-Sweepy queries four public applicant tracking systems by default. That group covers Greenhouse, Ashby, Lever, and Workable. It also queries Built In NYC, a New York job board. Aggregator feeds from LinkedIn, Indeed, Glassdoor, and ZipRecruiter run through `python-jobspy` when your profile enables them.
+Sweepy reads ten employer boards by default. The readers cover Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Workday, Personio, Recruitee, Rippling, and Built In NYC. Each reader falls back to a curated seed list. A new profile makes requests on its first run. Aggregator feeds from LinkedIn, Indeed, Glassdoor, and ZipRecruiter run through `python-jobspy` when your profile enables them.
 
-Optional engines add boards. The options are HireHunt, OpenRoles, JobDrop, and Apify. OpenRoles requires a company list before it runs. Apify requires an `APIFY_TOKEN`. JobDrop conflicts with JobSpy's dependency pin. The setup wizard's **Download job engines** option installs them.
+Optional engines add boards. HireHunt, OpenRoles, and JobDrop each need a download. OpenRoles requires a company list before it runs, and JobDrop conflicts with JobSpy's dependency pin. The setup wizard's **Download job engines** option installs them.
+
+A profile outside the United States gains 21 national boards, 18 Computrabajo sites, and the Adzuna index for 19 countries. The national boards are off by default, and the country gate picks the one that serves your search.
 
 The [sources and platforms](https://pvega62.github.io/software/docs/sweepy/reference/sources-and-platforms.md) page covers optional engines, seed files, custom platform entries, and compatibility caveats.
 

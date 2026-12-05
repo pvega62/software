@@ -15,15 +15,15 @@
 
 ## التوقيع
 
-```typescript title="Signature"
+```typescript title="توقيع"
 client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 ```
 
-## المعلمات
+## المعاملات
 
 تقبل هذه الطريقة كائنًا واحدًا. وتتضمن الخصائص التالية.
 
-| المعلمة | النوع | مطلوب | الوصف |
+| المعلمة | النوع | إلزامي | الوصف |
 | :--- | :--- | :--- | :--- |
 | `id` | `string` | **نعم** | معرّف الكائن السداسي العشري المكون من 32 بايت، مثل `0x123...`. |
 | `options` | `SuiObjectDataOptions` | لا | علامات لحقول بيانات الاستجابة. القيمة الافتراضية لكل علامة هي `false`. |
@@ -44,11 +44,11 @@ client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 
 ---
 
-## قيمة الإرجاع
+## القيمة المُرجعة
 
 تُرجع `Promise` التي تُحل إلى `SuiObjectResponse`. تحتوي الاستجابة على بيانات النجاح أو الخطأ:
 
-```text title="SuiObjectResponse envelope"
+```text title="غلاف SuiObjectResponse"
 ┌─────────────────────────────────────────────────────────────┐
 │                     SuiObjectResponse                       │
 ├──────────────────────────────┬──────────────────────────────┤
@@ -62,7 +62,7 @@ client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 ### استجابة النجاح: `data`
 عندما يكون الكائن موجودًا، تحتوي خاصية `data` الخاصة به على `SuiObjectData`.
 
-```json title="Response: success"
+```json title="الاستجابة: نجاح"
 {
   "data": {
     "objectId": "0x...",
@@ -83,7 +83,7 @@ client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 ### استجابة الخطأ: `error`
 تُرجع الخاصية `error` التفاصيل عندما تحذف معاملة الكائن أو تغلفه في كائن آخر. كما تُرجع التفاصيل عندما لا يكون المعرّف موجودًا.
 
-```json title="Response: error"
+```json title="الاستجابة: خطأ"
 {
   "error": {
     "code": "notExists",

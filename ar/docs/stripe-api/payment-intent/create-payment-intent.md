@@ -2,7 +2,7 @@
 
 > إنشاء PaymentIntent لبدء وتتبع دورة حياة عملية الدفع والتسوية الكاملة للعميل.
 
-يجب تنفيذ هذا الاستدعاء دائمًا من الخادم؛ قم بإرسال القيمة المُرجعة (“`client_secret`”) إلى تطبيق العميل لجمع تفاصيل البطاقة باستخدام أداة Stripe Elements. لا تكشف أبدًا عن مفاتيح الواجهة البرمجية السرية في كود المتصفح.
+ينشئ PaymentIntent لبدء دورة حياة دفع العميل وتتبعها من إنشاء النية مرورًا بالتفويض والاستحواذ.
 
 POST `https://api.stripe.com/v1/payment_intents`
 
@@ -66,9 +66,9 @@ payment_intent = stripe.PaymentIntent.create(
 print(f"Client secret: {payment_intent.client_secret}")
 ```
 
-## المعلمات
+## المعاملات
 
-### معلمات الجسم
+### معاملات الجسم
 
 | المعلمة | النوع | إلزامي | الوصف |
 |-----------|------|----------|-------------|
@@ -83,20 +83,20 @@ print(f"Client secret: {payment_intent.client_secret}")
 | `payment_method` | سلسلة نصية | اختياري | معرف طريقة الدفع (`pm_123`) للربط المباشر بهذه النية. |
 | `expand[]` | مصفوفة من النصوص | اختياري | تحدد الموارد ذات الصلة بالمعاملة (مثل `expand[]=latest_charge`). |
 
-## الردود
+## الاستجابات
 
 | الكود | الحالة | الوصف |
 |------|--------|-------------|
 | `200` | OK | يُرجع طلب الدفع (PaymentIntent) المنشأ مع قيمة `status: "requires_payment_method"`. |
 | `400` | طلب غير صحيح (Bad Request) | فشلت عملية التحقق من المعلمات بسبب عدم وجود عملة محددة أو مبلغ غير قابل للتفسير. |
-| `401` | غير مصرح به (Unauthorized) | مفتاح سري غائب أو منتهي الصلاحية. |
+| `401` | غير مصرح به | المفتاح السري مفقود أو منتهي الصلاحية. |
 | `409` | تعارض (Conflict) | هناك طلب آخر يتم تنفيذه بالفعل باستخدام نفس مفتاح الاستقلالية (idempotency key). |
 
 ### مثال على الاستجابة
 
 `200: OK`
 
-```json title="Response"
+```json title="استجابة"
 {
   "id": "pi_3Rsx4dDtWMrPDtgt0mUrePJ9",
   "object": "payment_intent",
@@ -133,7 +133,7 @@ print(f"Client secret: {payment_intent.client_secret}")
 | `metadata` | كائن | أزواج مفتاح-قيمة مخصصة مخزنة مع هذه المعاملة. |
 | `livemode` | قيمة منطقية (boolean) | القيمة هي `true` في المعاملات الحية، و`false` في وضع الاختبار. |
 
-## ردود الفعل على الأخطاء
+## استجابات الأخطاء
 
 | HTTP الحالة | نوع الخطأ | الكود | الحل |
 |-------------|------------|------|------------|
@@ -142,7 +142,7 @@ print(f"Client secret: {payment_intent.client_secret}")
 
 `400: Bad Request`
 
-```json title="Response"
+```json title="استجابة"
 {
   "error": {
     "type": "invalid_request_error",
@@ -156,8 +156,8 @@ print(f"Client secret: {payment_intent.client_secret}")
 
 يجب دائمًا تضمين رأس الطلب (header) `Idempotency-Key` عند إنشاء PaymentIntents. إذا تم قطع الاتصال بالشبكة أثناء إرسال الطلب، أعد إرسال نفس بيانات الطلب مع نفس المفتاح. تضمن خدمة Stripe عدم فرض رسوم مزدوجة على العملاء لنفس رموز الإعادة المحاولة خلال نافذة زمنية مدتها 24 ساعة.
 
-## نقاط النهاية ذات صلة ومفاهيم ذات صلة
+## المنافذ والمفاهيم ذات الصلة
 
 - [دليل سريع لقبول الدفعات](https://pvega62.github.io/software/ar/docs/stripe-api/quickstart/accept-a-payment.md): شرح خطوة بخطوة لإنشاء نية الدفع وتأكيدها في المتصفح.
-- مفهوم الاستقرار (Idempotency concept): فهم طبقة التخزين المؤقت لمدة 24 ساعة وكيفية التعامل مع حالات التعارض.
+- [مفهوم التكرار الآمن](https://pvega62.github.io/software/ar/docs/stripe-api/concepts/idempotency.md). فهم طبقة التخزين المؤقت لمدة 24 ساعة ومعالجة تعارض 409.
 - [قائمة نوايا الدفع](https://pvega62.github.io/software/ar/docs/stripe-api/payment-intent/list-payment-intents.md): الاستعلام عن وتصفية نوايا الدفع التاريخية.

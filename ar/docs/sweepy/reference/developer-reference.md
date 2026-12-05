@@ -6,7 +6,7 @@ Sweepy عبارة عن مشروع برمجي صغير مكتوب بلغة باي
 
 ## الجمهور المستهدف
 
-الجمهور المستهدف: اقرأ هذه الصفحة إذا كنت تخطط لتعديل كود Sweepy أو إضافة مصدر جديد للبيانات. يمكن للمراجعين استخدامها لفهم كيفية عمل النظام. تتناول الصفحة فقط التفاصيل الداخلية مثل الوحدات البرمجية والاعتمادات وإصدارات بايثون
+اقرأ هذه الصفحة إذا كنت تخطط لتعديل كود Sweepy أو إضافة مصدر جديد للبيانات. يمكن للمراجعين استخدامها لفهم كيفية عمل النظام. تتناول الصفحة فقط التفاصيل الداخلية مثل الوحدات البرمجية والاعتمادات وإصدارات بايثون
 
 اقرأ هذه الصفحة إذا كنت تخطط لتغيير كود برنامج Sweepy أو إضافة مصدر جديد للبيانات. يمكن للمراجعين استخدامها لفهم طبيعة طلبات السحب. تتناول هذه الصفحة فقط التفاصيل الداخلية للبرنامج، مثل الوحدات (modules)، المكتبات المعتمدة (dependencies)، وإصدارات لغة بايثون (Python versions).
 
@@ -21,17 +21,26 @@ Sweepy عبارة عن مشروع برمجي صغير مكتوب بلغة باي
 | المرحلة | الوحدة | ما تفعله |
 |:------|:-------|:-------------|
 | 1. تحميل الملف الشخصي | `engine/config.py` | يقوم بتحميل والتحقق من صحة ملفك الشخصي. البرنامج الإرشادي (Wizard) الموجود في نفس الوحدة هو من يقوم بإنشاء هذا الملف. |
-| 2. اكتشاف الأدوار | `engine/discovery.py` | يقوم مجمع الاستعلامات بمراجعة المعلومات من خلال `python-jobspy` وتصنيف كل منصة. |
-| 2. اكتشاف الأدوار (Discovering Roles) | `engine/sources/` | يقوم بالحصول على لوحات المعلومات الخاصة بـ Greenhouse، Ashby، Lever، Workable، وBuilt In NYC من نقاط النهاية العامة (public endpoints). |
-| 2. إزالة التكرارات | `swee.py` | دمج نتائج المجمع (Aggregator) والمصدر في بطاقة واحدة لكل رابط عمل (job link). |
-| 3. التحقق من صحة عناوين URL | `engine/validator.py` | يتم فحص كل رابط باستخدام طلب من نوع HTTP `HEAD` وخيار احتياطي من نوع `GET`؛ كما يتم حذف المنشورات غير الفعالة أو غير الصالحة للاستخدام. |
-| 4. تقييم السيرة الذاتية | `engine/scorer.py` | يستخرج مصطلحات المنشورات والسير الذاتية، ثم يقوم بتقييم مدى تطابقها من حيث المتطلبات والكلمات الرئيسية. كما يضيف علامات للمنشورات التي تتطلب إجابات مكتوبة. |
+| 1. حل المكان | `engine/countries.py`, `engine/locations.py` | يقرأ الدولة من `search.country` أو اسم المكان، ثم يبني مرشح المنطقة من الأماكن التي تضبطها، والنصف قطر، والمعجم الجغرافي. |
+| 1. تخطيط العناوين | `engine/sectors.py`, `engine/locales.py` | يحوّل `search.sectors` إلى استعلامات وعناوين للتعرف، ثم يضيف العناوين المحلية لدولة الملف الشخصي. |
+| 2. اكتشاف الأدوار | `engine/discovery.py` | يشغّل المحركات المفعّلة ويصنّف كل منصة. |
+| 2. قراءة لوحات أصحاب العمل | `engine/sources/` | يسترجع قراء أصحاب العمل العشرة من نقاط نهايتهم العامة ويطبّق وسوم الدولة في ملفات البذور. |
+| 2. قراءة اللوحات الوطنية | `engine/sources/locale_boards.py` | يقرأ اللوحات الوطنية الـ21، موقع واحد لكل سوق. الحظر مغلق افتراضيًا. |
+| 2. قراءة الخدمات المفتاحية | `engine/adapters/keyed_api_adapter.py` | يستعلم من Adzuna, Jooble, USAJobs, وFindwork عبر مفاتيح متغيرات البيئة الخاصة بها. |
+| 2. إزالة التكرار | `swee.py` | يدمج النتائج في بطاقة واحدة لكل رابط وظيفة. |
+| 2. التصفية حسب المكان | `engine/locations.py` | يطبّق بوابة الدولة ومرشح المنطقة. `unknown_location` يحدد الصفوف غير القابلة للقراءة. |
+| 2. استرجاع النصوص المفقودة | `engine/backfill.py` | يقرأ نص الإعلان لأفضل الأدوار التي وصلت دون نص، محدودًا بـ `backfill_limit`. |
+| 2. التصفية حسب الوردية والمؤهل | `engine/filters.py` | يستبعد إعلانًا فقط عندما يضبط الملف الشخصي الشروط، ويتراجع عندما يؤدي المرشح إلى إفراغ المسح. |
+| 3. التحقق من صحة الروابط | `engine/validator.py` | يفحص كل رابط باستخدام طلب HTTP `HEAD` وخيار احتياطي `GET`. ويقلم الإعلانات الميتة. |
+| 4. التقييم مقابل السيرة الذاتية | `engine/scorer.py` | يستخرج مصطلحات الإعلان والسيرة الذاتية، ثم يقيّم `0.6 * job_cover + 0.4 * resume_cover`. ويوسّم الإعلانات التي تتطلب إجابات مكتوبة. |
 | 5. تحديد مسارات الملفات | `engine/enrich.py` | يتم اختيار المسار الذي يحتوي على أكبر قدر من التداخل في المصطلحات ويتم تعيين لون الشارة المناسب له. |
 | 5. تحسين بطاقات المعلومات | `engine/enrich.py` | يقوم بإنشاء ملخصات للبطاقات، وأسطر تتعلق بالتعويضات، ونصوص نصائح مخصصة. |
 | 5. ملف PDF الافتراضي للبطاقات | `engine/report.py` | يعرض تخطيط البطاقات بشكل افتراضي، ست بطاقات في كل صفحة، ويعيد عدد الصفحات. |
-| 5. تنسيق جداول PDF القديمة | `engine/pdf_builder.py` | يقوم بعرض تنسيق الجداول حسب إعدادات الملف الشخصي (`report.style: legacy`). |
-| 5. تصدير البيانات | `engine/exporter.py` | يقوم بكتابة ملفات بصيغة CSV وJSON؛ كما يقوم بتحويل صور الصفحات إلى صيغة PNG عند الطلب. |
-| 5. تتبع الوظائف | `engine/tracking.py` | يضيف أعمدة التتبع ويقرأ الملفات المصدرية السابقة، بحيث تظهر القيم التي تدخلها مرة أخرى. |
+| 5. PDF جدول قديم | `engine/pdf_builder.py` | يعرض تخطيط الجدول عندما يضبط ملفك الشخصي `report.style: legacy`. |
+| 5. تصدير البيانات | `engine/exporter.py` | يكتب أعمدة CSV الـ 41 وملف JSON من نفس قائمة البطاقات المرتبة، بنفس الترتيب. كما يقوم بتحويل صور صفحات PNG إلى راستر حسب الطلب. |
+| 5. تتبع الوظائف | `engine/tracking.py` | يضيف أعمدة التتبع الثمانية ويقرأ التصديرات السابقة حتى تعود القيم التي تدخلها. |
+| 5. روابط التسليم | `engine/handoff.py` | ينشئ رابط بحث واحدًا مملوءًا مسبقًا لكل قناة محظورة. |
+| 5. ساعة التقرير | `engine/timefmt.py` | يطبق `export.timezone` على ختم اسم ملف التقرير. |
 
 يحتوي `engine/session.py` على متجر البطاقات الخاص ببروتوكول سياق النموذج المدعوم بالحالة (Model Context Protocol – MCP). يقوم بتخزين البطاقات في خريطة آمنة من الناحية المتعددة الخيوط (thread-safe map)، ويتم فهرسة هذه البطاقات باستخدام تجزئة (hash) ثابتة لكل رابط عمل (job link).
 
@@ -40,6 +49,11 @@ Sweepy عبارة عن مشروع برمجي صغير مكتوب بلغة باي
 | تريد تغيير | ابدأ من |
 |:-------------------|:---------|
 | مصدر الوظيفة أو نقطة النهاية الخاصة بها | `engine/sources/`، بالإضافة إلى قائمة بداية في `data/sources/` |
+| مجلس وطني جديد | `engine/sources/locale_boards.py` و `LOCALE_SITES` |
+| توجيه حسب البلد أو اسم مكان | `engine/countries.py` و `engine/locations.py` |
+| قطاع، مسمى بديل، أو استبعاد | `data/sectors/` و `engine/sectors.py` |
+| مسميات وظائف محلية | `data/sectors/*.yaml`، ثم `engine/locales.py` |
+| نوبة عمل أو مصطلح مؤهل | `engine/filters.py` |
 | كيفية تحديد درجة التطابق | `engine/scorer.py` |
 | ما يعرضه الكارت | `engine/enrich.py`، ثم `engine/report.py` |
 | كيفية فحص الروابط | `engine/validator.py` |
@@ -64,14 +78,14 @@ Sweepy عبارة عن مشروع برمجي صغير مكتوب بلغة باي
 | الوحدة | الغرض منها هو ربط أسماء المحركات بمكونات التكييف المناسبة لها. |
 |:-------|:--------|
 | `engine/config.py` | مساعد تفاعلي بالإضافة إلى عمليات التحميل والتحقق. |
-| `engine/discovery.py` | تنسيق أدوات الجمع لـ`python-jobspy` وأنظمة تتبع المتقدمين (Applicant Tracking Systems – ATS)، بالإضافة إلى عمليات الكشف عن التكرار في البيانات. |
+| `engine/discovery.py` | تنسيق عمليات الاستخراج لكل محرك، وكشف نظام تتبع المتقدمين (ATS)، وإزالة التكرار. |
 | `engine/validator.py` | فحص وقت تشغيل الروابط مع اكتشاف ردود الفعل غير الصحيحة (soft-404)؛ الروابط غير القابلة للتحقق تبقى قيد التنفيذ. |
-| `engine/scorer.py` | استخراج مصطلحات من السيرة الذاتية، وتحديد درجة التطابق، ووضع العلامات، وتقييم كل مسار. |
+| `engine/scorer.py` | استخراج مصطلحات السيرة الذاتية، والمطابقة النسبية (`0.6 * job_cover + 0.4 * resume_cover`)، والوسم، والتقييم حسب المسار. |
 | `engine/enrich.py` | تحسين محتوى الكارت للملخصات والتعويضات وتوجيه المتقدمين وتقديم نصائح مخصصة. |
 | `engine/session.py` | مخزن للكارتات آمن للاستخدام في عمليات متعددة، مع أرقام مستقرة لتتبع الحالة في نظام MCP. |
-| `engine/report.py` | تنسيق PDF الافتراضي للكارتات. |
+| `engine/report.py` | ملف PDF افتراضي لتخطيط البطاقات، محدود بـ `report_limit`، وهو الأصغر بين `max_postings` و`max_cards`. كل من سطر سجل المسح وبوابة تقييم MCP يستدعيان `report_limit`. |
 | `engine/pdf_builder.py` | تنسيق PDF قديم لعرض البيانات في `report.style: legacy`. |
-| `engine/exporter.py` | تصدير البيانات بصيغة CSV وJSON، بالإضافة إلى تحويل تقارير PDF إلى صيغة رسومية PNG. |
+| `engine/exporter.py` | تصديرات CSV وJSON، بالإضافة إلى تحويل تقارير PDF إلى راستر PNG. يصنف المسح الأدوار مرة واحدة ويمرر تلك القائمة إلى كل مصدر تصدير، ويظل المسح الفارغ يكتب كل ملف مطلوب. |
 | `engine/tracking.py` | عمود لتتبع البيانات واسترجاع البيانات المصدرية من التصديرات السابقة. |
 | `engine/docx.py` | تحويل البيانات إلى صيغة PDF باستخدام DOCX و`python-docx` و`reportlab`، مع خيار احتياطي لملفات Microsoft Word. |
 | `engine/documents.py` | نظام توزيع الوثائق لأداة `--convert` ومحول MCP، يغطي صيغ الملفات DOCX (DOC، نصوص عادية، Markdown، وPDF). |
@@ -79,12 +93,24 @@ Sweepy عبارة عن مشروع برمجي صغير مكتوب بلغة باي
 | `engine/cache.py` | ذاكرة تخزين مؤقتة لبيانات SQLite مرتبطة بعمليات الاستعلام وإعدادات المحرك، بفترة صلاحية تبلغ ساعة واحدة. |
 | `engine/circuit_breaker.py` | يعد عدد الأخطاء المتتالية في المصدر ويؤدي إلى تعليق عمليات الاستعلام أثناء فترات التوقف. |
 | `engine/engine_defaults.py` | قوائم المواقع الافتراضية المشتركة وإعدادات المحركات، محفوظة دون الحاجة إلى عمليات استيراد لتجنب حدوث دورات غير مرغوبة فيها. |
-| `engine/engines.py` | سجل لمكونات التكييف وأدوات التثبيت الخاصة بمحركات hirehunt وopenroles وapify وjobdrop. |
+| `engine/engines.py` | سجل المحولات ومثبت للمحركات الاختيارية الثلاثة. |
 | `engine/history.py` | سجل دائم للإعلانات التي تم الإبلاغ عنها بالفعل؛ يتم إرسال تقرير يومي يتضمن فقط الوظائف الجديدة. |
 | `engine/normalize.py` | يقوم بتنظيم بيانات المحركات الخام وفقًا لأعمدة النشر المشتركة. |
 | `engine/salary.py` | يقوم باستخراج معلومات الرواتب من نصوص الإعلانات عندما لا تحتوي هذه النصوص على بيانات رواتب منظمة. |
 | `engine/sweep_config.py` | يطبق الإعدادات الافتراضية للمحركات على إعدادات الملفات الشخصية. |
 | `engine/updater.py` | نظام للتحقق من التحديثات وإعادة تثبيت المكونات المعتمدة على نظام Git. |
+| `engine/countries.py` | سجل الدول ومسارات Indeed وAdzuna واللغات المحلية المفتاحة حسب رمز ISO. |
+| `engine/locations.py` | معالجة المواقع، والمعجم الجغرافي، وتوسيع النطاق، وفلتر الموقع. |
+| `engine/locales.py` | خريطة اللغات المحلية لـ 42 دولة وعلامات العناوين المحلية. |
+| `engine/sectors.py` | كتالوج القطاعات، وتوسيع الأسماء المستعارة، وتقليم الاستبعادات، ومخطط الاستعلام. |
+| `engine/filters.py` | فلاتر التحويل والجدولة والمصادقة، مع الحماية التي تتراجع عند وجود نتيجة فارغة. |
+| `engine/backfill.py` | استرجاع نص الإعلان لأفضل الأدوار التي وصلت دون جسم. |
+| `engine/harvest.py` | مجموعات اللوحات المجمعة ووسوم الدول الخاصة بها. |
+| `engine/handoff.py` | روابط بحث معبأة مسبقًا للقنوات التي لا يستطيع Sweepy قراءتها. |
+| `engine/fonts.py` | دقة الخطوط لملف PDF، بما في ذلك الرموز خارج Latin-1. |
+| `engine/timefmt.py` | حل توقيت المنطقة الزمنية لأسماء ملفات التقرير. |
+| `engine/portfolio.py` | مصادر المحفظة، استخراج القطع، وعملية البحث حسب المسار. |
+| `engine/resolve.py` | مساعدات مطابقة العنوان والشركة المشتركة بين مكيفات القارئ. |
 
 ### المصادر المحددة
 
@@ -92,32 +118,50 @@ Sweepy عبارة عن مشروع برمجي صغير مكتوب بلغة باي
 |:-------|:--------|
 | `engine/sources/__init__.py` | يقوم مكتبة “Fetcher” بتصدير البيانات وتحميل قائمة المصادر من مصدر `data/sources/`. |
 | `engine/sources/_common.py` | مساعدات مشتركة لرؤوس الصفحات (headers)، وتصفية المحتوى قبل عرضه (title pre-filtering)، وتحويل البيانات من صيغة HTML إلى نص عادي (HTML-to-text conversion). |
-| `engine/sources/greenhouse.py` | أداة لاسترجاع إعلانات الوظائف من منصات البيوت الزجاجية (Greenhouse Job Board Fetcher). |
-| `engine/sources/ashby.py` | أداة لاسترجاع إعلانات الوظائف من موقع Ashby. |
+| `engine/sources/greenhouse.py` | جامع لوحة وظائف Greenhouse. |
+| `engine/sources/ashby.py` | جامع لوحة وظائف Ashby. |
 | `engine/sources/lever.py` | أداة لاسترجاع منشورات المنصات. |
 | `engine/sources/workable.py` | أداة قابلة للاستخدام لاسترجاع بيانات من واجهات برمجة التطبيقات (API). |
+| `engine/sources/smartrecruiters.py` | جامع إعلانات SmartRecruiters. |
+| `engine/sources/workday.py` | جامع Workday CXS، مع التصفح، وبحث العنوان، ومحمّل البذور. |
+| `engine/sources/personio.py` | جامع خلاصة XML الخاصة بـ Personio. |
+| `engine/sources/recruitee.py` | جامع API عروض Recruitee. |
+| `engine/sources/rippling.py` | جامع API لوحة Rippling. |
 | `engine/sources/builtinnyc.py` | أداة لجمع البيانات من فئة “Built In NYC”. |
+| `engine/sources/computrabajo.py` | جامع Computrabajo لـ 18 موقعًا في أمريكا اللاتينية. |
+| `engine/sources/locale_boards.py` | لوحات الوظائف الوطنية الـ 21، قواعد الدول، ومحللات كل لوحة. |
+| `engine/sources/world_boards.py` | مجالس وطنية وولائية إضافية، لكل منها بنية صفحتها الخاصة. أربعة عشر في المجموع. |
+| `engine/sources/africa_boards.py` | MyJobMag على ثلاثة مضيفين، CareerJunction، وTanitjobs. |
 
 ### مكونات التكييف للمحركات
 
 | الوحدة | الغرض منها هو ربط أسماء المحركات بمكونات التكييف المناسبة لها. |
 |:-------|:--------|
 | `engine/adapters/__init__.py` | سجل يربط كل اسم محرك بالمحول (adapter) المقابل له. |
-| `engine/adapters/base.py` | الفئة الأساسية (`ScraperAdapter`)، ورأس الملف المشترك (`User-Agent`)، بالإضافة إلى أدوات مساعدة لتشكيل النتائج. |
-| 0 | 1 محول لتجميع بيانات من مواقع لينكدإن (LinkedIn)، إنديد (Indeed)، جلاسدور (Glassdoor)، وزيبريكروتر (ZipRecruiter).
-| `engine/adapters/ats_adapter.py` | محول يعمل فوق أدوات استرجاع البيانات من نوع ATS في `engine/sources/`. |
+| `engine/adapters/base.py` | `ScraperAdapter` فئة أساسية، و`User-Agent` رأس مشترك، ومساعدات لتشكيل النتائج. |
+| `engine/adapters/jobspy_adapter.py` | `python-jobspy` محول مجمّع لأربع مجالس، بما في ذلك LinkedIn، وIndeed، وGlassdoor، وZipRecruiter. |
+| `engine/adapters/ats_adapter.py` | محول فوق قراء أصحاب العمل العشرة في `engine/sources/`. |
+| `engine/adapters/free_api_adapter.py` | محول للخلاصات الستة بدون مفتاح. |
+| `engine/adapters/keyed_api_adapter.py` | محول لـ Adzuna، وJooble، وUSAJobs، وFindwork، مع فحص ما قبل الإرسال باستخدام متغيرات البيئة. |
 | `engine/adapters/hirehunt_adapter.py` | محول اختياري لأداة هيرهانت (Hirehunt). |
 | `engine/adapters/openroles_adapter.py` | محول اختياري لأداة أوبنروولز (OpenRoles). |
-| `engine/adapters/apify_adapter.py` | محول اختياري لأداة أبيفاي (Apify). |
 | `engine/adapters/jobdrop_adapter.py` | محول اختياري لأداة جابدروب (JobDrop). |
 
 ### البيانات، السكريبتات، والاختبارات
 
 | المسار | الغرض |
 |:-----|:--------|
-| `data/sources/*.txt` | قوائم بداية للمنصات، الشركات، المنظمات، والفئات. |
+| `data/sources/*.txt` | قوائم بذور للمجالس، والشركات، والمنظمات، والفئات. قد تنتهي كل سطر بعدد منشورات ووسم دولة. |
+| `data/geo/` | `cities.csv` (34,255 مدينة في 244 دولة)، `countries.json` (252 دولة، 5,429 تقسيمًا فرعيًا)، `us_zips.csv`، و`us_cities.csv`. يتضمن عملية الاستلام جميع الملفات الأربعة. `tools/fetch_geo_data.py` يجددها. `--postal <CC>` يكتب جدول بريد واحد لكل دولة إلى `data/geo/postal/<CC>.csv`، خارج git. |
+| `data/sectors/*.yaml` | 23 ملف قطاع: العناوين، والأسماء المستعارة، والاستثناءات، والعناوين المحلية، والمؤهلات، والورديات. |
+| `tools/make_sector_profile.py` | يبني ملف تعريف من قطاع ويتحقق من مجالس أصحاب العمل التي تحددها. |
+| `tools/probe_workday_seeds.py` | يستكشف `workday_candidates.txt` ويكتب المجالس التي أجابت. |
+| `tools/probe_openroles_seeds.py` | يتحقق من قائمة شركات OpenRoles. |
+| `tools/resolve_boards.py` | يحدد اسم الشركة بلوحة ATS الخاصة به. |
+| `tools/prune_ats_boards.py` | يستبعد السطور الأولية التي لم تعد تُجيب. |
+| `tools/fetch_geo_data.py` | ينزّل ويعيد بناء الملفات الأربعة في `data/geo/`، ويبني جدول بريد واحد لكل دولة في كل مرة باستخدام `--postal <CC>`. |
 | `scripts/make_sample.py` | أداة لإنشاء التقارير النموذجية المخزنة في `docs/`. |
-| `tests/` | مجموعة اختبارات باستخدام أداة pytest؛ كل ملف يخص مجالًا معينًا: المحولات، الإعدادات، الوثائق، ملفات DOCX، الأدوات، عمليات تحسين البيانات، سجلات النشاط، والتقارير. هناك ملفات إضافية تتعلق بالرواتب، أنظمة التقييم، الخوادم، الجلسات، المصادر، أداة سويبي، وأدوات التحديث والتحقق من صحة البيانات. |
+| `tests/` | 56 ملف pytest، واحد لكل منطقة. تغطي هذه الملفات المحولات، والإعدادات، والدول، والمستندات، وdocx، والمحركات، وenrich، والفلاتر، والتاريخ، واللغات، ولوحات اللغات. كما تغطي ملفات أخرى التسجيل، والتقرير، والراتب، وscorer، والقطاعات، والخادم، والجلسة، والمصادر، وswee، والتتبع، وupdater، وvalidator. |
 
 :::note
 أضف ملف اختبار خاص عند تغيير قيم `discovery.py`، `exporter.py`، أو `pdf_builder.py`؛ ضع الملف في المسار `tests/`.
@@ -133,11 +177,11 @@ Sweepy عبارة عن مشروع برمجي صغير مكتوب بلغة باي
 | `pymupdf` | 1.28.2 | استخراج النصوص من ملفات السير الذاتية بصيغة PDF وتحويلها إلى صور بصيغة PNG. |
 | `python-docx` | 1.2.0 | قراءة ملفات السير الذاتية من مصدر `.docx` وإعادة إنشاء النصوص في تنسيق PDF دون استخدام برنامج وورد (Word). |
 | `requests` | 2.32.5 | الاتصال بنقاط الوصول الخاصة بأنظمة ATS والتحقق من وجود رد فعل فوري على كل رابط وظيفة. |
-| `beautifulsoup4` | 4.15.0 | تحليل البيانات من مصادر مثل Greenhouse، Lever، Workable، وBuilt In NYC. |
+| `beautifulsoup4` | 4.15.0 | يحلل HTML من مصادر Greenhouse، وLever، وWorkable، وBuilt In NYC. |
 | `pyyaml` | 6.0.3 | قراءة وكتابة بيانات الملفات الشخصية (profiles). |
 | `questionary` | 2.1.1 | تشغيل أسئلة الويزارد (wizard) التفاعلية. |
 | `prompt-toolkit` | 3.0.53 | إدارة المدخلات النصية التفاعلية في الويزارد. |
-| `python-jobspy` | 1.2.0 | جمع البيانات من مواقع LinkedIn، Indeed، وGlassdoor دون الحاجة إلى بيانات اعتماد من الخدمات الخارجية. |
+| `python-jobspy` | 1.2.0 | يقوم بالاستخراج من LinkedIn، وIndeed، وGlassdoor، وZipRecruiter دون بيانات اعتماد API. |
 | `pandas` | 2.2.3 | تنظيم الإعلانات وإنشاء ملفات بصيغة CSV وJSON. |
 | `mcp` | 1.30.0 | تشغيل خادم بروتوكول Model Context Protocol. |
 | `anyio` | 4.12.1 | يقوم بتشغيل نظام النقل غير المتزامن. |
@@ -162,9 +206,9 @@ Sweepy عبارة عن مشروع برمجي صغير مكتوب بلغة باي
 | `pytest` | 9.1.1 | يقوم بتشغيل مجموعة الاختبارات في `tests/`. |
 | `pytest-cov` | إصدار 7.1.0 | تغطية التقارير لـ `swee.py`، `server.py`، و`engine/scorer.py`. |
 | `ruff` | 0.17.0 | يقوم بفحص الكود وترتيب عناصر الاستيراد (imports). |
-| 0 | 2.2.1 | المواد اللازمة 1 لتشغيل اختبارات بايثون 3.10.
+| `tomli` | 2.2.1 | يوفّر `tomllib` لعمليات اختبار Python 3.10. |
 
-```bash title="Terminal"
+```bash title="طرفية"
 pip install -r requirements.txt
 pip install -r requirements-dev.txt
 ruff check .
@@ -191,13 +235,17 @@ pytest -q
 
 ## تنظيم المستودع
 
-```text title="Repository layout"
+```text title="تخطيط المستودع"
 swee.py              CLI entry point and sweep orchestrator
 server.py            MCP server over stdio
 engine/              Pipeline modules
-engine/sources/      Deterministic ATS fetchers
-engine/adapters/     Aggregator and optional engine adapters
-data/sources/        Seed lists for each fetcher
+engine/sources/      Employer, Computrabajo, national, and world board readers
+engine/adapters/     Engine adapters
+data/sources/        Seed lists for each reader
+data/geo/            Gazetteer, country registry, and postal tables
+data/geo/postal/     Per-country postal tables, built by --postal <CC>
+data/sectors/        Sector files: titles, aliases, local titles, filters
+tools/               Seed probes, geo refresh, and sector profile builder
 profiles/            YAML search profiles
 results/             Generated PDF, CSV, JSON, and PNG files
 logs/                Opt-in debug logs
@@ -205,4 +253,4 @@ styles/              Vale style rules for the docs
 tests/               pytest suite
 ```
 
-عند تغيير معلومات أي أداة في `server.py`، قم بتحديث مرجع الأداة المتعلق بها في ملف [MCP Tool Reference](https://pvega62.github.io/software/ar/docs/sweepy/reference/mcp-tool-reference.md) ضمن نفس عملية التحديث (commit).
+عند تغيير معلومات أي أداة في `server.py`، قم بتحديث مرجع الأداة المتعلق بها في ملف [دليل أداة MCP](https://pvega62.github.io/software/ar/docs/sweepy/reference/mcp-tool-reference.md) ضمن نفس عملية التحديث (commit).

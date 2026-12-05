@@ -46,16 +46,16 @@ Crea un archivo llamado `index.js`. Comienza importando el cliente y conectándo
 ```javascript title="index.js"
 import { SuiClient, getFullnodeUrl } from '@mysten/sui/client';
 
-// Configuración
+// Configuration
 const NETWORK = 'devnet';
 
-// 1. Inicializar el cliente
-// getFullnodeUrl resuelve automáticamente el extremo RPC correcto para 'devnet'
+// 1. Initialize the client
+// getFullnodeUrl automatically resolves the correct RPC endpoint for 'devnet'
 const client = new SuiClient({
 	url: getFullnodeUrl(NETWORK),
 });
 
-console.log(`✅ Conectado a Sui ${NETWORK}`);
+console.log(`✅ Connected to Sui ${NETWORK}`);
 ```
 
 ## 3. Escribir la lógica de consulta
@@ -67,34 +67,34 @@ Los reinicios de la red eliminan objetos con frecuencia en `devnet`. Si el ID si
 Añade el siguiente código a `index.js`:
 
 ```javascript title="index.js"
-// Un ID de objeto conocido en devnet (Ejemplo de NFT)
+// A known Object ID on devnet (Example NFT)
 const TARGET_OBJECT_ID = '0x7d6539b7a423b035109b823e20c641c73defd23b8f3107b38d1d368688c2797c';
 
 async function fetchObjectData() {
 	try {
-		console.log(`🔍 Consultando objeto: ${TARGET_OBJECT_ID}...`);
+		console.log(`🔍 Querying object: ${TARGET_OBJECT_ID}...`);
 
-		// 2. Ejecutar la consulta
+		// 2. Execute the fetch
 		const response = await client.getObject({
 			id: TARGET_OBJECT_ID,
-			// "options" determina cuántos datos devuelve el nodo.
-			// Solicitamos estrictamente el contenido (campos) para mantener pequeña la carga útil.
+			// "options" determines how much data the node returns.
+			// We strictly request the content (fields) to keep the payload small.
 			options: {
 				showContent: true,
 				showType: true
 			}
 		});
 
-		// 3. Manejar la respuesta
+		// 3. Handle the response
 		if (response.error) {
-			throw new Error(`Objeto no encontrado: ${response.error.code}`);
+			throw new Error(`Object not found: ${response.error.code}`);
 		}
 
-		console.log('--- Datos del objeto ---');
+		console.log('--- Object Data ---');
 		console.dir(response.data, { depth: null, colors: true });
 
 	} catch (err) {
-		console.error('❌ La consulta falló:', err.message);
+		console.error('❌ Query failed:', err.message);
 	}
 }
 
@@ -136,7 +136,7 @@ Deberías ver una estructura JSON como esta:
 
 ---
 
-## Próximos pasos
+## Pasos siguientes
 
 Los datos sin procesar del objeto aparecen en la salida. El parámetro `options` controla los datos que devuelve la consulta. Continúa con estos recursos:
 

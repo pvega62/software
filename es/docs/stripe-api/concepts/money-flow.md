@@ -45,7 +45,7 @@ Puede autorizar y capturar los pagos de forma conjunta o separada. Establezca `c
 Cada movimiento financiero genera un nuevo registro de tipo `BalanceTransaction`, que incluye tres cantidades:
 
 - **`amount`**: El movimiento completo en la unidad monetaria más pequeña.
-- ### Etapa 4: Los fondos retenidos en el sistema quedan disponibles para su pago o transferencia. El objeto `fee` divide los fondos en dos arrays:
+- Etapa 4: Los fondos retenidos en el sistema quedan disponibles para su pago o transferencia. El objeto `fee` divide los fondos en dos arrays:
 - **`net`.** La cantidad que realmente cambia el saldo.
 
 Un reembolso genera una segunda transacción de saldo con un monto negativo; los pagos también generan una transacción similar. Concilie estos datos con el libro mayor. Ningún otro registro muestra los cargos asociados.

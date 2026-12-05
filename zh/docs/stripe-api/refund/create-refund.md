@@ -2,17 +2,17 @@
 
 > 为已完成的交易或 PaymentIntent 请求发起全额或部分退款。
 
-退款金额不得超过未退还的部分；Stripe 会拒绝已经完全退款的请求，或者超出剩余余额的退款请求。
+为已捕获的收费或 PaymentIntent 发起全额或部分退款。按交易币种将已结算资金退回客户原支付方式。
 
 POST `https://api.stripe.com/v1/refunds`
 
 :::note[余额限制]
 
-## 示例
+退款金额不得超过未退还的部分；Stripe 会拒绝已经完全退款的请求，或者超出剩余余额的退款请求。
 
 :::
 
-## 参数
+## 示例
 
 **cURL**
 
@@ -63,7 +63,9 @@ refund = stripe.Refund.create(
 print(f"Refund status: {refund.status}")
 ```
 
-### 正文参数
+## 参数
+
+### 请求体参数
 
 | 参数 | 类型 | 是否必填 | 描述 |
 |-----------|------|----------|-------------|
@@ -76,20 +78,20 @@ print(f"Refund status: {refund.status}")
 | `reverse_transfer` | 布尔值 | 可选 | 当`true`为真时，会按退款金额的比例从关联账户中收回已转出的资金。 |
 | `expand[]` | 字符串数组 | 可选 | 用于扩展返回对象中的嵌套属性（例如：`expand[]=balance_transaction`）。 |
 
-## 响应
+## 响应结果
 
-| 代码 | 状态码 | 描述 |
+| 代码 | 状态 | 描述 |
 |------|--------|-------------|
 | `200` | OK | 返回包含`status: "succeeded"`或`"pending"`信息的退款对象。 |
 | `400` | Bad Request | 退款金额超出剩余余额，导致参数验证失败。 |
-| `401` | Unauthorized | 未提供有效的密钥或密钥已过期。 |
+| `401` | 权限未获授权 | 密钥缺失或已过期。 |
 | `409` | 冲突 | 来自并发退款尝试的幂等性冲突。 |
 
 ### 响应示例
 
-`200: OK`
+`200: OK`端点
 
-```json title="Response"
+```json title="响应"
 {
   "id": "re_1Nispe2eZvKYlo2Cd31jOCgZ",
   "object": "refund",
@@ -110,7 +112,7 @@ print(f"Refund status: {refund.status}")
 | 属性 | 类型 | 描述 |
 |-----------|------|-------------|
 | `id` | 字符串 | 退款的唯一标识符，前缀为 `re_`。 |
-| `object` | 字符串 | 常量标识符。始终返回 `refund`。 |
+| `object` | 字符串 | 固定标识符。始终返回 `refund`。 |
 | `amount` | 整数 | 以最小货币单位表示的退款总额。 |
 | `balance_transaction` | 字符串 | 显示资金流动的平衡交易记录的标识符（可扩展）。 |
 | `charge` | 字符串 | 被退款的费用的标识符。 |
@@ -120,14 +122,14 @@ print(f"Refund status: {refund.status}")
 
 ## 错误响应
 
-| HTTP 状态 | 错误类型 | 代码 | 解决方案 |
+| HTTP | 状态 | 错误类型 | 代码 | 解决方案
 |-------------|------------|------|------------|
 | `400` | `invalid_request_error` | `charge_already_refunded` | 请在本地数据库中检查充值状态：当前余额已为零。 |
 | `400` | `invalid_request_error` | `amount_too_large` | 请输入不超过未退款余额的金额。 |
 
-`400: Bad Request`
+`400: Bad Request`端点
 
-```json title="Response"
+```json title="响应"
 {
   "error": {
     "type": "invalid_request_error",
@@ -141,7 +143,7 @@ print(f"Refund status: {refund.status}")
 
 在发起退款请求时，务必添加 `Idempotency-Key` 标头。如果客户端在收到 200 响应之前网络连接中断，请重新发送相同的请求。Stripe 会确保在 24 小时内不会为相同的订单重复退款。通过监听 `charge.refunded` Webhook 来异步更新订单状态。
 
-## 相关接口与概念
+## 相关端点和概念
 
 - [列出退款记录](https://pvega62.github.io/software/zh/docs/stripe-api/refund/list-refunds.md)：查询分页显示的历史退款信息。
 - [获取退款详情](https://pvega62.github.io/software/zh/docs/stripe-api/refund/retrieve-refund.md)：查看特定退款的追踪号码和结算信息。

@@ -16,7 +16,7 @@ Scalarは各サーバーをそのアドレスで識別しています。ピッ�
 
 サイドバーには**Open API Client**ボタンがあり、このボタンをクリックするとScalarのクライアントアプリが起動します。このアプリは仕様ファイル自体を取得し、デプロイされたサイトで動作します。ローカルホストやローカルネットワークアドレスではそのファイルにアクセスできません。
 
-## 次に何をすべきか
+## 次に進む方法
 
 - [テストリクエスト](https://pvega62.github.io/software/ja/docs/platform-api/test-requests.md) – このコンソールから呼び出しを行い、その後ローカルで契約内容を検証する。
 - [認証とスコープ](https://pvega62.github.io/software/ja/docs/platform-api/authentication.md) – PKCE取引所、APIキー、およびスコープカタログについて。

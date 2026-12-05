@@ -12,15 +12,15 @@
 
 ## الكيانات الأساسية
 
-**Diagram**
+**رسم تخطيطي**
 
 ```mermaid
 flowchart TD
-    Branch["Retail Branch"] --> Animal["Animal"]
-    Animal <--> Health["Health Record"]
-    Animal <--> Hold["Adoption Hold"]
-    Animal --> Inventory["Inventory"]
-    Hold --> Applicant["Applicant"]
+    Branch["فرع تجزئة"] --> Animal["حيوان"]
+    Animal <--> Health["سجل صحي"]
+    Animal <--> Hold["تعليق التبني"]
+    Animal --> Inventory["مخزون"]
+    Hold --> Applicant["متقدم"]
 ```
 
 **ASCII**
@@ -41,7 +41,7 @@ flowchart TD
                          +-------------------+     +--------------------+
 ```
 
-### الفرع
+### الفروع \{#branch\}
 
 تخدم ثلاث منشآت مدينة بلودهافن، ويحدد العقد معرّفاتها على أنها قائمة `BranchId`. ويُشار إلى إحدى هذه المنشآت في كل سجل استقبال، وحجز تبني، وطلب توريد.
 
@@ -70,9 +70,9 @@ flowchart TD
 | `weight_kg` | عدد | عدد عشري (Float) | وزن الجسم بالكيلوغرامات في آخر فحص. |
 | `microchip_id` | نص | يحتوي على 15 رقمًا بالضبط | معرف الشريحة الإلكترونية المتوافق مع معايير ISO 11784 و11785. |
 | `status` | نص | قائمة | مرحلة في آلية التشغيل (State machine). |
-| `intake_branch_id` | نص | من بين القيم المتاحة في القائمة `BranchId` | المنشأة التي أُرسل منها الحيوان (من بين الخيارات المذكورة في [Branch](#الفرع)). |
+| `intake_branch_id` | نص | من بين القيم المتاحة في القائمة `BranchId` | المنشأة التي أُرسل منها الحيوان (من بين الخيارات المذكورة في [Branch](#branch)). |
 | `intake_date` | نص (تاريخ) | وفقًا لمعيار ISO 8601 | تاريخ التسليم الرسمي أو استقبال الحيوان. |
-| `adoption_fee_cents` | عدد صحيح | سنتات | رسوم التسجيل. فرع “The Harbor” يفرض رسومًا قدرها 15000 سنت (150 دولارًا) مقابل تسجيل الكلب. |
+| `adoption_fee_cents` | عدد صحيح | سنتات | رسوم التسجيل: تفرض فرع “The Harbor” رسومًا قدرها 15000 سنت (150 دولارًا) مقابل كل كلب. |
 | `temperament_tags` | مصفوفة من النصوص | نص حر | الخصائص التي تُستخدم في تصفية عمليات الاعتماد، مثل `good-with-cats`. |
 | `health_record` | كائن (Object) | قيمة `AnimalHealthRecord` | سجل طبي متداخل للحيوان. |
 | `photo_urls` | مصفوفة من عناوين URL | عناوين URL المطلقة | صور المعرض المقدمة من خادم الوسائط. |
@@ -90,9 +90,9 @@ flowchart TD
 | `veterinarian_license` | نص | التنسيق `DVM-XXXXX` | رقم ترخيص الممارس الطبي الصادر عن الهيئة الحكومية. |
 | `last_exam_date` | نص (تاريخ) | وفقًا لمعيار ISO 8601 | تاريخ آخر فحص سريري. |
 
-### تعليق عملية التبني
+### حظر التبني
 
-حجز حصري يضمن حجز الحيوان خلال المقابلات الشخصية والتحقق من خلفيته.
+الحقل | النوع | القيد | الوصف
 
 | الحقل | النوع | القيد | الوصف |
 |---|---|---|---|
@@ -106,21 +106,21 @@ flowchart TD
 
 ---
 
-## دورة حياة حالات الحيوانات
+## دورة حياة الحيوان
 
 يمر كل حيوان بسلسلة من الحالات المحددة؛ الحيوانات غير المسجلة أو غير المصدقة تعود إلى الحالة الأصلية (`422 Unprocessable Content`).
 
-**Diagram**
+**رسم تخطيطي**
 
 ```mermaid
 flowchart TD
-    Intake["INTAKE"] --> Vet["VET_CLEARANCE"]
-    Vet -->|Passes exam and rabies log| Available["AVAILABLE"]
-    Vet -->|Fails quarantine or illness| Quarantine["MEDICAL_QUARANTINE"]
-    Quarantine -->|Cured and certified| Available
+    Intake["INTAKE نقطة النهاية"] --> Vet["VET_CLEARANCE نقطة النهاية"]
+    Vet -->|اجتياز الامتحان وسجل داء الكلب| Available["AVAILABLE"]
+    Vet -->|الفشل في الحجر الصحي أو المرض| Quarantine["MEDICAL_QUARANTINE"]
+    Quarantine -->|الشفاء والاعتماد| Available
     Available --> Reserved["RESERVED_HOLD"]
-    Reserved -->|Adoption fee paid and license filed| Adopted["ADOPTED"]
-    Reserved -->|30-min TTL expires or cancelled| Available
+    Reserved -->|دفع رسوم التبني وتقديم الترخيص| Adopted["ADOPTED"]
+    Reserved -->|انتهاء صلاحية TTL لمدة 30 دقيقة أو إلغاؤها| Available
 ```
 
 **ASCII**
@@ -154,7 +154,7 @@ flowchart TD
 
 ---
 
-## قواعد التزامن وحجز لمدة 30 دقيقة
+## قواعد التزامن وفترات الانتظار (30 دقيقة)
 
 لمنع حدوث تناقضات عندما يحاول عميل في المتجر ومتقدم عبر الإنترنت حجز نفس الحيوان في نفس الوقت:
 
@@ -164,7 +164,7 @@ flowchart TD
 
 ---
 
-## الامتثال للوائح التنظيمية والبلدية
+## الامتثال للوائح البلدية
 
 تفرض لوائح بلدية بلوذافين (Blüdhaven) ثلاثة شروط ثابتة لا يمكن تغييرها:
 

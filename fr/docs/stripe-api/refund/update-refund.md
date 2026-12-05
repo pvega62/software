@@ -12,7 +12,7 @@ Vous pouvez mettre à jour la valeur de `metadata` lors d’un remboursement, à
 
 :::
 
-## Réponses possibles
+## Exemples
 
 **cURL**
 
@@ -74,13 +74,13 @@ print(f"Updated metadata: {refund.metadata}")
 |-----------|------|----------|-------------|
 | `id` | Chaîne de caractères | Obligatoire | Identifiant unique pour le remboursement, préfixé par `re_`. |
 
-### Paramètres de en-tête
+### Paramètres d’en-tête
 
 | Paramètre | Type | Obligatoire | Description |
 |-----------|------|----------|-------------|
 | `Idempotency-Key` | Chaîne de caractères | Recommandé | Clé générée par le client qui permet d’assurer la sécurité des mises à jour réessayées. Stripe rediffuse la réponse stockée pendant 24 heures lorsque la clé et le corps de la demande correspondent. |
 
-### Paramètres de corps
+### Paramètres du corps
 
 | Paramètre | Type | Obligatoire | Description |
 |-----------|------|----------|-------------|
@@ -89,20 +89,20 @@ print(f"Updated metadata: {refund.metadata}")
 
 ## Réponses
 
-| Code          | État        | Description            |
+| Code | Statut | Description |
 |------|--------|-------------|
 | `200` | OK | Retourne l’objet de remboursement mis à jour. |
 | `400` | Demande incorrecte | La validation des paramètres a échoué car les clés de métadonnées dépassent la limite de caractères autorisée. |
 | `400` | Demande incorrecte | Une valeur de `Idempotency-Key` déjà utilisée a été envoyée avec un corps de demande différent. |
-| `401` | Accès non autorisé | Clé secrète manquante ou expirée. |
-| `404` | Non trouvé | Stripe ne trouve aucun enregistrement de remboursement correspondant. |
+| `401` | Unauthorized | Clé secrète manquante ou expirée. |
+| `404` | Introuvable | Stripe ne trouve aucune information de remboursement correspondante. |
 | `409` | Conflit | Une demande avec le même identifiant (`Idempotency-Key`) est toujours en cours d’exécution. |
 
 ### Exemple de réponse
 
 `200: OK`
 
-```json title="Response"
+```json title="Réponse"
 {
   "id": "re_1Nispe2eZvKYlo2Cd31jOCgZ",
   "object": "refund",
@@ -121,28 +121,28 @@ print(f"Updated metadata: {refund.metadata}")
 }
 ```
 
-### Attributs de la réponse
+### Attributs de réponse
 
 | Attribut | Type | Description |
 |-----------|------|-------------|
-| `id` | Chaîne de caractères | Identifiant unique pour la remboursement, préfixé par `re_`. |
-| `object` | Chaîne de caractères | Identifiant constant. Retourne toujours `refund`. |
-| `amount` | Entier | Montant total remboursé, exprimé dans la plus petite unité monétaire. |
+| `id` | string | Identifiant unique du remboursement, préfixé par `re_`. |
+| `object` | string | Identifiant constant ; retourne toujours `refund`. |
+| `amount` | integer | Montant total remboursé, exprimé dans la plus petite unité monétaire. |
 | `metadata` | Objet | Paires clé-valeur personnalisées stockées dans cet enregistrement. |
-| `status` | Chaîne de caractères | État de l’opération de règlement. Les valeurs possibles sont `pending`, `requires_action`, `succeeded`, `failed` ou `canceled`. |
+| `status` | Chaîne de caractères | État de règlement. Les valeurs possibles sont `pending`, `requires_action`, `succeeded`, `failed` ou `canceled`. |
 
-## Réponses d’erreur
+## Réponses aux erreurs
 
 | HTTP État | Type d’erreur | Code | Solution |
 |-------------|------------|------|------------|
 | `400` | `invalid_request_error` | `metadata_key_too_long` | Gardez les noms des clés de métadonnées sous 40 caractères. |
-| `404` | `invalid_request_error` | `resource_missing` | Vérifiez que l’identifiant de la remboursement existe dans l’environnement actuel. |
+| `404` | `invalid_request_error` | `resource_missing` | Vérifiez si l’identifiant du remboursement existe dans l’environnement actuel. |
 | `400` | `idempotency_error` | Aucun résultat. Le message indique que la clé appartient à un ensemble de paramètres différent. | Une clé ne doit être réutilisée que pour un corps de données identique ; tout changement dans le corps de données nécessite l’utilisation d’une nouvelle clé. |
 | `409` | `idempotency_error` | Aucune action à entreprendre pour l’instant. Le message indique que une demande est en cours d’exécution. | Attendez la fin de la demande précédente avant de consulter son résultat. |
 
 `400: Bad Request`
 
-```json title="Response"
+```json title="Réponse"
 {
   "error": {
     "type": "invalid_request_error",
@@ -164,7 +164,7 @@ Envoyez un… `Idempotency-Key` À chaque mise à jour, Stripe conserve la répo
 
 L’extrémité de service (endpoint) retourne la valeur de `409 Conflict` tant que une demande précédente utilisant la même clé est en cours d’exécution. Attendez la fin de cette demande avant de lire le résultat. Si vous réutilisez la même clé avec un corps de demande différent, l’extrémité de service retournera la valeur de `400` accompagnée de la nouvelle valeur de `idempotency_error`, car la réponse stockée ne correspond plus à votre demande.
 
-## Extrémités de service et concepts associés
+## Endpoints et concepts connexes
 
 - [Obtenir un remboursement](https://pvega62.github.io/software/fr/docs/stripe-api/refund/retrieve-refund.md) : Consultez le suivi détaillé du règlement pour un remboursement existant.
 - [Créer un remboursement](https://pvega62.github.io/software/fr/docs/stripe-api/refund/create-refund.md) : Déclenchez un nouveau remboursement pour le client.

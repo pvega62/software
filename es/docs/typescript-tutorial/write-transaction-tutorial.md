@@ -17,7 +17,7 @@ Puede utilizar `SuiClient` para consultar datos. Esta acción de lectura no incu
 Ahora, realiza una **operación de escritura** para transferir tokens de Sui. Como este cambio actualiza el estado de la cadena, tienes que cumplir dos requisitos:
 
 1. **Firma la solicitud.** Tu firma demuestra que eres el propietario de los fondos.
-2. **Construya la transacción:** En Sui, se crea una **transacción** en lugar de enviar comandos sin formato; una transacción combina las acciones que la red debe realizar.
+2. **Construye la transacción:** En Sui, se crea una **transacción** en lugar de enviar comandos sin formato; una transacción combina las acciones que la red debe realizar.
 
 ## Requisitos previos
 
@@ -37,7 +37,7 @@ Mantenga las claves fuera del código de la aplicación. Utilice variables de en
 La demostración almacena una frase en la memoria. Nunca guarde esa frase en GitHub.
 :::
 
-## 1. Importa las dependencias y configura el cliente
+## 1. Importar dependencias y configurar el cliente
 
 Crea un archivo llamado `transfer.js`. Importa `SuiClient` para la comunicación en red y `Ed25519Keypair` para firmar la transacción.
 
@@ -62,7 +62,7 @@ console.log(`📦 Sender Address: ${senderAddress}`);
 Antes de enviar una transacción, su dirección de remitente necesita tokens de prueba para pagar los costos de procesamiento („gas fees“). Copie el texto impreso `Sender Address` de su terminal y solicite tokens Devnet desde el [Sui Faucet](https://faucet.sui.io). También puede unirse al grupo de [Sui en Discord](https://discord.gg/sui) y solicitar tokens en el canal correspondiente (`#devnet-faucet`).
 :::
 
-## 2. Crea la transacción
+## 2. Construir la transacción
 
 En Sui, se construye una **transacción** en lugar de enviar comandos en bruto. Una transacción combina las acciones que la red debe realizar.
 
@@ -86,27 +86,21 @@ tx.transferObjects([coinToSend], RECIPIENT);
 
 Este paso calcula y paga los costos de “gas” antes de ejecutar la transacción en la cadena.
 
-**Diagram**
+**Diagrama**
 
 ```mermaid
 flowchart LR
-    Build["1. Construir la transacción<br/>(splitCoins, transfer)"] --> Sign["2. Firmar con el par de claves<br/>(prueba criptográfica)"]
-    Sign --> Submit["3. Enviar mediante SuiClient<br/>(difundir a Devnet)"]
+    Build["1. Construir Transacción<br/>(splitCoins, transferir)"] --> Sign["2. Firmar con Par de Claves<br/>(prueba criptográfica)"]
+    Sign --> Submit["3. Enviar mediante SuiClient<br/>(Transmisión a Devnet)"]
 ```
 
 **ASCII**
 
 ```text
-  1. Construir la transacción
-     splitCoins, transfer
-        │
-        ▼
-  2. Firmar con el par de claves
-     prueba criptográfica
-        │
-        ▼
-  3. Enviar mediante SuiClient
-     difundir a Devnet
+  ┌─────────────────────────┐      ┌───────────────────────┐      ┌──────────────────────────┐
+  │  1. Build Transaction   │ ───► │  2. Sign with Keypair │ ───► │  3. Submit via SuiClient │
+  │  splitCoins, transfer   │      │  Cryptographic proof  │      │  Broadcast to Devnet     │
+  └─────────────────────────┘      └───────────────────────┘      └──────────────────────────┘
   ```
 
 Cuando se llama a `signAndExecuteTransaction`, se ejecuta `SuiClient`:
@@ -135,7 +129,7 @@ async function sendTransaction() {
 sendTransaction();
 ```
 
-## Entender el gas en esta transacción
+## Comprender los costos de “gas” en esta transacción
 
 No es necesario calcular manualmente los costos de “gas”.
 
@@ -146,7 +140,7 @@ No es necesario calcular manualmente los costos de “gas”.
 
 Tras el éxito, la script imprime un **Resumen de la transacción** (Transaction Digest). Utiliza este resumen para seguir el progreso de la transacción.
 
-```text title="Terminal output"
+```text title="Salida de la terminal"
 📦 Sender Address: 0x123...
 📝 Signing and submitting transaction...
 ✅ Transaction Submitted!
@@ -159,7 +153,7 @@ El explorador muestra el registro permanente de la transacción: incluye el uso 
 
 ---
 
-## Próximos pasos
+## Pasos siguientes
 
 Ahora que has completado tu primera transacción en la cadena:
 

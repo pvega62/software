@@ -2,12 +2,11 @@
 
 > Consultez et filtrez les données historiques relatives aux intentions de paiement à l’aide d’une pagination basée sur un curseur.
 
-Remarque: Exécutez toujours cette requête depuis votre serveur ; ne divulguez pas les clés API secrètes dans le code du côté client.
+Renvoie une liste de PaymentIntents paginée par curseur, triée par date de création décroissante.
 
 GET `https://api.stripe.com/v1/payment_intents`
 
 :::note[Sécurité]
-
 Effectuez toujours cet appel depuis votre serveur. Ne divulguez pas de clés API confidentielles dans le code côté client.
 
 :::
@@ -62,7 +61,7 @@ print(f"Fetched {len(payment_intents.data)} records")
 | `ending_before` | string | Obligatoire | Pointeur de curseur. Fournir une ID d’objet pour récupérer la portion de résultats précédente. |
 | `customer` | string | Obligatoire | Filtrer les résultats pour ne retourner que les éléments PaymentIntents associés à une ID de client spécifique. |
 | `created` | object | Obligatoire | Filtrer par timestamp Unix à l’aide d’opérateurs de comparaison tels que `created[gte]=1690000000`. |
-| `expand[]` | tableau de chaînes | Obligatoire | Développer les attributs imbriqués pour chaque élément retourné, comme indiqué par `expand[]=data.latest_charge`. |
+| `expand[]` | array of strings | Obligatoire | Développer les attributs imbriqués pour chaque élément retourné, comme indiqué par `expand[]=data.latest_charge`. |
 
 ## Réponses
 
@@ -76,7 +75,7 @@ print(f"Fetched {len(payment_intents.data)} records")
 
 `200: OK`
 
-```json title="Response"
+```json title="Réponse"
 {
   "object": "list",
   "data": [
@@ -105,7 +104,7 @@ print(f"Fetched {len(payment_intents.data)} records")
 | `has_more` | Booleen | Set à `true` si des enregistrements supplémentaires existent au-delà de la fenêtre actuelle. |
 | `url` | Chaîne de caractères | Adresse de ressource relative pour la collection. |
 
-## Réponses d'erreur
+## Réponses aux erreurs
 
 | HTTP État | Type d’erreur | Code | Solution |
 |-------------|------------|------|------------|
@@ -113,7 +112,7 @@ print(f"Fetched {len(payment_intents.data)} records")
 
 `400: Bad Request`
 
-```json title="Response"
+```json title="Réponse"
 {
   "error": {
     "type": "invalid_request_error",
@@ -123,14 +122,14 @@ print(f"Fetched {len(payment_intents.data)} records")
 }
 ```
 
-## Fonctionnement de la pagination par curseur
+## Mécanique de pagination par curseur
 
 Stripe utilise une pagination basée sur un curseur, avec `starting_after` et `ending_before` plutôt que des numéros de page ou des décalages. Pour passer à la page suivante :
 1. Effectuez votre demande initiale en utilisant `limit=100`.
 2. Si `has_more` est égal à `true`, lisez la valeur de `id` correspondante à l’élément le plus récent de l’array `data`.
 3. Appelez à nouveau l’endpoint en transmettant à nouveau la valeur `starting_after=<last_id>`.
 
-## Points de terminaison et concepts associés
+## Endpoints et concepts connexes
 
 - [Créer un PaymentIntent](https://pvega62.github.io/software/fr/docs/stripe-api/payment-intent/create-payment-intent.md) : Initiez des transactions de paiement.
 - [Concept de pagination](https://pvega62.github.io/software/fr/docs/stripe-api/concepts/pagination.md) : Découvrez en détail la sémantique du curseur et les règles de filtrage.

@@ -4,7 +4,10 @@
 
 **Cette API prend en charge l’ingestion à haute vitesse et en temps réel de données structurées et semi-structurées.**
 
-## Actions prises en charge par cette API
+Actions supportées par cette API :
+Voir les clés API et les informations relatives aux applications (JSON) pour gérer vos identifiants d’accès.
+
+## Avant de commencer
 
 - Envoyer les journaux (logs) directement depuis les applications cloud sans installer l’agent Datadog.
 - Appliquer des traitements de pipeline, tels que le Grok Parser, le Remapper et le Lookup Processor, aux données reçues.
@@ -36,19 +39,19 @@ Assurez-vous d’avoir :
 
 ## Aperçu du pipeline
 
-**Diagram**
+**Diagramme**
 
 ```mermaid
 flowchart LR
-    A["Application cloud<br/>ou microservice"] -->|POST /api/v2/logs| B["Datadog<br/>API d'ingestion de logs"]
-    B --> C["Pipeline de logs<br/>• Analyseur Grok<br/>• Rémappeur<br/>• Processeur de consultation de tables"]
-    C --> D["Moteur de routage<br/>• Filtres<br/>• Index<br/>• Règles d'échantillonnage"]
+    A["Application cloud<br/>ou microservice"] -->|POST /api/v2/logs| B["API d'ingestion de logs Datadog<br/>"]
+    B --> C["Pipeline de logs<br/>• Analyseur Grok<br/>• Rémappeur<br/>• Processeur de recherche"]
+    C --> D["Moteur d'acheminement<br/>• Filtres<br/>• Index<br/>• Règles d'échantillonnage"]
     D --> E{{"Destinations<br/>Explorateur de logs · S3 · SIEM · Alertes"}}
 ```
 
 **ASCII**
 
-```text title="ASCII diagram"
+```text title="ASCII diagramme"
  [Cloud App]      POST /api/v2/logs     [Datadog Log]
  [or Microservice] -------------------> [Ingestion API]
                                                |
@@ -102,7 +105,7 @@ Incluez obligatoirement `message`. Datadog utilise `service`, `ddsource` et `ddt
 
 ### Exemple de contenu de la demande
 
-```json title="Payload: single log"
+```json title="Charge utile : journal unique"
 [
   {
     "message": "Transaction failed: Gateway timeout",
@@ -146,7 +149,7 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 
 ## Codes de réponse
 
-| Code | État | Description |
+| Code | Statut | Description |
 |---|---|---|
 | `202` | Accepté | Le contenu de la demande a été accepté et mis en file d’attente pour indexation |
 | `400` | Demande incorrecte | Erreur de formatage ou de validation |
@@ -162,12 +165,12 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 
 Une réponse de type `202 Accepted` confirme que Datadog a reçu le contenu de la demande. Le corps de la réponse contient un objet JSON vide. Les événements journaliers apparaîtront dans l’explorateur de journaux en quelques secondes.
 
-```http title="Response: 202 Accepted"
+```http title="Réponse : 202 Accepté"
 HTTP/1.1 202 Accepted
 Content-Type: application/json
 ```
 
-```json title="Response body: 202 Accepted"
+```json title="Corps de la réponse : 202 Accepté"
 {}
 ```
 
@@ -175,11 +178,11 @@ Content-Type: application/json
 
 Datadog retourne ce code lorsque le contenu de la demande ne passe pas la validation :
 
-- ### 401 : Non autorisé et 403 : Interdit
+- 401 : Non autorisé et 403 : Interdit
 - Le contenu du payload omet le champ obligatoire `message`.
-- ### 413 : Contenu de la demande trop volumineux
+- 413 : Contenu de la demande trop volumineux
 
-```json title="Response: 400 Bad Request"
+```json title="Réponse : 400 Demande invalide"
 {
   "errors": [
     {
@@ -191,11 +194,11 @@ Datadog retourne ce code lorsque le contenu de la demande ne passe pas la valida
 }
 ```
 
-### 401 non autorisé et 403 interdit
+### Datadog retourne ce code lorsque le contenu de la demande dépasse les 5 Mo (non compressé)
 
 Datadog retourne la valeur `401 Unauthorized` lorsque l’en-tête `DD-API-KEY` est absent. Datadog retourne la valeur `403 Forbidden` lorsque la clé API ne passe pas la validation ou que les autorisations d’ingestion des journaux sont manquantes.
 
-```json title="Response: 403 Forbidden"
+```json title="Réponse : 403 Interdit"
 {
   "errors": [
     {
@@ -207,11 +210,11 @@ Datadog retourne la valeur `401 Unauthorized` lorsque l’en-tête `DD-API-KEY` 
 }
 ```
 
-### 413 contenu trop volumineux
+### Vous avez envoyé trop de demandes. Envoiez moins de demandes, ou regroupez-les dans un seul fichier
 
-Datadog retourne ce code lorsque le contenu de la demande dépasse 5 Mo non compressés.
+Autres erreurs pouvant être réessayées
 
-```json title="Response: 413 Payload Too Large"
+```json title="Réponse : 413 Charge utile trop volumineuse"
 {
   "errors": [
     {
@@ -223,11 +226,11 @@ Datadog retourne ce code lorsque le contenu de la demande dépasse 5 Mo non comp
 }
 ```
 
-### 429 trop de demandes
+### Trop de demandes
 
 Vous avez envoyé trop de demandes. Envoiez-en moins, ou regroupez les objets de journalisation dans un seul ensemble de données (array payload).
 
-### Autres erreurs réessayables
+### D'autres erreurs pouvant être réessayées
 
 Datadog retourne également les valeurs `408 Request Timeout`, `500 Internal Server Error` et `503 Service Unavailable` pour les échecs temporaires. Réessayez la demande avec un mécanisme de retraitement progressif. Envoyez des lots plus petits si le problème `408 Request Timeout` persiste.
 
@@ -235,7 +238,7 @@ Datadog retourne également les valeurs `408 Request Timeout`, `500 Internal Ser
 
 Vous pouvez envoyer jusqu’à **1 000 entrées de journalisation** dans une seule demande en passant un tableau. Datadog recommande cette approche pour les services à fort volume.
 
-```json title="Payload: batched logs"
+```json title="Charge utile : journaux groupés"
 [
   {
     "message": "User login succeeded",
@@ -257,9 +260,9 @@ Vous pouvez envoyer jusqu’à **1 000 entrées de journalisation** dans une seu
 
 **Limites :**
 
-- Taille de la charge utile : **5 Mo** non compressés.
-- Taille d’un journal individuel : **1 Mo**.
-- Entrées du tableau : **1 000** objets de journalisation.
+- Cas d’utilisation courants
+- Dépannage
+- Prochaines étapes
 
 ## Cas d'utilisation courants
 
@@ -274,7 +277,7 @@ Vous pouvez envoyer jusqu’à **1 000 entrées de journalisation** dans une seu
 | Problème | Cause probable | Solution |
 |---|---|---|
 | `401 Unauthorized` | Clé API incorrecte ou manquante. | Vérifiez `DD_API_KEY` dans **Org Settings** → **API Keys** |
-| `400 Bad Request` | Format incorrect de la donnée | Vérifiez avec `jq . payload.json` avant d’envoyer. |
+| `400 Bad Request` | Format non valide JSON | Vérifiez avec `jq . payload.json` avant d'envoyer |
 | Ne pas se connecter à l’explorateur | Filtre de pipeline excluant les logs | Effacer les filtres. Vérifier ensuite les règles de routage de l’index. |
 | Horodatage incorrect | Format non UTC ou non ISO 8601, ou datant d’il y a plus de 18 heures | Utilisez le format `"2025-11-15T08:30:00Z"`. Envoyez les journaux d’activité dans les 18 heures suivant l’événement. |
 | `429 Too Many Requests` | Limite de fréquence dépassé | Grouper les objets de journalisation en un seul ensemble de données (array payload) |

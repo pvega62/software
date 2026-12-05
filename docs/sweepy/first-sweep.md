@@ -38,7 +38,7 @@ The terminal output below comes from Alex's paralegal sweep. Treat it as illustr
 
 ```text title="Terminal output"
 ================================================================================
-Sweepy v3.1.0
+Sweepy v4.0.0
 Profile: Alex Rivera — Paralegal, Legal Assistant, Litigation Support Specialist, Legal Secretary (New York, NY)
 Execution method: cli
 ================================================================================
@@ -55,12 +55,15 @@ Execution method: cli
   -> Searching Lever.................... Found 0 postings
   -> Searching Workable................. Found 1 postings
   -> Searching SmartRecruiters.......... Found 0 postings
-  -> Searching Breezy HR................ Found 0 postings
+  -> Searching Workday.................. Found 12 postings
   -> Searching Glassdoor................ Found 30 postings
   -> Searching Indeed................... Found 20 postings
   -> Searching LinkedIn................. Found 66 postings
   -> Searching Built In NYC............. Found 19 postings
   * Total discovered: 137 postings
+  Coverage gaps (excluded from the counts above):
+    [x] zip_recruiter: bot check, so the board answered nothing
+  -> Dropped 8 postings outside the area filter
 
 [3/5] Validating URLs...
   -> Checking all 137 links for active status...
@@ -91,6 +94,12 @@ Sweep Complete!
 ```
 
 A sweep takes a few minutes, depending on your internet speed, cache state, and platform count.
+
+The log prints three lines that change a result:
+
+- **`Country: US`** names the route Sweepy chose. A blank country reads as `undetermined`, and Sweepy asks Indeed for the United States.
+- **`Location filter`** prints the radius, the ZIP, and the number of nearby places the gazetteer added.
+- **`Coverage gaps`** names every source that answered nothing. A board behind a bot check appears here instead of disappearing into the overall count.
 
 ### Sweep stages
 

@@ -99,7 +99,7 @@ async function listAllCharges() {
 搜索接口的分页机制：
 
 - **没有页码**：标准的列表端点不会提供`page=2`或`total_count`这样的标识符。如果需要知道总结果数量，请自行统计数据。不同类型的搜索端点的实现方式可能有所不同（详见下一节）。
-- **无法随机访问页面**：只能使用`starting_after`向前翻页，使用`ending_before`向后翻页；无法直接跳转到第40页（例如，在总共200页的数据中）。
+- **不允许随机访问。** 使用`starting_after`向前跳转，使用`ending_before`向后跳转。二者均无法直接跳至第40页（共200页）。
 
 ## 搜索端点的分页方式不同
 
@@ -127,7 +127,7 @@ curl -s -G https://api.stripe.com/v1/charges/search \
 - 将当前处理到的数据位置（即光标位置）缓存到持久化存储中，以便系统重启后能从上次中断的地方继续处理，而无需从头开始。
 - 相比遍历整个数据集，建议仅获取有限范围的数据（例如`created`范围内的数据）。
 
-## 下一步操作：
+## 下一步操作
 
 - [扩展嵌套对象](https://pvega62.github.io/software/zh/docs/stripe-api/concepts/expansion.md)，以在不增加额外请求的情况下丰富页面内容。
 - 了解批量读取操作背后的错误处理与重试策略（[错误与重试机制](https://pvega62.github.io/software/zh/docs/stripe-api/concepts/errors.md)）。

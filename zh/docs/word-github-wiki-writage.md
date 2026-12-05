@@ -2,7 +2,7 @@
 
 > 本指南提供使用 Writage 与 GitHub Desktop 直接在 Microsoft Word 中撰写、编辑并发布 GitHub Wiki 页面的分步指导。
 
-## 简介
+## 引言
 
 本指南介绍如何使用 Writage 插件在 Microsoft Word 中撰写和编辑 GitHub Wiki 页面。如果您偏好 Word 的编辑工具，并希望 GitHub 记录每次页面修改，请使用此工作流。
 
@@ -20,7 +20,7 @@ Writage 为 Microsoft Word 添加 Markdown 支持。您可以在 Word 中打开�
 - [GitHub Desktop](https://desktop.github.com/download/)
 - 已初始化 Wiki 的 GitHub 仓库
 
-## 操作步骤
+## 操作指南
 
 :::note
 以下步骤使用 Windows 快捷键。在 macOS 上，请将步骤中的 **Ctrl** 替换为 **Cmd**。

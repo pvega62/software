@@ -11,7 +11,7 @@
 यह डिज़ाइन तीन समस्याओं को एक साथ हल करता है:
 
 - **कोई मिश्रित सामग्री ब्लॉक नहीं है।** HTTPS पर लोड हुई पृष्ठ से `http://localhost` को कॉल नहीं किया जा सकता। समान-उत्पत्ति (same-origin) के नियमों का पालन करने से ब्राउज़रों द्वारा अस्वीकृत अनुरोधों से बचा जा सकता है।
-- ## अपना पहला अनुरोध भेजें।
+- अपना पहला अनुरोध भेजें।
 - **कोई सर्वर चालू रखने की आवश्यकता नहीं है।** GitHub Pages स्थिर फ़ाइलें (static files) प्रदान करता है, और एक स्थिर होस्ट (static host) मॉक सर्वर (mock server) नहीं चला सकता। हैंडलर (handler) आगंतुक के ब्राउज़र में ही चलता है।
 
 :::note[प्रतिक्रियाएँ कॉन्ट्रैक्ट से आती हैं]
@@ -50,7 +50,7 @@
 | कंसोल इंट्री (Console entry) | क्रिया (Action) | हेडर (Header) |
 |---|---|---|
 | `bludhaven_oauth` | “कनेक्ट” (Connect), स्वीकार करें (Approve), फिर भेजें (Send) | `Authorization: Bearer <token>` |
-| `api_key` | Paste `bpk_sandbox_pos_7f3a91c4` | `X-API-Key: <key>` |
+| `api_key` | `bpk_sandbox_pos_7f3a91c4` को पेस्ट करें | `X-API-Key: <key>` |
 
 “रजिस्टर कुंजी” (Register key) खुदरा रूट्स (retail routes) को कवर करती है; किसी जानवर (animal) संबंधी जानकारी के लिए `bpk_sandbox_ops_2d8be05f` पेस्ट करें। [प्रमाणीकरण गाइड](https://pvega62.github.io/software/hi/docs/platform-api/authentication.md) में बताया गया है कि प्रत्येक प्रकाशित कुंजी (published key) किस कार्य के लिए उपयोग में आती है।
 
@@ -184,7 +184,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
 
 कोई भी टारगेट (target) अनुरोध-शरीर (request body) की जाँच स्कीमा (schema) के अनुसार नहीं करता है; कॉन्ट्रैक्ट (contract) ही अनुरोध-शरीर के आकार का वर्णन करता है, एवं गेटवे (gateway) उसी आकार के अनुसार प्रतिक्रिया देता है।
 
-## संबंधित मार्गदर्शिकाएँ
+## संबंधित गाइड
 
 - [इंटरैक्टिव API संदर्भ](https://pvega62.github.io/software/hi/docs/platform-api/reference.md) – वह कंसोल (console) जो इन अनुरोधों को भेजता है।
 - [डोमेन मॉडल](https://pvega62.github.io/software/hi/docs/platform-api/domain-model.md) – वह “स्टेट मशीन” (state machine) जिसे न तो डेमो (demo) और न ही सैंडबॉक्स (sandbox) लागू करते हैं।

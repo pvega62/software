@@ -70,19 +70,19 @@ print(f"Updated metadata: {refund.metadata}")
 
 ### Variables de ruta
 
-| Parametro | Tipo | Obligatorio | Descripción |
+| Parámetro | Tipo | Obligatorio | Descripción |
 |-----------|------|----------|-------------|
 | `id` | cadena de texto | Obligatorio | Identificador único para el reembolso, prefijado con `re_`. |
 
-### Parámetros del encabezado
+### Parámetros de cabecera
 
-| Parametro | Tipo | Obligatorio | Descripción |
+| Parámetro | Tipo | Obligatorio | Descripción |
 |-----------|------|----------|-------------|
 | `Idempotency-Key` | cadena | Recomendado | Clave generada por el cliente que asegura la seguridad de las actualizaciones. Stripe reproduce la respuesta almacenada durante 24 horas si la clave y el cuerpo de la solicitud coinciden. |
 
-### Parámetros corporales
+### Parámetros del cuerpo
 
-| Parametro | Tipo | Obligatorio | Descripción |
+| Parámetro | Tipo | Obligatorio | Descripción |
 |-----------|------|----------|-------------|
 | `metadata` | objeto | Opcional | Pares de clave-valor para referencias internas; establecer una clave como cadena vacía (`""`) elimina dicha clave. Máximo de 50 claves. |
 | `expand[]` | arreglo de cadenas | Opcional | Identifica atributos anidados en el objeto devuelto para su expansión en línea. |
@@ -95,14 +95,14 @@ print(f"Updated metadata: {refund.metadata}")
 | `400` | Solicitud incorrecta | Falla en la validación de los parámetros cuando las claves de metadatos exceden los límites de caracteres. |
 | `400` | Solicitud incorrecta | Se ha utilizado una clave (`Idempotency-Key`) con un cuerpo de solicitud diferente. |
 | `401` | No autorizado | Clave secreta faltante o caducada. |
-| `404` | No encontrado | Stripe no encuentra ningún registro de reembolso correspondiente. |
+| `404` | No encontrado | Stripe no encuentra un registro de reembolso correspondiente. |
 | `409` | Conflicto | Una solicitud con el mismo identificador (`Idempotency-Key`) aún está en proceso. |
 
 ### Ejemplo de respuesta
 
 `200: OK`
 
-```json title="Response"
+```json title="Respuesta"
 {
   "id": "re_1Nispe2eZvKYlo2Cd31jOCgZ",
   "object": "refund",
@@ -121,28 +121,28 @@ print(f"Updated metadata: {refund.metadata}")
 }
 ```
 
-### Atributos de respuesta
+### Atributos de la respuesta
 
 | Atributo | Tipo | Descripción |
 |-----------|------|-------------|
-| `id` | cadena | Identificador único del reembolso, prefijado con `re_`. |
+| `id` | cadena | Identificador único para el reembolso, prefijado con `re_`. |
 | `object` | cadena | Identificador constante; siempre devuelve `refund`. |
 | `amount` | entero | Importe total reembolsado en la unidad monetaria más pequeña. |
 | `metadata` | objeto | Pares de clave-valor almacenados en este registro. |
-| `status` | cadena | Estado del proceso de pago. Posibles valores: `pending`, `requires_action`, `succeeded`, `failed` o `canceled`. |
+| `status` | cadena | Estado del proceso de liquidación. Posibles valores: `pending`, `requires_action`, `succeeded`, `failed` o `canceled`. |
 
 ## Respuestas de error
 
 | HTTP Estado | Tipo de error | Código | Solución |
 |-------------|------------|------|------------|
 | `400` | `invalid_request_error` | `metadata_key_too_long` | Mantén los nombres de las claves de metadatos por debajo de 40 caracteres. |
-| `404` | `invalid_request_error` | `resource_missing` | Verifica si el identificador de reembolso existe en el entorno actual. |
+| `404` | `invalid_request_error` | `resource_missing` | Comprobar si el identificador del reembolso existe en el entorno actual. |
 | `400` | `idempotency_error` | Ninguno. El mensaje indica que la clave pertenece a un conjunto de parámetros diferente. | Solo se puede reutilizar una clave para un cuerpo idéntico; un cuerpo modificado requiere una nueva clave. |
 | `409` | `idempotency_error` | Ninguno. El mensaje indica que una solicitud está en proceso de tramitación. | Espere a que la solicitud anterior finalice y luego lea su resultado. |
 
 `400: Bad Request`
 
-```json title="Response"
+```json title="Respuesta"
 {
   "error": {
     "type": "invalid_request_error",

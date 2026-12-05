@@ -2,13 +2,14 @@
 
 > 查询所有支持货币中可用于支付的当前资金以及待结算的资金。
 
-请始终从安全服务器调用此接口；切勿在客户端应用程序中泄露密钥。
+检索当前账户余额，按可用资金与待结算金额拆分，覆盖所有支持的币种。
 
 GET `https://api.stripe.com/v1/balance`
 
 :::note[安全性]
 
-请务必从您的安全服务器调用此端点。切勿在客户端应用程序中暴露密钥。
+请始终从安全服务器调用此接口；切勿在客户端应用程序中泄露密钥。
+
 :::
 
 ## 示例
@@ -44,9 +45,9 @@ print(f"Available USD: {balance.available[0].amount}")
 
 ## 参数
 
-### 参数 | 类型 | 是否必填 | 描述
+### 查询参数
 
-| 参数 | 类型 | 必填 | 说明 |
+| 参数 | 类型 | 是否必填 | 描述 |
 |-----------|------|----------|-------------|
 | `expand[]` | 字符串数组 | 可选 | 用于标识需要内联展开的嵌套对象。请查阅 API 参考文档，确认您的账户类型支持哪些路径。 |
 
@@ -60,9 +61,9 @@ print(f"Available USD: {balance.available[0].amount}")
 
 ### 响应示例
 
-`200: OK`
+`200: OK`端点
 
-```json title="Response"
+```json title="响应"
 {
   "object": "balance",
   "available": [
@@ -128,9 +129,9 @@ print(f"Available USD: {balance.available[0].amount}")
 | `401` | `invalid_request_error` | `api_key_expired` | 在Stripe控制台中轮换密钥，然后更新部署的环境变量。 |
 | `403` | `invalid_request_error` | 该代码尚未稳定（即仍在开发中）。错误信息指出缺少必要的权限。 | 需为受限的 API 密钥授予对 “Balance” 资源的读取权限。 |
 
-`401: Unauthorized`
+`401: Unauthorized`端点
 
-```json title="Response"
+```json title="响应"
 {
   "error": {
     "type": "invalid_request_error",

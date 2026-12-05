@@ -2,13 +2,13 @@
 
 > कर्सर-आधारित पेजिनेशन (cursor-based pagination) का उपयोग करके ऐतिहासिक पेमेंट इंटेंट्स को क्वेरी एवं फ़िल्टर करें।
 
-इस कॉल को हमेशा अपने सर्वर से ही निष्पादित करें। क्लाइंट-साइड कोड में सीक्रेट API कुंजियाँ न दिखाएँ।
+PaymentIntent की कर्सर-पेजिनेटेड सूची लौटाता है, जो निर्माण तिथि के अवरोही क्रम में होती है।
 
 GET `https://api.stripe.com/v1/payment_intents`
 
 :::note[सुरक्षा]
-
 हमेशा इस कॉल को अपने सर्वर से ही निष्पादित करें। क्लाइंट-साइड कोड में गुप्त API कुंजियाँ उजागर न करें।
+
 :::
 
 ## उदाहरण
@@ -54,7 +54,7 @@ print(f"Fetched {len(payment_intents.data)} records")
 
 ### क्वेरी पैरामीटर
 
-| पैरामीटर | प्रकार | आवश्यक | विवरण |
+| पैरामीटर | प्रकार (Type) | आवश्यक है या नहीं | विवरण (Description) |
 |-----------|------|----------|-------------|
 | `limit` | पूर्णांक | वैकल्पिक | वापस किए जाने वाली ऑब्जेक्टों की संख्या (1 से 100 के बीच)। डिफ़ॉल्ट मान 10 है। |
 | `starting_after` | स्ट्रिंग | वैकल्पिक | कर्सर पॉइंटर। इस रिकॉर्ड से पहले बनाए गए परिणामों का अगला हिस्सा प्राप्त करने के लिए एक ऑब्जेक्ट आईडी पास करें। |
@@ -65,17 +65,17 @@ print(f"Fetched {len(payment_intents.data)} records")
 
 ## प्रतिक्रियाएँ
 
-| कोड | स्थिति (Status) | विवरण (Description) |
+| कोड (Code) | स्थिति (Status) | विवरण (Description) |
 |------|--------|-------------|
 | `200` | OK | PaymentIntents की पृष्ठ-आधारित सूची (paginated list) वापस करें। |
 | `400` | बैड रिक्वेस्ट (Bad Request) | पैरामीटर सत्यापन त्रुटि; जैसे 100 से अधिक की सीमा निर्दिष्ट करना। |
-| `401` | अनधिकृत (Unauthorized) | गुप्त कुंजी (secret key) लापता या समाप्त हो गई है। |
+| `401` | अनधिकृत (Unauthorized) | गुप्त कुंजी (Secret Key) लुप्त या समाप्त हो गई है। |
 
 ### प्रतिक्रिया का उदाहरण
 
-`200: OK`
+`200: OK` एंडपॉइंट
 
-```json title="Response"
+```json title="प्रतिक्रिया"
 {
   "object": "list",
   "data": [
@@ -97,7 +97,7 @@ print(f"Fetched {len(payment_intents.data)} records")
 
 ### प्रतिक्रिया विशेषताएँ
 
-| विशेषता | प्रकार | विवरण |
+| विशेषता (Attribute) | प्रकार (Type) | विवरण (Description) |
 |-----------|------|-------------|
 | `object` | स्ट्रिंग | स्थिर पहचानक (Constant identifier); हमेशा `list` लौटाता है। |
 | `data` | ऑब्जेक्टों की सूची | ऐसी सूची जिसमें आपके क्वेरी फ़िल्टरों के अनुरूप PaymentIntent ऑब्जेक्ट होते हैं। |
@@ -108,11 +108,11 @@ print(f"Fetched {len(payment_intents.data)} records")
 
 | HTTP स्थिति | त्रुटि प्रकार | कोड | समाधान |
 |-------------|------------|------|------------|
-| `400` | `invalid_request_error` | `parameter_invalid_integer` | `limit` को 1 से 100 के बीच का पूर्णांक (integer) मान के रूप में पास करें। |
+| `400` | `invalid_request_error` | `parameter_invalid_integer` | `limit` को 1 से 100 के बीच का एक पूर्णांक (integer) मान के रूप में पास करें। |
 
-`400: Bad Request`
+`400: Bad Request` एंडपॉइंट
 
-```json title="Response"
+```json title="प्रतिक्रिया"
 {
   "error": {
     "type": "invalid_request_error",
@@ -133,4 +133,4 @@ Stripe पेज नंबरों या ऑफ़सेट के बजा�
 
 - [एक PaymentIntent बनाएँ](https://pvega62.github.io/software/hi/docs/stripe-api/payment-intent/create-payment-intent.md). चेकआउट लेन-देन शुरू करें।
 - [पेजिएशन (Pagination) की अवधारणा](https://pvega62.github.io/software/hi/docs/stripe-api/concepts/pagination.md): कर्सर के अर्थ एवं फिल्टरिंग नियमों पर गहन जानकारी।
-- [Search PaymentIntents](https://pvega62.github.io/software/hi/docs/stripe-api/payment-intent/search-payment-intents.md): ऐतिहासिक रिकॉर्डों पर संरचित, Lucene-शैली के खोज प्रश्न चलाएँ।
+- [पेमेंट इंटेंट्स की खोज](https://pvega62.github.io/software/hi/docs/stripe-api/payment-intent/search-payment-intents.md): ऐतिहासिक रिकॉर्डों पर संरचित, Lucene-शैली के खोज प्रश्न चलाएँ।

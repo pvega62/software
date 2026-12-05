@@ -1,8 +1,8 @@
 # Sweepy MCP tool reference
 
-> Look up all thirteen Sweepy MCP tools, including every parameter, default, return payload, and MCP behavior hint.
+> Look up all seventeen Sweepy MCP tools, including every parameter, default, return payload, and MCP behavior hint.
 
-The MCP server in `server.py` exposes thirteen tools. The [MCP integration](https://pvega62.github.io/software/docs/sweepy/reference/mcp-integration.md) page covers registration and common workflows. This page lists every signature, so you can predict what a call does before an assistant runs it.
+The MCP server in `server.py` exposes seventeen tools. The [MCP integration](https://pvega62.github.io/software/docs/sweepy/reference/mcp-integration.md) page covers registration and common workflows. This page lists every signature, so you can predict what a call does before an assistant runs it.
 
 ## Response payload
 
@@ -18,7 +18,7 @@ An assistant invokes a tool with a `tools/call` request. This one runs a sweep w
   "params": {
     "name": "run_sweep",
     "arguments": {
-      "profile_path": "profiles/tech_writer.yaml",
+      "profile_path": "profiles/alex_rivera_paralegal.yaml",
       "wait_seconds": 300
     }
   }
@@ -35,14 +35,14 @@ An assistant invokes a tool with a `tools/call` request. This one runs a sweep w
   "previously_seen_count": 96,
   "active_count": 137,
   "top_match": {
-    "title": "Senior Technical Writer",
+    "title": "Senior Paralegal",
     "company": "Acme",
     "match_score": 92,
     "url": "https://example.com/jobs/4412"
   },
   "reports": {
-    "pdf": "C:\\Users\\Alex\\sweepy\\results\\tech_writer_mcp_2026-10-27-223115.pdf",
-    "csv": "C:\\Users\\Alex\\sweepy\\results\\tech_writer_mcp_2026-10-27-223115.csv"
+    "pdf": "C:\\Users\\Alex\\sweepy\\results\\alex_rivera_paralegal_mcp_2026-10-27-223115.pdf",
+    "csv": "C:\\Users\\Alex\\sweepy\\results\\alex_rivera_paralegal_mcp_2026-10-27-223115.csv"
   },
   "card_count": 24,
   "assessment_mode": "agent",
@@ -67,7 +67,11 @@ Sweepy declares four MCP annotations on every tool. A compatible host reads thes
 
 | Tool | Read-only | Destructive | Idempotent | Open world |
 |:-----|:----------|:------------|:-----------|:-----------|
+| `engine_catalog` | Yes | No | Yes | No |
+| `configure_engines` | No | Yes | Yes | No |
 | `create_profile` | No | Yes | Yes | No |
+| `profile_interview_questions` | Yes | No | Yes | No |
+| `create_profile_from_interview` | No | Yes | Yes | No |
 | `set_portfolio` | No | Yes | Yes | No |
 | `run_sweep` | No | Yes | No | Yes |
 | `get_sweep_status` | No | No | Yes | No |
@@ -81,6 +85,59 @@ Sweepy declares four MCP annotations on every tool. A compatible host reads thes
 | `convert_document` | No | Yes | Yes | No |
 | `convert_docx` | No | Yes | Yes | No |
 
+## Engine and interview tools
+
+### `engine_catalog`
+
+Reports the evidence for choosing an engine and a board. It doesn't choose.
+
+| Parameter | Type | Default | Description |
+|:----------|:-----|:--------|:------------|
+| `profile_path` | string | `null` | Saved profile. Its place resolves the country and state that decide which national boards can serve it. |
+| `location` | string | `null` | Place to judge before a profile exists, such as `"Sydney, Australia"`. Wins over a saved profile's location. |
+| `country` | string | `null` | ISO code or country name, such as `"GB"`. Wins over `search.country`. |
+
+Returns `engines` (boards, capabilities, install state, preflight errors), `locale_boards` (one row per national board with `serves_country` and `serves_place`), `native_readers` (seed counts for the country), `profile` when you pass a path, and `guidance`.
+
+Call it before `configure_engines` or `create_profile`. OpenRoles reports `seeded_boards`, so an assistant never has to ask the user for employer slugs.
+
+### `configure_engines`
+
+Applies an engine and board choice to a saved profile. The adapters' preflight checks run before Sweepy writes the file.
+
+| Parameter | Type | Default | Description |
+|:----------|:-----|:--------|:------------|
+| `profile_path` | string | Required | Saved profile to change. |
+| `engines` | string array | `null` | Engine ids to enable. Replaces `sources.enabled`, and any engine you omit is off. Leave it unset to reuse the current list. |
+| `boards` | object | `null` | Per-engine board picks, such as `{"ats": ["greenhouse", "locale_boards"], "jobspy": ["indeed"]}`. A list of `"engine:board"` strings works too. |
+| `locale_sites` | string array | `null` | National board ids to turn on, such as `["reed"]` or `["ethical"]`. Every id must serve the profile's country. |
+| `sources_config` | object | `null` | Extra `sources` settings merged first, such as `{"keyed_api": {"providers": ["adzuna"]}}`. |
+| `dry_run` | boolean | `false` | Validates the plan and reports it without writing the file. |
+
+Returns `profile_path`, `enabled_engines`, `boards_in_use`, `locale_boards`, `engines_not_enabled`, the written `sources` block, and `dry_run`.
+
+### `profile_interview_questions`
+
+Returns the wizard's questions, in order, so an assistant can run the same interview in chat.
+
+| Parameter | Type | Default | Description |
+|:----------|:-----|:--------|:------------|
+| `profile_path` | string | `null` | Saved profile whose answers seed every default. |
+
+Returns `questions`, each with `id`, `label`, `writes_to`, `answer_type`, `hint`, `required`, `default`, and `choices`. Sweepy requires only `name`, `titles`, `location`, and `resume_path`. The optional `zip` question refines the area with a postal code. The `radius` question that follows measures from that code or from the city in `location`. A metro sweep works with the city alone. A postal code outside the United States needs its country table, built once with `python tools/fetch_geo_data.py --postal <CC>`. When that table is missing, the radius falls back to the city.
+
+### `create_profile_from_interview`
+
+Builds a profile from interview answers keyed by question id. The file uses the same structure the wizard saves.
+
+| Parameter | Type | Default | Description |
+|:----------|:-----|:--------|:------------|
+| `answers` | object | Required | Question id to answer, such as `{"name": "Alice", "titles": ["UX Writer"], "location": "New York, NY", "zip": "10032", "radius": "25 mi", "resume_path": "C:/cv/alice.pdf"}`. |
+| `profile_path` | string | `null` | Saved profile to update. Its answers fill every question the caller leaves out. |
+| `output_filename` | string | `null` | Custom YAML path. Defaults to the saved profile, or `profiles/{name}_{title}.yaml` for a new one. |
+
+Returns `profile_path`, `enabled_engines`, `engines_not_enabled`, `resume_tracks`, the resume documents, and the portfolio state.
+
 ## Profile and sweep tools
 
 ### `create_profile`
@@ -90,7 +147,7 @@ Validates each enabled engine, then writes the profile YAML file.
 | Parameter | Type | Default | Description |
 |:----------|:-----|:--------|:------------|
 | `name` | string | Required | Full name written to the profile. |
-| `titles` | string array | Required | Target job titles, such as `["Technical Writer", "UX Writer"]`. |
+| `titles` | string array | Required | Target job titles, such as `["Paralegal", "Legal Assistant"]`. |
 | `location` | string | Required | Target location, such as `"New York, NY"`. |
 | `resume_path` | string | Required | Path to a PDF or DOCX resume. |
 | `resume_tracks` | array of objects | `null` | One entry per resume track, each with `name` and an optional resume `path`. Sweepy scores each posting against the track it routes to. |
@@ -101,12 +158,20 @@ Validates each enabled engine, then writes the profile YAML file.
 | `min_salary` | integer | `0` | Minimum annual base salary. Zero means no minimum. |
 | `must_have_skills` | string array | `null` | Skill terms that boost matching. |
 | `synonyms` | array of arrays | `null` | Interchangeable term groups, such as `[["docs-as-code", "documentation as code"]]`. |
+| `boards` | object | `null` | Per-engine board picks, in the format the wizard's picker returns, such as `{"ats": ["greenhouse", "locale_boards"], "jobspy": ["indeed"]}`. A list of `"engine:board"` strings works too. |
+| `engines` | string array | `null` | Engine ids to enable, such as `["jobspy", "ats", "keyed_api"]`. Replaces `sources.enabled`. |
+| `locale_sites` | string array | `null` | National board ids to turn on, such as `["reed"]`. Every id must serve the profile's country. |
+| `custom_platforms` | array of objects | `null` | Extra domains, each with `name` and `domain`, such as `[{"name": "Dice", "domain": "dice.com"}]`. |
 | `platforms` | object | `null` | Platform switches merged into the profile's `platforms` block. |
 | `sources_config` | object | `null` | Engine selection merged into the `sources` block. Every engine validates before the write. |
 | `cache_config` | object | `null` | Cache settings: `enabled` and `ttl_seconds`. |
 | `orchestrator_config` | object | `null` | Timeout and circuit-breaker settings. |
 | `history_config` | object | `null` | Cross-run settings that control which postings the sweep skips. |
 | `job_tracking` | boolean | `true` | Add the job-tracking columns to the CSV and carry earlier values forward. |
+| `export_formats` | string array | `["pdf", "csv", "json"]` | Any mix of `pdf`, `csv`, and `json`. |
+| `output_dir` | string | `null` | Folder for the sweep's files. Defaults to `results`. |
+| `timezone` | string | `null` | Clock behind report filenames, as an IANA name or a `±HH:MM` offset. Defaults to the machine's zone. |
+| `report_config` | object | `null` | `style`, `cards_per_page`, `max_cards`, and `max_postings`. `0` for `max_cards` means unlimited. |
 | `assessment` | string | `"agent"` | Report gate. `agent` blocks a report while any card has keyword overlap alone. `keyword` permits keyword-only reports. |
 | `output_filename` | string | `null` | Custom YAML path. Defaults to `profiles/{name}_{title}.yaml`. Sweepy lowercases both parts and replaces every non-alphanumeric character with `_`. |
 
@@ -142,6 +207,7 @@ Starts the five-stage pipeline and returns deterministic keyword-overlap scores.
 | `profile_path` | string | `null` | Path to the profile YAML. When omitted, Sweepy uses the last saved profile, then the newest profile in `profiles/`, then the first conventional profile on disk: `profiles/custom_profile.yaml`, `profiles/paralegal_nyc.yaml`, or `config.sample.yaml`. |
 | `deduplicate` | boolean | `true` | Merges repeated URLs and matching postings from different boards for this run. |
 | `include_seen` | boolean | `false` | Reports postings from earlier sweeps and refreshes their history. |
+| `include_dead` | boolean | `false` | Re-checks postings confirmed dead in the last day. |
 | `wait_seconds` | integer | `45` | Longest blocking wait before the call returns progress. Clamped to the range 0 to 600. |
 | `timestamp` | string | `null` | The user's local time for the report filenames, as `YYYY-MM-DD-HHMMSS` or ISO 8601. An assistant passes the time it already knows from the conversation, which stamps each report with the user's clock instead of the server's. |
 
@@ -159,7 +225,9 @@ A missing or unreadable profile path fails before a job starts. That error has n
 
 When every discovered posting is a repeat, `previously_seen_count` reports the total and `active_count` reports zero. Call `run_sweep` with `include_seen` set to `true` to review them.
 
-An MCP sweep writes the same artifact names as the command line and adds an `mcp` marker, as in `results/tech_writer_mcp_2026-10-27-223115.pdf` and its matching `.csv` and `.json` files. A CLI or wizard run writes the name without the marker, so the folder shows which path produced each report. Pass `timestamp` to stamp the files with the user's own date and time. Without it, Sweepy reads the clock from the profile's `export.timezone`.
+An MCP sweep writes the same artifact names as the command line and adds an `mcp` marker, as in `results/alex_rivera_paralegal_mcp_2026-10-27-223115.pdf` and its matching `.csv` and `.json` files. A CLI or wizard run writes the name without the marker, so the folder shows which path produced each report. Pass `timestamp` to stamp the files with the user's own date and time. Without it, Sweepy reads the clock from the profile's `export.timezone`.
+
+The wizard, the CLI, and `run_sweep` all call `run_sweep_pipeline`, so they write the same files from one ranked list. The PDF caps at `report_limit` and states the full count on page one. The CSV and JSON keep every role in the same order. A sweep with no matches still writes each requested format.
 
 ### `get_sweep_status`
 
@@ -180,7 +248,7 @@ Returns the card records held in the current session, ranked by keyword overlap 
 
 | Parameter | Type | Default | Description |
 |:----------|:-----|:--------|:------------|
-| `profile_stem` | string | `null` | Profile identifier used to load a saved session, such as `pedro_writer`. |
+| `profile_stem` | string | `null` | Profile identifier used to load a saved session, such as `alex_rivera_paralegal`. |
 | `results_dir` | string | `"results"` | Folder that holds `report_session.json`. |
 | `limit` | integer | `null` | Number of cards to return. Omit it to return every card. Sweepy enforces a minimum of one. |
 | `needs_description` | boolean | `null` | `true` returns only cards with no posting body. `false` returns only cards with a posting body. |
@@ -254,7 +322,7 @@ Renders the cards PDF from the current session.
 | `playbook` | string | `""` | Plain-text strategy note. Sweepy escapes `&` and angle brackets, and it renders `**bold**` as bold. Newlines become line breaks. Sweepy saves the text with the session, so a later call without it reuses the saved text. An empty value with no saved text generates a deterministic playbook. |
 | `timestamp` | string | `null` | The user's local time for the default filename, as `YYYY-MM-DD-HHMMSS` or ISO 8601. It applies only when `output_filename` is empty. |
 
-Returns `pdf_report`, `pages`, `card_count`, and `playbook_saved`.
+Returns `pdf_report`, `pages`, `card_count`, `pdf_cards`, `pdf_limit`, and `playbook_saved`. `card_count` counts every card in the session. `pdf_cards` counts the cards the PDF printed, and `pdf_limit` reports the bound from `report_limit`.
 
 Profiles default to `report.assessment: "agent"`, which blocks the render while any card has only keyword overlap. The error lists `unassessed_job_ids` and `unassessed_titles` so the assistant knows what to judge. Set `report.assessment: "keyword"` to allow mixed reports, or `SWEEPY_REQUIRE_JUDGMENTS=1` to apply the gate to every profile and to `export_report`.
 
@@ -288,7 +356,7 @@ Rebuilds report files from an existing sweep JSON.
 | `output_dir` | string | `null` | Output folder. Defaults to the folder that contains the source JSON. |
 | `job_tracking` | boolean | `null` | Add the job-tracking columns to a CSV export. Leave unset to follow the profile's `export.tracking` setting. |
 
-Returns `source_file`, `roles_exported`, `generated`, and `errors`. The `generated` object holds `pdf`, `pdf_pages`, `png`, `csv`, `csv_rows`, and `json` when the request includes those formats. A PNG request renders the PDF first. JSON output writes `{stem}_export.json`, so it never overwrites the sweep file that feeds it.
+Returns `source_file`, `roles_exported`, `pdf_cards`, `pdf_limit`, `generated`, and `errors`. The `generated` object holds `pdf`, `pdf_pages`, `png`, `csv`, `csv_rows`, and `json` when the request includes those formats. `pdf_cards` counts the cards the PDF printed and `pdf_limit` names the bound from `report_limit`. A PNG request renders the PDF first. JSON output writes `{stem}_export.json`, so it never overwrites the sweep file that feeds it. The tool reads `profiles/<stem>.yaml`. The PDF repeats the sweep's masthead, portfolio routing, and cap. A capped PDF states its own limit on page one, and the CSV keeps every row.
 
 ### `clear_history`
 
@@ -297,7 +365,7 @@ Forgets reported postings so the next sweep can report them again.
 | Parameter | Type | Default | Description |
 |:----------|:-----|:--------|:------------|
 | `profile_path` | string | `null` | Path to the profile YAML. |
-| `profile_stem` | string | `null` | Profile identifier, such as `pedro_writer`. |
+| `profile_stem` | string | `null` | Profile identifier, such as `alex_rivera_paralegal`. |
 
 Returns `scope`, `cleared`, and `remaining`. Histories are per profile. Call the tool with neither parameter after a sweep to clear the profile that sweep used. That fallback reads state from the running server, so pass `profile_path` or `profile_stem` after a restart.
 

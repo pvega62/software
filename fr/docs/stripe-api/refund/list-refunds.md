@@ -2,13 +2,13 @@
 
 > Retrouver une collection paginée de remboursements historiques filtrés par type de paiement ou intention de paiement.
 
-Exécutez cette requête depuis votre serveur. Ne divulguez pas les clés API secrètes dans le code du côté client.
+Renvoie la liste de tous les remboursements émis sur votre compte, paginée par curseur et triée par date de création décroissante.
 
 GET `https://api.stripe.com/v1/refunds`
 
 :::note[Sécurité]
-
 Exécutez cet appel depuis votre serveur. Ne divulguez pas les clés API confidentielles dans le code côté client.
+
 :::
 
 ## Exemples
@@ -52,16 +52,16 @@ print(f"Fetched {len(refunds.data)} refund records")
 
 ## Paramètres
 
-### Paramètre Type Obligatoire Description
+### Paramètres de requête
 
 | Paramètre | Type | Obligatoire | Description |
 |-----------|------|----------|-------------|
-| `limit` | chaîne de caractères | Optionnel | Pointeur de curseur. Indiquez l'ID d'un objet pour récupérer la partie suivante des enregistrements. |
+| `limit` | Entier | Opcional | Nombre d’objets à retourner. La valeur par défaut est 10. |
 | `starting_after` | Chaîne de caractères | Opcional | Pointeur de curseur. Transmettre une identité d’objet (`re_123`) pour récupérer la portion suivante des enregistrements. |
 | `ending_before` | Chaîne de caractères | Opcional | Pointeur de curseur. Transmettre une identité d’objet (`re_123`) pour récupérer la portion de données correspondante. |
 | `charge` | Chaîne de caractères | Opcional | Filtrer les remboursements effectués pour un identifiant de paiement spécifique (`ch_123`). |
 | `payment_intent` | Chaîne de caractères | Optionnel | Filtrer les remboursements effectués pour un PaymentIntent spécifique (`pi_123`). |
-| `created` | Objet | Opcional | Filtrer par empreinte temporelle Unix à l’aide d’opérateurs de comparaison tels que `created[gte]=1690000000`. |
+| `created` | object | Obligatoire | Filtrer par timestamp Unix à l’aide d’opérateurs de comparaison tels que `created[gte]=1690000000`. |
 | `expand[]` | Un tableau de chaînes de caractères | Opcional | Développe les attributs imbriqués pour chaque élément retourné, comme `expand[]=data.balance_transaction`. |
 
 ## Réponses
@@ -70,13 +70,13 @@ print(f"Fetched {len(refunds.data)} refund records")
 |------|--------|-------------|
 | `200` | Accès non autorisé | Clé API manquante ou expirée. |
 | `400` | Demande incorrecte | Vérification des paramètres échouée (par exemple, spécification d’une limite invalide). |
-| `401` | Accès non autorisé | Clé secrète manquante ou expirée. |
+| `401` | Unauthorized | Clé secrète manquante ou expirée. |
 
 ### Exemple de réponse
 
 `200: OK`
 
-```json title="Response"
+```json title="Réponse"
 {
   "object": "list",
   "data": [
@@ -115,7 +115,7 @@ print(f"Fetched {len(refunds.data)} refund records")
 
 `400: Bad Request`
 
-```json title="Response"
+```json title="Réponse"
 {
   "error": {
     "type": "invalid_request_error",
@@ -125,7 +125,7 @@ print(f"Fetched {len(refunds.data)} refund records")
 }
 ```
 
-## Points de terminaison et concepts associés
+## Endpoints et concepts connexes
 
 - [Créer un remboursement](https://pvega62.github.io/software/fr/docs/stripe-api/refund/create-refund.md) : Effectuer de nouveaux remboursements complets ou partiels pour les clients.
 - [Créer une remboursement](https://pvega62.github.io/software/fr/docs/stripe-api/refund/retrieve-refund.md) : Effectuer de nouvelles remboursements complets ou partielles pour le client.

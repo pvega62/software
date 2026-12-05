@@ -1,6 +1,6 @@
-# جعل `ak.mean` قابلًا للاشتقاق في JAX
+# جعل ak.mean قابلاً للتفاضل تحت JAX
 
-> استبدال نواة عدّ غير قابلة للاشتقاق حتى يستطيع JAX إجراء الاشتقاق التلقائي عبر `ak.mean`
+> استبدال نواة عدّ غير قابلة للتفاضل حتى يتمكن JAX من التفاضل التلقائي عبر ak.mean
 
 :::note[سياق النموذج]
 بيان المشكلة، والتصحيح المقترح، ونتائج الاختبار مأخوذة من تمرين منزلي تم إعطاؤه لي؛ رسالة الإرسال (commit message) ووصف طلب السحب (pull request) من تأليفي.
@@ -36,7 +36,7 @@ jax.value_and_grad(mean_jet_pt, argnums=0)(jets)
 ```
 
 Result:
-```text title="Error output"
+```text title="مخرجات الخطأ"
 RuntimeError: Cannot differentiate through count_zero
 
 This error occurred while calling
@@ -123,12 +123,12 @@ Fixes #2595.
 
 عملية التمييز باستخدام `ak.mean` مع JAX تفشل في الحالات التالية:
 
-```text title="Error"
+```text title="خطأ"
 RuntimeError: Cannot differentiate through count_zero
 ```
 
 يظهر هذا الخطأ عند استدعاء...
-```text title="Traceback snippet"
+```text title="مقتطف تتبع الأخطاء"
     ak.mean(
         <Array [[...], [...], ..., [...], [...]] type='140 * var * float32'>
     )
@@ -155,7 +155,7 @@ RuntimeError: Cannot differentiate through count_zero
 
 نمط إعادة الإنتاج (Reproducer Pattern) يعيد الآن القيمة الصحيحة والمنحدر المتوقع لكل عنصر باستخدام القيمة `1/N`.
 
-```python title="Verification"
+```python title="التحقق"
 import awkward as ak
 import jax
 

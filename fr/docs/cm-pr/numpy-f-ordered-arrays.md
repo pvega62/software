@@ -10,7 +10,7 @@ La patch, le exemple de reproduction ainsi que le titre de l’issue citée ci-d
 
 > ### Tests :
 
-### Test
+### Différences de code
 ```python
 import numpy
 
@@ -162,7 +162,7 @@ Closes #63
 
 Le protocole Protobuf altère la structure des tableaux NumPy qui utilisent un ordre de données conforme à celui du langage Fortran. Un tableau organisé selon le format Fortran est décodé avec ses valeurs dans les mauvaises positions ; le décodeur ne signale aucun problème, et l’utilisateur accepte ainsi un tableau déformé.
 
-```python title="Round-trip test"
+```python title="Test aller-retour"
 arrF = numpy.array([[1, 2, 3], [4, 5, 6]], order="F")
 numpy.testing.assert_array_equal(
     arrF,
@@ -200,7 +200,7 @@ Enregistrer l’ordre des données dans la mémoire lors de l’encodage, puis l
 
 ### Comment tester
 
-```bash title="Verify the fix"
+```bash title="Vérifier la correction"
 pytest mcbackend/test_npproto.py
 ```
 

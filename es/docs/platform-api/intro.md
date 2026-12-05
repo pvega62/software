@@ -19,35 +19,34 @@ Explora los puntos finales (endpoints), inspecciona los esquemas representados p
 ### [Modelo de dominio](https://pvega62.github.io/software/es/docs/platform-api/domain-model.md)
 Inspeccionar los modelos de entidades principales, los registros veterinarios y los ciclos de vida de las máquinas de estado.`INTAKE` through `ADOPTED`), y las reglas inmutables.
 
-### [Retenciones y concurrencia](https://pvega62.github.io/software/es/docs/platform-api/holds-and-concurrency.md)
-
-Aprenda cómo la plataforma gestiona los bloqueos de reservas de 30 minutos y resuelve las situaciones de competencia (race conditions) entre los registradores de tiendas y los puntos de pago en línea (HTTP `409 Conflict`).
+### [Retención y concurrencia](https://pvega62.github.io/software/es/docs/platform-api/holds-and-concurrency.md)
+Aprenda cómo la plataforma gestiona los bloqueos de reserva de 30 minutos y resuelve HTTP `409 Conflict` condiciones de carrera en los registradores de las tiendas y en los cobros web.
 
 ### [Tarifas y reembolsos](https://pvega62.github.io/software/es/docs/platform-api/fees-and-refunds.md)
 Revisar los detalles de los costos en las solicitudes de adopción, el depósito de reserva no reembolsable y los plazos para obtener reembolsos.
 
-### [Cumplimiento y licencias](https://pvega62.github.io/software/es/docs/platform-api/compliance-and-licensing.md)
+### [Tarifas y reembolsos](https://pvega62.github.io/software/es/docs/platform-api/fees-and-refunds.md)
 Consultar los estándares ISO 11784/11785 para el microchipaje obligatorio, los períodos de observación contra la rabia y los planes de tarifas para la licencia de mascotas municipales.
+
+### [Cumplimiento y licencias](https://pvega62.github.io/software/es/docs/platform-api/compliance-and-licensing.md)
+Realizar llamadas en tiempo real desde la referencia interactiva de este sitio, utilizando el portal de pruebas o la demostración en navegador.
 
 ### [Solicitudes de prueba](https://pvega62.github.io/software/es/docs/platform-api/test-requests.md)
 Realizar llamadas en tiempo real desde la referencia interactiva de este sitio, utilizando el portal de pruebas o la demostración en navegador.
 
-### [Autenticación y ámbitos de acceso](https://pvega62.github.io/software/es/docs/platform-api/authentication.md)
-Aprobar la pantalla de consentimiento o generar un token utilizando `curl`, y luego leer los diez permisos (scopes) que puede tener ese token.
-
-### [Detalles de errores y problemas](https://pvega62.github.io/software/es/docs/platform-api/errors.md)
+### [Errores y detalles del problema](https://pvega62.github.io/software/es/docs/platform-api/errors.md)
 Lea el documento RFC 9457 y luego analice los nueve tipos de errores que devuelve la plataforma.
 
-### [Pagination](https://pvega62.github.io/software/es/docs/platform-api/pagination.md)
+### [Paginación](https://pvega62.github.io/software/es/docs/platform-api/pagination.md)
 Navega página por página en el documento `GET /animals` y detente en la sección `has_more` en lugar de en un arreglo vacío.
 
-### [Rate limits](https://pvega62.github.io/software/es/docs/platform-api/rate-limits.md)
+### [Límites de tasa](https://pvega62.github.io/software/es/docs/platform-api/rate-limits.md)
 Lee los datos de `Retry-After` a partir de `429` y retrocede sin causar problemas en el sistema.
 
-### [Versioning](https://pvega62.github.io/software/es/docs/platform-api/versioning.md)
+### [Versionado](https://pvega62.github.io/software/es/docs/platform-api/versioning.md)
 Separe la ruta del archivo (`/v1`) de la versión del contrato fechada, y determine qué cambios se incluyen en cada nueva versión.
 
-### [Troubleshooting](https://pvega62.github.io/software/es/docs/platform-api/troubleshooting.md)
+### [Solución de problemas](https://pvega62.github.io/software/es/docs/platform-api/troubleshooting.md)
 Asocie cada síntoma con su causa y con la solución correspondiente.
 
 ### [Webhooks y firmas](https://pvega62.github.io/software/es/docs/platform-api/webhooks.md)

@@ -6,15 +6,15 @@
 
 Postmanはリクエストを送信し、応答を表示します。共有されたワークスペースにより、チーム全員が同じコレクションを利用できるようになります。
 
-## 接続の前提条件
+## 接続に必要な事前準備
 
 开始する前に以下のものを用意してください：
 
-- A [Postman account](https://www.postman.com/).
+- [Postmanアカウント](https://www.postman.com/).
 - ダッシュボードにアクセスできるStripeアカウントが必要です。
 - `https://api.stripe.com/`へのネットワークアクセス。これはStripe APIリクエストのベースアドレスです。
 
-## Postmanの設定
+## Postmanのセットアップ
 
 1.  [Postmanアプリ](https://www.postman.com/)をダウンロードしてインストールしてください。
 2.  Postmanアプリを開き、セットアッププロセスを完了してください。
@@ -23,13 +23,13 @@ Postmanはリクエストを送信し、応答を表示します。共有され�
 
 検索フィールドに「Stripe」と入力し、「Stripe Developers」ワークスペースを選択してください。
 
-3.  検索フィールドに「**Stripe**」と入力し、**Stripe Developers** ワークスペースを選択してください。
+3.  「Collections」アイコンを選択し、名前が最新のコレクションを選んでください。
 
 ![Postmanの検索結果には、Stripe Developersワークスペースや日付付きのStripe APIコレクションが表示されます](./img/stripe-developers-apis-search.png)
 
-結果として、ワークスペース「**Stripe Developers**」が表示されます。その下の行には「*Stripe Developers APIs*」と表示されています。
+自分のワークスペース内の「Collections」に、フォークされたコレクションが表示されます。
 
-4.  **「コレクション」**アイコンを選択し、名前に最も新しい日付が含まれているコレクションを選んでください。
+4.  APIキーをコピーしてください。
 5.  **Fork** を選択して、そのコレクションを自分のワークスペースに追加してください。
 
 ワークスペースの**「コレクション」**の下に、分岐されたコレクションが表示されます。
@@ -77,7 +77,7 @@ APIキーを他のユーザーと共有しないでください。
 `403`という応答は、そのエンドポイントに対するアクセス権限が不足していることを意味します。ダッシュボードでアクセス権限を付与するか、より広範なアクセス権限を持つキーに切り替えてください。
     :::
 
-## 次の手順
+## 次のステップ
 
 - [残高の照会](https://pvega62.github.io/software/ja/docs/stripe-api/balance/obtain-balance.md)。
 - [返金を作成する](https://pvega62.github.io/software/ja/docs/stripe-api/refund/create-refund.md)。

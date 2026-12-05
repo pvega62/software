@@ -12,42 +12,42 @@
 2. أن واجهة Log Ingestion API تقبل مصفوفة JSON الخاصة بك.
 3. أن الحدث يظهر في Log Explorer.
 
-## قبل البدء
+## قبل أن تبدأ
 
 تأكد من أن لديك:
 - **مفتاح Datadog API** بأذونات استيعاب السجلات. تجده في **Organization Settings** → **API Keys**.
 - **عنوان موقع Datadog** الخاص بك، مثل `datadoghq.com` أو `ap2.datadoghq.com`.
 - **وصول إلى الطرفية** لتشغيل `curl`، أو **Postman**.
 
-## نظرة عامة على خط الأنابيب
+## نظرة عامة على خط أنابيب الاستيراد
 
-**Diagram**
+**رسم تخطيطي**
 
 ```mermaid
 flowchart LR
-    A["تطبيق سحابي"] -->|سجل JSON| B["واجهة استقبال السجلات"]
-    B --> C{"خط أنابيب السجلات"}
-    C -->|status:ERROR| D["Log Explorer"]
-    C -->|لا تطابق| E["الفهرس الافتراضي"]
+    A["تطبيق سحابي"] -->|JSON سجل| B["واجهة برمجة تطبيقات استيعاب السجلات"]
+    B --> C{"أنبوب سجلات"}
+    C -->|status:ERROR| D["مستكشف السجلات"]
+    C -->|لا تطابق| E["فهرس افتراضي"]
 ```
 
 **ASCII**
 
-```text title="مخطط ASCII"
-  [تطبيق سحابي]
+```text title="ASCII رسم تخطيطي"
+  [Cloud App]
        |
-       | سجل JSON
+       | JSON Log
        v
   [Log Ingestion API]
        |
        v
-{ خط أنابيب السجلات }
+{ Log Pipeline }
        |
        +-----------------------+
        |                       |
-       v status:ERROR          v لا تطابق
+       v status:ERROR          v No Match
 +-----------------------+    +-----------------------+
-|     Log Explorer      |    |   الفهرس الافتراضي    |
+|     Log Explorer      |    |    Default Index      |
 +-----------------------+    +-----------------------+
 ```
 
@@ -98,7 +98,7 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 
 ### الاستجابة المتوقعة
 
-```json title="الاستجابة"
+```json title="استجابة"
 {}
 ```
 
@@ -112,7 +112,7 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 
 يظهر الحدث خلال ثوانٍ:
 
-```text title="مخرجات Live Tail"
+```text title="إخراج ذيل مباشر"
 [ERROR] 2025-11-15T08:30:00Z service=payment-gateway msg="Transaction failed..."
 ```
 
@@ -139,7 +139,7 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 - **Lookup Processor** يضيف وسم `team_owner` من اسم `service`.
 - **Sensitive Data Scanner** يحجب `customer_id` عندما يحتوي على معلومات تعريف شخصية (PII).
 
-## استكشاف الأخطاء وإصلاحها
+## استكشاف وإصلاح المشاكل
 
 | المشكلة / رمز الحالة | السبب المحتمل / الحل |
 | :--- | :--- |
@@ -152,8 +152,8 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 
 ## الخطوات التالية
 
-- [واجهة Log Ingestion API](https://pvega62.github.io/software/ar/docs/data-pipelines/api-ingest-stream.md)
-- [تدفقات الأحداث وخطوط أنابيب القابلية للمراقبة](https://pvega62.github.io/software/ar/docs/data-pipelines/concept-observability-pipelines.md)
-- [نظرة عامة على قابلية المراقبة المتوازية](https://pvega62.github.io/software/ar/docs/data-pipelines/before-you-begin.md)
-- [إنشاء خادم وهمي باستخدام Postman](https://pvega62.github.io/software/ar/docs/data-pipelines/creating-postman-mock-server.md)
+- [واجهة برمجة تطبيقات استيعاب السجلات](https://pvega62.github.io/software/ar/docs/data-pipelines/api-ingest-stream.md)
+- [تدفقات الأحداث وخطوط أنابيب المراقبة](https://pvega62.github.io/software/ar/docs/data-pipelines/concept-observability-pipelines.md)
+- [نظرة عامة على إمكانيات المراقبة المتوازية](https://pvega62.github.io/software/ar/docs/data-pipelines/before-you-begin.md)
+- [إنشاء خادم وهمي لـ Postman](https://pvega62.github.io/software/ar/docs/data-pipelines/creating-postman-mock-server.md)
 - جرّب إرسال أنواع مختلفة من السجلات، مثل سجلات الأجهزة الافتراضية وسجلات الحاويات وأحداث API.

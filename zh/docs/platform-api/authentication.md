@@ -1,4 +1,4 @@
-# 身份验证与权限范围（Authentication and Scopes）
+# 身份验证与权限范围
 
 > 在同意页面上批准授权，或用 curl 签发令牌，然后使用已签名的 OAuth 2.0 令牌调用受保护的路由。文中还介绍了十个权限范围，以及 401 与 403 的区别。
 
@@ -6,19 +6,19 @@
 
 | 凭证类型 | 传输方式 | 使用者 | 有效期 |
 |---|---|---|---|
-|  承载令牌（Bearer Token） | `Authorization: Bearer <token>` | 适用于员工门户及合作伙伴集成系统 | 有效期为 1 小时，刷新令牌的有效期为 30 天。 |
+| 承载令牌 | `Authorization: Bearer <token>` | 员工门户与合作伙伴救援集成 | 一小时，配有有效期为三十天的刷新令牌 |
 |  API 密钥（API Key） | `X-API-Key: <key>` | 用于服务器任务及 POS 终端 | 直到管理员更换密钥为止。 |
 
 这两种认证方式都可以在沙箱网关上使用，每个受保护的路由会验证它所接受的任意一种认证方式。这两种方式是互斥的（即不能同时使用），不存在固定的使用顺序。如果在零售路由上发送 `X-API-Key`，请求将无需令牌即可通过验证。
 
 有五条路由对所有用户开放（`GET /animals`、`GET /animals/{animalId}`、`POST /applicants`、`POST /sessions`、`POST /webhooks/test-dispatch`），这些路由无需任何安全验证。潜在用户可在创建账户前浏览相关目录；接收方在进行测试时也不需要任何凭证。
 
-## 从参考代码登录
+## 从参考链接进行登录
 
 沙箱网关负责运行授权服务器，因此点击“Connect”按钮后才能完成真正的登录流程。
 
-1. 打开 [交互式参考](https://pvega62.github.io/software/zh/docs/platform-api/reference.md)。下拉列表中首先显示的是 **Sandbox gateway**，因此如果出现其他目标，请选择它。
-2. 打开身份验证面板，然后在 `bludhaven_oauth` 上点击 **连接**。
+1. 打开[交互式参考文档](https://pvega62.github.io/software/zh/docs/platform-api/reference.md)。下拉菜单中首先显示的是“Sandbox gateway”，如果其他选项也出现的话，请选择该选项。
+2. 打开认证面板，点击 `bludhaven_oauth` 上的 “Connect”（连接）按钮。
 3. 同意相关条款：该界面会列出客户端请求的权限范围；用户可以选择 “Approve”（批准）或 “Deny”（拒绝）。
 4. 控制台会返回一个授权令牌（token）。客户端需使用该令牌发送安全请求，网关会验证令牌的有效性、过期时间以及权限范围。
 
@@ -34,11 +34,11 @@
 4. 客户端将代码和原始验证器发布到 `https://sandbox.bludhaven-pets.workers.dev/oauth/token`。
 5. 响应内容：响应中包含 `access_token`、`token_type`、`expires_in`、被授予的权限范围（`scope`）以及 `refresh_token`。
 
-在这里，PKCE非常重要，因为合作伙伴的集成是在一个无人控制的设备上运行的。如果没有验证器，截获到的代码是毫无用处的。
+PKCE 在此处很重要，因为合作伙伴集成运行在无人控制的设备上。没有验证器，被截获的代码就毫无用处。
 
 客户端ID为`bludhaven-staff-portal`。由于公开演示无法保密，因此该客户端仅使用PKCE进行身份验证，不存在任何可泄露的秘密信息。
 
-## 使用 curl 生成令牌
+## 使用curl生成令牌
 
 该脚本没有浏览器来处理用户同意流程；客户端凭据可在一次请求中生成令牌（即在一个POST操作中完成）。
 
@@ -84,7 +84,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 
 客户端凭据生成的令牌本身不包含刷新令牌的功能，因为客户端可以随时重新生成新的令牌。
 
-## 使用 API 密钥进行身份验证
+## 使用API密钥进行身份验证
 
 注册终端和夜间执行的脚本都没有浏览器支持，也没有会话机制；它们各自使用独立的密钥，且每个密钥仅用于其所需处理的路由。
 
@@ -121,7 +121,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
 }
 ```
 
-将操作密钥替换进去后，同一条请求会返回 `201`。密钥携带的是作用域集，而非整个目录：一个在计数器上过夜的寄存器，不应能提取动物记录。
+更换为相应的操作密钥后，相同请求会返回结果 `201`。
 
 无效的密钥会返回 `401`，系统会提示错误原因（即密钥对应的操作类型）而非具体的错误信息；
 
@@ -150,7 +150,7 @@ WWW-Authenticate: ApiKey realm="bludhaven", error="invalid_key"
 
 在`401`部分的请求体中会用文字说明具体原因，以便读者了解路由实际需要哪种凭证；仅接受令牌（token）的路由会拒绝使用`That route takes an OAuth bearer token, not an API key.`类型的凭证。
 
-## 权限范围目录
+## 权限范围（Scope Catalog）
 
 每个权限范围只能用于执行一项特定的操作。请根据工作流程的需求请求相应的权限范围；因为使用`admin:adoptions`类型的凭证可以覆盖某些限制（例如临时权限）。
 
@@ -167,7 +167,7 @@ WWW-Authenticate: ApiKey realm="bludhaven", error="invalid_key"
 | `write:retail` | 下达或取消采购订单。 |
 | `admin:adoptions` | 解决订单冲突并退还相关费用。 |
 
-## 采用者的会话
+## 收养人会话管理：
 
 申请者永远看不到该范围。公共门户会将电子邮件和密码兑换为一个短效令牌。
 
@@ -189,7 +189,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/sessions \
 
 员工门户会将令牌存储在内存中，绝不会将其写入数据库。令牌仅用于读取操作，因此即使被窃取，也无法影响系统的其他功能。`DELETE /sessions/current` 会自动失效，后续使用该令牌的请求将再次返回 `401`。
 
-## 哪个目标负责验证什么
+## 哪个目标负责验证什么？
 
 | 目标 | 凭据检查 |
 |---|---|
@@ -199,7 +199,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/sessions \
 
 生产环境并未增加沙箱环境中无法实现的功能，因为演示版本已经包含了真实的授权服务器。
 
-## 平台支持的方案
+## 平台支持的认证方案
 
 共有四种认证方式可供使用：其中三种被合同明确指定为安全认证方案，第四种则作为令牌类型使用（基于“bearer”认证机制）。
 
@@ -212,7 +212,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/sessions \
 
 OAuth 用于需要用户凭证的集成场景，而密钥（Key）则用于存储在设备上的凭证。
 
-### 生产环境新增的功能
+### 生产环境新增的功能：
 
 生产环境包含两项额外功能，因为公共演示版本无法展示这些功能。
 
@@ -223,6 +223,6 @@ OAuth 用于需要用户凭证的集成场景，而密钥（Key）则用于存�
 
 在生产环境中，基本认证方式（HTTP Basic Authentication）不再使用；所有请求中都会以明文形式传输 Base64 编码的凭证对，而承载令牌则用于处理服务器之间的通信，并附带相应的权限范围（Scope）。
 
-## 请求凭据
+## 请求凭证：
 
 如需获取合作伙伴客户端 ID 或分配的 API 密钥，请发送邮件至 **budbaker@bludhavenpets.com**。请明确说明集成所需的权限范围以及所服务的具体分支，并附上任何失败响应中的相关信息（包括 `X-Request-Id`）。

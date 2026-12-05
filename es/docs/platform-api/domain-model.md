@@ -12,15 +12,15 @@ Este documento especifica la lógica empresarial, las máquinas de estados y las
 
 ## Entidades principales
 
-**Diagram**
+**Diagrama**
 
 ```mermaid
 flowchart TD
-    Branch["Retail Branch"] --> Animal["Animal"]
-    Animal <--> Health["Health Record"]
-    Animal <--> Hold["Adoption Hold"]
-    Animal --> Inventory["Inventory"]
-    Hold --> Applicant["Applicant"]
+    Branch["Sucursal minorista"] --> Animal["Animal"]
+    Animal <--> Health["Historial médico"]
+    Animal <--> Hold["Retención de adopción"]
+    Animal --> Inventory["Inventario"]
+    Hold --> Applicant["Solicitante"]
 ```
 
 **ASCII**
@@ -41,7 +41,7 @@ flowchart TD
                          +-------------------+     +--------------------+
 ```
 
-### Sucursal
+### Sucursal \{#branch\}
 
 Hay tres instalaciones que prestan servicios en Blüdhaven; sus identificadores están definidos en el enumenador `BranchId`. Cada registro de admisión, solicitud de adopción o orden de suministro corresponde a una de estas sucursales.
 
@@ -70,14 +70,14 @@ La entidad central que sigue el rastro de un animal de compañía a lo largo de 
 | `weight_kg` | número | Flotante | Peso corporal en kilogramos en el último examen. |
 | `microchip_id` | cadena_de_caracteres | Exactamente 15 dígitos | Identificador de microchip conforme a las normas ISO 11784 y 11785. |
 | `status` | cadena_de_caracteres | enum | Etapa del estado maquinista. |
-| `intake_branch_id` | cadena_de_caracteres | `BranchId` enum | Instalación de origen (entre las tres disponibles en [Rama](#sucursal)). |
+| `intake_branch_id` | cadena_de_caracteres | `BranchId` enum | Instalación de origen (entre las tres disponibles en [Sucursal](#branch)). |
 | `intake_date` | cadena_de_caracteres | ISO 8601 | Hora oficial de entrega o admisión del animal. |
 | `adoption_fee_cents` | entero | Centavos | Tarifa de admisión; la sucursal de Harbor cobra 15000 centavos ($150) por cada perro. |
 | `temperament_tags` | arreglo_de_cadenas_de_caracteres | texto_libre | Características según las cuales se filtran los registros de retención, como `good-with-cats`. |
 | `health_record` | objeto | `AnimalHealthRecord` | Registro clínico detallado del animal. |
 | `photo_urls` | arreglo_de URI | URL absolutos | Imágenes de la galería servidas desde el servidor de medios. |
 
-### Historial médico
+### Registro de salud
 
 Almacena evaluaciones clínicas, registros de inmunización regulatorios y hitos obligatorios de cuarentena.
 
@@ -90,9 +90,9 @@ Almacena evaluaciones clínicas, registros de inmunización regulatorios y hitos
 | `veterinarian_license` | cadena de texto | Formato `DVM-XXXXX` | Número de licencia del profesional que emitió el certificado. |
 | `last_exam_date` | cadena de texto | ISO 8601 | Fecha del último examen clínico del animal. |
 
-### Reserva de adopción
+### Retención por adopción: Procedimiento exclusivo que bloquea al animal durante las entrevistas en persona y la verificación de antecedentes
 
-Una reserva exclusiva que garantiza la disponibilidad de un animal durante las entrevistas presenciales y la verificación de antecedentes.
+Campo | Tipo | Restricción | Descripción
 
 | Campo | Tipo | Restricción | Descripción |
 |---|---|---|---|
@@ -106,21 +106,21 @@ Una reserva exclusiva que garantiza la disponibilidad de un animal durante las e
 
 ---
 
-## Ciclo de vida de los estados de los animales
+## Ciclo de vida del animal
 
 Cada animal atraviesa una estricta máquina de estados; si no está registrado o no ha sido certificado, regresa al estado inicial (`422 Unprocessable Content`).
 
-**Diagram**
+**Diagrama**
 
 ```mermaid
 flowchart TD
     Intake["INTAKE"] --> Vet["VET_CLEARANCE"]
-    Vet -->|Passes exam and rabies log| Available["AVAILABLE"]
-    Vet -->|Fails quarantine or illness| Quarantine["MEDICAL_QUARANTINE"]
-    Quarantine -->|Cured and certified| Available
+    Vet -->|Aproba el examen y registro de rabia| Available["AVAILABLE"]
+    Vet -->|Falla la cuarentena o enfermedad| Quarantine["MEDICAL_QUARANTINE"]
+    Quarantine -->|Curado y certificado| Available
     Available --> Reserved["RESERVED_HOLD"]
-    Reserved -->|Adoption fee paid and license filed| Adopted["ADOPTED"]
-    Reserved -->|30-min TTL expires or cancelled| Available
+    Reserved -->|Cuota de adopción pagada y licencia presentada| Adopted["ADOPTED"]
+    Reserved -->|Expira o se cancela el TTL de 30 min| Available
 ```
 
 **ASCII**
@@ -154,7 +154,7 @@ flowchart TD
 
 ---
 
-## Reglas de concurrencia y retenciones de 30 minutos
+## Reglas de concurrencia y periodos de retención de 30 minutos
 
 Para evitar situaciones en las que un cliente en tienda y un solicitante en línea intenten reservar el mismo animal al mismo tiempo:
 

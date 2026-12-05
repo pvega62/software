@@ -45,10 +45,11 @@ Una tarjeta `MATCH` refleja un juicio. Una tarjeta `KEYWORD OVERLAP` refleja pal
 
 La puntuación determinista sacrifica la comprensión en aras de la rapidez. Las decisiones subjetivas quedan fuera del recuento.
 
-- **Parafraseo.** Una publicación puede mencionar «guías para desarrolladores», mientras que un currículum puede indicar «documentación de la API». Las coincidencias palabra por palabra otorgan una puntuación de cero a este par.
-- **Antigüedad y alcance.** «Dirigió» y «apoyó» se extraen de la misma manera. Los años de experiencia, el tamaño del equipo y la responsabilidad sobre el presupuesto nunca influyen en la puntuación.
-- **Transferencia entre campos.** Las habilidades de otro campo solo cuentan cuando tu currículum menciona el solapamiento. «planificación de clases» no coincide con ninguna oferta de empleo hasta que tu currículum también mencione «diseño instruccional».
-- **Orientación profesional y resultados.** Una fila con un 30 % puede describir un mejor encaje que una fila con un 60 % y más vocabulario en común. La puntuación no tiene en cuenta tus objetivos.
+- **Parafrasear.** Una publicación puede listar `guides for developers` mientras que un currículum lista `API documentation`. Las puntuaciones de coincidencia palabra por palabra emparejan en cero.
+- **Antigüedad y alcance.** `Led` y `supported` se extraen de la misma manera. Los años de experiencia, el tamaño del equipo y la responsabilidad presupuestaria nunca llegan a la puntuación.
+- **Transferencia entre campos.** Las habilidades de otro campo solo cuentan una vez que tu currículum menciona la superposición. `lesson planning` no coincide con ninguna publicación hasta que tu currículum también indique `instructional design`.
+- **Dirección profesional y resultados.** Una fila del 30 % puede describir un mejor ajuste que una fila del 60 % con más vocabulario compartido. La puntuación no puede ver tus objetivos.
+- **Idioma.** La superposición de palabras clave compara palabras. Un currículum en inglés obtiene una puntuación cercana a cero frente a una publicación en español, alemán o portugués. Un barrido en idioma local se ordena por salario y orden del consejo en lugar de por puntuación.
 
 Considera el porcentaje como un orden de lectura. Te indica qué ofertas merecen tu tiempo.
 
@@ -74,7 +75,7 @@ Solicita dos lecturas, ya que detectan lagunas diferentes. Un reclutador valora 
 
 La lectura del analizador explica las puntuaciones que sorprenden a la gente. Un diseño de dos columnas puede colocar tu lista de habilidades en una barra lateral. El extractor devuelve entonces ese texto después de la sección de formación, o lo omite. El modelo lee ese mismo orden y le otorga una puntuación más baja, registrando la pérdida en `concerns`.
 
-Haz coincidir el rastreador con la oferta de empleo cuando el enlace de solicitud lo muestre. Un portal de Workday y uno de Greenhouse analizan los currículos de forma diferente, y una línea de «preocupaciones» puede indicar cuál de los dos pierde texto.
+Asocia el rastreador con la publicación cuando el enlace de solicitud lo muestre. Un portal de Workday y un portal de Greenhouse analizan los currículums de forma diferente, y una línea de `concerns` puede indicar cuál pierde texto.
 
 ## Cómo reducir la diferencia
 

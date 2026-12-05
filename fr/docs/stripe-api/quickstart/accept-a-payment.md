@@ -8,11 +8,13 @@
 
 À la fin, vous aurez un point de terminaison de serveur (server endpoint) qui crée un objet de type PaymentIntent, ainsi qu’un client qui confirme cette création. Tous les résultats proviennent du mode de test (test mode). L’exécution de ce processus ne coûte rien.
 
-## Déroulement de la requête
+## Flux de demande
 
-Un paiement par carte est réparti entre votre serveur, votre client et Stripe. Le serveur stocke la clé secrète. Le client recueille les données de la carte et confirme l'intention de paiement. Stripe communique le résultat à deux reprises : une fois au client et une fois à un webhook.
+Le paiement par carte est traité simultanément sur votre serveur, chez le client et via Stripe. Le serveur stocke la clé secrète ; le client collecte les données de la carte et confirme l’intention de paiement. Stripe communique le résultat deux fois : une fois au client et une fois à un webhook
 
-Chaque étape se déroule à un seul endroit, et le type de clé dépend de ce lieu.
+Chaque étape s’exécute sur un seul endroit ; le type de clé dépend de l’endroit où elle est utilisée.
+
+Étape | Exécution sur | Credentiel nécessaire
 
 | Étape | Fonctionne sur | Credentiel |
 |---|---|---|
@@ -23,7 +25,7 @@ Chaque étape se déroule à un seul endroit, et le type de clé dépend de ce l
 
 [Gérer les webhooks de paiement](https://pvega62.github.io/software/fr/docs/stripe-api/quickstart/handle-webhooks.md) couvre la dernière étape du processus ; cette page s’arrête à l’état de validation du paiement.
 
-## 1. Créer le PaymentIntent
+## 1. Créer l’objet PaymentIntent
 
 Créez un objet PaymentIntent pour chaque commande sur le serveur ; la réponse inclut une clé (`client_secret`) que le client utilise pour confirmer le paiement.
 
@@ -69,7 +71,7 @@ app.post("/create-payment-intent", async (req, res) => {
 app.listen(4242, () => console.log("Listening on port 4242"));
 ```
 
-- **`amount` utilise l’unité monétaire la plus petite.** **`2120` facture 21,20 $, et non 2 120 $.**
+- **`amount` utilise la plus petite unité monétaire.** `2120` facture 21,20 $, et non 2 120 $.
 - **`Idempotency-Key` réutilise l’identifiant de la demande.** Une demande réessayée renvoie l’intention originale au lieu de créer une seconde demande.
 - **La clé `metadata[order_id]` est liée à la commande correspondante.** Le gestionnaire du webhook le lit directement sans recourir à une base de données.
 
@@ -87,7 +89,7 @@ curl -X POST http://localhost:4242/create-payment-intent \
 
 La réponse inclut une valeur de type `clientSecret` qui commence par `pi_` et contient des informations sur le paiement (`_secret_`).
 
-## 2. Validez le paiement côté client
+## Confirmer le paiement chez le client
 
 Chargez Stripe.js et confirmez l’intention de paiement avec la carte du client. Stripe gère l’entrée des données de la carte ; ainsi, le numéro de la carte n’atteint jamais votre serveur.
 
@@ -129,7 +131,7 @@ Chargez Stripe.js et confirmez l’intention de paiement avec la carte du client
 
 Le champ `status` détermine le cours des opérations de paiement : un statut `succeeded` indique que l’émetteur de la carte a approuvé le paiement ; un statut `requires_action` signifie que le client doit encore compléter une étape supplémentaire avant que le paiement ne soit finalisé (et que Stripe.js lance cette étape pendant la phase `confirmCardPayment`).
 
-## 3. Vérifiez le statut sur le serveur
+## Vérifier l’état du paiement sur le serveur
 
 Le client vous communique le résultat du paiement, mais le navigateur peut mentir (il est possible qu’il affiche un état faux). Lisez d’abord les informations fournies par Stripe avant d’envoyer les produits.
 
@@ -158,7 +160,7 @@ Comparez également `amount_received` avec `amount`. Une capture partielle laiss
 Mettez en cache le résultat du paiement pendant quelques secondes pour chaque commande. Sinon, une demande à l’API pourrait être effectuée trop souvent (par exemple, une fois par seconde sur une page de paiement rapide).
 :::
 
-## 4. N’effectuez l’exécution qu’une fois le statut confirmé
+## Ne procédez à l’expédition que lorsque l’état du paiement est confirmé
 
 Le webhook associé à `payment_intent.succeeded` offre un mécanisme de traitement des paiements plus fiable que celui utilisé par le navigateur : il est envoyé une seule fois, même lorsque le client ferme la fenêtre de navigation, et contient une signature vérifiable.
 
@@ -200,7 +202,7 @@ function showDecline(message, code) {
 
 Remplacez la valeur `decline_code` par votre propre information, au lieu de présenter le texte brut `message`. Ce texte brut indique l’émetteur de la carte de crédit et ne convient pas du tout à un formulaire de paiement.
 
-## Testez les quatre cas de figure
+## Testez les quatre résultats possibles
 
 Exécutez chaque numéro de carte depuis la section [Mode de test](https://pvega62.github.io/software/fr/docs/stripe-api/concepts/test-mode.md) et confirmez le comportement du système.
 
@@ -213,7 +215,7 @@ Exécutez chaque numéro de carte depuis la section [Mode de test](https://pvega
 
 Rejouez ensuite l’appel de confirmation avec le même clé d’idempotence. Stripe restitue l’intention initiale, ce qui maintient l’ordre des opérations en une seule facture.
 
-## Mise en production
+## Mise en ligne
 
 Passer du mode de test au mode en ligne d’un seul coup.
 
@@ -223,7 +225,7 @@ Passer du mode de test au mode en ligne d’un seul coup.
 4. Confirmez le calendrier des paiements ainsi que le compte bancaire utilisé.
 5. Activez les alertes pour les réponses de type `5xx` et les échecs des webhooks.
 
-## Étapes suivantes
+## Prochaines étapes
 
 - [Gérer les webhook de paiement](https://pvega62.github.io/software/fr/docs/stripe-api/quickstart/handle-webhooks.md) pour exécuter les commandes provenant d’événements vérifiés.
 - Les requêtes [idempotentes](https://pvega62.github.io/software/fr/docs/stripe-api/concepts/idempotency.md) sont utilisées pour les règles de réessaye associées à ce paramètre clé.

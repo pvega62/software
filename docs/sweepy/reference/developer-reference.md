@@ -19,17 +19,26 @@ Skip this page if you want to run sweeps. Start with [Installation](https://pveg
 | Stage | Module | What it does |
 |:------|:-------|:-------------|
 | 1. Loading profile | `engine/config.py` | Loads and validates your YAML profile. The wizard in the same module writes one. |
-| 2. Discovering roles | `engine/discovery.py` | Queries aggregator feeds through `python-jobspy` and classifies each platform. |
-| 2. Discovering roles | `engine/sources/` | Fetches Greenhouse, Ashby, Lever, Workable, and Built In NYC boards from public endpoints. |
-| 2. Deduplicating | `swee.py` | Merges aggregator and source results into one card per job link. |
+| 1. Resolving the place | `engine/countries.py`, `engine/locations.py` | Reads the country from `search.country` or the place name, then builds the area filter from the places you set, the radius, and the gazetteer. |
+| 1. Planning titles | `engine/sectors.py`, `engine/locales.py` | Turns `search.sectors` into queries and recognition titles, then adds the local titles for the profile country. |
+| 2. Discovering roles | `engine/discovery.py` | Runs the enabled engines and classifies each platform. |
+| 2. Reading employer boards | `engine/sources/` | Fetches the ten employer readers from their public endpoints and applies the country tags in the seed files. |
+| 2. Reading national boards | `engine/sources/locale_boards.py` | Reads the 21 national boards, one site per market. The block is off by default. |
+| 2. Reading keyed services | `engine/adapters/keyed_api_adapter.py` | Queries Adzuna, Jooble, USAJobs, and Findwork from their environment-variable keys. |
+| 2. Deduplicating | `swee.py` | Merges results into one card per job link. |
+| 2. Filtering by place | `engine/locations.py` | Applies the country gate and the area filter. `unknown_location` decides the unreadable rows. |
+| 2. Fetching missing bodies | `engine/backfill.py` | Reads posting text for the top roles that arrived without one, bounded by `backfill_limit`. |
+| 2. Filtering by shift and credential | `engine/filters.py` | Drops a posting only when the profile sets the terms, and backs out when the filter would empty the sweep. |
 | 3. Validating URLs | `engine/validator.py` | Checks every link with an HTTP `HEAD` request and a `GET` fallback. It prunes dead postings. |
-| 4. Scoring against resume | `engine/scorer.py` | Extracts posting and resume terms, then scores overlap on requirements and keywords. It tags postings that demand written answers. |
+| 4. Scoring against resume | `engine/scorer.py` | Extracts posting and resume terms, then scores `0.6 * job_cover + 0.4 * resume_cover`. It tags postings that demand written answers. |
 | 5. Routing resume tracks | `engine/enrich.py` | Picks the track with the highest term overlap and assigns the matching badge color. |
 | 5. Enriching cards | `engine/enrich.py` | Builds card summaries, compensation lines, and tailored tip text. |
 | 5. Default card PDF | `engine/report.py` | Renders the card layout, six cards per page by default, and returns the page count. |
 | 5. Legacy table PDF | `engine/pdf_builder.py` | Renders the table layout when your profile sets `report.style: legacy`. |
-| 5. Data exports | `engine/exporter.py` | Writes CSV and JSON files. It rasterizes PNG page images on request. |
-| 5. Job tracking | `engine/tracking.py` | Adds the tracking columns and reads earlier exports so the values you enter come back. |
+| 5. Data exports | `engine/exporter.py` | Writes the 41 CSV columns and the JSON file from the same ranked card list, in the same order. It rasterizes PNG page images on request. |
+| 5. Job tracking | `engine/tracking.py` | Adds the eight tracking columns and reads earlier exports so the values you enter come back. |
+| 5. Handoff links | `engine/handoff.py` | Builds one pre-filled search link per blocked channel. |
+| 5. Report clock | `engine/timefmt.py` | Applies `export.timezone` to the report filename stamp. |
 
 `engine/session.py` holds the card store for the stateful Model Context Protocol (MCP) flow. It keeps cards in a thread-safe map indexed by a stable hash of each job link.
 
@@ -38,6 +47,11 @@ Skip this page if you want to run sweeps. Start with [Installation](https://pveg
 | You want to change | Start in |
 |:-------------------|:---------|
 | A job source or its endpoint | `engine/sources/`, plus a seed list in `data/sources/` |
+| A new national board | `engine/sources/locale_boards.py` and `LOCALE_SITES` |
+| Country routing or a place name | `engine/countries.py` and `engine/locations.py` |
+| A sector, alias, or exclusion | `data/sectors/` and `engine/sectors.py` |
+| Local job titles | `data/sectors/*.yaml`, then `engine/locales.py` |
+| A shift or credential term | `engine/filters.py` |
 | How matches score | `engine/scorer.py` |
 | What a card shows | `engine/enrich.py`, then `engine/report.py` |
 | How links get checked | `engine/validator.py` |
@@ -62,14 +76,14 @@ Skip this page if you want to run sweeps. Start with [Installation](https://pveg
 | Module | Purpose |
 |:-------|:--------|
 | `engine/config.py` | Interactive wizard plus YAML loading and validation. |
-| `engine/discovery.py` | Scraper orchestration for `python-jobspy` and the deterministic sources, Applicant Tracking System (ATS) detection, and deduplication. |
+| `engine/discovery.py` | Scraper orchestration for every engine, Applicant Tracking System (ATS) detection, and deduplication. |
 | `engine/validator.py` | Link uptime checks with soft-404 detection. Unverifiable links stay in the run. |
-| `engine/scorer.py` | Resume term extraction, percentage matching, tagging, and per-track scoring. |
+| `engine/scorer.py` | Resume term extraction, percentage matching (`0.6 * job_cover + 0.4 * resume_cover`), tagging, and per-track scoring. |
 | `engine/enrich.py` | Card enrichment for summaries, compensation, track routing, and tailored tips. |
 | `engine/session.py` | Thread-safe card store with stable IDs for the stateful MCP flow. |
-| `engine/report.py` | Default card-layout PDF. |
+| `engine/report.py` | Default card-layout PDF, bounded by `report_limit`, the smaller of `max_postings` and `max_cards`. The sweep's log line and the MCP assessment gate both call `report_limit`. |
 | `engine/pdf_builder.py` | Legacy table-layout PDF for `report.style: legacy`. |
-| `engine/exporter.py` | CSV and JSON exports, plus PNG rasterization of report PDFs. |
+| `engine/exporter.py` | CSV and JSON exports, plus PNG rasterization of report PDFs. The sweep ranks roles once and passes that list to each exporter, and an empty sweep still writes each requested file. |
 | `engine/tracking.py` | Tracking columns and the carry-over read of earlier exports. |
 | `engine/docx.py` | DOCX to PDF conversion with `python-docx` and `reportlab`, plus a Microsoft Word fallback. |
 | `engine/documents.py` | Document dispatch for `--convert` and the MCP converter, covering DOCX, DOC, text, Markdown, and PDF. |
@@ -77,12 +91,24 @@ Skip this page if you want to run sweeps. Start with [Installation](https://pveg
 | `engine/cache.py` | SQLite scrape cache keyed by query and engine set, with a one-hour time to live. |
 | `engine/circuit_breaker.py` | Counts consecutive source errors and pauses calls during a cooldown. |
 | `engine/engine_defaults.py` | Shared default site lists and engine settings, kept import-free to avoid cycles. |
-| `engine/engines.py` | Adapter registry and installer for the optional hirehunt, openroles, apify, and jobdrop engines. |
+| `engine/engines.py` | Adapter registry and installer for the three optional engines. |
 | `engine/history.py` | Persistent record of postings already reported. A daily sweep reports only new roles. |
 | `engine/normalize.py` | Normalizes raw engine rows into the shared posting columns. |
 | `engine/salary.py` | Pay extraction from posting text when a board omits structured pay. |
 | `engine/sweep_config.py` | Applies the shared engine defaults to profile settings. |
 | `engine/updater.py` | Git-based update check and dependency reinstall for the checkout. |
+| `engine/countries.py` | Country registry and the Indeed, Adzuna, and locale routes keyed by ISO code. |
+| `engine/locations.py` | Place parsing, the gazetteer, the radius expansion, and the location filter. |
+| `engine/locales.py` | The 42-country locale map and the local title labels. |
+| `engine/sectors.py` | Sector catalogue, alias expansion, exclude pruning, and the query planner. |
+| `engine/filters.py` | Shift, schedule, and credential filters, with the guard that backs out an empty result. |
+| `engine/backfill.py` | Posting-text fetch for the top roles that arrived without a body. |
+| `engine/harvest.py` | Harvested board pools and their country tags. |
+| `engine/handoff.py` | Pre-filled search links for the channels Sweepy can't read. |
+| `engine/fonts.py` | Font resolution for the PDF, including symbols outside Latin-1. |
+| `engine/timefmt.py` | Timezone resolution for report filenames. |
+| `engine/portfolio.py` | Portfolio sources, piece extraction, and the per-track lookup. |
+| `engine/resolve.py` | Title and company matching helpers shared by the reader adapters. |
 
 ### Deterministic sources
 
@@ -94,7 +120,16 @@ Skip this page if you want to run sweeps. Start with [Installation](https://pveg
 | `engine/sources/ashby.py` | Ashby job board fetcher. |
 | `engine/sources/lever.py` | Lever postings fetcher. |
 | `engine/sources/workable.py` | Workable widget API fetcher. |
+| `engine/sources/smartrecruiters.py` | SmartRecruiters postings fetcher. |
+| `engine/sources/workday.py` | Workday CXS fetcher, with paging, title search, and the seed loader. |
+| `engine/sources/personio.py` | Personio XML feed fetcher. |
+| `engine/sources/recruitee.py` | Recruitee offers API fetcher. |
+| `engine/sources/rippling.py` | Rippling board API fetcher. |
 | `engine/sources/builtinnyc.py` | Built In NYC category scraper. |
+| `engine/sources/computrabajo.py` | Computrabajo fetcher for 18 Latin American sites. |
+| `engine/sources/locale_boards.py` | The 21 national boards, the country rules, and the per-board parsers. |
+| `engine/sources/world_boards.py` | Extra national and state boards, each with its own page structure. Fourteen in all. |
+| `engine/sources/africa_boards.py` | MyJobMag on three hosts, CareerJunction, and Tanitjobs. |
 
 ### Engine adapters
 
@@ -102,20 +137,29 @@ Skip this page if you want to run sweeps. Start with [Installation](https://pveg
 |:-------|:--------|
 | `engine/adapters/__init__.py` | Registry that maps each engine name to its adapter. |
 | `engine/adapters/base.py` | `ScraperAdapter` base class, shared `User-Agent` header, and result-shape helpers. |
-| `engine/adapters/jobspy_adapter.py` | `python-jobspy` aggregator adapter for LinkedIn, Indeed, Glassdoor, and ZipRecruiter. |
-| `engine/adapters/ats_adapter.py` | Adapter over the deterministic ATS fetchers in `engine/sources/`. |
+| `engine/adapters/jobspy_adapter.py` | `python-jobspy` aggregator adapter for four boards, including LinkedIn, Indeed, Glassdoor, and ZipRecruiter. |
+| `engine/adapters/ats_adapter.py` | Adapter over the ten employer readers in `engine/sources/`. |
+| `engine/adapters/free_api_adapter.py` | Adapter for the six keyless feeds. |
+| `engine/adapters/keyed_api_adapter.py` | Adapter for Adzuna, Jooble, USAJobs, and Findwork, with the environment-variable preflight. |
 | `engine/adapters/hirehunt_adapter.py` | Optional hirehunt engine adapter. |
 | `engine/adapters/openroles_adapter.py` | Optional openroles engine adapter. |
-| `engine/adapters/apify_adapter.py` | Optional Apify actor adapter. |
 | `engine/adapters/jobdrop_adapter.py` | Optional jobdrop engine adapter. |
 
 ### Data, scripts, and tests
 
 | Path | Purpose |
 |:-----|:--------|
-| `data/sources/*.txt` | Seed lists for boards, companies, organizations, and categories. |
+| `data/sources/*.txt` | Seed lists for boards, companies, organizations, and categories. Each line may end with a posting count and a country tag. |
+| `data/geo/` | `cities.csv` (34,255 cities in 244 countries), `countries.json` (252 countries, 5,429 subdivisions), `us_zips.csv`, and `us_cities.csv`. The checkout includes all four files. `tools/fetch_geo_data.py` refreshes them. `--postal <CC>` writes one country postal table to `data/geo/postal/<CC>.csv`, outside git. |
+| `data/sectors/*.yaml` | 23 sector files: titles, aliases, exclusions, local titles, credentials, and shifts. |
+| `tools/make_sector_profile.py` | Builds a profile from a sector and verifies the employer boards you name. |
+| `tools/probe_workday_seeds.py` | Probes `workday_candidates.txt` and writes the boards that answered. |
+| `tools/probe_openroles_seeds.py` | Verifies the OpenRoles company list. |
+| `tools/resolve_boards.py` | Resolves a company name to its ATS board. |
+| `tools/prune_ats_boards.py` | Drops seed lines that no longer answer. |
+| `tools/fetch_geo_data.py` | Downloads and rebuilds the four files in `data/geo/`, and builds one country postal table at a time with `--postal <CC>`. |
 | `scripts/make_sample.py` | Builder for the sample report stored in `docs/`. |
-| `tests/` | pytest suite with a file per area: adapters, config, documents, docx, engines, enrich, history, logging, and report. Further files cover salary, scorer, server, session, sources, swee, tracking, updater, and validator. |
+| `tests/` | 56 pytest files, one per area. They cover the adapters, config, countries, documents, docx, engines, enrich, filters, history, locales, and locale boards. Further files cover logging, report, salary, scorer, sectors, server, session, sources, swee, tracking, updater, and validator. |
 
 :::note
 Add a dedicated test file when you change `discovery.py`, `exporter.py`, or `pdf_builder.py`. Put the file in `tests/`.
@@ -193,9 +237,13 @@ The `pymupdf` package may compile from source when no pre-built wheel exists. In
 swee.py              CLI entry point and sweep orchestrator
 server.py            MCP server over stdio
 engine/              Pipeline modules
-engine/sources/      Deterministic ATS fetchers
-engine/adapters/     Aggregator and optional engine adapters
-data/sources/        Seed lists for each fetcher
+engine/sources/      Employer, Computrabajo, national, and world board readers
+engine/adapters/     Engine adapters
+data/sources/        Seed lists for each reader
+data/geo/            Gazetteer, country registry, and postal tables
+data/geo/postal/     Per-country postal tables, built by --postal <CC>
+data/sectors/        Sector files: titles, aliases, local titles, filters
+tools/               Seed probes, geo refresh, and sector profile builder
 profiles/            YAML search profiles
 results/             Generated PDF, CSV, JSON, and PNG files
 logs/                Opt-in debug logs

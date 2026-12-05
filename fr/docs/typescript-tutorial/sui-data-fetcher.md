@@ -13,7 +13,7 @@ Dans ce tutoriel, vous utilisez `SuiClient` pour effectuer une **opération de l
 
 Prérequis
 
-## Prérequis
+## Étape 1 : Configurer le projet
 
 - **Étape 2 :** Initialiser le client
 - **Gestionnaire de paquets :** `npm` ou `yarn`.
@@ -113,7 +113,7 @@ node index.js
 
 Vous devriez voir une structure de type JSON comme celle-ci :
 
-```json title="Output"
+```json title="Sortie"
 {
   "objectId": "0x7d...",
   "version": "120",

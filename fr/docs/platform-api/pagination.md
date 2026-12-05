@@ -19,7 +19,7 @@ La fonction `GET /animals` retourne une seule page à la fois. Chaque réponse c
 
 | Paramètre | Type | Valeur par défaut | Plage de valeurs |
 |---|---|---|---|
-| `limit` | integer | 20 | 1 to 100 |
+| `limit` | entier | 20 | de 1 à 100 |
 | `cursor` | Chaîne de caractères | Aucun | La valeur `next_cursor` de la page précédente |
 
 Omettre `cursor` lors de la première appelation ; chaque appel ultérieur transmet la valeur retournée par la réponse précédente, sans modification.
@@ -95,17 +95,13 @@ def list_available_animals(token):
         cursor = page["next_cursor"]
 ```
 
-## Traiter le curseur comme opaque
-
-Traitez le curseur comme étant « opaque » (c’est-à-dire qu’il ne doit pas être utilisé pour interagir directement avec les données)
+## Traitez le curseur comme étant « opaque » (c’est-à-dire qu’il ne doit pas être utilisé pour interagir directement avec les données)
 
 La valeur codée représente une position choisie par le serveur. Un client qui la décode et construit ses propres données peut rencontrer des problèmes lorsque le formatage de cette valeur change ; ce changement n’est pas prévu par le contrat initial.
 
 Transmettez la valeur telle quelle, sans la tronquer, la décoder ni la reformater. Elle doit pouvoir être incluse dans un paramètre de requête ; certains proxy peuvent toutefois couper une partie de la valeur s’ils la jugent excessive. Conservez l’intégralité de la valeur transmise.
 
-## Garder les filtres fixes
-
-Gardez les filtres inchangés pendant toute la session de navigation
+## Gardez les filtres inchangés pendant toute la session de navigation
 
 Le curseur appartient au jeu de filtres qui l’a générée. Envoyez constamment les valeurs `status`, `species`, `branch_id` et `temperament_tag` sans les modifier, sur chaque page visitée.
 

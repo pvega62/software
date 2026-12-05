@@ -71,7 +71,7 @@ The action tiles lead with a verb and its object. The others label a place or an
 
 ### Format hints inside the prompt
 
-![Wizard prompt reading "What job titles are you looking for?" with the format hint "Separate multiple titles with a comma"](./screenshots/sweepy-04-wizard-titles.png)
+![Wizard prompt reading “What job titles are you looking for?” with the format hint “Separate multiple titles with a comma”](./screenshots/sweepy-04-wizard-titles.png)
 
 ![Salary prompt with the optionality rule stated inside the question](./screenshots/sweepy-05-wizard-salary.png)
 
@@ -94,7 +94,7 @@ The rule appears on the line where the decision happens. The reader stays on scr
 
 ![Post-wizard menu with `Edit an answer` listed as a first-class option](./screenshots/sweepy-06-post-wizard-menu.png)
 
-The wizard runs fifteen steps, and Esc walks back one question at a time. The review screen lists eleven entries: `← Back`, then `Submit profile`, then nine actions. `Edit an answer` sits directly under `Submit profile`. Revision sits one row away from submitting. A reader who wants to change an answer doesn't rerun every prompt.
+The wizard runs seventeen steps, and Esc walks back one question at a time. The radius step measures from the postal code when the user gives one, and from the city otherwise. The review screen lists eleven entries: `← Back`, then `Submit profile`, then nine actions. `Edit an answer` sits directly under `Submit profile`. Revision sits one row away from submitting. A reader who wants to change an answer doesn't rerun every prompt.
 
 ### Stage labels for the five steps
 
@@ -138,7 +138,7 @@ The 45 seconds is a product default, set by `_DEFAULT_WAIT_SECONDS` and capped b
 
 The interface relies on text alone, and the frame clips whatever runs long. A label has to be self-contained, because nothing else on screen explains it. Status messages state where the reader is, with no spinner to lean on.
 
-The naming rule follows. `START SWEEP`, `LOAD PROFILE`, and `BUILD PROFILE` lead with the action. Their subtitles restate it as the reader's goal, so no one needs the internal idea of a "profile" to know what comes next. The score label applies the same rule to a number. `KEYWORD OVERLAP` marks the deterministic count, and `MATCH` marks an agent's judgment.
+The naming rule follows. `START SWEEP`, `LOAD PROFILE`, and `BUILD PROFILE` lead with the action. Their subtitles restate it as the reader's goal, so no one needs the internal idea of a “profile” to know what comes next. The score label applies the same rule to a number. `KEYWORD OVERLAP` marks the deterministic count, and `MATCH` marks an agent's judgment.
 
 ## The frame width clips long strings
 
@@ -164,9 +164,9 @@ Tile naming follows the same rule. `BUILD PROFILE` states the action, and its su
 
 A reader should calibrate trust before acting on a score and tell what the system is doing while they wait. The interface can't explain how Sweepy produced a number or how long a process takes. The label and status strings explain it in the fewest words, in a form that works without visual affordances.
 
-## The fifteen prompts in order
+## The seventeen prompts in order
 
-The wizard runs fifteen steps. The fifteen top-level prompts appear in order, and the yes-or-no questions render as a yes/no selector.
+The wizard runs seventeen steps. The seventeen top-level prompts appear in order, and the yes-or-no questions render as a yes/no selector. The radius prompt follows the postal code. It measures from that code when the answer includes one, and from the city otherwise.
 
 ```powershell title="Wizard prompts"
 ? What is your name?
@@ -176,7 +176,15 @@ The wizard runs fifteen steps. The fifteen top-level prompts appear in order, an
   (Separate multiple titles with a comma)
 >
 
-? Where do you want to work? (City, State):
+? Where do you want to work? (City, Country, or City, State):
+>
+
+? ZIP or postal code for your search area?
+  (Leave blank to skip)
+>
+
+? How far from 10032 should the search reach, in miles?
+  (Leave blank to search the city alone)
 >
 
 ? Do you want to see remote-only roles? (Y/n)
@@ -189,7 +197,7 @@ The wizard runs fifteen steps. The fifteen top-level prompts appear in order, an
 ? What is your minimum target salary? (Leave blank to skip):
 >
 
-? Which boards do you want to search? Pick from any engine; downloaded engines are labeled.
+? Which boards do you want to search? Employer boards, national boards, and downloaded engines are grouped.
 
 ? Do you want to add custom platforms or ATS domains? (Y/n)
 

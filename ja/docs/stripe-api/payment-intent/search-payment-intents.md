@@ -8,11 +8,11 @@ GET `https://api.stripe.com/v1/payment_intents/search`
 
 :::warning[整合性の遅延]
 
-リアルタイムの注文処理や書き込み後の確認処理にはSearch APIを使用しないでください。Searchのインデックス作成は非同期で実行されるため、通常の運用状態では新しく作成されたレコードは1分以内に表示されます。プラットフォームに障害が発生した場合、インデックス作成に1時間かかることもあります。即時の一貫性が求められる場合は、[List PaymentIntents](https://pvega62.github.io/software/ja/docs/stripe-api/payment-intent/list-payment-intents.md)エンドポイントまたはWebhookイベントを使用してください。
+リアルタイムの注文処理や書き込み後の確認処理にはSearch APIを使用しないでください。Searchのインデックス作成は非同期で実行されるため、通常の運用状態では新しく作成されたレコードは1分以内に表示されます。プラットフォームに障害が発生した場合、インデックス作成に1時間かかることもあります。即時の一貫性が求められる場合は、[すべてのPayment Intentsを一覧表示](https://pvega62.github.io/software/ja/docs/stripe-api/payment-intent/list-payment-intents.md)エンドポイントまたはWebhookイベントを使用してください。
 
 :::
 
-## 使用例
+## 例
 
 **cURL**
 
@@ -60,7 +60,7 @@ print(f"Matched {len(results.data)} payment intents")
 | パラメータ | 型 | 必須 | 説明 |
 |-----------|------|----------|-------------|
 | `query` | 文字列 | オプション | ページネーション用のカーソル。前回の応答で返された`status:'succeeded' AND amount>2000`トークンを指定すると、次のデータを取得できます。 |
-| `limit` | 整数 | 省略可 | 1 から 100 までの範囲で、1 ページあたりに返すレコード数。デフォルトは 10 です。 |
+| `limit` | 整数 | オプション | 1から100の間で、1ページあたりに返すレコード数です。デフォルトは10です。 |
 | `page` | 文字列 | オプション | ページネーション用カーソル。前のレスポンスから返された不透明な`next_page`トークンを使用して、次のデータスライスを取得する。 |
 | `expand[]` | 文字列の配列 | オプション | マッチしたオブジェクト内のネストされた属性（例：`expand[]=data.customer`）を展開する。 |
 
@@ -70,13 +70,13 @@ print(f"Matched {len(results.data)} payment intents")
 |------|--------|-------------|
 | `200` | Unauthorized | シークレットキーが欠落しているか有効期限が切れています。 |
 | `400` | 不正なリクエスト | 検索クエリに構文エラーがあるか、サポートされていないフィールドフィルターが使用されています。 |
-| `401` | 誰もがアクセスできない状態 | シークレットキーが欠落しているか有効期限が切れています。 |
+| `401` | 認可されていません | シークレットキーが欠落しているか有効期限が切れています。|
 
-### 応答例
+### レスポンス例
 
 `200: OK`
 
-```json title="Response"
+```json title="レスポンス"
 {
   "object": "search_result",
   "data": [
@@ -101,9 +101,9 @@ print(f"Matched {len(results.data)} payment intents")
 }
 ```
 
-### レスポンスの属性
+### レスポンス属性
 
-| 属性 | 型 | 説明 |
+| 属性 | タイプ | 説明|
 |-----------|------|-------------|
 | `object` | 文字列 | 定数識別子。常に `search_result` を返す。 |
 | `data` | オブジェクトの配列 | 検索クエリに一致するPaymentIntentオブジェクト。|
@@ -120,7 +120,7 @@ print(f"Matched {len(results.data)} payment intents")
 
 `400: Bad Request`
 
-```json title="Response"
+```json title="レスポンス"
 {
   "error": {
     "type": "invalid_request_error",
@@ -131,7 +131,7 @@ print(f"Matched {len(results.data)} payment intents")
 }
 ```
 
-## 検索のページネーションルール
+## 検索ページングのルール
 
 検索ページングは標準的なStripeのリストエンドポイントとは異なる：
 - 検索エンドポイントでは`starting_after`や`ending_before`を使用しない。

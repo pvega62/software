@@ -49,7 +49,7 @@ npm install galileo
 
 ## Informations d'identification nécessaires
 
-### Datadog
+### point de terminaison Datadog
 | Information d'identification | Où la trouver |
 |---|---|
 | **Clé API** | Datadog → **Paramètres de l'organisation** → **Clés API** |
@@ -91,38 +91,38 @@ Le guide pratique explique les requêtes POST étape par étape.
 
 Les workflows couvrent deux volets :
 
-**Diagram**
+**Diagramme**
 
 ```mermaid
 flowchart LR
-    A["App cloud"] -->|HTTP POST| B["Datadog<br/>API d'ingestion de logs"]
-    B --> C["Pipeline<br/> • Analyse<br/> • Enrichissement<br/> • Routage"]
-    C --> D{{"Destinations<br/> • S3<br/> • SIEM<br/> • Alertes"}}
+    A["Application cloud"] -->|HTTP POST| B["Datadog<br/>API d'ingestion des journaux"]
+    B --> C["Pipeline<br/> • Analyse<br/> • Enrichissement<br/> • Acheminement"]
+    C --> D{{"Destinations<br/> • S3<br/> • ⟦3⟦<br/> • Alertes"}}
 
-    A -->|Galileo SDK| E["Galileo<br/>Flux de logs"]
-    E --> F["Moteur<br/>d'évaluation"]
-    F --> G{{"Métriques et<br/>évaluation"}}
+    A -->|SDK Galileo| E["Flux de journaux Galileo<br/>"]
+    E --> F["Moteur d'évaluation<br/>"]
+    F --> G{{"Métriques et<br/>Évaluation"}}
 ```
 
 **ASCII**
 
-```text title="ASCII diagram"
-       [App cloud]
+```text title="ASCII diagramme"
+       [Cloud App]
       /           \
 |HTTP POST|   |Galileo SDK|
      v               v
  [Datadog]       [Galileo]
- [API ingestion]  [Flux de logs]
+ [Ingest API]    [Log Stream]
      |               |
      v               v
- [Pipeline]     [Évaluation]
- (Analyse,        [Moteur]
-  Enrichir,  Routage)|
+ [Pipeline]     [Evaluation]
+ (Parse, Enrich,  [Engine]
+     Route)          |
      |               v
-     v          [Métriques et]
-[Destinations]  [Évaluation]
+     v          [Metrics and]
+[Destinations]  [Evaluation]
   (S3, SIEM,
-    Alertes)
+    Alerts)
 ```
 
 Datadog collecte les logs. Il enregistre les erreurs. Il achemine les alertes.

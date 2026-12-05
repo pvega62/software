@@ -126,7 +126,7 @@ curl -s -G https://api.stripe.com/v1/payment_intents/pi_3Rsx4dDtWMrPDtgt0mUrePJ9
 
 आउटपुट “`"object"`” पढ़ता है। फ्लैग को हटा दें, और वही कमांड “`"string"`” प्रिंट करती है।
 
-## अगले चरण
+## अगले कदम
 
 - [पेजिनेशन एवं सूची एंडपॉइंट्स](https://pvega62.github.io/software/hi/docs/stripe-api/concepts/pagination.md): एक संग्रह को विस्तार के साथ प्रबंधित करने हेतु।
 - [बैलेंस लेन-देन प्राप्त करें](https://pvega62.github.io/software/hi/docs/stripe-api/balance/retrieve-balance-transaction.md): एक विस्तारयोग्य “`source`” फील्ड के लिए।

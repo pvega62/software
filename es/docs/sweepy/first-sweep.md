@@ -36,9 +36,9 @@ Sweepy muestra mensajes de progreso en tiempo real mientras realiza la búsqueda
 
 La salida del terminal que se muestra a continuación corresponde a una búsqueda realizada por Alex; los detalles (números de resultados, nombres de archivos, puntuaciones, etc.) pueden variar con cada ejecución.
 
-```text title="Terminal output"
+```text title="Salida de la terminal"
 ================================================================================
-Sweepy v3.1.0
+Sweepy v4.0.0
 Profile: Alex Rivera — Paralegal, Legal Assistant, Litigation Support Specialist, Legal Secretary (New York, NY)
 Execution method: cli
 ================================================================================
@@ -55,12 +55,15 @@ Execution method: cli
   -> Searching Lever.................... Found 0 postings
   -> Searching Workable................. Found 1 postings
   -> Searching SmartRecruiters.......... Found 0 postings
-  -> Searching Breezy HR................ Found 0 postings
+  -> Searching Workday.................. Found 12 postings
   -> Searching Glassdoor................ Found 30 postings
   -> Searching Indeed................... Found 20 postings
   -> Searching LinkedIn................. Found 66 postings
   -> Searching Built In NYC............. Found 19 postings
   * Total discovered: 137 postings
+  Coverage gaps (excluded from the counts above):
+    [x] zip_recruiter: bot check, so the board answered nothing
+  -> Dropped 8 postings outside the area filter
 
 [3/5] Validating URLs...
   -> Checking all 137 links for active status...
@@ -92,6 +95,12 @@ Sweep Complete!
 
 La búsqueda tarda unos minutos, dependiendo de la velocidad de tu conexión a Internet, el estado de la caché y el número de plataformas consultadas.
 
+El registro imprime tres líneas que modifican un resultado:
+
+- **`Country: US`** nombra la ruta elegida por Sweepy. Un país en blanco se interpreta como `undetermined`, y Sweepy solicita a Indeed los Estados Unidos.
+- **`Location filter`** imprime el radio, el código postal y el número de lugares cercanos añadidos por el gazetteer.
+- **`Coverage gaps`** nombra cada fuente que no respondió nada. Una tabla detrás de una comprobación de bot aparece aquí en lugar de desaparecer en el recuento total.
+
 ### Etapas del proceso de búsqueda
 
 | Etapa | ¿Qué ocurre? | ¿Qué debemos observar? |
@@ -119,7 +128,7 @@ Get-ChildItem results
 
 En este directorio encontrará archivos con la fecha y hora del día; los nombres de los archivos indican el tiempo de ejecución de la búsqueda, según la zona horaria configurada por `export.timezone`.
 
-```text title="Terminal output"
+```text title="Salida de la terminal"
     Directory: C:\Users\Alex\sweepy\results
 
 Mode                 LastWriteTime         Length Name
@@ -147,7 +156,7 @@ sweepy --run
 Cada nueva búsqueda asignará la fecha y hora correspondiente al archivo resultante, de modo que no sobrescriba los resultados anteriores. Si no aparecen nuevos datos, la aplicación mostrará el mensaje `No new postings since your last sweep` y dejará intacta la carpeta `results`. Con el tiempo, la carpeta `results` acumulará un historial completo de sus búsquedas de empleo.
 
 :::tip[Automatizar las búsquedas diarias]
-En Windows, puede crear una tarea programada para que Sweppy se ejecute todos los días a las 8:00 de la mañana; en macOS/Linux, utilice herramientas como `cron`. La [referencia de línea de comandos](https://pvega62.github.io/software/es/docs/sweepy/reference/cli-reference.md#programación-de-ejecuciones-diarias) explica ambos métodos.
+En Windows, puede crear una tarea programada para que Sweppy se ejecute todos los días a las 8:00 de la mañana; en macOS/Linux, utilice herramientas como `cron`. La [referencia de línea de comandos](https://pvega62.github.io/software/es/docs/sweepy/reference/cli-reference.md#schedule-daily-runs) explica ambos métodos.
 :::
 
 Ha completado su primera búsqueda automatizada. A continuación, abra el archivo PDF y revise los resultados, así como las indicaciones visuales (los “badges” de color).

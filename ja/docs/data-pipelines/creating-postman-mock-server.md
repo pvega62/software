@@ -20,10 +20,10 @@
 ## 1. ファイルを Postman にインポートする
 
 1. Postman を開き、**Import** を選択します。
-2. ダウンロードした 3 つの JSON ファイルを一度に選択します。
+2. 2つのダウンロード済みJSONファイルを一度に選択してください。
 3. ツールバーの環境セレクターで **Data Pipeline Environment** を選択します。
 
-インポート後、Postman に 3 つの項目が表示されます。
+インポート後、Postmanは3つの項目を一覧表示します：
 
 - **Data Pipeline Documentation Project** は実際のリクエストを送信します。
 - **Data Pipeline Mock Server Collection** は保存済みのモックレスポンスを定義します。
@@ -46,15 +46,12 @@ Postman はモックサーバーに一意のアドレスを生成します。例
 2. `mock_base_url` 変数を見つけます。
 3. プレースホルダーを、コピーしたアドレスに置き換えます。
 
-```text title="ASCII ダイアグラム"
-+-----------------------+                       +-----------------------+
-|        Postman        |   POST /api/v2/logs   |    モックサーバー     |
-|    (クライアント)     | --------------------> |                       |
-|                       |                       |     リクエストを      |
-| - DD-API-KEY ヘッダー |                       |    サンプルと照合     |
-|   - JSON ログボディ   | <-------------------- |                       |
-|                       |    202 / 400 / 401    |                       |
-+-----------------------+                       +-----------------------+
+```text title="mock_base_url"
+# Before
+https://mock-server-url-from-postman.io
+
+# After
+https://a12b34cd-1234-5678.mock.pstmn.io
 ```
 
 4. **Save** を選択して変更を保存します。
@@ -67,7 +64,7 @@ Postman はモックサーバーに一意のアドレスを生成します。例
 
 モックサーバーは、シミュレートした `202 Accepted` 応答を返し、保存済みのサンプル本文を再生します。
 
-```json title="Response: 202 Accepted"
+```json title="レスポンス: 202 Accepted"
 {
   "status": "accepted",
   "message": "Log event received by mock server."
@@ -80,7 +77,7 @@ Postman はモックサーバーに一意のアドレスを生成します。例
 
 Datadog は、必須の `message` フィールドがないイベントを拒否します。この拒否を再現するには、リクエスト本文から `message` フィールドを削除し、再度 **Send** を選択します。Postman は本文をすべての保存済みサンプルと照合し、`400` のサンプルを返します。
 
-```json title="Response: 400 Bad Request"
+```json title="レスポンス: 400 Bad Request"
 {
   "errors": [
     {
@@ -110,7 +107,7 @@ Datadog は、必須の `message` フィールドがないイベントを拒否�
 
 ## リクエストフローの可視化
 
-**Diagram**
+**図**
 
 ```mermaid
 sequenceDiagram
@@ -120,14 +117,14 @@ sequenceDiagram
 
     Dev->>Mock: POST /api/v2/logs
     Note right of Dev: ヘッダー: DD-API-KEY, Content-Type
-    Note right of Dev: ボディ: JSON ログ配列
-    Mock-->>Resp: 保存済みのサンプルと照合します
-    Resp-->>Dev: 202 Accepted または 400/401 エラーを返します
+    Note right of Dev: ボディ: JSON log 配列
+    Mock-->>Resp: Evaluate against saved examples
+    Resp-->>Dev: Return 202 Accepted or 400/401 error
 ```
 
 **ASCII**
 
-```text title="ASCII diagram"
+```text title="ASCII 図"
 +-----------------------+                       +-----------------------+
 |        Postman        |   POST /api/v2/logs   |      Mock Server      |
 |       (Client)        | --------------------> |                       |
@@ -156,5 +153,5 @@ sequenceDiagram
 
 - [ログ取り込みAPI](https://pvega62.github.io/software/ja/docs/data-pipelines/api-ingest-stream.md)
 - [クラウドアプリのログをパイプラインにルーティングする](https://pvega62.github.io/software/ja/docs/data-pipelines/route-cloud-app-logs-guide.md)
-- [並列オブザーバビリティの概要](https://pvega62.github.io/software/ja/docs/data-pipelines/before-you-begin.md)
-- [イベントストリームとオブザーバビリティパイプライン](https://pvega62.github.io/software/ja/docs/data-pipelines/concept-observability-pipelines.md)
+- [並列可視性の概要](https://pvega62.github.io/software/ja/docs/data-pipelines/before-you-begin.md)
+- [イベントストリームと可観性パイプライン](https://pvega62.github.io/software/ja/docs/data-pipelines/concept-observability-pipelines.md)

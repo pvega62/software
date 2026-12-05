@@ -12,7 +12,7 @@ Sweepy是一款基于终端的求职工具，其界面使用绘图字符和彩�
 
 Sweepy通过两种不同的方式对求职申请和简历进行评分：
 
-第一种评分方法是“确定性评分器”（deterministic scorer）：每次评估都会使用该方法。`sweepy`用于启动评分流程，`START SWEEP`会为评估中发现的每一项内容打分。`sweepy --run`会重复上次保存的评分结果（无需重新打开评估工具）。该方法会比较简历和招聘信息中的共同词汇，其中职位要求匹配度占60%，关键词匹配度占40%，最终结果会通过`resume.keywords_weight`进行加权处理。只有当某个术语同时出现在简历和招聘信息中时，才会被计入评分。该评分器不会考虑求职者是否具备完成工作所需的能力。
+第一个是确定性评分器，每次扫描都会运行它。`sweepy` 打开启动平台，`START SWEEP` 对扫描找到的每张卡片进行评分。`sweepy --run` 不打开向导，重复最后保存的配置文件。此轮次比较两份文档。它会统计简历与招聘启事之间的共享词汇，将需求重叠占比 60% 与关键词重叠占比 40% 相结合，然后按 `resume.keywords_weight` 缩放结果。只有当某个词同时出现在双方内容中时才会被计入。该评分器从不推导读者是否能够胜任该工作。
 
 第二种评分方法是“代理评估”（agent assessment），通过“模型上下文协议”（Model Context Protocol, MCP）实现：代理会同时读取解析后的简历和招聘信息，然后判断求职者是否符合职位要求，并通过`submit_judgments`提交自己的评分结果。
 
@@ -22,25 +22,23 @@ Sweepy通过两种不同的方式对求职申请和简历进行评分：
 
 在读者打开招聘信息之前，系统必须在徽章区域注明文档的作者。界面的其他部分也遵循这一规则。
 
-## 从启动平台到结果
-
-整个流程依次为：启动平台（launchpad）→ 设置向导（setup wizard）→ 数据分析（sweep）→ 结果展示（results）。
+## 整个流程依次为：启动平台（launchpad）→ 设置向导（setup wizard）→ 数据分析（sweep）→ 结果展示（results）。
 
 当数据分析耗时超过客户设定的时间限制时，系统会将该任务的状态更改为“可投票”状态，并保持该状态直到分析完成。
 
 第3至第8张卡片按照上述顺序排列。第2张卡片展示评分结果（该评分仅在数据分析完成后才会生成），其余卡片则基于此评分进行内容展示。第1张卡片介绍问题背景，第9张卡片说明各卡片内容所遵循的约束条件。
 
-### 一个评分槽，两位作者
+### 每个评分项对应两位可能的作者。每次数据分析都会使用固定的重叠字数统计方法为每张卡片打分；但MCP（Machine Learning Controller）的评估结果会用其自身的逻辑覆盖这个分数。如果缺乏明确的标识区分，读者将无法判断评分的来源，也无法判断信息的可信度。因此，关键在于在徽章区域内用简短的文字明确标注作者信息。
 
-一个评分槽，两个可能的作者。 每次扫描都会根据确定性的重叠计数为每张卡片评分。但MCP评估会根据其自身的推理逻辑覆盖该数值。如果没有明确的标记差异，读者无法分辨是哪位作者设定的评分，也无法校准信任度。内容设计的核心挑战在于，如何在徽章行内仅用寥寥数词就区分出作者身份。
+如何区分统计结果与机器人的判断？
 
 ### 如下是两张PDF格式的评分报告示例：
 
-![第一名职位的PDF评分报告，显示评分为92%](./screenshots/sweepy-10-pdf-score-report.png)
+![显示排名第一职位 92% MATCH 的 PDF 成绩单](./screenshots/sweepy-10-pdf-score-report.png)
 
-![第一名职位的PDF评分报告，显示评分为92%（使用两种评分方法）](./screenshots/sweepy-11-pdf-keyword-label.png)
+![显示排名第一职位 92% KEYWORD OVERLAP 的 PDF 成绩单](./screenshots/sweepy-11-pdf-keyword-label.png)
 
-第三名职位的PDF评分报告，显示评分为88%（使用两种评分方法），同时标有“提交轨迹”（submit track）和“扩展回答”（extended-responses）的标志](./screenshots/sweepy-11-pdf-extended-status.png)
+![显示排名第三职位的 PDF 排名行，其中包含 88% KEYWORD OVERLAP、提交轨道徽章以及扩展回复徽章](./screenshots/sweepy-11-pdf-extended-status.png)
 
 使用相同的个人资料和编号，但由两位不同的作者完成填写。第一张卡片的内容由代理设置（因此显示为 `92% MATCH`），第二张卡片的内容由评分系统设置（因此显示为 `92% KEYWORD OVERLAP`）。标签用于标识作者的身份。如果读者只能看到其中92%的信息，他们将无法区分这两张卡片的内容。评估结果会覆盖同一位置上的重复分数，因为评分标准和判断依据不同。
 
@@ -77,26 +75,26 @@ PDF 格式的文件会在排名信息栏中以括号的形式显示标签（`#1 
 
 ![薪资相关提示，问题中说明了薪资的可选性规则](./screenshots/sweepy-05-wizard-salary.png)
 
-提示词可将问题保持在一行内，当格式重要时，将规则置于问题下方并缩进：
+薪资提示中还说明了可以跳过某些选项的规则。
 
-```text title="Job roles"
+```text title="职位"
 What job titles are you looking for?
   (Separate multiple titles with a comma)
 ```
 
 规则会出现在用户做出选择的那一行；此时用户无需离开屏幕（因为终端没有提示工具）。
 
-```text title="Salary"
+```text title="薪资"
 What is your minimum target salary? (Leave blank to skip):
 ```
 
-该规则显示在做出决策的那一行。阅读器仍停留在屏幕上。终端没有可作为后备的工具提示。
+不需要重新运行向导即可修改答案。
 
-### 在不重新运行向导的情况下编辑答案
+### 这五个步骤的阶段标签
 
-![“Post-wizard menu”中，`Edit an answer`被列为首选选项](./screenshots/sweepy-06-post-wizard-menu.png)
+![向导后的菜单，`Edit an answer` 列为首要选项](./screenshots/sweepy-06-post-wizard-menu.png)
 
-这个向导会执行十五个步骤；用户可以通过按 Esc 键逐个撤销之前的回答。审核界面会依次显示 eleven 个条目（`← Back`、`Submit profile`）以及九个可执行的操作。`Edit an answer` 条目位于 `Submit profile` 的正下方；“Revision”（修订）选项位于提交按钮的下一行。如果用户想要修改某个答案，无需重新运行所有的提示或流程。
+向导执行十七个步骤，Esc 每次将用户退回到上一个问题。半径步骤：当用户提供邮政编码时，以该编码为测量起点；否则以城市为测量起点。审阅界面列出十一个条目：`← Back`，接着是`Submit profile`，再接着是九个操作。`Edit an answer` 直接位于`Submit profile`下方。修订与提交相隔一行。想要更改答案的读者无需重新运行所有提示。
 
 ### 这五个步骤的阶段标签
 
@@ -120,7 +118,7 @@ What is your minimum target salary? (Leave blank to skip):
 
 默认情况下，`run_sweep`阶段的等待时间为45秒；`wait_seconds`阶段可以调整这个时间范围（介于0到600秒之间）；`SWEEPY_MCP_WAIT_SECONDS`阶段则针对资源受限的主机进一步缩短等待时间。运行状态包括`job_id`、`progress`对象、`elapsed_seconds`值以及`message`信息。
 
-```json title="MCP running state"
+```json title="MCP运行状态"
 {
   "status": "ok",
   "sweep_status": "running",
@@ -136,7 +134,7 @@ What is your minimum target salary? (Leave blank to skip):
 
 45秒的等待时间是产品的默认设置，由`_DEFAULT_WAIT_SECONDS`阶段设定，并由`_MAX_WAIT_SECONDS`阶段进行上限控制；`progress`和`elapsed_seconds`阶段会根据每次运行的具体情况进行调整；`debug_log`阶段也会相应变化。`message`阶段用于标识下一次需要调用的工具。
 
-### 薄弱文案无处可藏
+### 没有地方可以隐藏信息：由于界面仅依赖文本显示，因此所有内容都必须清晰易懂。每个阶段的标签都必须独立完整地表达其含义——屏幕上没有任何其他提示信息可供参考。状态消息会直接告诉用户当前所处的阶段，也没有任何加载指示器（如旋转图标）。
 
 该界面仅依赖文本，且框架会截断超出长度的内容。标签必须自成一体，因为屏幕上没有其他内容对其进行解释。状态消息会显示读者当前所在的位置，且没有旋转图标作为参考。
 
@@ -166,11 +164,11 @@ What is your minimum target salary? (Leave blank to skip):
 
 在根据分数做出决策之前，读者应先评估系统的可靠性，并了解系统在处理数据时的具体流程。界面本身无法解释数据是如何生成的或某个任务耗时多久；标签和状态信息会用最简洁的方式说明这些细节，即使在没有视觉辅助的情况下也能让读者理解。
 
-## 十五个提示按顺序显示
+## 十七个提示的顺序
 
-该向导会依次执行十五个步骤；所有顶层提示都会按顺序呈现，而“是/否”类型的问题会以“是/否”的形式显示。
+向导执行十七个步骤。十七个顶层提示按顺序出现，是/否问题则以是/否选择器形式呈现。半径提示紧随邮政编码之后。当回答中包含邮政编码时，以该编码为测量起点；否则以城市为测量起点。
 
-```powershell title="Wizard prompts"
+```powershell title="向导提示"
 ? What is your name?
 > 
 
@@ -178,7 +176,15 @@ What is your minimum target salary? (Leave blank to skip):
   (Separate multiple titles with a comma)
 >
 
-? Where do you want to work? (City, State):
+? Where do you want to work? (City, Country, or City, State):
+>
+
+? ZIP or postal code for your search area?
+  (Leave blank to skip)
+>
+
+? How far from 10032 should the search reach, in miles?
+  (Leave blank to search the city alone)
 >
 
 ? Do you want to see remote-only roles? (Y/n)
@@ -191,7 +197,7 @@ What is your minimum target salary? (Leave blank to skip):
 ? What is your minimum target salary? (Leave blank to skip):
 >
 
-? Which boards do you want to search? Pick from any engine; downloaded engines are labeled.
+? Which boards do you want to search? Employer boards, national boards, and downloaded engines are grouped.
 
 ? Do you want to add custom platforms or ATS domains? (Y/n)
 

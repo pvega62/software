@@ -10,7 +10,7 @@
 
 助手通过发送 `tools/call` 请求来调用这些工具；某些工具在执行时会长时间阻塞系统。
 
-```json title="Request"
+```json title="请求"
 {
   "jsonrpc": "2.0",
   "id": 1,
@@ -18,14 +18,14 @@
   "params": {
     "name": "run_sweep",
     "arguments": {
-      "profile_path": "profiles/tech_writer.yaml",
+      "profile_path": "profiles/alex_rivera_paralegal.yaml",
       "wait_seconds": 300
     }
   }
 }
 ```
 
-```json title="Response, truncated"
+```json title="响应，已截断"
 {
   "status": "ok",
   "sweep_status": "completed",
@@ -35,14 +35,14 @@
   "previously_seen_count": 96,
   "active_count": 137,
   "top_match": {
-    "title": "Senior Technical Writer",
+    "title": "Senior Paralegal",
     "company": "Acme",
     "match_score": 92,
     "url": "https://example.com/jobs/4412"
   },
   "reports": {
-    "pdf": "C:\\Users\\Alex\\sweepy\\results\\tech_writer_mcp_2026-10-27-223115.pdf",
-    "csv": "C:\\Users\\Alex\\sweepy\\results\\tech_writer_mcp_2026-10-27-223115.csv"
+    "pdf": "C:\\Users\\Alex\\sweepy\\results\\alex_rivera_paralegal_mcp_2026-10-27-223115.pdf",
+    "csv": "C:\\Users\\Alex\\sweepy\\results\\alex_rivera_paralegal_mcp_2026-10-27-223115.csv"
   },
   "card_count": 24,
   "assessment_mode": "agent",
@@ -67,7 +67,11 @@ Sweepy 为每个工具定义了四个注释（annotations），兼容的客户�
 
 | 工具名称 | 只读 | 具破坏性 | 可重试（idempotent） | 可在开放环境中使用（open world） |
 |:-----|:----------|:------------|:-----------|:-----------|
+| `engine_catalog` | 是 | 否 | 是 | 否 |
+| `configure_engines` | 否 | 是 | 是 | 否 |
 | `create_profile` | 否 | 是 | 是 | 否 |
+| `profile_interview_questions` | 是 | 否 | 是 | 否 |
+| `create_profile_from_interview` | 否 | 是 | 是 | 否 |
 | `set_portfolio` | 否 | 是 | 是 | 否 |
 | `run_sweep` | 否 | 是 | 否 | 是 |
 | `get_sweep_status` | 否 | 否 | 是 | 否 |
@@ -81,6 +85,59 @@ Sweepy 为每个工具定义了四个注释（annotations），兼容的客户�
 | `convert_document` | 否 | 是 | 是 | 否 |
 | `convert_docx` | 否 | 是 | 是 | 否 |
 
+## 引擎与面试工具
+
+### `engine_catalog`
+
+报告选择引擎和委员会的依据，不进行选择。
+
+| 参数 | 类型 | 默认值 | 说明 |
+|:----------|:-----|:--------|:------------|
+| `profile_path` | 字符串 | `null` | 已保存的个人资料。其所在位置确定决定哪些国家委员会可为其服务的国家和州。 |
+| `location` | 字符串 | `null` | 在个人资料存在之前的判定位置，例如 `"Sydney, Australia"`。优先于已保存个人资料的位置。 |
+| `country` | 字符串 | `null` | ISO代码或国家名称，例如 `"GB"`。优先于 `search.country`。 |
+
+返回 `engines`（委员会、能力、安装状态、预检错误）、`locale_boards`（每个国家委员会一行，包含 `serves_country` 和 `serves_place`）、`native_readers`（该国家的种子计数）、`profile` 当您传入路径时，以及 `guidance`。
+
+在 `configure_engines` 或 `create_profile` 之前调用它。OpenRoles 报告 `seeded_boards`，因此助手无需向用户询问雇主slug。
+
+### `configure_engines`
+
+将引擎和棋盘选择应用到已保存的配置文件。适配器的预检在 Sweepy 写入文件之前运行。
+
+| 参数 | 类型 | 默认值 | 说明 |
+|:----------|:-----|:--------|:------------|
+| `profile_path` | string | 必填 | 要修改的已保存配置文件。 |
+| `engines` | string array | `null` | 要启用的引擎 ID。替换 `sources.enabled`，省略的任何引擎均关闭。保持未设置则复用当前列表。 |
+| `boards` | object | `null` | 按引擎划分的棋盘选择，例如 `{"ats": ["greenhouse", "locale_boards"], "jobspy": ["indeed"]}`。`"engine:board"` 字符串列表也可使用。 |
+| `locale_sites` | string array | `null` | 要开启的国家棋盘 ID，例如 `["reed"]` 或 `["ethical"]`。每个 ID 必须对应该配置文件的国家。 |
+| `sources_config` | object | `null` | 额外的 `sources` 设置，优先合并，例如 `{"keyed_api": {"providers": ["adzuna"]}}`。 |
+| `dry_run` | boolean | `false` | 验证计划并报告结果，但不写入文件。 |
+
+返回 `profile_path`、`enabled_engines`、`boards_in_use`、`locale_boards`、`engines_not_enabled`、已写入的 `sources` 块以及 `dry_run`。
+
+### `profile_interview_questions`
+
+按顺序返回向导的问题，以便助手可在聊天中运行相同的面试。
+
+| 参数 | 类型 | 默认值 | 说明 |
+|:----------|:-----|:--------|:------------|
+| `profile_path` | string | `null` | 其答案作为所有默认值的初始值的已保存配置文件。 |
+
+返回 `questions`，每个均包含 `id`、`label`、`writes_to`、`answer_type`、`hint`、`required`、`default` 和 `choices`。Sweepy 仅需要 `name`、`titles`、`location` 和 `resume_path`。可选的 `zip` 问题通过邮政编码细化区域。随后的 `radius` 问题基于该代码或 `location` 中的城市进行测量。地铁扫描仅使用城市即可。美国境外的邮政编码需要其国家表，该表使用 `python tools/fetch_geo_data.py --postal <CC>` 构建一次。当缺少该表时，半径回退至城市。
+
+### `create_profile_from_interview`
+
+根据问题 ID 对接面试回答构建个人资料。该文件采用向导保存的相同结构。
+
+| 参数 | 类型 | 默认值 | 说明 |
+|:----------|:-----|:--------|:------------|
+| `answers` | object | 必填 | 需要回答的问题 ID，例如 `{"name": "Alice", "titles": ["UX Writer"], "location": "New York, NY", "zip": "10032", "radius": "25 mi", "resume_path": "C:/cv/alice.pdf"}`。 |
+| `profile_path` | string | `null` | 要更新的已保存个人资料。其答案会补全调用方遗漏的每个问题。 |
+| `output_filename` | string | `null` | 自定义 YAML 路径。默认为已保存的个人资料，或为新个人资料使用 `profiles/{name}_{title}.yaml`。 |
+
+返回 `profile_path`、`enabled_engines`、`engines_not_enabled`、`resume_tracks`、简历文档以及作品集状态。
+
 ## 个人资料与求职工具
 
 ### `create_profile`
@@ -90,7 +147,7 @@ Sweepy 为每个工具定义了四个注释（annotations），兼容的客户�
 | 参数 | 类型 | 默认值 | 说明 |
 |:----------|:-----|:--------|:------------|
 | `name` | 字符串 | 必填 | 用于填写个人资料的完整姓名。 |
-| `titles` | 字符串数组 | 必填 | 目标职位名称（例如 `["Technical Writer", "UX Writer"]`）。 |
+| `titles` | string array | 必填 | 目标职位标题，例如 `["Paralegal", "Legal Assistant"]`。 |
 | `location` | 字符串 | 必填 | 目标工作地点（例如 `"New York, NY"`）。 |
 | `resume_path` | 字符串 | 必填 | PDF 文件或 DOCX 格式简历的路径。 |
 | `resume_tracks` | 对象数组 | `null` | 每份简历对应一个条目，包含 `name` 和可选的 `path`；Sweepy 会根据目标职位对简历进行评分。 |
@@ -101,12 +158,20 @@ Sweepy 为每个工具定义了四个注释（annotations），兼容的客户�
 | `min_salary` | 整数 | `0` | 最低年薪要求；0 表示无最低要求。 |
 | `must_have_skills` | 字符串数组 | `null` | 有助于提高匹配度的技能关键词。 |
 | `synonyms` | 数组数组 | `null` | 可互换的技能分类（例如 `[["docs-as-code", "documentation as code"]]`）。 |
+| `boards` | object | `null` | 按引擎划分的面板选择项，格式为向导选择器返回的格式，例如 `{"ats": ["greenhouse", "locale_boards"], "jobspy": ["indeed"]}`。`"engine:board"` 字符串列表也可使用。 |
+| `engines` | string array | `null` | 要启用的引擎 ID，例如 `["jobspy", "ats", "keyed_api"]`。替换 `sources.enabled`。 |
+| `locale_sites` | string array | `null` | 要开启的国家面板 ID，例如 `["reed"]`。每个 ID 必须适用于该个人资料的国家。 |
+| `custom_platforms` | 对象数组 | `null` | 额外域名，每个域名包含 `name` 和 `domain`，例如 `[{"name": "Dice", "domain": "dice.com"}]`。 |
 | `platforms` | 对象 | `null` | 平台信息会合并到个人资料的 `platforms` 部分。 |
 | `sources_config` | 对象 | `null` | 选择的求职引擎信息会合并到个人资料的 `sources` 部分；所有引擎在写入前都会被验证。 |
 | `cache_config` | 对象 | `null` | 缓存设置（`enabled` 和 `ttl_seconds`）。 |
 | `orchestrator_config` | 对象 | `null` | 超时和断路器设置。 |
 | `history_config` | 对象 | `null` | 控制哪些职位会被跳过的规则设置。 |
 | `job_tracking` | 布尔值 | `true` | 将工作跟踪信息添加到 CSV 文件中，并保留之前的数据。 |
+| `export_formats` | 字符串数组 | `["pdf", "csv", "json"]` | `pdf`、`csv` 和 `json` 的任意组合。 |
+| `output_dir` | 字符串 | `null` | 扫描文件的文件夹。默认为 `results`。 |
+| `timezone` | 字符串 | `null` | 报告文件名后的时钟，作为 IANA 名称或 `±HH:MM` 偏移量。默认为机器时区。 |
+| `report_config` | 对象 | `null` | `style`、`cards_per_page`、`max_cards` 和 `max_postings`。`0` 表示 `max_cards` 为无限制。 |
 | `assessment` | 字符串 | `"agent"` | 报告生成规则：当任何卡片中的关键词存在重复时，阻止报告生成（`agent`）；仅允许基于关键词的报告（`keyword`）。 |
 | `output_filename` | 字符串 | `null` | 自定义路径（YAML）；默认使用 `profiles/{name}_{title}.yaml`；Sweepy 会将路径中的所有非字母数字字符替换为 `_`。 |
 
@@ -142,6 +207,7 @@ Sweepy 为每个工具定义了四个注释（annotations），兼容的客户�
 | `profile_path` | 字符串 | `null` | 配置文件（profile）的路径 YAML。如果该路径被省略，Sweepy会使用最近保存的配置文件；如果没有最近保存的文件，则会依次使用 `profiles/` 中指定的配置文件、磁盘上的第一个常规配置文件（`profiles/custom_profile.yaml`、`profiles/paralegal_nyc.yaml` 或 `config.sample.yaml`）。 |
 | `deduplicate` | 布尔值 | `true` | 本次操作会合并来自不同板块的重复 URL 和匹配的帖子内容。 |
 | `include_seen` | 布尔值 | `false` | 用于报告之前进行的扫描结果，并更新相关历史记录。 |
+| `include_dead` | 布尔值 | `false` | 重新检查过去一天内确认已失效的帖子。 |
 | `wait_seconds` | 整数 | `45` | 调用返回结果之前最长的阻塞等待时间。该值的范围限制在 0 到 600 之间。 |
 | `timestamp` | 字符串 | `null` | 报告文件名的用户本地时间，格式为 `YYYY-MM-DD-HHMMSS` 或 ISO 8601 格式。助手会使用自己已知的用户时间来标记每个报告文件的时间戳，而不是服务器的时间。 |
 
@@ -159,7 +225,9 @@ Sweepy 为每个工具定义了四个注释（annotations），兼容的客户�
 
 当所有发现的帖子都是重复内容时，`previously_seen_count`会显示总数，而`active_count`会显示“0”。此时应调用`run_sweep`，并将`include_seen`设置为`true`以对这些重复帖子进行审核。
 
-当使用 MCP 工具进行数据清理时，生成的文件名会与命令行中指定的名称完全相同，并会在文件名前添加一个 `mcp` 标记（例如：`results/tech_writer_mcp_2026-10-27-223115.pdf`、`.csv` 和 `.json`）。而通过 CLI 或向导工具生成的文件名则不会包含该标记，这样文件夹就能清晰地显示每个报告是由哪个路径生成的。可以使用 `timestamp` 参数为文件添加用户的自定义日期和时间戳；如果没有这个参数，Sweepy 会从用户配置文件中的 `export.timezone` 获取当前时间。
+MCP 扫描会写入与命令行相同的工件名称，并添加一个 `mcp` 标记，如 `results/alex_rivera_paralegal_mcp_2026-10-27-223115.pdf` 及其对应的 `.csv` 和 `.json` 文件所示。CLI 或向导运行则会写入不带该标记的名称，因此文件夹可显示生成每份报告的具体路径。传递 `timestamp` 可用用户自身的日期和时间对文件进行盖章。若未传递，则 Sweepy 从配置文件的 `export.timezone` 中读取时钟。
+
+向导、CLI 和 `run_sweep` 均调用 `run_sweep_pipeline`，因此它们会从同一排序列表中写入相同的文件。PDF 最多包含 `report_limit` 条记录，并在第一页注明完整计数。CSV 和 JSON 会按相同顺序保留每个角色。未匹配任何结果的扫描仍会写入每种请求的格式。
 
 ### `get_sweep_status`
 
@@ -183,7 +251,7 @@ Sweepy 为每个工具定义了四个注释（annotations），兼容的客户�
 | `profile_stem` | 字符串 | `null` | 用于加载已保存会话的标识符，例如 `pedro_writer`。 |
 | `results_dir` | 字符串 | `"results"` | 包含 `report_session.json` 的文件夹。 |
 | `limit` | 整数 | `null` | 需要返回的卡片数量。若省略该参数，则返回所有卡片；Sweepy 规定至少需要返回一张卡片。 |
-| 0 `| boolean |` 1 | 2 仅返回没有发布内容的卡片。 3 仅返回有发布内容的卡片。
+| `needs_description` | 布尔值 | `null` | `true` 仅返回没有发布正文的卡片。`false` 仅返回带有发布正文的卡片。 |
 
 返回当前活跃用户的信息（包含 `count`、`session_count`、`needs_description_count`、`jobs`），以及该用户的简历文件。在数据扫描过程中，系统会添加 `sweep_status`、`running_job_id`、`progress` 和 `message`；这些信息用于提示用户某些卡片的数据早于此次扫描的时间。
 
@@ -197,8 +265,10 @@ Sweepy 为每个工具定义了四个注释（annotations），兼容的客户�
 
 - 出现在标准`Experience`或`Skills`部分的任何信息都会被视为有效的评估依据。
 - 如果某个术语同时出现在表格、页眉、页脚、图片或双栏侧边栏中，那么它的权重会降低（即对评分的影响较小）。
-- 当申请链接显示具体的ATS系统名称时（如Workday、Greenhouse、Lever、iCIMS、Taleo、Workable或SmartRecruiters等），辅助系统会明确指出所使用的ATS系统类型。
+- 当申请链接显示 ATS 家族时，助手会说明该 ATS 家族，例如 Workday、Greenhouse、Lever、Ashby、iCIMS、Taleo、Workable 或 SmartRecruiters。
 - 所有未被系统识别或无法读取的文件会导致`concerns`部分显示为空内容，但系统仍会记录文件路径以便后续排查问题。
+
+`text`：将多份求职者的评估结果合并到同一张卡片中；只有非空字段才会被更新。
 
 ### `submit_judgments`
 
@@ -252,7 +322,7 @@ Sweepy 为每个工具定义了四个注释（annotations），兼容的客户�
 | `playbook` | 字符串 | `""` | 纯文本策略说明。Sweepy 会转义 `&` 和尖括号（< >），并将 `**bold**` 显示为粗体；换行符会被保留为实际的换行。Sweepy 会将文本保存在会话中，因此后续调用时可以直接使用已保存的文本。如果未保存任何文本，则生成的 Playbook 为空。 |
 | `timestamp` | 字符串 | `null` | 用户用于指定默认文件名的本地时间，格式为 `YYYY-MM-DD-HHMMSS` 或 ISO 8601 格式。该参数仅在 `output_filename` 为空时生效。 |
 
-最终返回`pdf_report`、`pages`、`card_count`和`playbook_saved`三个数组。
+返回 `pdf_report`、`pages`、`card_count`、`pdf_cards`、`pdf_limit` 和 `playbook_saved`。`card_count` 统计会话中的每张卡片。`pdf_cards` 统计 PDF 打印的卡片数量，而 `pdf_limit` 报告来自 `report_limit` 的绑定结果。
 
 默认情况下，所有个人资料的显示状态为 `report.assessment: "agent"`（即这些资料在页面上不会被展示），除非某张卡片中的关键词与其他资料有重叠。系统会列出导致错误的个人资料编号（`unassessed_job_ids` 和 `unassessed_titles`），以便助手判断如何处理这些情况。您可以将 `report.assessment: "keyword"` 设置为允许混合类型的报告显示；或者将 `SWEEPY_REQUIRE_JUDGMENTS=1` 设置为对所有个人资料都应用相同的筛选规则；也可以将 `export_report` 设置为对特定个人资料应用特定的筛选条件。
 
@@ -286,7 +356,7 @@ Sweepy 为每个工具定义了四个注释（annotations），兼容的客户�
 | `output_dir` | 字符串 | `null` | 输出文件夹。默认为包含源代码文件的文件夹。 |
 | `job_tracking` | 布尔值 | `null` | 将工作跟踪信息添加到 CSV 导出文件中；若未设置，则遵循该用户配置文件中的 `export.tracking` 设置。 |
 
-该函数返回`source_file`、`roles_exported`、`generated`和`errors`这三个值。当请求包含这些格式时，`generated`对象会包含`pdf`、`pdf_pages`、`png`、`csv`、`csv_rows`和`json`这些数据。如果请求类型为PNG，系统会优先生成PDF文件。JSON的输出内容会被写入`{stem}_export.json`文件中，但不会覆盖作为输入的原始数据文件（即用于生成PDF文件的文件）。
+返回 `source_file`、`roles_exported`、`pdf_cards`、`pdf_limit`、`generated` 和 `errors`。当请求包含这些格式时，`generated` 对象包含 `pdf`、`pdf_pages`、`png`、`csv`、`csv_rows` 和 `json`。`pdf_cards` 统计 PDF 打印的卡片数量，且 `pdf_limit` 指定来自 `report_limit` 的绑定结果。PNG 请求会先渲染 PDF。JSON 输出写入 `{stem}_export.json`，因此它永远不会覆盖为其提供输入的扫描文件。该工具读取 `profiles/<stem>.yaml`。PDF 会重复扫描的页眉、作品集路由和上限。带上限的 PDF 会在第一页注明其自身限制，而 CSV 则保留每一行。
 
 ### `clear_history`
 
@@ -314,7 +384,7 @@ Sweepy 为每个工具定义了四个注释（annotations），兼容的客户�
 
 ### `convert_docx`
 
-使用`python-docx`和`reportlab`将解析后的简历转换为PDF格式；如果系统支持Microsoft Word，则会优先使用`docx2pdf`进行转换。
+使用`python-docx`和`reportlab`将DOCX份简历转换为PDF；当Microsoft Word可用时，回退至`docx2pdf`。
 
 | 参数 | 类型 | 默认值 | 说明 |
 |:----------|:-----|:--------|:------------|

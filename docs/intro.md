@@ -20,7 +20,7 @@ Browse the samples by deliverable type and domain:
 - [Using Write Operation to Send a Transaction](/docs/typescript-tutorial/write-transaction-tutorial). A developer guide for signing and broadcasting programmable transactions.
 
 ### Sweepy job search documentation
-[Sweepy](https://github.com/pvega62/sweepy) queries applicant tracking systems and job boards, then ranks each posting against a resume. This Python tool is open source and includes a 14-page documentation set. It covers installation, profile setup, and PDF or CSV exports. It also documents a Model Context Protocol (MCP) server that runs sweeps from an AI assistant.
+[Sweepy](https://github.com/pvega62/sweepy) queries applicant tracking systems and job boards, then ranks each posting against a resume. This Python tool is open source and includes a 16-page documentation set. It covers installation, profile setup, and PDF or CSV exports. It also documents a Model Context Protocol (MCP) server that runs sweeps from an AI assistant.
 
 #### Get started
 - [Meet Sweepy](/docs/sweepy/intro). Explains what a sweep does, the five pipeline stages, and how Sweepy scores a resume.
@@ -81,7 +81,7 @@ The [Sweepy documentation index](/docs/category/automated-job-search-with-sweepy
 - [Designing Artie, an AI documentation assistant](/docs/artie-case-study). An engineering case study analyzing prompt engineering, OWASP LLM security, and RAG retrieval architecture.
 - [When 92% means different things](/docs/sweepy/case-study). A UX writing case study on score labels, status lines, and prompt hints in Sweepy's terminal interface.
 
-To inspect the raw Markdown sources for these documents, browse the **[GitHub repository](https://github.com/pvega62/software/tree/01ff338290542a442ffaf6b5daa4d8790a7a880d/docs/raw-md-files)**.
+To inspect the raw Markdown sources for these documents, browse the **[GitHub repository](https://github.com/pvega62/software/tree/main/docs/raw-md-files)**.
 
 ## Docs-as-code workflow
 - Authoring in Markdown and MDX using VS Code and Antigravity

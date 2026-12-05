@@ -42,7 +42,7 @@ Registre cada error (`request_log_url`) para poder rastrear el camino más corto
 
 Cuatro valores de tipo `type` abarcan toda la plataforma.
 
-| `type` | Meaning | Retry |
+| `type` | Significado | Reintentar |
 |---|---|---|
 | `invalid_request_error` | Falta un parámetro o su formato es incorrecto; el objeto solicitado no existe, o el usuario no tiene permisos para acceder a los datos. | Reenvíe la solicitud. |
 | `card_error` | El emisor de la tarjeta rechazó la carga, o se necesita autenticación adicional. | Depende del motivo especificado en `decline_code`. |

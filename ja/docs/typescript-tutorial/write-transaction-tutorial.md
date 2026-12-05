@@ -27,7 +27,7 @@ Suiトークンを転送するスクリプトを作成し、ガス（gas）や�
 
 必要に応じて必要なパッケージをインストールしてください。
 
-```bash title="Terminal"
+```bash title="ターミナル"
 npm install @mysten/sui
 ```
 
@@ -86,27 +86,21 @@ tx.transferObjects([coinToSend], RECIPIENT);
 
 このステップでは、チェーン上でトランザクションを実行する前にガス代を計算し、支払います。
 
-**Diagram**
+**図**
 
 ```mermaid
 flowchart LR
-    Build["1. トランザクションを構築<br/>(splitCoins, transfer)"] --> Sign["2. キーペアで署名<br/>(暗号学的証明)"]
-    Sign --> Submit["3. SuiClient で送信<br/>(Devnet へブロードキャスト)"]
+    Build["1. Build Transaction<br/>(splitCoins, transfer) - トランザクションの構築<br/>(splitCoins, transfer)"] --> Sign["2. Sign with Keypair<br/>(Cryptographic proof) - Keypair<br/>で署名<br/>(暗号学的証明)"]
+    Sign --> Submit["3. Submit via SuiClient<br/>(Broadcast to Devnet) - SuiClient<br/>経由で送信<br/>(Devnetへブロードキャスト)"]
 ```
 
 **ASCII**
 
 ```text
-  1. トランザクションを構築
-     splitCoins, transfer
-        │
-        ▼
-  2. キーペアで署名
-     暗号学的証明
-        │
-        ▼
-  3. SuiClient で送信
-     Devnet へブロードキャスト
+  ┌─────────────────────────┐      ┌───────────────────────┐      ┌──────────────────────────┐
+  │  1. Build Transaction   │ ───► │  2. Sign with Keypair │ ───► │  3. Submit via SuiClient │
+  │  splitCoins, transfer   │      │  Cryptographic proof  │      │  Broadcast to Devnet     │
+  └─────────────────────────┘      └───────────────────────┘      └──────────────────────────┘
   ```
 
 `signAndExecuteTransaction` を呼び出すと、`SuiClient` が実行されます：
@@ -146,7 +140,7 @@ sendTransaction();
 
 成功した後、スクリプトは **トランザクションダイジェスト** を出力します。このダイジェストを使用してトランザクションの状況を追跡できます：
 
-```text title="Terminal output"
+```text title="ターミナル出力"
 📦 Sender Address: 0x123...
 📝 Signing and submitting transaction...
 ✅ Transaction Submitted!

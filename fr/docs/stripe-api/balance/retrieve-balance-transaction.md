@@ -2,13 +2,13 @@
 
 > Examiner les montants bruts, la répartition des frais de traitement et les règlements nets pour un événement comptable individuel.
 
-Considérations importantes: Une transaction de solde ne change jamais après avoir été créée par Stripe. Lorsqu’un paiement modifie son état ou qu’un remboursement est effectué, Stripe enregistre une nouvelle transaction de solde au lieu de modifier l’ancienne.
+Récupère un enregistrement de transaction de solde à partir de son identifiant. Chaque transaction de solde consigne le mouvement comptable exact d’un paiement, d’un remboursement, d’un versement ou d’un litige.
 
 GET `https://api.stripe.com/v1/balance_transactions/{id}`
 
 :::note[Immuabilité du grand livre]
 
-Exemples d’utilisation: …
+Une transaction de solde ne change jamais après avoir été créée par Stripe. Lorsqu’un paiement modifie son état ou qu’un remboursement est effectué, Stripe enregistre une nouvelle transaction de solde au lieu de modifier l’ancienne.
 
 :::
 
@@ -65,14 +65,14 @@ print(f"Net amount: {txn.net} {txn.currency}")
 |------|--------|-------------|
 | `200` | OK | Retourne l’objet relatif à la transaction. |
 | `400` | Demande incorrecte (Bad Request) | L’ID de la transaction envoyée par le client est mal formé, ou un paramètre d’expansion est invalide. |
-| `401` | Accès non autorisé (Unauthorized) | La clé secrète manque ou est expirée. |
+| `401` | Unauthorized | Clé secrète manquante ou expirée. |
 | `404` | Introuvable (Not Found) | Aucun ID de transaction correspondant n’existe dans le compte. |
 
 ### Exemple de réponse
 
 `200: OK`
 
-```json title="Response"
+```json title="Réponse"
 {
   "id": "txn_1NirD82eZvKYlo2CIvbtLWuY",
   "object": "balance_transaction",
@@ -100,9 +100,9 @@ print(f"Net amount: {txn.net} {txn.currency}")
 }
 ```
 
-### Attributs de la réponse
+### Attributs de réponse
 
-| Attribut          | Type            | Description                          |
+| Attribut | Type | Description |
 |-----------|------|-------------|
 | `id` | Chaîne de caractères    | Identifiant unique de l’enregistrement de transaction, préfixé par `txn_`. |
 | `object` | Chaîne de caractères    | Identifiant constant ; renvoie toujours `balance_transaction`.         |
@@ -117,7 +117,7 @@ print(f"Net amount: {txn.net} {txn.currency}")
 | `source` | Chaîne de caractères    | Identifiant de la ressource source (`ch_`, `re_`, `po_`) ; peut être étendu pour obtenir l’objet complet. |
 | `status` | Chaîne de caractères | État de règlement. Les valeurs sont `available` ou `pending`. |
 
-## Réponses d’erreur
+## Réponses aux erreurs
 
 | HTTP État | Type d’erreur | Code | Solution |
 |-------------|------------|------|------------|
@@ -125,7 +125,7 @@ print(f"Net amount: {txn.net} {txn.currency}")
 
 `404: Not Found`
 
-```json title="Response"
+```json title="Réponse"
 {
   "error": {
     "type": "invalid_request_error",
@@ -141,7 +141,7 @@ print(f"Net amount: {txn.net} {txn.currency}")
 - L’idempotence ne s’applique pas aux opérations de lecture.
 - Pour la réconciliation financière, calculez le total des règlements nets en additionnant les valeurs `net` pour toutes les transactions, plutôt que de suivre directement les frais.
 
-## Points de terminaison associés
+## Étendues associées
 
 - [Récupérer le solde](https://pvega62.github.io/software/fr/docs/stripe-api/balance/obtain-balance.md). Affichez les montants monétaires régulés et en attente.
 - [Concept de flux de trésorerie](https://pvega62.github.io/software/fr/docs/stripe-api/concepts/money-flow.md). Décomposition détaillée des calculs de frais et des calendriers de règlement.

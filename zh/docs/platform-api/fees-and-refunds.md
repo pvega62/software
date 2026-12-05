@@ -31,12 +31,13 @@ Blüdhaven Pets的领养申请包含四项费用项目，每项费用都有相�
 
 在报告中需明确这一点：许可费用会显示在领养申请的总费用中，但不计入可退还的收入范围内。
 
+退款资格期限
+
 ## 退款资格期限
 
 该平台从应用程序中的 `submitted_at` 开始计算窗口时间，而非从数据采集日期开始计算。
 
 | 窗口 | 应用程序状态 | 是否已退款 |
-布吕德黑文市收取25美元的许可证费用。布吕德黑文宠物公司代表市政府收取该费用，并每月上缴。该费用绝不会通过API退还给领养人。当领养被取消时，平台会向动物管制部门注销许可证记录，并通过市政府（而非支付处理商）发放退款。
 |---|---|---|
 | 在 `submitted_at` 之后的 0 至 48 小时内 | 提货前 | 需支付安置费用以及未开封的零售用品费用。 |
 | 在 `submitted_at` 之后的 48 小时至 7 天内 | 提货前 | 需支付安置费用的 50% 以及未开封的零售用品费用。 |
@@ -49,22 +50,20 @@ Blüdhaven Pets的领养申请包含四项费用项目，每项费用都有相�
 
 使用 `POST /refunds` 和 `reason: MEDICAL_DISQUALIFICATION` 触发此处理流程。该请求需要一个结果为“证书已审核通过”的 `veterinary_record_id`。
 
-## 退款原因
-
-退款流程：根据具体情况选择相应的退款理由（由“时间表”字段决定）。
+## 退款流程：根据具体情况选择相应的退款理由（由“时间表”字段决定）。
 
 `reason` 接受四个值。具体使用哪个值由窗口表格来决定。
 
-| `reason` | 说明 | 返回内容 |
+| `reason` | 当使用时 | 返回 |
 |---|---|---|
-| `CANCELLATION_INSIDE_48H` | 如果领养者在领取前的48小时内取消领养，需支付安置费用以及未使用的物资费用。 | 安置费用加上未开封的物资费用 |
-| `CANCELLATION_AFTER_48H` | 如果领养者在领取物品前的48小时内取消领养，需支付安置费用的50%以及所有未开封的物资费用。 | 安置费用的 50% 加上未开封的物资费用 |
+| `CANCELLATION_INSIDE_48H` | 收养者在48小时内且于领取前取消 | 安置费加上未开封的用品 |
+| `CANCELLATION_AFTER_48H` | 收养者在48小时后且于领取前取消 | 安置费的50%加上未开封的用品 |
 | `RETAIL_SUPPLIES_ONLY` | 只有采购的物资被退回 | 未开封的物资 |
 | `MEDICAL_DISQUALIFICATION` | 兽医在接动物前发现其存在不符合领养条件的健康问题 | 总费用（已包含押金）；需要`veterinary_record_id`（进一步确认或处理）。 |
 
 ## 发放退款
 
-```bash title="Issue a partial placement-fee refund"
+```bash title="发起部分安置费退款"
 curl -X POST https://api.bludhavenpets.com/v1/refunds \
   -H "Authorization: Bearer $BLUDHAVEN_TOKEN" \
   -H "Idempotency-Key: 8f14e45f-ceea-467f-a1c2-3d4e5f607182" \
@@ -103,9 +102,9 @@ curl -X POST https://api.bludhavenpets.com/v1/refunds \
 
 `settles_at` 中的时间戳反映的是处理系统的预估时间。请参考 `status` 的信息，切勿根据实际经过时间自行判断；在关闭申请前，请务必等待 `refund.settled` 微服务触发的通知。
 
-## 幂等性
+## 幂等性（Idempotency）
 
-退款请求必须包含 `Idempotency-Key` 参数。如果使用相同的参数重新提交请求，系统会返回原始的退款信息（状态为 `200`），而不会再次进行退款。参数的有效期为24小时。
+退款请求需要一个 `Idempotency-Key`。使用相同键重试的请求会返回带有 `200` 状态的原始退款对象，而不是发放第二次退款。键在24小时后过期。
 
 仅在金额、原因或申请内容发生变化时才发送新的密钥。如果使用相同的密钥但上传的内容不同，系统会返回错误信息（`422 idempotency_key_reuse`）。
 

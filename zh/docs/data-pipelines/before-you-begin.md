@@ -83,7 +83,7 @@ npm install galileo
 - 基本熟悉 JSON
 - 能自如运行命令行命令
 - 对日志、事件或指标有总体了解
-- 了解云或微服务环境
+- 对云或微服务环境的认知
 
 实践指南会逐步讲解 POST 请求。
 
@@ -91,13 +91,13 @@ npm install galileo
 
 这些工作流使用两条轨道：
 
-**Diagram**
+**图**
 
 ```mermaid
 flowchart LR
-    A["云应用"] -->|HTTP POST| B["Datadog<br/>日志采集 API"]
-    B --> C["管道<br/> • 解析<br/> • 增强<br/> • 路由"]
-    C --> D{{"目标<br/> • S3<br/> • SIEM<br/> • 告警"}}
+    A["云应用"] -->|HTTP POST| B["Datadog<br/>日志摄取API"]
+    B --> C["流水线<br/> • 解析<br/> • 丰富<br/> • 路由"]
+    C --> D{{"目标<br/> • S3<br/> • ⟦3⟦<br/> • 警报"}}
 
     A -->|Galileo SDK| E["Galileo<br/>日志流"]
     E --> F["评估<br/>引擎"]
@@ -106,23 +106,23 @@ flowchart LR
 
 **ASCII**
 
-```text title="ASCII diagram"
-       [云应用]
+```text title="ASCII 图"
+       [Cloud App]
       /           \
 |HTTP POST|   |Galileo SDK|
      v               v
  [Datadog]       [Galileo]
- [日志采集 API]  [日志流]
+ [Ingest API]    [Log Stream]
      |               |
      v               v
- [管道]          [评估引擎]
- (解析、增强、    [引擎]
-     路由)           |
+ [Pipeline]     [Evaluation]
+ (Parse, Enrich,  [Engine]
+     Route)          |
      |               v
-     v          [指标和]
-[目标]          [评估]
-  (S3、SIEM、
-    告警)
+     v          [Metrics and]
+[Destinations]  [Evaluation]
+  (S3, SIEM,
+    Alerts)
 ```
 
 Datadog 采集日志。它记录错误。它路由告警。

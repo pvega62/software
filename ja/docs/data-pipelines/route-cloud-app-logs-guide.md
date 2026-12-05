@@ -2,52 +2,52 @@
 
 > クラウドアプリから Datadog Log Ingestion API に JSON ログを送信し、取り込みを確認するためのステップバイステップガイド。
 
-このガイドでは、クラウドアプリから Datadog Log Ingestion API に 1 件の JSON ログを送信します。その後、Log Explorer でイベントを追跡し、送信先に振り分けます。
+このガイドでは、クラウドアプリから1つのJSONログをDatadog Log Ingestion APIに送信します。その後、Log Explorerでイベントを追跡し、宛先にルーティングします。
 
 ## ルーティング前に取り込みを確認する
 
 まず取り込み経路を確認します。イベントが届くことを確認してから、パースルールを構築するか、高価なセキュリティ情報およびイベント管理（SIEM）ツールにデータを振り分けます。
-このワークフローでは 3 点を確認します。
+このワークフローでは、3つの事項を確認します：
 1. Datadog API キーが認証されること。
 2. Log Ingestion API が JSON 配列を受け入れること。
 3. イベントが Log Explorer に表示されること。
 
-## 始める前に
+## はじめる前に
 
-次のものを用意してください。
+以下のものが準備できていることを確認してください：
 - **ログ取り込み権限を持つ Datadog API キー**。**Organization Settings** → **API Keys** で確認できます。
 - **Datadog サイト**アドレス（`datadoghq.com`、`ap2.datadoghq.com` など）。
 - **ターミナルアクセス**（`curl` を実行するため）、または **Postman**。
 
 ## パイプラインの概要
 
-**Diagram**
+**図**
 
 ```mermaid
 flowchart LR
-    A["クラウドアプリ"] -->|JSON ログ| B["ログ取り込み API"]
+    A["クラウドアプリ"] -->|JSON ログ| B["ログインジェスチョンAPI"]
     B --> C{"ログパイプライン"}
-    C -->|status:ERROR| D["Log Explorer"]
-    C -->|一致なし| E["既定インデックス"]
+    C -->|status:ERROR| D["ログエクスプローラー"]
+    C -->|マッチなし| E["デフォルトインデックス"]
 ```
 
 **ASCII**
 
-```text title="ASCII diagram"
-  [クラウドアプリ]
+```text title="ASCII 図"
+  [Cloud App]
        |
-       | JSONログ
+       | JSON Log
        v
-  [ログ取り込みAPI]
+  [Log Ingestion API]
        |
        v
-{ ログパイプライン }
+{ Log Pipeline }
        |
        +-----------------------+
        |                       |
-       v status:ERROR          v 一致なし
+       v status:ERROR          v No Match
 +-----------------------+    +-----------------------+
-|     Log Explorer      |    |      既定インデックス    |
+|     Log Explorer      |    |    Default Index      |
 +-----------------------+    +-----------------------+
 ```
 
@@ -98,7 +98,7 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 
 ### 期待される応答
 
-```json title="Response"
+```json title="レスポンス"
 {}
 ```
 
@@ -112,7 +112,7 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 
 イベントは数秒以内に表示されます。
 
-```text title="Live tail output"
+```text title="ライブテール出力"
 [ERROR] 2025-11-15T08:30:00Z service=payment-gateway msg="Transaction failed..."
 ```
 
@@ -153,7 +153,7 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 ## 次のステップ
 
 - [ログ取り込みAPI](https://pvega62.github.io/software/ja/docs/data-pipelines/api-ingest-stream.md)
-- [イベントストリームとオブザーバビリティパイプライン](https://pvega62.github.io/software/ja/docs/data-pipelines/concept-observability-pipelines.md)
-- [並列オブザーバビリティの概要](https://pvega62.github.io/software/ja/docs/data-pipelines/before-you-begin.md)
-- [Postman モックサーバーを作成する](https://pvega62.github.io/software/ja/docs/data-pipelines/creating-postman-mock-server.md)
+- [イベントストリームと可観性パイプライン](https://pvega62.github.io/software/ja/docs/data-pipelines/concept-observability-pipelines.md)
+- [並列可視性の概要](https://pvega62.github.io/software/ja/docs/data-pipelines/before-you-begin.md)
+- [Postmanモックサーバーの作成](https://pvega62.github.io/software/ja/docs/data-pipelines/creating-postman-mock-server.md)
 - VM ログ、コンテナログ、API イベントなど、さまざまな種類のログを送信してみてください。

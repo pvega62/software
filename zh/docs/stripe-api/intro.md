@@ -21,11 +21,11 @@ Stripe API负责在客户、您的平台以及您的银行账户之间进行资�
 ```mermaid
 flowchart TD
     A["客户"] -->|"支付方式"| B["PaymentIntent"]
-    B -->|"确认"| C["收费"]
-    C -->|"总金额"| D["余额"]
+    B -->|"确认"| C["扣款"]
+    C -->|"毛额"| D["余额"]
     C -->|"费用"| E["余额交易"]
     E -.->|"净额"| D
-    D -->|"打款"| F["银行账户"]
+    D -->|"派付"| F["银行账户"]
 ```
 
 一笔付款首先以“PaymentIntent”的形式开始记录；该记录会包含付款金额和状态，直到付款方式完成确认。确认后，系统会生成相应的“Charge”记录并转移资金；随后，“BalanceTransaction”记录下总金额、Stripe费用以及实际到账金额。已结算的资金会显示在账户余额中，并通过“Payout”流程完成转账。
@@ -73,7 +73,7 @@ curl https://api.stripe.com/v1/balance \
 
 ## 一目了然地查看错误
 
-当请求失败时，系统会返回一个包含稳定状态 `type` 和人类可读信息的 `message` 的响应；`code` 和 `param` 可进一步帮助诊断问题原因。
+失败会返回一个包含稳定`type`和人类可读`message`的JSON信封。`code`和`param`会进一步缩小原因范围。
 
 ```json
 {
@@ -116,14 +116,14 @@ curl https://api.stripe.com/v1/balance \
 
 [幂等请求](https://pvega62.github.io/software/zh/docs/stripe-api/concepts/idempotency.md)介绍了如何选择密钥，以及Stripe会存储结果多长时间。该文档还解释了当您使用相同的密钥但新的参数重新发起请求时可能出现的错误。
 
-## 参考文档结构
+## 下一步操作
 
 - **概念。** 这些页面解释了每个端点背后的共同行为。请从这里开始阅读。
 - **快速入门。** 通过[接受卡片支付](https://pvega62.github.io/software/zh/docs/stripe-api/quickstart/accept-a-payment.md)和[处理支付Webhook](https://pvega62.github.io/software/zh/docs/stripe-api/quickstart/handle-webhooks.md)，您可以基于这些基础知识构建一个可用的集成系统。
 - **端点参考。** 每页记录一个端点（endpoint）的相关信息，包括参数、响应属性以及错误示例。这些信息涵盖余额（balance）、支付意图（payment intent）和退款操作（refund）。
 - **指南：** [使用 Postman 连接到 Stripe API](https://pvega62.github.io/software/zh/docs/stripe-api/using-postman.md) 可以在不编写代码的情况下完成身份验证请求的配置。
 
-## 下一步
+## 下一步操作
 
 - [资金如何在Stripe中流动](https://pvega62.github.io/software/zh/docs/stripe-api/concepts/money-flow.md)，以及这些资金在整个对象生命周期中的流转过程。
 - 首个密钥的[身份验证与密钥管理](https://pvega62.github.io/software/zh/docs/stripe-api/concepts/authentication.md)。

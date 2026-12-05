@@ -162,7 +162,7 @@ Closes #63
 
 Protobufのやり取りにより、Fortran順序で構成されたNumPy配列が破損する。Fortran順序の配列が復元される際に値の位置がずれてしまうが、デコーダーは何もエラーを報告せず、呼び出し側はそのずれた配列をそのまま受け取ってしまう。
 
-```python title="Round-trip test"
+```python title="ラウンドトリップテスト"
 arrF = numpy.array([[1, 2, 3], [4, 5, 6]], order="F")
 numpy.testing.assert_array_equal(
     arrF,
@@ -186,7 +186,7 @@ numpy.testing.assert_array_equal(
 * *`mcbackend/npproto/utils.py`はエンコード中に`order="CF"[arr.flags.f_contiguous]`を書き出します。Fortran順の配列には`"F"`が格納されています。デコード時には`ndarray_to_numpy`が処理を行い、`nda.order == "F"`によってデータの並びが変更されます。この処理により、C言語順のバイトから再びFortran順の構造が復元されます。
 * `mcbackend/test_npproto.py`は`test_byteorders`を追加し、これにより`shape`および`order`が一緒に処理されます。
 
-### テスト項目
+### テスト
 
 `TestUtils.test_byteorders`は`shape`および`order`を一緒にパラメータ化します。`(5,)`、`(2, 3)`、`(2, 3, 5)`、`(5, 2, 1, 7)`はそれぞれ2回ずつ実行され、各メモリ順序についてテストが行われます。すべてのケースで`nda.order`が`arr.flags.f_contiguous`と一致することが確認された後、配列がエンコードおよびデコードの処理を経て再度チェックされます。
 
@@ -200,7 +200,7 @@ numpy.testing.assert_array_equal(
 
 ### テスト方法
 
-```bash title="Verify the fix"
+```bash title="修正を確認する"
 pytest mcbackend/test_npproto.py
 ```
 

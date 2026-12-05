@@ -2,17 +2,17 @@
 
 > Initier un remboursement complet ou partiel pour une transaction déjà effectuée.
 
-Limitations:
+Émet un remboursement total ou partiel d’un paiement ou d’un PaymentIntent capturé. Renvoie les fonds réglés sur le moyen de paiement d’origine du client, dans la devise de la transaction.
 
 POST `https://api.stripe.com/v1/refunds`
 
 :::note[Limites du solde]
 
-Exemples:
+Vous ne pouvez pas rembourser plus que le reste non remboursé d’un paiement capturé. Stripe refuse le remboursement d’un paiement déjà remboursé en totalité, ainsi que tout montant supérieur au solde restant.
 
 :::
 
-## Paramètres
+## Exemples
 
 **cURL**
 
@@ -63,9 +63,9 @@ refund = stripe.Refund.create(
 print(f"Refund status: {refund.status}")
 ```
 
-## Réponses de l’API
+## Paramètres
 
-### Paramètres de corps
+### Paramètres du corps
 
 | Paramètre | Type | Obligatoire | Description |
 |-----------|------|----------|-------------|
@@ -80,18 +80,18 @@ print(f"Refund status: {refund.status}")
 
 ## Réponses
 
-| Code          | État        | Description            |
+| Code | Statut | Description |
 |------|--------|-------------|
 | `200` | OK | Retourne l’objet de remboursement créé, contenant les informations indiquées par `status: "succeeded"` ou `"pending"`. |
 | `400` | Demande incorrecte | La validation des paramètres a échoué car le montant du remboursement dépasse le solde restant. |
-| `401` | Accès non autorisé | Clé secrète manquante ou expirée. |
+| `401` | Unauthorized | Clé secrète manquante ou expirée. |
 | `409` | Conflit | Conflit d’idempotence résultant d’une tentative de remboursement simultanée. |
 
 ### Exemple de réponse
 
 `200: OK`
 
-```json title="Response"
+```json title="Réponse"
 {
   "id": "re_1Nispe2eZvKYlo2Cd31jOCgZ",
   "object": "refund",
@@ -107,7 +107,7 @@ print(f"Refund status: {refund.status}")
 }
 ```
 
-### Attributs de la réponse
+### Attributs de réponse
 
 | Attribut | Type | Description |
 |-----------|------|-------------|
@@ -120,7 +120,7 @@ print(f"Refund status: {refund.status}")
 | `reason` | string | Code de raison fourni lors de la création du remboursement, ou `null`. |
 | `status` | string | État de règlement : les valeurs possibles sont `pending`, `requires_action`, `succeeded`, `failed` ou `canceled`. |
 
-## Réponses d’erreur
+## Réponses aux erreurs
 
 | HTTP État | Type d’erreur | Code | Solution |
 |-------------|------------|------|------------|
@@ -129,7 +129,7 @@ print(f"Refund status: {refund.status}")
 
 `400: Bad Request`
 
-```json title="Response"
+```json title="Réponse"
 {
   "error": {
     "type": "invalid_request_error",
@@ -143,7 +143,7 @@ print(f"Refund status: {refund.status}")
 
 Fournissez toujours l’en-tête `Idempotency-Key` lors de l’initiation d’un remboursement. Si la connexion réseau est interrompue avant que le client ne reçoive la réponse 200, réenvoyez la demande identique. Stripe assure qu’aucun remboursement dupliqué n’est effectué pour les mêmes clés dans une fenêtre de 24 heures. Écoutez les webhook `charge.refunded` pour mettre à jour les états des commandes de manière asynchrone.
 
-## Points de terminaison et concepts associés
+## Endpoints et concepts connexes
 
 - [Liste des remboursements](https://pvega62.github.io/software/fr/docs/stripe-api/refund/list-refunds.md) : Retrouvez une liste des remboursements historiques, affichée de manière paginée.
 - [Retirer un remboursement](https://pvega62.github.io/software/fr/docs/stripe-api/refund/retrieve-refund.md) : Consultez les numéros de suivi et les détails de règlement d’un remboursement spécifique.

@@ -23,26 +23,26 @@ La arquitectura de Sui sigue el mismo flujo de solicitudes que una oficina de co
 
 La aplicación entrega solicitudes al empleado. El empleado envía las solicitudes a la red y devuelve la respuesta a la aplicación.
 
-**Diagram**
+**Diagrama**
 
 ```mermaid
 sequenceDiagram
-    participant A as Tu aplicación (Cliente)
-    participant B as SuiClient (Empleado)
-    participant C as Nodo de red Sui (Sistema postal)
-    A->>B: Solicita servicio
-    B->>C: Procesa solicitud
-    C-->>B: Entrega resultado
-    B-->>A: Entrega elemento
+    participant A as Tu aplicación (cliente)
+    participant B as SuiClient (administrador)
+    participant C as Nodo de la red Sui (sistema postal)
+    A->>B: Requests Service
+    B->>C: Processes Request
+    C-->>B: Delivers Result
+    B-->>A: Hands Over Item
 ```
 
 **ASCII**
 
 ```text
-  ┌───────────────┐ Solicita servicio  ┌────────────┐ Procesa solicitud  ┌──────────────────┐
-  │ Tu aplicación │──────────────────► │ SuiClient  │──────────────────► │ Nodo de red Sui  │
-  │   (Cliente)   │◄────────────────── │ (Empleado) │◄────────────────── │ (Sistema postal) │
-  └───────────────┘  Entrega elemento  └────────────┘ Entrega resultado  └──────────────────┘
+  ┌──────────────┐ Requests Service  ┌──────────────┐ Processes Request ┌──────────────────┐
+  │   Your App   │─────────────────► │  SuiClient   │─────────────────► │ Sui Network Node │
+  │  (Customer)  │◄───────────────── │   (Clerk)    │◄───────────────── │ (Postal System)  │
+  └──────────────┘  Hands Over Item  └──────────────┘  Delivers Result  └──────────────────┘
   ```
 
 ## Conexión a la red
@@ -87,6 +87,6 @@ Estas son solicitudes para **cambiar** el estado del libro mayor.
 
 ---
 
-## Próximos pasos
+## Pasos siguientes
 
 Ahora que ya conoces la arquitectura, el siguiente paso es realizar una **operación de lectura**. La siguiente guía, [Cómo obtener datos de objetos](https://pvega62.github.io/software/es/docs/typescript-tutorial/sui-data-fetcher.md), proporciona un script para consultar datos en tiempo real desde la `devnet` de Sui.

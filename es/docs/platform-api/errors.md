@@ -64,7 +64,7 @@ Un error 400 suele indicar que algún campo obligatorio falta, que un dato debe 
 
 Un puntaje de 400 se otorga al cliente que envió la solicitud, y un puntaje de 422 a una regla empresarial que el usuario necesita consultar.
 
-```json title="422 Unprocessable Content"
+```json title="422 Contenido no procesable"
 {
   "type": "https://api.bludhavenpets.com/errors/business-rule-rejected",
   "title": "Business Rule Rejected",

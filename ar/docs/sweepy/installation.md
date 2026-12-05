@@ -9,7 +9,7 @@
 3. **pip**: تُستخدم لتثبيت المكتبات الإضافية التي يحتاجها محرك Sweppy. تتضمن برامج التثبيت الرسمية لنظامي Windows وmacOS أداة pip، بينما تضيف توزيعات Linux أداة pip عبر مدير الحزم الخاص بها.
 
 :::note
-يشرح هذا الدليل كل خطوة بالتفصيل لمن لم يفتح تطبيق الترمينال (terminal) من قبل. إذا كنت قد قمت بالفعل بتثبيت Python 3.10+ وGit، يمكنك الانتقال مباشرة إلى [الخطوة 3](#الخطوة-3-قم-بتنزيل-برنامج-sweepy).
+يشرح هذا الدليل كل خطوة بالتفصيل لمن لم يفتح تطبيق الترمينال (terminal) من قبل. إذا كنت قد قمت بالفعل بتثبيت Python 3.10+ وGit، يمكنك الانتقال مباشرة إلى [الخطوة 3](#step-3-download-sweepy).
 :::
 
 ## الخطوة 1: افتح تطبيق الترمينال الخاص بك
@@ -20,7 +20,7 @@
 
 اضغط على مفتاح **Windows**، ثم اكتب **PowerShell**، ثم اختر **Windows PowerShell**.
 
-```powershell title="Terminal"
+```powershell title="طرفية"
 Windows PowerShell
 Copyright (C) Microsoft Corporation. All rights reserved.
 
@@ -31,7 +31,7 @@ PS C:\Users\YourName>
 
 اضغط على **Command + Space**، ثم اكتب **Terminal**، ثم اضغط على **Enter**.
 
-```bash title="Terminal"
+```bash title="طرفية"
 Last login: Mon Oct 19 14:40:23 on ttys000
 yourname@MacBook-Pro ~ %
 ```
@@ -40,7 +40,7 @@ yourname@MacBook-Pro ~ %
 
 اضغط على **Ctrl + Alt + T** لفتح نافذة ترمينال في معظم توزيعات لينكس.
 
-```bash title="Terminal"
+```bash title="طرفية"
 yourname@ubuntu:~$
 ```
 
@@ -52,13 +52,13 @@ yourname@ubuntu:~$
 
 أدخل الأمر التالي في الترمينال ثم اضغط على **Enter**:
 
-```powershell title="Terminal"
+```powershell title="طرفية"
 python --version
 ```
 
 في نظامي macOS ولينكس، الأمر هو `python3 --version`.
 
-إذا رأيت الرمز `Python 3.10.x` أو أي إصدار أعلى، فأنت بالفعل تمتلك برنامج Python؛ انتقل إلى [الخطوة ٣](#الخطوة-3-قم-بتنزيل-برنامج-sweepy).
+إذا رأيت الرمز `Python 3.10.x` أو أي إصدار أعلى، فأنت بالفعل تمتلك برنامج Python؛ انتقل إلى [الخطوة ٣](#step-3-download-sweepy).
 
 إذا رأيت رسالة خطأ مثل `'python' is not recognized` أو إصدارًا أقل من ٣.١٠، فاتبع خطوات التثبيت الموضحة أدناه.
 
@@ -72,7 +72,7 @@ python --version
 
 بعد ذلك، أكد على إتمام التثبيت من خلال نافذة ترمينال جديدة.
 
-```powershell title="Terminal"
+```powershell title="طرفية"
 PS C:\Users\YourName> python --version
 Python 3.13.1
 ```
@@ -83,13 +83,13 @@ Python 3.13.1
 
 **macOS**
 
-1. قم بزيارة صفحة تنزيلات بايثون لنظام ماك أو إس (Python downloads page for macOS).0).
+1. قم بزيارة [صفحة تنزيلات Python لـ macOS](https://www.python.org/downloads/macos/).
 2. قم بتنزيل أحدث إصدار من مثبت Python الشامل لنظام macOS 64-bit (universal2 installer).
 3. افتح الملف المنزلق `.pkg` واتبع إرشادات التثبيت.
 
 بعد ذلك، أكد على إتمام التثبيت من خلال نافذة ترمينال جديدة.
 
-```bash title="Terminal"
+```bash title="طرفية"
 yourname@MacBook-Pro ~ % python3 --version
 Python 3.13.1
 ```
@@ -98,7 +98,7 @@ Python 3.13.1
 
 قم بتنفيذ الأمرين التاليين في الترمينال الخاص بك:
 
-```bash title="Terminal"
+```bash title="طرفية"
 sudo apt update
 sudo apt install python3 python3-pip python3-venv
 ```
@@ -109,14 +109,14 @@ sudo apt install python3 python3-pip python3-venv
 
 بعد ذلك، أكد على إتمام التثبيت من خلال نافذة ترمينال جديدة.
 
-```bash title="Terminal"
+```bash title="طرفية"
 yourname@ubuntu:~$ python3 --version
 Python 3.12.3
 ```
 
 تنتهي عمليات التثبيت على أنظمة Windows وmacOS وLinux بنفس الطريقة؛ أغلق الترمينال، أعد فتحه، ثم اطلب رقم الإصدار باستخدام الأمر المناسب؛ رقم الإصدار 3.10 أو أعلى يعني أن Python قد تم تثبيته بنجاح.
 
-## الخطوة 3: قم بتنزيل برنامج Sweepy
+## الخطوة 3: قم بتنزيل برنامج Sweepy \{#step-3-download-sweepy\}
 
 :::note[تنزيل ملفات مصدر Sweepy]
 اختر طريقة واحدة: استخدم **Git**، كما هو موضح أدناه، أو قم بتنزيل ملف ZIP من صفحة إصدار [Sweepy](https://github.com/pvega62/sweepy/releases).
@@ -134,7 +134,7 @@ Python 3.12.3
 
 أولاً، تحقق مما إذا كان Git مثبتًا بالفعل:
 
-```powershell title="Terminal"
+```powershell title="طرفية"
 git --version
 ```
 
@@ -149,7 +149,7 @@ git --version
 3. قم بقبول جميع الإعدادات الافتراضية واختر خيار **Install** (تثبيت).
 4. أغلق تطبيق الترمينال ثم أعد فتحه، ثم أكد الخيارات مرة أخرى.
 
-```powershell title="Terminal"
+```powershell title="طرفية"
 PS C:\Users\YourName> git --version
 git version 2.45.1
 ```
@@ -158,7 +158,7 @@ git version 2.45.1
 
 أجرِ الأمر التالي؛ سيطلب منك نظام macOS تثبيت أدوات سطر الأوامر لـ Xcode، والتي تشمل أداة Git أيضًا.
 
-```bash title="Terminal"
+```bash title="طرفية"
 yourname@MacBook-Pro ~ % git --version
 xcode-select: note: install requested for command line developer tools
 ```
@@ -167,26 +167,26 @@ xcode-select: note: install requested for command line developer tools
 
 **Linux**
 
-```bash title="Terminal"
+```bash title="طرفية"
 yourname@ubuntu:~$ sudo apt install git
 ```
 
 بعد ذلك، أكد الخيارات مرة أخرى لإكمال عملية التثبيت.
 
-```bash title="Terminal"
+```bash title="طرفية"
 yourname@ubuntu:~$ git --version
 git version 2.45.1
 ```
 
 الآن، قم بتنزيل برنامج Sweepy عن طريق تنفيذ الأمر المناسب.
 
-```powershell title="Terminal"
+```powershell title="طرفية"
 git clone https://github.com/pvega62/sweepy.git
 ```
 
 سيتم إنشاء مجلد جديد باسم `sweepy` على جهاز الكمبيوتر الخاص بك؛ قم بالتنقل إلى داخل هذا المجلد.
 
-```powershell title="Terminal"
+```powershell title="طرفية"
 cd sweepy
 ```
 
@@ -199,14 +199,17 @@ cd sweepy
 يعتمد برنامج Sweepy على بعض المكتبات الإضافية للعمل بشكل صحيح:
 
 - **pymupdf:** يقرأ ويستخرج النصوص من ملفات السيرة الذاتية بصيغة PDF.
-- **python-docx:** يقرأ ويحول ملفات السير الذاتية التي تحتوي على رمز `.docx`.
+- **python-docx:** يقرأ ويحول `.docx` سير الذات.
 - **python-jobspy:** يقوم بجمع بيانات الوظائف من المواقع المختلفة بشكل آمن دون الحاجة إلى مفتاح API.
-- **beautifulsoup4:** يقوم بتحليل البيانات من مصادر مثل Greenhouse، Lever، Workable، وBuilt In NYC.
+- **beautifulsoup4:** يحلل HTML من قراء المجلس الوطني وصاحب العمل.
 - **reportlab:** يقوم بإنشاء تقارير PDF مصممة بشكل جيد تحتوي على روابط قابلة للنقر.
 - **requests:** يرسل طلبات ويب للتحقق مما إذا كانت الروابط ما زالت صالحة للاستخدام.
 - **pyyaml** و**questionary:** يتعاملان مع أداة التكوين التفاعلية؛ **prompt-toolkit** يوفر وسائل التحكم عبر لوحة المفاتيح.
 - **pandas:** ينظم البيانات المجمعة ويقوم بإنشاء ملفات جداول بيانات في صيغة CSV.
+- **tzdata:** يوفر قاعدة بيانات مناطق الزمن IANA على Windows، لذا `export.timezone` يقبل اسمًا مثل `Europe/London`.
 - **mcp** و**anyio:** يقومان بتشغيل خادم بروتوكول Model Context Protocol الاختياري الذي يربط أداة Sweepy بمساعد الذكاء الاصطناعي.
+
+عملية الشراء تتضمن أيضًا حزمة الجغرافيا وملفات القطاع كبيانات، وليس كحزم. `data/geo/` يحتوي على أربعة ملفات لـ 34,255 مدينة، و252 دولة، وجداول ZIP الخاصة بالولايات المتحدة، و`data/sectors/` يحتوي على ملفات القطاع الـ 23. عملية الشراء تصل إلى نحو 6 MB للجغرافيا وحوالي 3.2 MB لـ `cities.csv` وحده. جداول البريد الخاصة بدول أخرى اختيارية. قم ببناء واحدة باستخدام `python tools/fetch_geo_data.py --postal <CC>`، والتي تكتب `data/geo/postal/<CC>.csv` خارج git.
 
 :::caution[Python 3.13]
 إذا كنت تستخدم **Python 3.13**، قم أولاً بتثبيت أدوات بناء لغة C++ الخاصة بشركة مايكروسوفت ([Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/))، ثم اختر خيار **"تطوير سطح المكتب باستخدام لغة C++"** („Desktop development with C++“). إن إصدار Python 3.13 حديث نسبيًا، لدرجة أن بعض الحزم (مثل `pymupdf`) قد تحتاج إلى هذه الأدوات لتتم تجميعها من المصدر. يمكن تخطي هذه الخطوة في حال كنت تستخدم إصدار Python 3.12 أو أقدم.
@@ -214,9 +217,9 @@ cd sweepy
 اختبارات Sweepy الآلية تغطي إصدارات Python من 3.10 إلى 3.12؛ هذه الإصدارات هي الأكثر استقرارًا.
 :::
 
-يمكن تثبيت جميع الحزم باستخدام أمر واحد فقط؛ هذا الأمر يقوم بتثبيت جميع المكونات اللازمة ويسجل أمرًا في مجلد السكريبتات الخاص بك. أعد فتح تطبيق الترمينال ثم شغّل الأمر `sweepy --run` بدلاً من `python swee.py --run`؛ يمكن تشغيل أي من الصيغتين من مجلد `sweepy`.
+قم بتثبيت كل حزمة بأمر واحد:
 
-```powershell title="Terminal"
+```powershell title="طرفية"
 pip install -e .
 ```
 
@@ -232,15 +235,15 @@ pip install -e .
 
 قم بتنفيذ هذا الفحص السريع للتأكد من أن كل شيء تم تثبيته بشكل صحيح:
 
-```powershell title="Terminal"
+```powershell title="طرفية"
 sweepy --version
 ```
 
 إذا لم يتمكن الواجهة الخاصة بك من العثور على `sweepy`، فقم بإعادة فتح التطبيق (الترمينال) أو تشغيل الأمر `python swee.py --version` بدلاً من ذلك. سترى النتيجة المطلوبة.
 
-```text title="Terminal output"
-Sweepy v3.1.0
-Python 3.13.1 | pymupdf 1.28.2 | reportlab 5.0.1
+```text title="ناتج الطرفية"
+Sweepy v4.0.0
+Python 3.13.5 | pymupdf 1.28.2 | reportlab 5.0.1
 Ready to sweep.
 ```
 

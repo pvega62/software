@@ -8,13 +8,13 @@
 
 जब कोई आवेदक साक्षात्कार शुरू करता है या ऑनलाइन चेकआउट प्रक्रिया शुरू करता है, तो आपके क्लाइंट एप्लिकेशन को अस्थायी रूप से प्रक्रिया को रोकने (होल्ड) का अनुरोध करना चाहिए:
 
-**Diagram**
+**आरेख**
 
 ```mermaid
 flowchart LR
-    Animal["Available Animal"] --> Post["POST /adoptions/holds"]
-    Post --> Hold["30-Minute Hold Granted"]
-    Post -->|Second concurrent request| Conflict["HTTP 409 Conflict"]
+    Animal["उपलब्ध पशु"] --> Post["POST /adoptions/holds"]
+    Post --> Hold["30-मिनट का होल्ड प्रदान किया गया"]
+    Post -->|दूसरा समकालिक अनुरोध| Conflict["HTTP 409 संघर्ष"]
 ```
 
 **ASCII**
@@ -52,7 +52,7 @@ curl -X POST https://api.bludhavenpets.com/v1/adoptions/holds \
 
 `201 Created`
 
-```json title="Response"
+```json title="प्रतिक्रिया"
 {
   "id": "hld_77a28f",
   "animal_id": "pet_krypto_210",
@@ -69,7 +69,7 @@ curl -X POST https://api.bludhavenpets.com/v1/adoptions/holds \
 
 जब कोई अन्य कर्मचारी या ऑनलाइन आवेदक पहले ही पशु का दावा कर लेता है, तो एंडपॉइंट RFC 9457 `ProblemDetails` मानक का उपयोग करके HTTP `409 Conflict` लौटाता है।
 
-```json title="409 Conflict Response"
+```json title="409 संघर्ष प्रतिक्रिया"
 {
   "type": "https://api.bludhavenpets.com/errors/adoption-hold-conflict",
   "title": "Adoption Hold Conflict",

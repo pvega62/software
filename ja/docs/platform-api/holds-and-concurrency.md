@@ -4,19 +4,17 @@
 
 Blüdhaven Petsは、3つの実店舗とオンラインポータルを通じてペットの里親募集を行っています。店頭のカウンセラーとオンライン申請者が同時に同一のペットにアクセスすることが可能です。APIは原子レベルの予約ロックを実施し、二重予約を防ぎます。
 
-## 30分の保留の仕組み
+## 30分間の保留の仕組み
 
 申請者が面接を開始したりオンラインでチェックアウトを開始したりすると、クライアントアプリケーションは一時的な保留処理をリクエストしなければなりません：
 
-応募者が面接を開始したり、オンラインでの決済手続きを開始したりした際には、クライアントアプリケーション側で一時保留をリクエストする必要があります：
-
-**Diagram**
+**図**
 
 ```mermaid
 flowchart LR
-    Animal["Available Animal"] --> Post["POST /adoptions/holds"]
-    Post --> Hold["30-Minute Hold Granted"]
-    Post -->|Second concurrent request| Conflict["HTTP 409 Conflict"]
+    Animal["利用可能な動物"] --> Post["POST /adoptions/holds"]
+    Post --> Hold["30分間の保留が承認されました"]
+    Post -->|2番目の同時リクエスト| Conflict["HTTP 409 矛盾"]
 ```
 
 **ASCII**
@@ -30,10 +28,10 @@ flowchart LR
 
 1. **状態確認**：APIは動物が`status: "AVAILABLE"`を格納していることを確認し、`health_record.spay_neuter_certified`から`true`を読み取ります。
 2. **ロックの作成**：APIは`AdoptionHold`のレコードを書き込み、動物の状態を`RESERVED_HOLD`に設定します。
-3. **有効期限（TTL）**。サーバーは、作成からちょうど1,800秒後に、変更不可能な有効期限のタイムスタンプを割り当てます。
+3. **解決処理**：
 4. **解像度（Resolution）**
    - 申請者が書類を提出し、養子縁組料を支払った場合、スタッフは申請書を提出し、保留状態は`CONVERTED`に移行します。
-   - 30分経過しても処理が完了しない場合、自動化されたバックグラウンドプロセスが`EXPIRED`のホールド状態を解除し、動物を`AVAILABLE`に戻します。
+   - 完了しないまま30分が経過すると、自動バックグラウンドリーパーがホールド `EXPIRED` をマークし、動物を `AVAILABLE` に戻します。
 
 ## 予約の保留処理
 
@@ -50,11 +48,11 @@ curl -X POST https://api.bludhavenpets.com/v1/adoptions/holds \
   }'
 ```
 
-### 対応成功
+### 成功レスポンス
 
 `201 Created`
 
-```json title="Response"
+```json title="レスポンス"
 {
   "id": "hld_77a28f",
   "animal_id": "pet_krypto_210",
@@ -67,11 +65,11 @@ curl -X POST https://api.bludhavenpets.com/v1/adoptions/holds \
 }
 ```
 
-## 409 競合による衝突の処理
+## 409 コンフリクトの衝突への対処
 
-他のスタッフメンバーやオンライン申請者が先にその動物を申請した場合、エンドポイントはRFC 9457の`ProblemDetails`規格に従ってHTTP`409 Conflict`を返します。
+別のスタッフまたはオンライン応募者が先に動物を申請した場合、エンドポイントは RFC 9457 `ProblemDetails` 標準を使用して HTTP `409 Conflict` を返します。
 
-```json title="409 Conflict Response"
+```json title="409 コンフリクト レスポンス"
 {
   "type": "https://api.bludhavenpets.com/errors/adoption-hold-conflict",
   "title": "Adoption Hold Conflict",
@@ -81,7 +79,7 @@ curl -X POST https://api.bludhavenpets.com/v1/adoptions/holds \
 }
 ```
 
-## 早期にリリースを開始する
+## 保留を早期に解除する
 
 面接が失敗した瞬間、または応募者が退出した瞬間にカウンセラーはロックを解除する。そうでなければ、その動物は残りの30分間、他の里親には見えない状態のままとなる。
 

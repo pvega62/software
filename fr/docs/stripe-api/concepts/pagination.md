@@ -92,7 +92,9 @@ Un filtre réduit l’ensemble des résultats avant que Stripe ne les affiche so
 
 Combinez plusieurs filtres pour que toutes les informations nécessaires à une tâche de rapprochement soient affichées sur une seule page. Par exemple, une tâche quotidienne qui lit les débits d’hier peut être gérée facilement avec une plage horaire définie par `created`.
 
-## Les points de terminaison de recherche fonctionnent différemment
+## Pagination par curseur comparée à la pagination par offset
+
+Les points de terminaison de recherche fonctionnent différemment
 
 Ce design a deux conséquences pour votre client :
 
@@ -103,7 +105,6 @@ Ce design a deux conséquences pour votre client :
 
 Les points de terminaison de recherche acceptent une chaîne de requête et retournent un jeton `next_page` à la place d’un curseur d’objet.
 
-La pagination décalée demande la page 2 à la ligne 100. La base de données se décale lorsqu'une nouvelle transaction arrive entre deux requêtes ; ainsi, la ligne 100 devient la ligne 101 et un enregistrement apparaît deux fois. Un curseur pointe vers le dernier objet que vous avez consulté. Les nouvelles transactions apparaissent alors en amont du curseur et ne perturbent jamais le parcours.
 ```bash
 curl -s -G https://api.stripe.com/v1/charges/search \
   -u "$STRIPE_SECRET_KEY:" \

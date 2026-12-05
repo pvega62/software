@@ -4,7 +4,7 @@
 
 Una respuesta devuelve los objetos relacionados en forma de IDs, no como objetos completos. El parámetro `expand` reemplaza el ID por el objeto al que se refiere; así, una sola solicitud devuelve los datos necesarios en lugar de tres.
 
-## Lee una respuesta sin expandir
+## Leer una respuesta no expandida
 
 ```json
 {
@@ -18,7 +18,7 @@ Una respuesta devuelve los objetos relacionados en forma de IDs, no como objetos
 
 El campo `customer` contiene un ID. Al proporcionar ese ID a `GET /v1/customers/{id}`, se obtiene información sobre el cliente, lo que implica una segunda solicitud y un segundo viaje de datos.
 
-## Expande el campo
+## Expandir el campo
 
 Pase `expand[]` junto con el nombre del campo correspondiente; Stripe devolverá el objeto en formato directo.
 
@@ -43,7 +43,7 @@ curl -s -G https://api.stripe.com/v1/payment_intents/pi_3Rsx4dDtWMrPDtgt0mUrePJ9
 
 El ID no desaparece, sino que se traslada a `customer.id`; por lo tanto, un cliente que solo lee IDs seguirá funcionando después de que se realice la expansión.
 
-## Despliega más de un nivel
+## Expandir más de un nivel
 
 La notación de puntos permite acceder a objetos anidados. `payment_method.card` devuelve los detalles de la tarjeta dentro del método de pago.
 
@@ -63,7 +63,7 @@ La expansión se detiene después de cuatro niveles; cada nivel incrementa la ca
 | `expand[]=customer.default_source` | Objeto completo del cliente. |
 | `expand[]=customer.default_source.card.fingerprint` | Rechazada. La expansión devuelve objetos; `fingerprint` es un valor escalar. |
 
-## Decide cuándo expandirlos
+## Decida cuándo realizar la expansión…
 
 La expansión implica un mayor número de solicitudes y una mayor demora en la respuesta.
 
@@ -78,11 +78,11 @@ La expansión implica un mayor número de solicitudes y una mayor demora en la r
 Amplíe tanto el contenido de `POST` como el de `GET`. Envíe `expand[]` en el cuerpo de la solicitud para omitir la lectura adicional después de crear un objeto.
 :::
 
-## Expandir dentro de una lista
+## Amplíe los elementos dentro de una lista
 
 El parámetro `expand[]` funciona con los puntos finales de la lista; al expandir un objeto relacionado en una página de 100 elementos, dicho objeto se repite en cada fila, lo que aumenta el tamaño de la respuesta. Solo amplíe la lista cuando cada fila necesite los datos anidados.
 
-## Añade tus propios identificadores con metadata
+## Adjunte sus propios identificadores junto con los metadatos
 
 `metadata` almacena pares de clave-valor; úselo para vincular un objeto de Stripe con un registro en su propia base de datos.
 
@@ -126,7 +126,7 @@ curl -s -G https://api.stripe.com/v1/payment_intents/pi_3Rsx4dDtWMrPDtgt0mUrePJ9
 
 La salida es `"object"`. Al eliminar ese elemento, el mismo comando imprime `"string"`.
 
-## Próximos pasos
+## Pasos siguientes
 
 - [Paginación y puntos de acceso a listas](https://pvega62.github.io/software/es/docs/stripe-api/concepts/pagination.md) para navegar por una colección con posibilidad de expansión.
 - [Recuperar una transacción de saldo](https://pvega62.github.io/software/es/docs/stripe-api/balance/retrieve-balance-transaction.md) para un campo `source` que puede expandirse.

@@ -11,7 +11,7 @@ Blüdhaven Petsプラットフォームでは、HTTPの直接リクエストサ�
 | `adoption.hold.expired` | 予約の保留状態が30分経過しても申請がない場合 | `hold_id`, `animal_id`, `reason` |
 | `veterinary.clearance.filed` | 市立動物病院が認証情報を記録し、動物の里親募集が可能になる場合 | `animal_id`, `certificate_number`, `status` |
 
-すべてのデリバリーは、HTTP`POST`として送信され、`X-Bludhaven-Signature`ヘッダー内にはJSONペイロードおよびHMAC-SHA256署名が含まれている。
+各デリバリーは、`X-Bludhaven-Signature`ヘッダ内にJSONペイロードと⟦4⟦-⟦5⟦シグネチャを持つHTTP`POST`として転送されます。
 
 ## 署名を検証する理由
 
@@ -21,7 +21,7 @@ Blüdhaven Petsプラットフォームでは、HTTPの直接リクエストサ�
 - 攻撃者は偽の`veterinary.clearance.filed`イベントを注入することで、義務付けられた狂犬病検疫を回避できる。
 - 攻撃者は古い有効なペイロードを再送信することで、処理が二重に行われるようにすることができる。
 
-署名検証により、Blüdhaven Petsがそのペイロードデータを生成したこと、およびデリバリーが最新であることが確認されます。
+署名検証により、Blüdhaven Petsがそのペイロードデータを生成したこと、およびデリバリーが最新のものであることが確認される。
 
 ## 署名ヘッダーのフォーマット
 
@@ -31,8 +31,8 @@ Blüdhaven Petsプラットフォームでは、HTTPの直接リクエストサ�
 X-Bludhaven-Signature: t=1795123456,v1=5d41402abc4b2a76b9719d911017c5926c459992f026a0b72a6a8b1a7f05252b
 ```
 
-- `t`：ゲートウェイがデリバリーに署名した時刻を秒単位で表すUNIXエポックタイムスタンプ。
-- `v1`：ウェブフックの署名シークレットを使用して`t={timestamp},v1={raw_body}`から計算された、小文字表記の16進数HMAC-SHA256ダイジスト。
+- `t`: ゲートウェイがデリバリーに署名した際の、秒単位のUNIXエポックタイムスタンプです。
+- `v1`: ワーキュー署名シークレットを使用して`t={timestamp},v1={raw_body}`上で計算された、小文字の16進HMAC-SHA256ダイジェスト。
 
 ## サンドボックス内でのテスト
 
@@ -162,7 +162,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
 node scripts/verify-webhook.mjs webhook-dispatch.json
 ```
 
-```text title="Output"
+```text title="出力"
 event             adoption.hold.expired
 secret            whsec_sandbox_bludhaven_test_secret_9981
 signature header  t=1795123456,v1=5d41402a...
@@ -173,7 +173,7 @@ delivery age      2s (tolerance 300s): fresh
 PASS: HMAC-SHA256 signature verified.
 ```
 
-検証者はファイルから応答を読み取り、再計算してダイジストを確認する。ペイロードをシェル変数やインラインの`node -e`文字列を通じて渡してはならない。クォーテーション処理によりネストされたJSONが無効なデータとして扱われ、結果として`ReferenceError`が返される。
+バリデータはファイルからレスポンスを読み取り、ダジェストを再計算する。ペイロードをシェル変数やインラインの`node -e`文字列を通して渡してはならない。引用処理によりネストされたJSONが無効なソースに崩れ、判定ではなく`ReferenceError`が得られる。
 
 ペイロード内の1文字を変更すると、検証器は`1`から`FAIL: signature does not match`へと状態が切り替わる。
 

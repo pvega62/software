@@ -20,9 +20,9 @@ Navegue por los ejemplos según el tipo de documento y el dominio:
 - [Uso de la operación de escritura para enviar transacciones](/docs/typescript-tutorial/write-transaction-tutorial). Guía para desarrolladores sobre cómo firmar y enviar transacciones programables.
 
 ### Documentación de Sweepy para búsqueda de empleo
-[Sweepy](https://github.com/pvega62/sweepy): Explora sistemas de seguimiento de candidatos y portales de empleo, y luego clasifica cada oferta en función del currículo del solicitante. Esta herramienta de Python es de código abierto e incluye un conjunto de documentación de 14 páginas que abarca la instalación, la configuración de perfiles y las opciones de exportación en formato PDF o CSV. También proporciona información sobre el servidor Model Context Protocol (MCP), que realiza las búsquedas desde un asistente de inteligencia artificial.
+[Sweepy](https://github.com/pvega62/sweepy): Explora sistemas de seguimiento de candidatos y portales de empleo, y luego clasifica cada oferta en función del currículo del solicitante. Esta herramienta de Python es de código abierto e incluye un conjunto de documentación de 16 páginas que abarca la instalación, la configuración de perfiles y las opciones de exportación en formato PDF o CSV. También proporciona información sobre el servidor Model Context Protocol (MCP), que realiza las búsquedas desde un asistente de inteligencia artificial.
 
-#### Comenzar
+#### Leer los resultados
 - [Conoce a Sweepy](/docs/sweepy/intro). Explica qué hace Sweepy, las cinco etapas del proceso y cómo evalúa un currículo.
 - [Instalación de Sweepy](/docs/sweepy/installation): Guía paso a paso para configurar Python, Git y el repositorio en Windows, macOS y Linux.
 - [Configurar Sweepy](/docs/sweepy/setup). Crea un perfil de búsqueda con el asistente de configuración o con un archivo YAML.
@@ -75,13 +75,13 @@ Navegue por los ejemplos según el tipo de documento y el dominio:
 
 ### Mensajes de commit y solicitudes de pull
 - [Corrección de problemas relacionados con los arrays ordenados de forma F en los formatos de datos protobuf](/docs/cm-pr/numpy-f-ordered-arrays): Mensaje de commit y descripción de la solicitud de pull procedentes de un ejercicio de escritura; el parche correspondiente se incluye para contexto.
-- “Hacer que `ak.mean` sea diferenciable bajo JAX”0Mensaje de commit y descripción de la solicitud de pull request procedentes de un ejercicio de escritura; el parche proporcionado se reproduce para contextualizar el contenido.
+- [Haciendo que ak.mean sea diferenciable bajo JAX](/docs/cm-pr/ak-mean-jax). Mensaje de commit y descripción de la solicitud de extracción desde un ejercicio de escritura para llevar a casa, con el parche proporcionado reproducido para contexto.
 
 ### Estudios de caso
 - [Diseño de Artie, un asistente de documentación basado en IA](/docs/artie-case-study): Estudio de caso técnico que analiza el diseño de las preguntas utilizadas por los modelos de IA (LLM), la seguridad de estos modelos y la arquitectura de recuperación de información (RAG).
 - [Cuando el 92% puede significar cosas diferentes](/docs/sweepy/case-study): Estudio de caso de usabilidad sobre las etiquetas de puntuación, las líneas de estado y las sugerencias de uso en la interfaz de terminal de Sweepy.
 
-Para consultar los fuentes originales en formato Markdown, visite el **[repositorio de GitHub](https://github.com/pvega62/software/tree/01ff338290542a442ffaf6b5daa4d8790a7a880d/docs/raw-md-files)**.
+Para consultar los fuentes originales en formato Markdown, visite el **[repositorio de GitHub](https://github.com/pvega62/software/tree/main/raw-md-files)**.
 
 ## Flujo de trabajo de “docs como código”
 - Redacción de documentos en formato Markdown y MDX utilizando VS Code y Antigravity.
@@ -94,8 +94,7 @@ Para consultar los fuentes originales en formato Markdown, visite el **[reposito
 - Creación de contratos OpenAPI 3.1 con esquemas compartidos y renderizado Scalable.
 - Despliegue continuo con Docusaurus.
 
-## Pila técnica
-- **Docusaurus**: Genera sitios estáticos, barras laterales de navegación y versiones localizadas.
+## Docusaurus: Genera sitios estáticos, barras laterales de navegación y versiones localizadas
 - **VS Code**: Es la principal herramienta de edición para la creación de contenido en formato Markdown y MDX.
 - **Postman**: Valida los puntos finales de las APIs y genera ejemplos de solicitudes/respuestas.
 - **OpenAPI 3.1 y Scalar**: Definen el contrato de Blüdhaven Pets y lo presenta en una interfaz interactiva de tres paneles.

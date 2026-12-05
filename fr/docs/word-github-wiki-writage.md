@@ -8,7 +8,7 @@ Ce guide explique comment rédiger et éditer des pages wiki GitHub dans Microso
 
 Writage ajoute la prise en charge de Markdown à Microsoft Word. Vous pouvez ouvrir, éditer et enregistrer des fichiers Markdown dans Word. Chaque fichier Markdown poussé vers le dépôt wiki devient une page du wiki, et le nom du fichier définit le nom de la page.
 
-## Prérequis
+## Étape 1 : Configurer le projet
 
 - [Le complément Writage pour Microsoft Word](https://www.writage.com/)
 

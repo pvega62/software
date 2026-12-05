@@ -8,13 +8,13 @@ Blüdhaven Pets coordina las adopciones de animales de compañía a través de t
 
 Cuando un solicitante inicia una entrevista o comienza el proceso de pago en línea, la aplicación de su cliente debe solicitar una retención temporal de los datos del solicitante.
 
-**Diagram**
+**Diagrama**
 
 ```mermaid
 flowchart LR
-    Animal["Available Animal"] --> Post["POST /adoptions/holds"]
-    Post --> Hold["30-Minute Hold Granted"]
-    Post -->|Second concurrent request| Conflict["HTTP 409 Conflict"]
+    Animal["Animal disponible"] --> Post["POST /adoptions/holds"]
+    Post --> Hold["Se ha concedido un periodo de espera de 30 minutos"]
+    Post -->|Segunda solicitud concurrente| Conflict["HTTP Conflicto 409"]
 ```
 
 **ASCII**
@@ -52,7 +52,7 @@ curl -X POST https://api.bludhavenpets.com/v1/adoptions/holds \
 
 `201 Created`
 
-```json title="Response"
+```json title="Respuesta"
 {
   "id": "hld_77a28f",
   "animal_id": "pet_krypto_210",
@@ -69,7 +69,7 @@ curl -X POST https://api.bludhavenpets.com/v1/adoptions/holds \
 
 Cuando otro miembro del personal o un solicitante en línea reclama un animal en primer lugar, el punto final devuelve el valor HTTP `409 Conflict` utilizando el estándar RFC 9457 `ProblemDetails`.
 
-```json title="409 Conflict Response"
+```json title="409 Respuesta de conflicto"
 {
   "type": "https://api.bludhavenpets.com/errors/adoption-hold-conflict",
   "title": "Adoption Hold Conflict",

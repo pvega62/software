@@ -1,6 +1,6 @@
 # Meet Sweepy
 
-> Learn how Sweepy automates your job search across Greenhouse, Ashby, Lever, Workable, and more.
+> Learn how Sweepy automates your job search across 79 boards, 21 national job sites, and 42 countries.
 
 Sweepy automates your job search across many hiring platforms. One command gathers open roles and reads your resume. Sweepy then scores each posting against your skills and writes a daily match report.
 
@@ -20,11 +20,13 @@ You don't need any programming experience to use Sweepy. This guide explains eve
 
 Sweepy gives you everything needed to find your next role faster:
 
-- **Multi-platform search** scans Greenhouse, Ashby, Lever, and Workable, four applicant tracking systems that host public job boards. It also reads the Built In NYC board and, once you switch them on, the LinkedIn, Indeed, Glassdoor, and ZipRecruiter feeds.
+- **Multi-platform search** scans four built-in engines. The employer readers open boards at Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Workday, Personio, Recruitee, Rippling, and Built In NYC. Keyless feeds return JSON, four aggregators take a free key, and JobSpy reads LinkedIn, Indeed, Glassdoor, ZipRecruiter, Google Jobs, Bayt, Naukri, and BDJobs. Grow the list with three optional engines.
+- **Sectors instead of a title list** picks one of 23 SOC major groups. A sector supplies 7 to 9 search titles and a wider recognition list of 32 to 53 role names. It also lists the titles to exclude and the credentials a field expects.
+- **A search outside the United States** covers 42 countries in nine locales, 21 national boards, 18 Computrabajo sites, and 19 Adzuna countries. Sweepy routes Indeed by country and swaps in local job titles. It filters out postings that name another country.
 - **Smart resume scoring** reads your resume PDF or Word file and extracts your skills. Sweepy routes each posting to one resume track, then scores it against that track's resume. The engine runs without API keys or paid services.
 - **Broken link filtering** checks every posting before you see it. Sweepy drops a posting when the link returns a gone status, a soft-404 page, or a connection error. Rate limits, bot blocks, and server errors keep the posting in your report, marked `unverified`.
 - **Daily PDF reports** compile your results into a high-density PDF directory. Each page holds six cards by default, with clickable links, disclosed pay ranges, and color-coded badges.
-- **Pipeline tracker spreadsheet** exports a CSV with every card field plus a 1,000-character posting excerpt, alongside a JSON file for other tools. The CSV ends with job-tracking columns for date applied, status, interview stage, offer amount, offer date, follow-up date, contact, and notes. Sweepy keeps the values you enter for later sweeps of the same profile. Open the CSV in Microsoft Excel, Google Sheets, or Notion. The PDF serves one ranked reading pass with clickable apply links. The spreadsheet records the whole pipeline, including roles past the PDF card limit.
+- **Pipeline tracker spreadsheet** exports a CSV with 41 columns, including every card field plus a 1,000-character posting excerpt, alongside a JSON file for other tools. The CSV ends with eight job-tracking columns. They cover date applied, status, interview stage, offer amount, offer date, follow-up date, contact, and notes. Sweepy keeps the values you enter for later sweeps of the same profile. Open the CSV in Microsoft Excel, Google Sheets, or Notion. The PDF serves one ranked reading pass with clickable apply links. The spreadsheet records the whole pipeline, including roles past the PDF card limit.
 
 ## How it works
 
@@ -89,20 +91,24 @@ Sweepy covers a narrow slice of the job market by design. Pair it with a languag
 | Badges and app format | Infers Amber or Slate from a fixed keyword list in the engine. | `submit_judgments` overrides both fields. | Check the badge against the live posting before you trust it. |
 | Summaries, requirements, and application tips | Extracts the text from the posting and scores it against your resume. | `submit_judgments` rewrites them, and `render_report` accepts a custom playbook. | Edit the fields in your CSV or JSON export. |
 | Resume text | Reads the text layer of PDF and Word files. A scan returns nothing to score. | The model reads the scan with vision and passes the skills in. | List your skills in `resume.must_have_skills`. The wizard's must-have skills step covers this. |
-| Coverage | Queries 42 named company boards plus 5 Built In NYC categories. | `import_jobs` appends roles from anywhere. | Add targets to `sources.greenhouse.boards`, `sources.ashby.orgs`, `sources.lever.companies`, or `sources.workable.slugs`. |
+| Coverage | Reads ten employer readers, 21 national boards, six keyless feeds, and four keyed aggregators through four built-in engines. Optional engines add 49 more boards. | `import_jobs` appends roles from anywhere. | Add seed lines to `data/sources/`, or name boards in `sources.<reader>`. |
 | Job feeds | Off until you enable them. Each feed returns up to 25 postings per title for the last 3 days. | Same switch. | Toggle a site under `sources.jobspy`, such as `glassdoor`. |
+| Pay in another currency | Reads `$`, `€`, and `£`, plus USD, EUR, GBP, CAD, and AUD. Any other currency falls back to `USD`, and a period used as a thousands separator leaves a blank. | Same parser. | Read the `currency` column before you trust a floor, or drop `min_salary` and rank by score. |
+| Titles and filters in another language | Local titles arrive through a sector block for eight locales. Shift, schedule, and credential filters match English terms only. | Same limits. | Set `search.locale`, and write the terms local postings actually use. |
 | Link checks | A connection error prunes the posting. | Same. | Keep the JSON export and recheck your top targets on the company site. |
-| PDF length | Caps the PDF at 24 cards. | Same. | Set `report.max_cards`. A value of 0 removes the cap, and your CSV and JSON exports list every role. |
+| PDF length | Caps the PDF at 24 cards and names the full count on page one. | Same. | Set `report.max_cards`. A value of 0 removes the cap, and your CSV and JSON exports list every role. |
 | Scraper fragility | Breaks when a board changes its markup or tightens its rate limits. | Same. | Run with `--debug`, then `--logs`, to list source errors. A source error never stops a sweep. |
 
 ## Guide roadmap
 
-This guide walks through four steps:
+This guide walks through six steps:
 
 1. **Install** Sweepy on your computer. See [Installation](https://pvega62.github.io/software/docs/sweepy/installation.md).
 2. **Configure** a personalized job search profile, like Alex's New York City paralegal profile. See [Setting up Sweepy](https://pvega62.github.io/software/docs/sweepy/setup.md).
 3. **Run** your first automated job sweep and watch it work. See [First Sweep](https://pvega62.github.io/software/docs/sweepy/first-sweep.md).
 4. **Read** your custom PDF report and understand match scores, badges, and application strategies. See [Understanding Results](https://pvega62.github.io/software/docs/sweepy/understanding-results.md).
+5. **Pick a field** from the 23-sector catalogue, and skip the title list. See [Job sectors](https://pvega62.github.io/software/docs/sweepy/reference/sectors.md).
+6. **Search abroad** with the settings a market outside the United States needs. See [Locale caveats](https://pvega62.github.io/software/docs/sweepy/locale-caveats.md).
 
 :::tip[Where Sweepy lives]
 Sweepy is open source. Read the [source code](https://github.com/pvega62/sweepy), report a broken board in [Issues](https://github.com/pvega62/sweepy/issues), or download a ZIP file from [Releases](https://github.com/pvega62/sweepy/releases). GitHub lets you access all three without an account.

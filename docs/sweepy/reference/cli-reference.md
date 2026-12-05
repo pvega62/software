@@ -7,7 +7,8 @@ Sweepy installs as one command, `sweepy`. Type it and press **Enter**. Add a fla
 ```powershell title="Terminal"
 sweepy
 ```
-Alex uses two of these commands each morning. First `--run` sweeps with the last saved profile. Then `--logs` reports what happened when a run looks wrong.
+
+Alex runs `--run` each morning, and reaches for `--logs` when a run looks wrong.
 
 :::note
 Run every command from inside your `sweepy` folder. If you closed your terminal since the last step, reopen it and run `cd sweepy` first.
@@ -36,7 +37,16 @@ Run `pip install -e .` once in the `sweepy` folder. The pages below write the sh
 |:-----|:-------------|
 | `--no-dedupe` | Keeps duplicate postings from separate boards for one sweep. |
 | `--include-seen` | Reports postings from an earlier sweep too. |
+| `--include-dead` | Re-checks postings confirmed dead in the last day. |
+| `--no-backfill` | Skips fetching posting text for top roles that arrived without one. |
 | `--reset-history` | Forgets the postings already reported for the profile. |
+
+### Keyed services
+
+| Flag | What it does |
+|:-----|:-------------|
+| `--check-keys` | Prints which keyed services have their environment variable set. |
+| `--live` | With `--check-keys`, asks each ready service for three real rows. |
 
 ### Documents
 
@@ -71,7 +81,7 @@ Run `pip install -e .` once in the `sweepy` folder. The pages below write the sh
 
 ### Headless setup values
 
-These flags fill a profile when you add `--setup`. Each value needs its matching flag, and `--name`, `--titles`, `--location`, and `--resume` stay required unless the profile supplies them.
+These flags fill a profile when you add `--setup --non-interactive`. A new profile needs `--name`, `--titles` or `--sector`, `--location`, and `--resume`. An existing `--profile` can supply any of them.
 
 | Flag | What it does |
 |:-----|:-------------|
@@ -80,7 +90,6 @@ These flags fill a profile when you add `--setup`. Each value needs its matching
 | `--hirehunt-sources <sources>` | Sets HireHunt sources, comma-separated. |
 | `--jobdrop-sites <sites>` | Sets JobDrop boards, comma-separated. |
 | `--openroles-companies <slugs>` | Sets the company slugs for OpenRoles, comma-separated. |
-| `--apify-actor <actor>` | Sets the Apify actor ID. |
 | `--timeout <seconds>` | Sets the per-source timeout. |
 | `--cache-ttl <seconds>` | Sets the discovery cache lifetime. |
 | `--no-cache` | Disables the discovery cache. |
@@ -89,12 +98,18 @@ These flags fill a profile when you add `--setup`. Each value needs its matching
 | `--job-tracking` / `--no-job-tracking` | Turns the CSV job-tracking columns on or off. |
 | `--name <name>` | Sets the name on the profile. |
 | `--titles <titles>` | Sets target titles, comma-separated. |
+| `--sector <codes>` | Sets sector codes, comma-separated, or `all` for the whole catalogue. |
 | `--location <location>` | Sets the target location. |
+| `--locations <places>` | Keeps more than one place, comma-separated. Overrides `--location` for filtering. |
+| `--zip <code>` | Sets a postal code for a radius search. The checkout includes the United States table. Build another country with `--postal <CC>` on `tools/fetch_geo_data.py`. |
+| `--radius <distance>` | Sets the radius around `--zip` or `--location`. Miles in the US, kilometres elsewhere. |
+| `--radius-unit {mi,km}` | Sets the unit for `--radius`. |
+| `--nationwide` / `--no-nationwide` | Ignores the location filter and keeps every posting. |
 | `--resume <path>` | Sets the resume path. |
 | `--portfolio <value>` | Adds a portfolio for the sweep to draw pieces from. Accepts a URL or a local PDF, DOCX, Markdown, text, or HTML file. Repeat the flag for more sources, and prefix a value with `TRACK=` to attach it to one resume track. |
 | `--portfolio-track <track>` | Sets the resume track for `--portfolio` values without a `TRACK=` prefix. |
 
-Sweepy handles `--logs`, `--version`, `--update`, `--check-update`, `--list-engines`, and `--install-engines` first, then converts documents. `--setup` follows, and a sweep runs last. Run one job per command.
+Sweepy handles `--logs`, `--version`, `--update`, `--check-update`, `--check-keys`, `--list-engines`, and `--install-engines` first, then converts documents. `--setup` follows, and a sweep runs last. Run one job per command.
 
 ## Run your last profile with `--run`
 
@@ -129,7 +144,7 @@ sweepy --setup
 | Sweep Settings | Changes keyword weight, card limits, report style, history behavior, and the job-tracking columns in the CSV. |
 | Exit Sweepy | Saves your changes and returns to the shell. |
 
-**Sweepy's Toolbox** holds the remaining actions:
+**Sweepy's Toolbox** holds ten entries:
 
 | Toolbox entry | What it does |
 |:--------------|:-------------|
@@ -176,15 +191,49 @@ Script a profile when you need the same setup on every machine. Add `--setup --n
 ```powershell title="Terminal"
 sweepy --setup --non-interactive `
   --name "Alex Rivera" `
-  --titles "Technical Writer,UX Writer" `
+  --titles "Paralegal,Legal Assistant" `
   --location "New York, NY" `
-  --resume C:\Users\Alex\sweepy\resume.pdf `
+  --resume C:\Users\Alex\sweepy\Alex_Rivera_Resume.pdf `
   --sources jobspy,openroles `
   --openroles-companies figma,stripe,notion `
   --timeout 120 --no-cache
 ```
 
-Sweepy checks every enabled engine before it writes the file. A missing value, such as OpenRoles company slugs, prints `Error:` and exits with code `1`. Without `--profile`, Sweepy builds the filename from your name and first title, so Alex's profile saves to `profiles/alex_rivera_technical_writer.yaml`. Add `--profile <path>` to update an existing file instead.
+Sweepy checks every enabled engine before it writes the file. A missing value, such as OpenRoles company slugs, prints `Error:` and exits with code `1`.
+
+Without `--profile`, Sweepy builds the filename from your name and first title, so Alex's profile saves to `profiles/alex_rivera_paralegal.yaml`. Add `--profile <path>` to update an existing file instead.
+
+### Build a profile for another country
+
+A sector, a country, a radius, and a timezone are enough for a search outside the United States:
+
+```powershell title="Terminal"
+sweepy --setup --non-interactive `
+  --name "London Sales" `
+  --sector 41 `
+  --location "London, UK" `
+  --radius 40 --radius-unit km `
+  --sources jobspy,ats,keyed_api `
+  --profile profiles/london.yaml
+```
+
+`--sector` fills the title list, the country gate reads `GB` from the place, and `--radius-unit km` sets kilometres. The [Locale caveats](https://pvega62.github.io/software/docs/sweepy/locale-caveats.md) page lists the settings a foreign profile still needs, and [Sectors](https://pvega62.github.io/software/docs/sweepy/reference/sectors.md) explains what each code covers.
+
+## Check your keys with `--check-keys`
+
+Adzuna, Jooble, USAJobs, and Findwork read their keys from environment variables. Print the state of each one:
+
+```powershell title="Terminal"
+sweepy --check-keys
+```
+
+Add `--live` to ask every ready service for three real rows:
+
+```powershell title="Terminal"
+sweepy --check-keys --live
+```
+
+`--live` proves the key works against the live API. It spends one request per ready service, and a provider without its key reports as skipped rather than failing the command. [Sources and platforms](https://pvega62.github.io/software/docs/sweepy/reference/sources-and-platforms.md#keyed-aggregators) lists the variables.
 
 ## Sweepy updates
 
@@ -240,15 +289,21 @@ Store one profile per city or role type. Change one filename to switch between s
 
 ## Override one run
 
-`--run` and `--profile` accept three overrides. Each one applies to that command and leaves the profile untouched.
+`--run` and `--profile` accept five overrides. Each one applies to that command and leaves the profile untouched.
 
 ```powershell title="Terminal"
 sweepy --run --no-dedupe
 sweepy --run --include-seen
+sweepy --run --include-dead
+sweepy --run --no-backfill
 sweepy --run --reset-history
 ```
 
-`--no-dedupe` keeps every board's listing when two boards post the same role. A sweep reports new postings only, and `history.retention_days` in the profile sets the window at four days by default. `--include-seen` reports the hidden postings too. Run `--reset-history` alone to clear that history and exit without a sweep.
+- **`--no-dedupe`** keeps every board's listing when two boards post the same role.
+- **`--include-seen`** reports the postings an earlier sweep already covered. A sweep reports new postings only, and `history.retention_days` sets that window at four days by default.
+- **`--include-dead`** re-checks the postings confirmed dead in the last day.
+- **`--no-backfill`** skips the posting-text fetch for top roles that arrived without a body.
+- **`--reset-history`** clears the stored history, then sweeps. Run it alone to clear the history and exit without a sweep.
 
 ## What happens during a sweep
 
@@ -256,13 +311,24 @@ Every run follows the same five stages, in the same order.
 
 | Stage | What happens |
 |:------|:-------------|
-| 1. Profile loading | Reads your YAML file and checks the settings. |
-| 2. Discovery | Runs the scrapers across your enabled platforms and collects postings. |
+| 1. Profile loading | Reads your YAML file and checks the settings. It also resolves the country and the locale, then plans the sector titles. |
+| 2. Discovery | Runs the enabled engines and collects postings. The country gate and the area filter run on every result. |
 | 3. Validation | Removes dead links and catches soft 404 redirects. Postings the check can't verify stay in the run. |
 | 4. Scoring | Parses your resume PDF or DOCX for term overlap, then writes an Application Tip for each role. |
-| 5. Generation | Builds the date-stamped PDF, CSV, and JSON files. Add `png` to your export formats for page images. |
+| 5. Generation | Builds the date-stamped PDF, CSV, and JSON files, plus the handoff links. Add `png` to your export formats for page images. |
 
 The terminal prints each stage as `[1/5]` through `[5/5]` while it works. [Running your first sweep](https://pvega62.github.io/software/docs/sweepy/first-sweep.md) shows the full output.
+
+### What stage 2 decides
+
+Discovery runs four checks before scoring starts:
+
+1. **The country gate** drops a posting that names another country, so a New York profile stops receiving `Toronto, Canada (Remote)`.
+2. **The area filter** keeps the places you set, the radius, and the state. A postal code expands from its country table; `radius_km` expands through the gazetteer, which lists places in countries without a postal table.
+3. **The locale planner** swaps in local titles for the profile country, inside the `max_locale_queries` budget.
+4. **The shift and credential filters** drop a posting only when the profile sets the terms, and back out if the filter would empty the sweep.
+
+The log prints one line per decision, so a first run in a new market takes a minute to read.
 
 ## Convert a DOCX to PDF with `--docx`
 
@@ -311,15 +377,15 @@ Once the PDF exists, point `resume.path` in your profile at it and run a [sweep]
 
 ## Check your version with `--version`
 
-Use this command to confirm the engine and its libraries installed correctly.
+Use this command to confirm the engine and its libraries installed.
 
 ```powershell title="Terminal"
 sweepy --version
 ```
 
 ```text title="Terminal output"
-Sweepy v3.1.0
-Python 3.13.1 | pymupdf 1.28.2 | reportlab 5.0.1
+Sweepy v4.0.0
+Python 3.13.5 | pymupdf 1.28.2 | reportlab 5.0.1
 Ready to sweep.
 ```
 
@@ -381,7 +447,9 @@ Hiring teams post new roles all week. Run the same command each morning, and you
 sweepy --profile profiles/paralegal_nyc.yaml
 ```
 
-Sweepy writes report files when a run finds new postings. Sweepy puts the profile, the date, and the time into each report filename, as in `paralegal_nyc_2026-10-08-081500.pdf` and `paralegal_nyc_2026-10-08-081500.csv`. A sweep that runs through MCP adds `mcp` to the name, as in `paralegal_nyc_mcp_2026-10-08-081500.pdf`, so you can tell the two paths apart. The date and time come from the clock in `export.timezone`, which defaults to `local`. Set it to `UTC`, an IANA name such as `America/New_York`, or an offset such as `-05:00` to stamp the files with another zone. The stamp keeps one run from overwriting another, so `results` holds a full history of your search.
+Sweepy writes report files when a run finds new postings. Sweepy puts the profile, the date, and the time into each report filename, as in `paralegal_nyc_2026-10-08-081500.pdf` and `paralegal_nyc_2026-10-08-081500.csv`. A sweep that runs through MCP adds `mcp` to the name, as in `paralegal_nyc_mcp_2026-10-08-081500.pdf`, so you can tell the two paths apart.
+
+The date and time come from the clock in `export.timezone`, which defaults to `local`. Set it to `UTC`, an IANA name such as `America/New_York`, or an offset such as `-05:00` to stamp the files with another zone. The stamp keeps one run from overwriting another, so `results` holds a full history of your search.
 
 Sweeps report new postings only, and Sweepy remembers each posting it reports for four days by default. When a morning turns up nothing new, the run prints `No new postings since your last sweep` and doesn't write report files. The same happens when every discovered link has expired.
 

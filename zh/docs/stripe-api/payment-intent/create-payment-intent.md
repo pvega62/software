@@ -1,8 +1,8 @@
-# 创建支付意图（Create a PaymentIntent）
+# 创建支付意图
 
 > 创建一个支付意图，以启动并跟踪客户的完整结账和结算流程。
 
-参数 类型 是否必填 描述
+创建 PaymentIntent，以启动并跟踪客户支付生命周期，从意图创建贯穿授权与扣款。
 
 POST `https://api.stripe.com/v1/payment_intents`
 
@@ -68,9 +68,9 @@ print(f"Client secret: {payment_intent.client_secret}")
 
 ## 参数
 
-### 正文参数
+### 请求体参数
 
-| 参数 | 类型 | 是否必填 | 说明 |
+| 参数 | 类型 | 是否必填 | 描述 |
 |-----------|------|----------|-------------|
 | `amount` | 整数 | 必填项 | 需要收取的金额，以该货币的最小单位表示。传递 `2120` 可收取 21.20 美元。 |
 | `currency` | 字符串 | 必填 | 由三个小写字母组成的货币代码（例如 `usd` 或 `eur`）。|
@@ -85,18 +85,18 @@ print(f"Client secret: {payment_intent.client_secret}")
 
 ## 响应结果
 
-| 代码 | 状态码 | 描述 |
+| 代码 | 状态 | 描述 |
 |------|--------|-------------|
 | `200` | OK | 返回创建的 PaymentIntent 及其相关信息（`status: "requires_payment_method"`）。|
 | `400` | 错误请求（Bad Request） | 参数验证失败：由于缺少货币信息或金额格式无法解析，导致验证失败。 |
-| `401` | 未经授权 | 密钥丢失或已过期。 |
+| `401` | 权限未获授权 | 密钥缺失或已过期。 |
 | `409` | 冲突 | 已有一个使用该幂等性键的请求正在运行中。 |
 
-### 响应示例（Response example）
+### 响应示例
 
 `200: OK`
 
-```json title="Response"
+```json title="响应"
 {
   "id": "pi_3Rsx4dDtWMrPDtgt0mUrePJ9",
   "object": "payment_intent",
@@ -120,9 +120,9 @@ print(f"Client secret: {payment_intent.client_secret}")
 }
 ```
 
-### 响应属性（Response attributes）
+### 响应属性
 
-| 属性（Attribute） | 类型（Type） | 描述（Description） |
+| 属性 | 类型 | 描述 |
 |-----------|------|-------------|
 | `id` | string | PaymentIntent 的唯一标识符，前缀为 `pi_`。 |
 | `object` | string | 固定标识符，始终返回 `payment_intent`。 |
@@ -131,18 +131,18 @@ print(f"Client secret: {payment_intent.client_secret}")
 | `status` | string | 当前的生命周期状态；从 `requires_payment_method` 开始，随后进入 `processing` 或 `succeeded` 阶段。 |
 | `capture_method` | 字符串 | 必须是 `automatic` 或 `manual`。|
 | `metadata` | 对象 | 与该交易相关的自定义键值对。|
-| `livemode` | 布尔值 | 在生产环境中值为 `true`，在测试模式下值为 `false`。|
+| `livemode` | 布尔值 | 在生产环境中值为`true`，在测试模式下值为`false`。 |
 
 ## 错误响应
 
-| HTTP 状态 | 错误类型 | 代码 | 解决方案 |
+| HTTP | 状态 | 错误类型 | 代码 | 解决方案
 |-------------|------------|------|------------|
 | `400` | `invalid_request_error` | `parameter_invalid_integer` | 成功时返回 `amount`（以最小货币单位表示，例如 `2120`）。|
 | `409` | `idempotency_error` | `idempotency_key_in_use` | 此请求正在使用相同的幂等性标识符进行并发处理；请稍后重试。|
 
 `400: Bad Request`
 
-```json title="Response"
+```json title="响应"
 {
   "error": {
     "type": "invalid_request_error",
@@ -156,7 +156,7 @@ print(f"Client secret: {payment_intent.client_secret}")
 
 在创建 PaymentIntents 时必须添加 `Idempotency-Key` 标头。如果网络超时导致请求中断，请使用相同的键重新发送相同的请求数据。Stripe 确保在 24 小时内不会对客户重复收费。
 
-## 相关端点与概念
+## 相关端点和概念
 
 - [快速入门：接收付款](https://pvega62.github.io/software/zh/docs/stripe-api/quickstart/accept-a-payment.md)：逐步指导如何在浏览器中创建并确认付款意图。
 - [幂等性概念](https://pvega62.github.io/software/zh/docs/stripe-api/concepts/idempotency.md)：理解24小时缓存机制以及409冲突处理方式。

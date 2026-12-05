@@ -6,7 +6,7 @@ Al final de esta página, dispondrá de una colección de datos relacionada con 
 
 Postman envía las solicitudes y muestra las respuestas correspondientes. Un espacio de trabajo compartido asegura que todo el equipo trabaje con la misma información.
 
-## Requisitos previos para la conexión
+## Prerrequisitos para la conexión
 
 Configuración de Postman:
 
@@ -14,7 +14,7 @@ Configuración de Postman:
 - Una cuenta de Stripe con acceso al Panel de Control.
 - Acceso a la red para `https://api.stripe.com/`, la dirección base para las solicitudes de la API de Stripe.
 
-## Configura Postman
+## Configurar Postman
 
 1.  Descargue e instale la aplicación [Postman](https://www.postman.com/).
 2.  Abra la aplicación Postman y complete el proceso de configuración.
@@ -23,18 +23,18 @@ Configuración de Postman:
 
 Introduzca “Stripe” en el campo de búsqueda y luego seleccione el espacio de trabajo “Stripe Developers”.
 
-3.  Escribe **Stripe** en el campo de búsqueda y, a continuación, selecciona el espacio de trabajo **Stripe Developers**.
+3.  Haga clic en el ícono de “Colecciones” y elige la colección con la fecha más reciente en su nombre.
 
 ![Resultados de búsqueda en Postman en los que aparecen el espacio de trabajo de Stripe Developers y las colecciones de la API de Stripe ordenadas por fecha](./img/stripe-developers-apis-search.png)
 
-El resultado muestra el espacio de trabajo **Stripe Developers**. La línea de abajo dice *API de Stripe Developers*.
+La colección copiada aparecerá en la sección “Colecciones” de su espacio de trabajo.
 
-4.  Selecciona el icono **Colecciones** y, a continuación, elige la colección que tenga la fecha más reciente en el nombre.
+4.  Stripe autentica cada solicitud API utilizando una clave API, que se envía junto con los datos de solicitud. Tanto el método de autenticación básico (“Basic Auth”) como los tokens de portador (“Bearer Tokens”) son compatibles.
 5.  Selecciona **Fork** para añadir la colección a tu propio espacio de trabajo.
 
 Verás la colección dividida (forked) en la sección **Colecciones** de tu espacio de trabajo.
 
-## Copia una clave de API
+## Copiar una clave de API
 
 Stripe autentifica cada solicitud API con una clave API, que se envía a través de HTTPS, y lee dicha clave desde el encabezado `Authorization`. Tanto el método Basic Auth como los tokens de tipo “bearer” son compatibles.
 
@@ -60,24 +60,24 @@ Nunca comparta su clave API con otros usuarios.
 
 Ahora el menú desplegable mostrará **Stripe API**. Postman añadirá su clave a cada solicitud.
 
-## Comprobación de la conexión
+## Verificación de la conexión
 
 Se envía una solicitud que requiere tu clave. El punto final de conexión (“endpoint”) lee los datos de la cuenta. Una respuesta del tipo `200` demuestra que la clave funciona correctamente.
 
 1.  Abre la colección bifurcada y selecciona una solicitud `GET`, como `/v1/balance`.
-2.  Selecciona **Enviar**.
+2. Haz clic en “Enviar” (“Send”).
 
     :::tip[Respuesta correcta]
 Una respuesta del tipo `200 OK` indica que Stripe ha aceptado la clave.
     :::
 
     :::danger[Respuesta de error]
-Una respuesta `401` significa que Postman no ha enviado una clave válida. Comprueba que el nombre de la variable coincida con el de la colección. Comprueba también que **Valor actual** contenga la clave de la API, no la clave publicable.
+Una respuesta del tipo `401` significa que Postman no envió una clave válida; asegúrate de que el nombre de la variable utilizada coincida con el nombre de la variable correspondiente en la colección, y también de que el campo “Valor Actual” (“Current Value”) contenga la clave API, no la clave pública.
 
 Una respuesta del tipo `403` indica que la clave no tiene permisos para acceder a ese punto final de conexión; concede los permisos en el Panel de Control (“Dashboard”), o utiliza una clave con acceso más amplio.
     :::
 
-## Próximos pasos
+## Pasos siguientes
 
 - [Recuperar el saldo](https://pvega62.github.io/software/es/docs/stripe-api/balance/obtain-balance.md).
 - [Crear un reembolso](https://pvega62.github.io/software/es/docs/stripe-api/refund/create-refund.md).

@@ -2,7 +2,7 @@
 
 > Explora y prueba el contrato OpenAPI 3.1 de Blüdhaven Pets en la referencia de tres paneles de Scalar.
 
-La plataforma Blüdhaven Pets publica un contrato OpenAPI 3.1 que abarca el ingreso de animales, la licencia municipal, los permisos veterinarios, las solicitudes de adopción y el inventario de tiendas. Envía solicitudes desde la consola que se encuentra a continuación. Abre la referencia independiente para una visualización en toda la pantalla.
+La plataforma Blüdhaven Pets publica un contrato OpenAPI 3.1 que abarca el ingreso de animales, la licencia municipal, los permisos veterinarios, las solicitudes de adopción y el inventario de tiendas. Envía solicitudes desde la consola que se encuentra a continuación. Abre la referencia independiente para verla a pantalla completa.
 
 ## Elegir un servidor
 
@@ -16,7 +16,7 @@ La tercera entrada es `https://api.bludhavenpets.com/v1`. Se refiere a la puerta
 
 La barra lateral incluye un botón de **“Open API Client”**. Este botón envía el contrato correspondiente a la aplicación cliente de Scalar. Dicha aplicación luego descarga el archivo de especificaciones. El proceso de importación se realiza en el sitio web desplegado; no es posible acceder a ese archivo desde una vista previa en localhost ni desde una dirección de red local.
 
-## ¿A dónde ir a continuación?
+## Siguientes pasos
 
 - [Pedidos de prueba](https://pvega62.github.io/software/es/docs/platform-api/test-requests.md): Envía solicitudes desde esta consola y luego valida el contrato localmente.
 - [Autenticación y ámbitos de acceso](https://pvega62.github.io/software/es/docs/platform-api/authentication.md): El intercambio de datos, las claves de la API y el catálogo de ámbitos de acceso.

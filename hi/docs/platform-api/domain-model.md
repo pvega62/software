@@ -10,17 +10,17 @@
 
 :::
 
-## मुख्य इकाइयाँ
+## मुख्य संस्थाएँ
 
-**Diagram**
+**आरेख**
 
 ```mermaid
 flowchart TD
-    Branch["Retail Branch"] --> Animal["Animal"]
-    Animal <--> Health["Health Record"]
-    Animal <--> Hold["Adoption Hold"]
-    Animal --> Inventory["Inventory"]
-    Hold --> Applicant["Applicant"]
+    Branch["रिटेल शाखा"] --> Animal["पशु"]
+    Animal <--> Health["स्वास्थ्य रिकॉर्ड"]
+    Animal <--> Hold["गोद लेने में रोक"]
+    Animal --> Inventory["इन्वेंट्री"]
+    Hold --> Applicant["आवेदक"]
 ```
 
 **ASCII**
@@ -41,13 +41,13 @@ flowchart TD
                          +-------------------+     +--------------------+
 ```
 
-### शाखा
+### केंद्र \{#branch\}
 
 ब्लूडहेवन की सेवाएँ तीन सुविधाओं द्वारा प्रदान की जाती हैं, और अनुबंध में इन सुविधाओं के पहचानकर्ता “`BranchId`” के रूप में दर्शाए गए हैं।
 
 | फील्ड | प्रकार | अवश्यकता | विवरण |
 |---|---|---|---|
-| `id` | string | `BranchId` enum | `loc_harbor_04`, `loc_downtown_01`, or `loc_westend_08`. |
+| `id` | स्ट्रिंग | `BranchId` एनम | `loc_harbor_04`, `loc_downtown_01`, या `loc_westend_08`. |
 | `name` | स्ट्रिंग | - | सुविधा का व्यापारिक नाम। |
 | `kind` | स्ट्रिंग | एनम (Enum) | `intake`, `retail`, या `transitional`. |
 | `city` | स्ट्रिंग | - | वह नगरपालिका जिसकी यह सुविधा है। |
@@ -70,7 +70,7 @@ flowchart TD
 | `weight_kg` | संख्या | फ्लोट | अंतिम परीक्षा में वजन (किलोग्राम में). |
 | `microchip_id` | स्ट्रिंग | ठीक 15 अंक | वैधानिक ISO 11784 एवं 11785 मानकों के अनुरूप माइक्रोचिप पहचानकर्ता. |
 | `status` | स्ट्रिंग | एनम | स्टेट मशीन का चरण. |
-| `intake_branch_id` | स्ट्रिंग | `BranchId` एनम | [Branch](#शाखा) में से उत्पन्न सुविधा. |
+| `intake_branch_id` | स्ट्रिंग | `BranchId` एनम | [Branch](#branch) में से उत्पन्न सुविधा. |
 | `intake_date` | स्ट्रिंग (तिथि) | ISO 8601 | आधिकारिक समर्पण/बचाव का समय-स्टैम्प. |
 | `adoption_fee_cents` | पूर्णांक | सेंट | प्लेसमेंट शुल्क; हार्बर शाखा प्रति कुत्ते 15000 सेंट ($150) लेती है. |
 | `temperament_tags` | स्ट्रिंगों की सूची | मुफ्त पाठ | गोद लेने के लिए उपयोग में आने वाले मापदंड, जैसे `good-with-cats`. |
@@ -90,9 +90,9 @@ flowchart TD
 | `veterinarian_license` | स्ट्रिंग | `DVM-XXXXX` | प्रमाणन करने वाले व्यक्ति का राज्य बोर्ड लाइसेंस नंबर। |
 | `last_exam_date` | स्ट्रिंग (दिनांक) | ISO 8601 | नवीनतम नैदानिक परीक्षा की तारीख। |
 
-### गोद लेने पर रोक
+### अंग्रेज़ी शब्दों/वाक्यांशों को कोष्ठकों में न रखें।
 
-व्यक्तिगत साक्षात्कार और पृष्ठभूमि सत्यापन के दौरान एक जानवर को आरक्षित करने वाला विशेष आरक्षण।
+प्रत्येक लाइन को हिंदी में ही लिखें।
 
 | फील्ड | प्रकार | अवश्यकता | विवरण |
 |---|---|---|---|
@@ -106,21 +106,21 @@ flowchart TD
 
 ---
 
-## पशु की अवस्था जीवनचक्र
+## जानवरों का जीवनचक्र
 
 प्रत्येक जानवर एक सख्त “स्टेट मशीन” (state machine) के माध्यम से आगे बढ़ता है; अनपंजीकृत या अप्रमाणित अवस्थाओं में जानवर पुनः `422 Unprocessable Content` पर वापस आ जाता है।
 
-**Diagram**
+**आरेख**
 
 ```mermaid
 flowchart TD
-    Intake["INTAKE"] --> Vet["VET_CLEARANCE"]
-    Vet -->|Passes exam and rabies log| Available["AVAILABLE"]
-    Vet -->|Fails quarantine or illness| Quarantine["MEDICAL_QUARANTINE"]
-    Quarantine -->|Cured and certified| Available
+    Intake["INTAKE एंडपॉइंट"] --> Vet["VET_CLEARANCE एंडपॉइंट"]
+    Vet -->|परीक्षा उत्तीर्ण होती है और रेबीज़ लॉग| Available["AVAILABLE"]
+    Vet -->|क्वारंटीन या बीमारी में विफल होता है| Quarantine["MEDICAL_QUARANTINE"]
+    Quarantine -->|उपचारित और प्रमाणित| Available
     Available --> Reserved["RESERVED_HOLD"]
-    Reserved -->|Adoption fee paid and license filed| Adopted["ADOPTED"]
-    Reserved -->|30-min TTL expires or cancelled| Available
+    Reserved -->|गोद लेने का शुल्क भुगतान किया गया और लाइसेंस दाखिल किया गया| Adopted["ADOPTED"]
+    Reserved -->|30-मिनट TTL समाप्त हो जाता है या रद्द कर दिया जाता है| Available
 ```
 
 **ASCII**
@@ -143,7 +143,7 @@ flowchart TD
 [ADOPTED]
 ```
 
-### जीवनचक्र अवस्थाएँ
+### जीवनचक्र की अवस्थाएँ
 
 - `INTAKE`: जानवर नगरपालिका के आश्रय या भटके हुए जानवरों के बचाव के माध्यम से शामिल किया जाता है; कैटलॉग में दृश्यता नहीं होती।
 - `VET_CLEARANCE`: जानवर की नैदानिक जांच एवं कानूनी तौर पर माइक्रोचिपिंग की जाती है।
@@ -154,7 +154,7 @@ flowchart TD
 
 ---
 
-## समांतरता नियम और 30 मिनट की होल्डिंग
+## समानांतरता संबंधी नियम एवं 30-मिनट का आरक्षण काल
 
 ताकि स्टोर में मौजूद ग्राहक एवं ऑनलाइन आवेदक एक ही पालतू जानवर को एक साथ आरक्षित न कर पाएँ:
 
@@ -164,7 +164,7 @@ flowchart TD
 
 ---
 
-## नियामक और नगरपालिका अनुपालन
+## नियामकीय एवं नगरपालिका अनुपालन
 
 ब्लूडहेवन (Blüdhaven) के नगरपालिका अध्यादेश तीन अपरिवर्तनीय नियम लागू करते हैं:
 

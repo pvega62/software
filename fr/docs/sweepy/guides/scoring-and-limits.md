@@ -21,7 +21,7 @@ Lorsque les exigences sont en chevauchement, la documentation définit une pond�
 - Les **termes préférés** pèsent la moitié moins que les autres.
 - Les **termes non étiquetés** utilisent le poids de base.
 
-Sweepy combine ces deux critères en une seule valeur, puis la multiplie par votre réglage de paramètre `keywords_weight` et limite le résultat à 100. L’assistant affiche alors la valeur `1.5` ; la carte des **Sweep Settings** (Sweep Settings) permet de modifier ce résultat. Un profil qui omet ce paramètre obtient un score de `1.0`.
+Sweepy combine ces deux critères en une seule valeur, puis la multiplie par votre réglage de paramètre `keywords_weight` et limite le résultat à 100. L’assistant affiche alors la valeur `1.5` ; la carte des **Réglages de balayage** (Sweep Settings) permet de modifier ce résultat. Un profil qui omet ce paramètre obtient un score de `1.0`.
 
 - Augmentez la valeur de `keywords_weight` pour récompenser les cas d’overlap.
 - Diminuez cette part de la note vers la valeur « `1.0` » lorsque vos résultats sont proches du sommet de l’échelle.
@@ -32,16 +32,16 @@ Votre liste de termes basée sur `resume.must_have_skills` est incluse en premie
 
 Chaque carte indique également les termes correspondants à chaque score. Sweepy affiche jusqu’à six termes correspondants et jusqu’à trois termes manquants par tâche.
 
-## Étiquettes des fiches
+## Étiquettes des cartes
 
 Chaque carte affiche le score accompagné d’une étiquette qui indique la personne ayant généré ce score.
 
-- **`KEYWORD OVERLAP`** indique le décompte propre à Sweepy issu d'un balayage standard. Cette valeur combine le chevauchement des exigences et celui des mots-clés ; cette étiquette apparaît sur chaque carte générée par un balayage simple.
-- **`MATCH`** indique une fiche pour laquelle un modèle a lu l'annonce via un client MCP et a défini son propre pourcentage.
+- La valeur `KEYWORD OVERLAP` représente le comptage effectué par Sweepy selon ses propres critères (overlap des exigences et des mots-clés) ; cette étiquette apparaît sur toutes les cartes issues d’un balayage standard.
+- La valeur `MATCH` désigne les cas où un modèle a analysé le post via un client MCP et a défini son propre pourcentage.
 
 Une carte avec la valeur `MATCH` reflète l’appréciation personnelle de l’analyste ; une carte avec la valeur `KEYWORD OVERLAP` reflète les mots partagés par plusieurs analystes. Les deux types de cartes organisent votre liste de termes, mais seul le premier type peut avoir un impact réel sur le score final.
 
-## Ce qu’il faut surveiller
+## À quoi prêter attention
 
 Le système de notation déterministe sacrifie la compréhension au profit de la rapidité. Les jugements personnels ne sont pas pris en compte dans le calcul des scores.
 
@@ -49,10 +49,11 @@ Le système de notation déterministe sacrifie la compréhension au profit de la
 - **Ancienneté et portée des responsabilités.** Les éléments `Led` et `supported` sont extraits de la même manière. Les années d’expérience, la taille de l’équipe et les responsabilités budgétaires n’influent pas sur le score.
 - **Transfert de compétences entre domaines.** Les compétences issues d’un autre domaine ne sont comptabilisées qu’une seule fois si votre CV mentionne également cet élément. `lesson planning` ne correspond à aucun poste tant que votre CV ne précise pas également `instructional design`.
 - **Direction de carrière et résultats obtenus.** Une ligne présentant 30 % de points communs peut correspondre mieux qu’une ligne avec 60 % de points communs mais moins de vocabulaire partagé. Le score ne reflète pas vos objectifs professionnels.
+- **Langue.** La superposition des mots-clés compare les mots. Un CV en anglais obtient un score proche de zéro face à une offre en espagnol, en allemand ou en portugais. Un balayage dans la langue locale classe par rémunération et ordre du conseil d'administration plutôt que par score.
 
 Interprétez le pourcentage comme un indicateur de priorité : il vous indique quels postes méritent votre attention.
 
-## Sans modèle / par rapport à un modèle
+## Sans modèle vs. Avec un modèle d’apprentissage automatique
 
 | | Sans LLM | Avec LLM sur MCP |
 | :--- | :--- | :--- |
@@ -66,7 +67,7 @@ Interprétez le pourcentage comme un indicateur de priorité : il vous indique q
 
 Chaque méthode couvre des aspects que l’autre manque : le système de classement analyse un grand nombre d’annonces, tandis que le modèle lit les annonces sélectionnées de la même manière qu’un humain.
 
-## CV analysé dans le cadre de l’évaluation du modèle
+## Résumé analysé par le modèle
 
 `get_jobs` remet à votre assistant le texte analysé du CV dans `resume_documents`, à côté des cartes. Il rapporte également `resume_default_path` et `resume_guidance`. L'assistant juge ensuite ce fichier, et non votre liste `must_have_skills`.
 
@@ -74,9 +75,9 @@ Demandez deux lectures, car elles permettent de repérer des lacunes différente
 
 Le logiciel d’analyse des CV fournit des résultats qui peuvent surprendre les utilisateurs. Un design à deux colonnes peut afficher la liste de vos compétences dans une barre latérale. L’outil d’extraction du contenu du CV peut également inclure cette information après la section sur votre formation, ou l’omettre complètement. Le modèle d’évaluation analyse ces données dans le même ordre et attribue des notes plus basses ; les modifications apportées sont enregistrées dans `concerns`.
 
-Assurez-vous que le système d’suivi des candidatures corresponde bien aux exigences spécifiées par le poste pour lequel vous postulez. Les portails Workday et Greenhouse interprètent les CV différemment ; une ligne de texte dans `concerns` peut indiquer quel portail a omis certaines informations.
+Associez le suiveur à la publication lorsque le lien d'application l'affiche. Un portail Workday et un portail Greenhouse analysent les CV différemment, et une ligne `concerns` peut indiquer lequel perd du texte.
 
-## Comment réduire l'écart
+## Comment réduire l’écart
 
 Suivez cette liste pas à pas. Chaque étape réduit la distance entre les deux modes considérés.
 

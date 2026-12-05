@@ -14,17 +14,17 @@
 
 运行以下命令：
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --setup
 ```
 
 向导会先显示其提示信息，随后打开搜索界面；状态栏会显示当前加载的配置文件内容（例如 `Current profile: Alex Rivera  /  4 titles  /  Ready`）。如果尚未加载任何配置文件，界面会显示默认提示（`Current profile: none loaded  /  build one to start`）。
 
-启动面板上显示六个图标。**Start Sweep**可运行已加载的配置文件。**Load Profile**可打开已保存的搜索。**Build Profile**可启动新的搜索，并以通俗易懂的英语提出问题。 **Sweep Settings** 用于控制排序、卡片和历史记录。**Sweepy's Toolbox** 包含配置文件编辑、引擎管理、聚合器管理、调试开关、帮助、最近日志、文档转换和更新等功能。**Exit Sweepy** 会保存您的更改并关闭向导。
+搜索界面包含六个功能按钮：
 
 [命令参考](https://pvega62.github.io/software/zh/docs/sweepy/reference/cli-reference.md) 中列出了每个功能的详细参数说明。
 
-以下是 Alex 首次运行向导时终端的输出结果，该向导选择了 **Build Profile** 路径：
+以下是 Alex 第一次使用向导时生成的配置文件内容（选择了“创建新配置文件”选项）：
 
 ```powershell title="Launchpad"
 ╭────────────────────────────────────────────────────────────────────────────╮
@@ -47,7 +47,7 @@ sweepy --setup
 │  ↑ ↓ ← → navigate   Enter select   Esc exit                                │
 ╰────────────────────────────────────────────────────────────────────────────╯
 ```
-```powershell title="Profile questions"
+```powershell title="配置文件问题"
 Selected: 04  BUILD PROFILE
 
 What is your name? Alex Rivera
@@ -55,7 +55,11 @@ What job titles are you looking for?
   (Separate multiple titles with a comma)
   > Paralegal, Legal Assistant, Litigation Support Specialist, Legal Secretary
 
-Where do you want to work? (City, State): New York, NY
+Where do you want to work? (City, Country, or City, State): New York, NY
+
+ZIP or postal code for your search area? (Leave blank to skip): 10032
+
+How far from 10032 should the search reach, in miles? (Leave blank to search the city alone): 25
 
 Do you want to see remote-only roles? (yes/no): no
 
@@ -67,19 +71,41 @@ What is the path to your resume PDF?
 
 What is your minimum target salary? (Leave blank to skip): 65000
 
-Which boards do you want to search? Pick from any engine; downloaded engines are labeled.
+Which boards do you want to search? Employer boards, national boards, and downloaded engines are grouped.
   ── jobspy · built in ──
-  [ ] LinkedIn  [jobspy · built in]
-  [ ] Indeed  [jobspy · built in]
-  [ ] Glassdoor  [jobspy · built in]
-  [ ] ZipRecruiter  [jobspy · built in]
+  ● LinkedIn  [jobspy · built in]
+  ● Indeed  [jobspy · built in]
+  ● Glassdoor  [jobspy · built in]
+  ● ZipRecruiter  [jobspy · built in]
+  ○ Google Jobs  [jobspy · built in]
+  ○ Bayt  [jobspy · built in]
+  ○ Naukri  [jobspy · built in]
+  ○ BDJobs  [jobspy · built in]
   ── ats · built in ──
-  [x] Greenhouse  [ats · built in]
-  [x] Ashby  [ats · built in]
-  [x] Lever  [ats · built in]
-  [x] Workable  [ats · built in]
-  [x] Built In NYC  [ats · built in]
-  ── hirehunt · needs download ──
+  ● Greenhouse  [ats · built in]
+  ● Ashby  [ats · built in]
+  ● Lever  [ats · built in]
+  ● Workable  [ats · built in]
+  ● Workday  [ats · built in]
+  ● SmartRecruiters  [ats · built in]
+  ● Personio  [ats · built in]
+  ● Recruitee  [ats · built in]
+  ● Rippling  [ats · built in]
+  ● Built In NYC  [ats · built in]
+  ● Computrabajo  [ats · built in]
+  ○ Locale boards  [ats · built in]
+  ── free_api · built in ──
+  ○ Remotive  [free_api · built in]
+  ○ RemoteOK  [free_api · built in]
+  ○ Arbeitnow  [free_api · built in]
+  ○ Jobicy  [free_api · built in]
+  ○ Himalayas  [free_api · built in]
+  ○ Working Nomads  [free_api · built in]
+  ── keyed_api · built in ──
+  ○ Adzuna  [keyed_api · built in]
+  ○ Jooble  [keyed_api · built in]
+  ○ USAJobs  [keyed_api · built in]
+  ○ Findwork  [keyed_api · built in]
 
 Do you want to add custom platforms or ATS domains? (yes/no): yes
 
@@ -115,37 +141,41 @@ What would you like to do?
   10. Start over
 ```
 
+选择器列出Sweepy可搜索的看板，按读取每个看板的引擎分组；内置四个引擎之外，每个可选引擎对应一组。
+
+![向导看板选择器列出jobspy、ats、free_api和keyed_api组，jobspy源和ats读取器默认已勾选](./screenshots/sweepy-12-board-picker.png)
+
 :::tip
 随时可以重新运行 `sweepy --setup` 命令来创建新配置文件或修改现有配置文件；向导只会修改指定的文件，不会影响其他配置文件。
 
 要跳过启动流程并直接编辑已保存的配置文件，请使用 `--profile` 标志：
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --setup --profile profiles/paralegal_nyc.yaml
 ```
 
 :::
 
-## 方案 B：手动编辑配置文件
+## 选项 B：手动编辑配置文件
 
 如需直接输入配置信息，请复制示例模板并在记事本（Notepad）或 Visual Studio Code 等纯文本编辑器中打开该文件。请避免使用文字处理软件，因为它们可能会破坏 YAML 格式（例如将单引号替换为双引号）。
 
 **Windows**
 
-```powershell title="Terminal"
+```powershell title="终端"
 copy config.sample.yaml profiles\alex_rivera_paralegal.yaml
 notepad profiles\alex_rivera_paralegal.yaml
 ```
 
 **macOS / Linux**
 
-```bash title="Terminal"
+```bash title="终端"
 cp config.sample.yaml profiles/alex_rivera_paralegal.yaml
 open profiles/alex_rivera_paralegal.yaml    # macOS
 # or: nano profiles/alex_rivera_paralegal.yaml   # Linux
 ```
 
-### Alex 的配置文件
+### Alex 的配置文件示例
 
 向导会将生成的配置文件保存到 `profiles/alex_rivera_paralegal.yaml` 路径下。以 `#` 开头的行是注释内容，Sweepy 会忽略这些注释；对于未填写的部分，系统会使用默认值。
 
@@ -200,19 +230,41 @@ resume:
   # exact skill matches to dominate the score.
   keywords_weight: 1.5
 
-# ─── Platform Settings ────────────────────────────
-# Set each platform to true or false to enable or disable it.
-platforms:
-  greenhouse: true
-  ashby: true
-  lever: true
-  workable: true
-  aggregators: false   # Free feeds like Remotive, Adzuna
+# ─── Source Settings ──────────────────────────────
+# The wizard writes `sources`, which names the engines and the boards.
+sources:
+  enabled: [jobspy, ats]
 
-  # Optional: custom ATS endpoints or company career domains
+  jobspy:
+    linkedin: true
+    indeed: true
+    glassdoor: true
+    zip_recruiter: true
+
+  greenhouse:
+    enabled: true
+    boards: []           # empty reads data/sources/greenhouse_boards.txt
+  ashby:
+    enabled: true
+    orgs: []
+  lever:
+    enabled: true
+    companies: []
+  workable:
+    enabled: true
+    slugs: []
+  smartrecruiters:
+    enabled: true
+    slugs: []
+  workday:
+    enabled: true
+    boards: []           # empty reads the 36 verified seeds
+
+# Optional: extra domains Sweepy has no reader for.
+platforms:
   custom:
-    - name: "SmartRecruiters"
-      domain: "smartrecruiters.com"
+    - name: "Dice"
+      domain: "dice.com"
       enabled: true
     - name: "Breezy HR"
       domain: "breezy.hr"
@@ -241,16 +293,21 @@ export:
 
 Sweepy 提供了多个预设配置文件（位于 `profiles/` 文件夹中），适用于常见搜索场景：
 
-| 文件名 | 职业发展路径 | 需要搜索的职位名称 |
-|:-----|:------------|:----------------|
+| 文件 | 职业路径 | 搜索内容 |
+|:-----|:------------|:-----------------|
 | `paralegal_nyc.yaml` | 法律领域 | 法律助理、诉讼支持专员、法律秘书 |
 | `frontend_developer.yaml` | 软件工程 | 前端开发人员、React开发人员、UI工程师 |
-| `tech_writer.yaml` | 技术写作 | 技术作家、用户体验作家、内容设计师 |
+| `tech_writer.yaml` | 技术写作 | 23个职位头衔，从技术作家到本地化经理 |
+| `healthcare.yaml` | 医疗保健 | 第29行业：九个职位头衔和52个已识别的角色名称 |
+| `retail.yaml` | 零售 | 第41行业：八个职位头衔和45个已识别的角色名称 |
+| `warehouse_ops.yaml` | 物流 | 第53行业：七个职位头衔和37个已识别的角色名称 |
+| `london.yaml` | 英国销售 | 第41行业，`London, UK`，包含英国本地职位头衔 |
+| `k_jenkins_teacher.yaml` | 教育 | 教师 |
 | `template_custom.yaml` | 任何职业 | 这些都是示例职位名称，您可以根据实际情况替换。每个选项下方都有注释说明。 |
 
 要使用预设配置文件，请在运行Sweepy时提供该文件的名称。
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --profile profiles/frontend_developer.yaml
 ```
 
@@ -258,17 +315,17 @@ sweepy --profile profiles/frontend_developer.yaml
 您可以创建任意数量的求职资料模板；为不同的职位名称或目标城市分别保存不同的配置文件，并通过`--profile`标志快速切换它们。
 :::
 
-## 选项 C：使用 Antigravity 桌面应用程序实现自动化
+## 选项C：使用Antigravity桌面应用程序自动化搜索
 
 Google Antigravity是一款免费的AI辅助工具，它通过Model Context Protocol（MCP）与Sweepy平台连接，让您无需打开终端即可进行求职搜索。
 
-### 为什么通过 MCP 运行 Sweepy？
+### 为什么通过MCP来使用Sweepy？
 
 * **分析求职者的资格条件。** Gemini会阅读完整的职位描述，并识别出职位所需的技能；而使用终端命令时只能匹配精确的关键词。
 * **利用您的Google账户配额。** 该工具会使用您的Google账户额度进行搜索，因此无需额外订阅第三方API服务。
 * **通过聊天界面发起搜索。** 您只需在对话框中描述目标职位的信息，Antigravity便会自动生成求职资料和PDF报告。
 
-### 方法对比
+### 各种方法的比较
 
 | 功能 | 选项A（向导式） | 选项B（手动使用YAML） | 选项C（Antigravity MCP） |
 | :--- | :--- | :--- | :--- |
@@ -278,7 +335,7 @@ Google Antigravity是一款免费的AI辅助工具，它通过Model Context Prot
 | **外部大型语言模型（LLM）的使用成本** | 无 | 无 | 无（使用Google账户配额） |
 | **系统要求** | 需安装Python环境 | 需安装Python环境 | 需安装Python环境及Antigravity桌面应用程序 |
 
-### 快速设置
+### 快速设置步骤
 
 在Antigravity中配置Sweepy需要两个组件：用于搜索的MCP服务器以及用于执行`/sweepy`命令的插件。
 
@@ -286,7 +343,7 @@ Google Antigravity是一款免费的AI辅助工具，它通过Model Context Prot
 请从 [Antigravity 官方页面](https://antigravity.google) 下载最新版本。
 :::
 
-#### 方法 1：询问智能助手
+#### 方法1：通过AI助手完成设置
 
 打开Antigravity桌面应用程序，开始聊天，然后发送以下指令：
 
@@ -308,7 +365,7 @@ Antigravity会自动生成配置文件并将插件添加到您的系统中。
 2. **安装该技能。** 该技能文件会启用 `/sweepy` 菜单快捷键的功能。
    - 打开您电脑上的“skills”文件夹：
      - 在 **Windows** 系统上，按下 <kbd>Win</kbd>+<kbd>R</kbd>，然后输入 `%USERPROFILE%\.gemini\config\skills`。
-     - **macOS**。在“访达”中，按下 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>，然后输入 `~/.gemini/config/skills`。
+     - 在 macOS 系统中，使用 Finder 工具：按住 <kbd>、Cmd、</kbd>、<kbd>、Shift、</kbd>、<kbd> 和 </kbd> 键，然后输入 `~/.gemini/config/skills`。
    - 将 `sweepy` 文件夹直接从 `sweepy/skills/sweepy` 目录复制到 `skills` 目录中。
    - 重启 Antigravity 桌面应用程序。
 
@@ -317,11 +374,13 @@ Antigravity会自动生成配置文件并将插件添加到您的系统中。
 
 如需配置其他客户端（如 VS Code），请参阅[MCP 集成参考文档](https://pvega62.github.io/software/zh/docs/sweepy/reference/mcp-integration.md)。
 
-## 查看 Sweepy 从哪些渠道搜索职位
+## 查看 Sweepy 在哪里搜索职位
 
-Sweepy 默认会查询四个公开的求职者跟踪系统：Greenhouse、Ashby、Lever 和 Workable。同时，它还会查询纽约的招聘平台 Built In NYC。当您的个人资料允许时，该工具会通过 `python-jobspy` 从 LinkedIn、Indeed、Glassdoor 和 ZipRecruiter 获取数据。
+Sweepy默认读取十个雇主看板。这些读取器涵盖Greenhouse、Ashby、Lever、Workable、SmartRecruiters、Workday、Personio、Recruitee、Rippling以及Built In NYC。每个读取器都会回退到精选种子列表。新配置文件在首次运行时会发起请求。当您的配置文件启用时，来自LinkedIn、Indeed、Glassdoor和ZipRecruiter的聚合源会通过`python-jobspy`进行处理。
 
-可选引擎可添加招聘平台。 可选引擎包括 HireHunt、OpenRoles、JobDrop 和 Apify。OpenRoles 在运行前需要提供公司列表。Apify 需要 `APIFY_TOKEN`。JobDrop 与 JobSpy 的依赖项锁定存在冲突。设置向导中的 **下载职位引擎** 选项可安装这些引擎。
+可选引擎可添加看板。HireHunt、OpenRoles和JobDrop各自都需要下载。OpenRoles在运行前需要公司列表，而JobDrop与JobSpy的依赖锁定存在冲突。设置向导中的**下载职位引擎**选项可安装它们。
+
+美国境外的配置文件可获得21个国家看板、18个Computrabajo站点，以及适用于19个国家的Adzuna索引。国家看板默认处于关闭状态，国家网关会选取适合您搜索的那个看板。
 
 “[来源与平台](https://pvega62.github.io/software/zh/docs/sweepy/reference/sources-and-platforms.md)”页面介绍了可选的引擎、种子文件、自定义平台设置，以及相关的兼容性注意事项。
 

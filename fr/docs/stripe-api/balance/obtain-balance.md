@@ -2,13 +2,13 @@
 
 > Récupérer le montant actuel disponible pour le paiement ainsi que les opérations en attente de règlement dans toutes les devises supportées.
 
-Remarques importantes: Appellez toujours cet endpoint depuis votre serveur sécurisé ; ne divulguez jamais les clés secrètes dans les applications clients.
+Récupère le solde actuel du compte, réparti entre fonds disponibles et règlements en attente, dans toutes les devises prises en charge.
 
 GET `https://api.stripe.com/v1/balance`
 
 :::note[Sécurité]
 
-Exemples d’utilisation: …
+Appelez toujours cet endpoint depuis votre serveur sécurisé ; ne divulguez jamais les clés secrètes dans les applications clients.
 
 :::
 
@@ -63,7 +63,7 @@ print(f"Available USD: {balance.available[0].amount}")
 
 `200: OK`
 
-```json title="Response"
+```json title="Réponse"
 {
   "object": "balance",
   "available": [
@@ -111,7 +111,7 @@ print(f"Available USD: {balance.available[0].amount}")
 }
 ```
 
-### Attributs de la réponse
+### Attributs de réponse
 
 | Attribut | Type | Description |
 |-----------|------|-------------|
@@ -131,7 +131,7 @@ print(f"Available USD: {balance.available[0].amount}")
 
 `401: Unauthorized`
 
-```json title="Response"
+```json title="Réponse"
 {
   "error": {
     "type": "invalid_request_error",

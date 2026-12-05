@@ -114,8 +114,8 @@ Consulte las posibles consecuencias antes de compartir un mismo gestor (handler)
 
 Lea el valor de `api_version` del evento al registrar el contenido recibido, y valide únicamente los campos necesarios para el gestor, en lugar de todo el objeto completo.
 
-## Siguientes pasos
+## Pasos siguientes
 
 - [Errores y reintentos](https://pvega62.github.io/software/es/docs/stripe-api/concepts/errors.md) cuando un cambio de versión interrumpe una llamada en producción.
-- Solicitudes idénticas ([Idempotent requests](https://pvega62.github.io/software/es/docs/stripe-api/concepts/idempotency.md)) para el comportamiento de reintentos durante una actualización.
+- Solicitudes idénticas ([Solicitudes idempotentes](https://pvega62.github.io/software/es/docs/stripe-api/concepts/idempotency.md)) para el comportamiento de reintentos durante una actualización.
 - [Registro de cambios en la API de Stripe](https://docs.stripe.com/changelog) para cada versión.

@@ -2,7 +2,7 @@
 
 > Un estudio de caso de redacción UX sobre las cadenas de texto que indican su propio contexto dentro de la interfaz de la terminal de Sweepy. Abarca etiquetas de puntuación, líneas de estado, sugerencias de comandos, etiquetas de fase y el traspaso de latencia del MCP.
 
-*Un estudio de caso de redacción UX sobre cadenas de texto que definen su propio contexto en una interfaz de texto sin formato.*
+*Un caso de estudio de redacción de experiencia de usuario sobre cadenas que indican su propio contexto en una interfaz de texto plano.*
 
 Sweepy es una herramienta de búsqueda de empleo basada en terminal. La interfaz se dibuja con caracteres de dibujo de cuadros y texto en color, y lee la entrada del teclado. La explicación debe estar presente en el propio texto, ya que no hay espacio para que aparezca una descripción emergente. El panel de inicio recorta su línea de estado en el borde del marco en lugar de ajustar el texto. Una cadena o bien termina dentro del ancho disponible o bien pierde su final.
 
@@ -34,11 +34,11 @@ Un espacio para la puntuación, dos posibles autores. Cada barrido puntúa cada 
 
 ### Distinguir un recuento de un juicio
 
-![A PDF report card showing 92% MATCH for the first-ranked role](./screenshots/sweepy-10-pdf-score-report.png)
+![Una boleta de calificaciones en PDF que muestra el 92% MATCH para el rol mejor posicionado](./screenshots/sweepy-10-pdf-score-report.png)
 
-![A PDF report card showing 92% KEYWORD OVERLAP for the first-ranked role](./screenshots/sweepy-11-pdf-keyword-label.png)
+![Una boleta de calificaciones en PDF que muestra el 92% KEYWORD OVERLAP para el rol mejor posicionado](./screenshots/sweepy-11-pdf-keyword-label.png)
 
-![Línea de clasificación de un informe PDF para el tercer puesto, con 88 % de coincidencia de palabras clave, la insignia del canal de envío y la insignia de respuestas ampliadas](./screenshots/sweepy-11-pdf-extended-status.png)
+![Una línea de clasificación en PDF para el rol tercero mejor posicionado que muestra el 88% KEYWORD OVERLAP, la insignia de ruta de envío y la insignia de respuestas extendidas](./screenshots/sweepy-11-pdf-extended-status.png)
 
 Mismo perfil, mismo número, dos autores. Un agente estableció la primera tarjeta, por lo que se lee `92% MATCH`. El evaluador determinista estableció la segunda, por lo que reza `92% KEYWORD OVERLAP`. La etiqueta identifica al autor. Un lector que solo vea el 92 % no tiene forma de distinguir entre ambos. La evaluación sobrescribe la puntuación de solapamiento en el mismo espacio, ya que el recuento y la valoración responden a preguntas diferentes.
 
@@ -53,9 +53,9 @@ La insignia de la solicitud muestra primero el texto y, en segundo lugar, el col
 
 ### Identidad, alcance y estado de preparación en una sola línea
 
-¡Plataforma de lanzamiento con la línea de estado que dice “Perfil actual: ninguno cargado / cree uno para comenzar”!0)
+![Launchpad de Sweepy con la línea de estado que dice "Perfil actual: ninguno cargado / crea uno para comenzar"](./screenshots/sweepy-01-launchpad-empty.png)
 
-¡Plataforma de lanzamiento con la información del perfil de Alex Rivera cargada: 4 títulos, listo para usar!0)
+![Launchpad de Sweepy que muestra la línea del perfil cargado para Alex Rivera, 4 títulos, Listo](./screenshots/sweepy-02-launchpad-loaded.png)
 
 `Current profile: none loaded  /  build one to start` indica la ausencia de perfil y la siguiente acción en una sola línea. `Current profile: Alex Rivera  /  4 titles  /  Ready` confirma el nombre en el primer campo y el estado de preparación en el último. Cada barra separa una respuesta de la siguiente, y la línea se recorta en el borde del marco en lugar de ajustarse. `Resume missing` sustituye a `Ready` cuando el perfil guardado no tiene ruta de currículum.
 
@@ -63,7 +63,7 @@ En un terminal, la línea de estado es el único contexto persistente. Se lee a 
 
 ### Verbo, objeto y, a continuación, el objetivo del lector
 
-¡Placas de lanzamiento con un diseño atractivo que muestran una combinación de verbo y objeto debajo de cada subtítulo de objetivo del usuario!0)
+![Ladrillos del launchpad de Sweepy que muestran un nombre de verbo más objeto sobre cada subtítulo de objetivo de usuario](./screenshots/sweepy-03-tile-subtitles.png)
 
 `START SWEEP` se combina con `Run your job search now`. Cada mosaico muestra dos líneas: un nombre y un subtítulo que reformula lo que hace Enter en palabras del lector. `SWEEP SETTINGS` dice `Ranking, cards, tracking`. `SWEEPY'S TOOLBOX` dice `Edit profile, logs, help`. `EXIT SWEEPY` dice `Save changes and close`, lo que garantiza que se conservará tu trabajo.
 
@@ -71,13 +71,13 @@ Los mosaicos de acción comienzan con un verbo y su complemento directo. Los dem
 
 ### Sugerencias de formato dentro de la indicación
 
-¡El mensaje del asistente dice “¿Qué títulos de trabajo están buscando?” y proporciona una pista de formato que indica “Separe varios títulos con una coma”!0)
+![Prompt del asistente que dice "¿Qué títulos de trabajo estás buscando?" con el consejo de formato "Separa varios títulos con una coma"](./screenshots/sweepy-04-wizard-titles.png)
 
-¡Proceso de solicitud de salario con la regla de opcionalidad especificada dentro de la pregunta!0)
+![Prompt de salario con la regla de opcionalidad indicada dentro de la pregunta](./screenshots/sweepy-05-wizard-salary.png)
 
 Una indicación mantiene la pregunta en una sola línea y, cuando el formato es importante, coloca la regla debajo, sangrada:
 
-```text title="Funciones del puesto"
+```text title="Roles laborales"
 What job titles are you looking for?
   (Separate multiple titles with a comma)
 ```
@@ -92,13 +92,13 @@ La regla aparece en la línea donde se toma la decisión. El lector permanece en
 
 ### Editar una respuesta sin volver a ejecutar el asistente
 
-![Post-wizard menu with `Edit an answer` listed as a first-class option](./screenshots/sweepy-06-post-wizard-menu.png)
+![Menú posterior al asistente con `Edit an answer` listado como una opción de primera clase](./screenshots/sweepy-06-post-wizard-menu.png)
 
-El asistente consta de quince pasos, y la tecla Esc permite retroceder una pregunta cada vez. La pantalla de revisión muestra once entradas: `← Back`, luego `Submit profile` y, a continuación, nueve acciones. `Edit an answer` se encuentra justo debajo de `Submit profile`. La opción de edición está a una línea de distancia del envío. Un usuario que quiera cambiar una respuesta no tiene que volver a ejecutar cada mensaje.
+El asistente ejecuta diecisiete pasos, y Esc retrocede una pregunta a la vez. El paso de radio se mide a partir del código postal cuando el usuario lo proporciona, y a partir de la ciudad en caso contrario. La pantalla de revisión enumera once entradas: `← Back`, luego `Submit profile`, luego nueve acciones. `Edit an answer` se sitúa directamente debajo de `Submit profile`. La revisión está a una fila de distancia de enviar. Un lector que desea cambiar una respuesta no vuelve a ejecutar todos los prompts.
 
 ### Etiquetas de fase para los cinco pasos
 
-¡La salida de la terminal muestra las cinco etapas numeradas del proceso de limpieza!0)
+![Salida de terminal que enumera las cinco etapas numeradas de barrido](./screenshots/sweepy-07-progress-mid.png)
 
 Una ejecución desde la línea de comandos marca cinco fases numeradas, cada una de las cuales indica la tarea.
 
@@ -164,11 +164,11 @@ La denominación de los mosaicos sigue la misma regla. `BUILD PROFILE` indica la
 
 El lector debe calibrar la confianza antes de actuar en función de una puntuación y saber qué está haciendo el sistema mientras espera. La interfaz no puede explicar cómo Sweepy ha generado una cifra ni cuánto tiempo tarda un proceso. Las cadenas de etiquetas y estado lo explican con el menor número de palabras posible, de una forma que funciona sin recursos visuales.
 
-## Las quince indicaciones en orden
+## Los diecisiete prompts en orden
 
-El asistente ejecuta quince pasos. Las quince indicaciones de nivel superior aparecen en orden, y las preguntas de sí o no se muestran como un selector de sí/no.
+El asistente ejecuta diecisiete pasos. Los diecisiete prompts de nivel superior aparecen en orden, y las preguntas sí/no se muestran como un selector sí/no. El prompt de radio sigue al código postal. Mide a partir de dicho código cuando la respuesta incluye uno, y a partir de la ciudad en caso contrario.
 
-```powershell title="Indicaciones del asistente"
+```powershell title="Preguntas del asistente"
 ? What is your name?
 > 
 
@@ -176,7 +176,15 @@ El asistente ejecuta quince pasos. Las quince indicaciones de nivel superior apa
   (Separate multiple titles with a comma)
 >
 
-? Where do you want to work? (City, State):
+? Where do you want to work? (City, Country, or City, State):
+>
+
+? ZIP or postal code for your search area?
+  (Leave blank to skip)
+>
+
+? How far from 10032 should the search reach, in miles?
+  (Leave blank to search the city alone)
 >
 
 ? Do you want to see remote-only roles? (Y/n)
@@ -189,7 +197,7 @@ El asistente ejecuta quince pasos. Las quince indicaciones de nivel superior apa
 ? What is your minimum target salary? (Leave blank to skip):
 >
 
-? Which boards do you want to search? Pick from any engine; downloaded engines are labeled.
+? Which boards do you want to search? Employer boards, national boards, and downloaded engines are grouped.
 
 ? Do you want to add custom platforms or ATS domains? (Y/n)
 

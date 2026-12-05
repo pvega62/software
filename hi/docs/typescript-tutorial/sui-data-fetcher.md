@@ -13,7 +13,7 @@ Node.js का उपयोग करके ऐसा स्क्रिप्�
 
 यह ट्यूटोरियल एक हल्का Node.js स्क्रिप्ट बनाता है; यह स्क्रिप्ट नेटवर्क से कनेक्ट होती है एवं आपके द्वारा अनुरोधित ऑब्जेक्ट की जानकारी प्रिंट करती है।
 
-## पूर्वापेक्षाएँ
+## पूर्व-आवश्यकताएँ
 
 - **Node.js:** v18.0.0 या उससे अधिक।
 - **पैकेज मैनेजर:** `npm` या `yarn`।
@@ -23,19 +23,19 @@ Node.js का उपयोग करके ऐसा स्क्रिप्�
 
 ## 1. प्रोजेक्ट सेट अप करें
 
-1.  ## 2. क्लाइंट को इनिशियलाइज़ करें
-    ```bash title="Terminal"
+1.  एक नया डायरेक्टरी बनाएं और उसे खोलें:
+    ```bash title="टर्मिनल"
     mkdir sui-data-fetcher && cd sui-data-fetcher
     ```
 
 2.  एक Node प्रोजेक्ट प्रारंभ करें और इसे ES मॉड्यूल के लिए कॉन्फ़िगर करें:
-    ```bash title="Terminal"
+    ```bash title="टर्मिनल"
     npm init -y
     npm pkg set type="module"
     ```
 
-3.  ## 3. क्वेरी लॉजिक लिखें
-    ```bash title="Terminal"
+3.  Sui TypeScript SDK इंस्टॉल करें:
+    ```bash title="टर्मिनल"
     npm install @mysten/sui
     ```
 
@@ -101,11 +101,11 @@ async function fetchObjectData() {
 fetchObjectData();
 ```
 
-## 4. चलाएँ और सत्यापित करें
+## 4. चलाएँ एवं सत्यापित करें
 
 अपने टर्मिनल में स्क्रिप्ट चलाएँ:
 
-```bash title="Terminal"
+```bash title="टर्मिनल"
 node index.js
 ```
 
@@ -113,7 +113,7 @@ node index.js
 
 आपको ऐसी JSON संरचना दिखाई देगी:
 
-```json title="Output"
+```json title="आउटपुट"
 {
   "objectId": "0x7d...",
   "version": "120",

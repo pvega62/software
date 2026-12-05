@@ -15,7 +15,7 @@ El modo de prueba ejecuta toda la API con un conjunto de datos separado. Los car
 
 Los objetos nunca cruzan las fronteras entre los modos: un cliente de prueba no existe para una clave real, y un cargo real es invisible para una clave de prueba. Un valor de `404` en un objeto que acabas de crear indica que esa clave y ese objeto pertenecen a modos diferentes.
 
-## Provoca un resultado con una tarjeta de prueba
+## Activa un resultado con una tarjeta de prueba
 
 Stripe reserva los números de tarjeta que producen un resultado determinado. Puede utilizarse cualquier fecha de vencimiento futura, así como cualquier código CVC (código de verificación de la tarjeta) de tres dígitos, a menos que la tabla especifique lo contrario.
 
@@ -42,7 +42,7 @@ curl https://api.stripe.com/v1/payment_intents \
 
 Stripe proporciona métodos de pago para pruebas; por ejemplo, el método `pm_card_visa`, que omite la entrada del número de tarjeta en las pruebas realizadas únicamente en el servidor.
 
-## Prueba las cuatro rutas
+## Ejecute los cuatro caminos de prueba indicados
 
 Se deben analizar cuatro posibles resultados antes de iniciar el proceso de pago.
 
@@ -51,7 +51,7 @@ Se deben analizar cuatro posibles resultados antes de iniciar el proceso de pago
 3. **Autenticación.** Confirme con `4000 0025 0000 3155` y verifique que el cliente complete el proceso de autenticación.
 4. **Protección contra duplicaciones de pagos.** Reproduzca la llamada de confirmación con el mismo clave de idempotencia y verifique que no haya cargos duplicados.
 
-## Revisa el resultado
+## Inspeccione el resultado
 
 Los datos de prueba se comportan igual que los de producción. Comprueba el saldo, revisa los cargos y reproduce un webhook para comprobar cada ruta.
 
@@ -61,9 +61,9 @@ curl -s https://api.stripe.com/v1/charges -u "$STRIPE_SECRET_KEY:" | jq '.data[]
 
 Utilice el registro de solicitudes en el Panel de Control para confirmar el contenido exacto del mensaje enviado (payload). El valor `request_log_url` que aparece en un sobre de error (error envelope) corresponde a la misma entrada en el registro.
 
-## Avanza el tiempo con los relojes de prueba
+## Avanzar el tiempo con relojes de prueba
 
-Crear un reloj de prueba | Inicia una línea temporal simulada en un momento determinado.
+Las pruebas de suscripción dependen del tiempo. Un reloj de prueba adelanta los ciclos de facturación sin esperar al calendario.
 
 | Operación | Efecto |
 |---|---|
@@ -73,7 +73,7 @@ Crear un reloj de prueba | Inicia una línea temporal simulada en un momento det
 
 Un “reloj” de prueba aísla a sus clientes; utiliza un “reloj” distinto para cada caso de prueba para que un mismo cliente no reciba información contradictoria sobre los horarios.
 
-## Borrar datos de prueba
+## Limpiar los datos de prueba
 
 El modo de prueba acumula objetos; elimina los registros creados durante una ejecución de prueba o recrea la cuenta correspondiente. De lo contrario, la demostración mostrará cientos de cargos idénticos.
 
@@ -81,7 +81,7 @@ El modo de prueba acumula objetos; elimina los registros creados durante una eje
 La eliminación de un objeto en modo de prueba es permanente; asegúrate de que la clave utilizada pertenezca efectivamente al modo de prueba antes de ejecutar cualquier script de limpieza.
 :::
 
-## Lista de comprobación para la puesta en marcha
+## Lista de verificación para la puesta en producción
 
 1. Reemplaza cada clave de prueba por la clave correspondiente en el almacén de datos de producción.
 2. Confirma que la versión API predeterminada de la cuenta coincida con la que se probó.
@@ -90,7 +90,7 @@ La eliminación de un objeto en modo de prueba es permanente; asegúrate de que 
 5. Confirma el calendario de pagos y la cuenta bancaria registrada.
 6. Activa las notificaciones para las respuestas de `5xx` y para los fallos de los webhooks.
 
-## Próximos pasos
+## Pasos siguientes
 
 - [Errores y reintentos](https://pvega62.github.io/software/es/docs/stripe-api/concepts/errors.md) para el manejo de rechazos detrás de cada tarjeta de prueba.
 - [Autenticación y gestión de claves](https://pvega62.github.io/software/es/docs/stripe-api/concepts/authentication.md) para el lanzamiento del nuevo sistema de claves en tiempo real.

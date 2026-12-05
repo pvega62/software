@@ -89,7 +89,7 @@ La respuesta incluye un valor de tipo `clientSecret` que comienza con `pi_` y co
 
 ## 2. Confirma el pago en el lado del cliente
 
-Cargue `Stripe.js` y confirme la intención del cliente con su tarjeta. Stripe se encarga de procesar los datos de la tarjeta; por lo tanto, el número de la tarjeta nunca llega a su servidor.
+Cargar Stripe.js y confirmar la intención con la tarjeta del cliente. Stripe gestiona el ingreso de la tarjeta, por lo que el número de tarjeta nunca llega a tu servidor.
 
 ```html title="checkout.html"
 <div id="card-element"></div>

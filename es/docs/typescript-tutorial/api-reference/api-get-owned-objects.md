@@ -17,9 +17,7 @@ Utilice este método para llenar los paneles de control del monedero y administr
 
 ---
 
-## Flujo de trabajo de la paginación
-
-¡Ver diagrama aquí!
+## Flujo de trabajo de la paginación: ¡Ver diagrama aquí!
 
 Al llamar a `getOwnedObjects`, se consulta el índice de FullNode en busca de objetos asignados a la dirección objetivo. El tipo de propiedad es `AddressOwner`.
 
@@ -27,53 +25,53 @@ Fullnodes pagina los resultados para evitar altas latencias y tiempos de espera 
 
 ### Visualización del bucle de paginación
 
-**Diagram**
+**Diagrama**
 
 ```mermaid
 flowchart TD
     Start([Iniciar paginación]) --> Init["Inicializar cursor = null<br/>allObjects = []"]
     Init --> Query["Llamar a getOwnedObjects<br/>(cursor, limit: 50)"]
     Query --> Resp["Recibir respuesta:<br/>data[], hasNextPage, nextCursor"]
-    Resp --> Append["Añadir elementos a<br/>la matriz allObjects"]
+    Resp --> Append["Apilar elementos en<br/>la matriz allObjects"]
     Append --> Check{"¿hasNextPage == true?"}
     Check -->|Sí| Update["Actualizar cursor = nextCursor"]
     Check -->|No| Done([Devolver todos los objetos acumulados])
-    Update -.->|Página siguiente| Query
+    Update -.->|Siguiente página| Query
 ```
 
 **ASCII**
 
 ```text
-  Flujo de paginación (bucle de cursor):
+  Pagination Flow (Cursor Loop):
 
-  Iniciar paginación
+  Start Pagination
         │
         ▼
-  Inicializar cursor = null
+  Initialize cursor = null
   allObjects = []
         │
         ▼
-  Llamar a getOwnedObjects(cursor, limit: 50)
+  Call getOwnedObjects(cursor, limit: 50)
         │
         ▼
-  Recibir respuesta:
+  Receive response:
   data[], hasNextPage, nextCursor
         │
         ▼
-  Añadir elementos a allObjects
+  Append items to allObjects
         │
         ▼
   hasNextPage == true?
         │
-        ├── Sí ─► Actualizar cursor = nextCursor
-        │         └──► Volver a "Llamar a getOwnedObjects"
+        ├── Yes ─► Update cursor = nextCursor
+        │          └──► go back to "Call getOwnedObjects"
         │
-        └── No ──► Devolver todos los objetos acumulados
+        └── No ──► Return all accumulated objects
   ```
 
 ## Firma
 
-```typescript title="Signature"
+```typescript title="Firma"
 client.getOwnedObjects(input: GetOwnedObjectsParams): Promise<PaginatedObjectsResponse>
 ```
 
@@ -107,7 +105,7 @@ El parámetro `filter` permite filtrar las consultas de manera más precisa en F
 
 Devuelve un objeto `Promise` que se resuelve en otro objeto `PaginatedObjectsResponse`:
 
-```json title="Response"
+```json title="Respuesta"
 {
   "data": [
     { "data": { "objectId": "0xA...", "version": "1", "type": "0x2::coin::Coin<0x2::sui::SUI>" } },

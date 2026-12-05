@@ -1,18 +1,18 @@
-# 让 `ak.mean` 在 JAX 下可微分
+# 在JAX下使ak.mean可微
 
-> 替换不可微的计数内核，让 JAX 能够通过 `ak.mean` 执行自动微分。
+> 替换不可微的计数核，以便JAX能够对ak.mean进行自动微分
 
 :::note[示例背景]
 问题描述、修复代码、复现步骤及测试结果均来源于我收到的一个课后练习任务；提交信息及 Pull Request 的描述由我撰写。
 :::
 
-## 问题描述
+## 问题描述：
 
 > > 该问题出现在 `main` 分支上。
 >
-> 本报告基于编号为#2591的文档进行补充，采用了更简单的设置方式。通过计算平均值来进行区分应该可行，但`ak.mean`在某些情况下会出现问题；而JAX则通过追踪梯度来解决这些问题。
+> > 本报告针对#2591采用更简单的设置进行跟进。通过对均值进行微分应当可行，但在JAX追踪梯度时`ak.mean`会抛出异常。
 
-Reproducer:
+复现代码:
 ```python title="reproducer.py"
 import awkward as ak
 import jax
@@ -35,8 +35,8 @@ with uproot.open(ttbar_file) as f:
 jax.value_and_grad(mean_jet_pt, argnums=0)(jets)
 ```
 
-Result:
-```text title="Error output"
+结果:
+```text title="错误输出"
 RuntimeError: Cannot differentiate through count_zero
 
 This error occurred while calling
@@ -113,21 +113,22 @@ substitution lands in `ak.mean`, `ak.var`, `ak.covar`, `ak.moment`, and
 Fixes #2595.
 ```
 
-## 提交请求
+## 提交请求（Pull Request）
 
-### 摘要：
+### 摘要
 
 当在调用 `ak.mean` 的函数上再调用 `jax.value_and_grad` 时，不会再引发 `RuntimeError` 异常。这一修改解决了 issue #2595，并延续了 issue #2591 的研究方向。
 
-### 问题
+### 当出现以下情况时，会显示该错误：
 
-如果未传递 `ak.mean`，`ak.mean` 会使用 `ak.count` 减法器来计算权重之和。由于 `ak.count` 调用的内核无法被 JAX 进行微分，因此通过 `ak.mean` 计算梯度时会失败；其他遵循相同模式的统计操作也会同样失败。
+使用JAX对`ak.mean`进行微分会因以下错误而失败:
 
-```text title="Error"
+```text title="错误"
 RuntimeError: Cannot differentiate through count_zero
 ```
 
-```text title="Traceback snippet"
+解决方案：
+```text title="调用栈片段"
     ak.mean(
         <Array [[...], [...], ..., [...], [...]] type='140 * var * float32'>
     )
@@ -150,11 +151,11 @@ RuntimeError: Cannot differentiate through count_zero
 - `src/awkward/operations/ak_moment.py`
 - `src/awkward/operations/ak_linear_fit.py`
 
-### 测试
+### 代码差异对比
 
 现在，该测试工具能够正确返回每个元素的`1/N`值及其预期的梯度。
 
-```python title="Verification"
+```python title="验证"
 import awkward as ak
 import jax
 
@@ -171,6 +172,6 @@ jax.value_and_grad(lambda x: ak.mean(x))(arr)
 - 该补丁仅依赖于现有的依赖项。
 - 替换操作 `x * 0 + 1` 需要对 `x` 进行一次逐元素的处理，并从图中移除不可微分的核函数（即无法进行微分运算的函数）。
 
-### 如何测试
+### 测试方法
 1. 运行前面的测试代码；`jax.value_and_grad(lambda x: ak.mean(x))(arr)` 应该能够返回一个值及其梯度，且不会引发 `RuntimeError` 的错误。
 2. 运行完整的测试套件（`pytest tests/`），确认 `ak.mean`、`ak.var`、`ak.std`、`ak.covar`、`ak.corr`、`ak.moment` 和 `ak.linear_fit` 在 NumPy 后端上的行为是否一致。

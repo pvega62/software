@@ -68,7 +68,7 @@ print(f"Client secret: {payment_intent.client_secret}")
 
 ## パラメータ
 
-### パラメータ | タイプ | 必須 | 説明
+### ボディパラメータ
 
 | パラメータ | 型 | 必須 | 説明 |
 |-----------|------|----------|-------------|
@@ -96,7 +96,7 @@ print(f"Client secret: {payment_intent.client_secret}")
 
 `200: OK`
 
-```json title="Response"
+```json title="レスポンス"
 {
   "id": "pi_3Rsx4dDtWMrPDtgt0mUrePJ9",
   "object": "payment_intent",
@@ -142,7 +142,7 @@ print(f"Client secret: {payment_intent.client_secret}")
 
 `400: Bad Request`
 
-```json title="Response"
+```json title="レスポンス"
 {
   "error": {
     "type": "invalid_request_error",
@@ -159,5 +159,5 @@ PaymentIntents を作成する際には常に `Idempotency-Key` ヘッダーを�
 ## 関連するエンドポイントと概念
 
 - [支払いのクイックスタート](https://pvega62.github.io/software/ja/docs/stripe-api/quickstart/accept-a-payment.md)。ブラウザで支払いインテントを作成し、確認するためのステップバイステップチュートリアル。
-- [恒等性の概念](https://pvega62.github.io/software/ja/docs/stripe-api/concepts/idempotency.md)。24時間キャッシュ層および409エラー処理について理解してください。
+- [重複実行防止の概念](https://pvega62.github.io/software/ja/docs/stripe-api/concepts/idempotency.md)。24時間キャッシュレイヤーと409競合処理を理解してください。
 - [ListPaymentIntents](https://pvega62.github.io/software/ja/docs/stripe-api/payment-intent/list-payment-intents.md)：履歴的な支払い意図（payment intents）を照会およびフィルタリングする。

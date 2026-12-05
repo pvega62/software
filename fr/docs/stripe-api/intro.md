@@ -20,8 +20,8 @@ Un paiement laisse derrière lui une série d’objets qui permettent de suivre 
 
 ```mermaid
 flowchart TD
-    A["Client"] -->|"Moyen de paiement"| B["PaymentIntent"]
-    B -->|"Confirme"| C["Débit"]
+    A["Client"] -->|"Mode de paiement"| B["PaymentIntent"]
+    B -->|"Confirme"| C["Prélèvement"]
     C -->|"Brut"| D["Solde"]
     C -->|"Frais"| E["Transaction de solde"]
     E -.->|"Net"| D
@@ -46,7 +46,7 @@ Les corps des demandes et des réponses suivent les mêmes conventions sur toute
 | Nulabilité | Un champ non défini ou vide retourne `null`. Le champ lui-même est conservé. | `"customer": null` |
 
 :::note
-Une monnaie à zéro décimal considère l’amount comme une unité entière ; par exemple, une charge de 1 000 yens est enregistrée sous la forme de `1000` et non de `10.00`.
+Une monnaie à zéro décimale comme le JPY considère le montant comme une unité entière. `1000` facture 1 000 ¥, et non 10,00 ¥.
 :::
 
 ## Authentification en un coup d’œil
@@ -116,10 +116,10 @@ Un temps d’attente réseau vous laisse incertain de savoir si Stripe a traité
 
 Le document [Demandes idempotentes](https://pvega62.github.io/software/fr/docs/stripe-api/concepts/idempotency.md) explique comment sélectionner une clé et combien de temps Stripe conserve les résultats des transactions. Il décrit également les erreurs qui peuvent survenir lors de la réutilisation d’une clé avec de nouveaux paramètres.
 
-## Structure de la référence
+## Prochaines étapes
 
 - **Concepts.** Ces pages expliquent le comportement commun de chaque point de terminaison (endpoint). Commencez par ici.
-- **Début rapide.** En acceptant les paiements par carte ([Accept a card payment](https://pvega62.github.io/software/fr/docs/stripe-api/quickstart/accept-a-payment.md)) et en gérant les webhook de paiement ([Handle payment webhooks](https://pvega62.github.io/software/fr/docs/stripe-api/quickstart/handle-webhooks.md)), vous pouvez mettre en place une intégration fonctionnelle à partir de ces concepts.
+- **Début rapide.** Acceptez les paiements par carte ([Accepter un paiement par carte](https://pvega62.github.io/software/fr/docs/stripe-api/quickstart/accept-a-payment.md)) et gérez les événements de paiement via des webhooks ([Gérer les webhooks de paiement](https://pvega62.github.io/software/fr/docs/stripe-api/quickstart/handle-webhooks.md)) pour mettre en place une intégration fonctionnelle.
 - **Référence d’extrémité de pointe (Endpoint reference).** Le document sur les groupes de solde, d’intention de paiement et de remboursement présente une extrémité de pointe (endpoint) par page, accompagnée des paramètres, des attributs de réponse et des exemples d’erreurs.
 - **Guides.** [Utiliser Postman pour se connecter à l’API de Stripe](https://pvega62.github.io/software/fr/docs/stripe-api/using-postman.md) permet d’établir des demandes authentifiées sans avoir à écrire de code.
 

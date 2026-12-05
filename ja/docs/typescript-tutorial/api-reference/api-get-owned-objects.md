@@ -1,23 +1,23 @@
-# getOwnedObjects
+# 所有オブジェクトの取得
 
-> Sui TypeScript SDK の SuiClient `getOwnedObjects` メソッドの詳細な API リファレンスです。パラメータスキーマ、カーソルベースのページネーション、Move 構造体フィルター、所有オブジェクトを照会するコード例を解説します。
+> Sui TypeScript SDKにおけるSuiClientのgetOwnedObjectsメソッドの詳細なAPIリファレンスです。パラメータースキーマ、カーソルベースのページネーション、Move構造体フィルター、および所有オブジェクトを照会するためのコード例について学べます。
 
 ## `getOwnedObjects`
 
-- パッケージ: `mcbackend`
+特定の32バイトSuiウォレットアドレスが所有するオンチェーンオブジェクトのページネートされた一覧を取得します。
 
 この方法を使用してウォレットのダッシュボードを埋め込み、ユーザーのインベントリを管理します。1つのアカウントで数千個のオブジェクトを保持することができます。Sui APIは、カーソルベースのページング機能を備えた形で所有しているオブジェクトを返します。JSON RPC（JavaScript Object Notation Remote Procedure Call）はこのリクエストをSuiのフルノードに送信します。`getOwnedObjects`はフルノードの状態からデータを読み取り、トランザクションやガス費用なしで即座に処理を実行します。呼び出し側はウォレットの署名を必要としません。
 
-- **クラス:** `SuiClient`
+- **パッケージ:** `SuiClient`
 - **パッケージ:** `@mysten/sui/client`
-- **- **ウォレット署名**: 不要
+- 概要
 - **## ページングの仕組み**
 - **### ページングの流れの視覚化**
 - **## 署名**
 
 ---
 
-## ページネーションの仕組み
+## パラメータ
 
 `getOwnedObjects`を呼び出すと、ターゲットアドレスに割り当てられたオブジェクトのfullnodeインデックスが取得されます。所有権の種類は`AddressOwner`です。
 
@@ -25,59 +25,59 @@ Fullnodesは高い遅延やネットワークタイムアウトを避けるた�
 
 ### ページネーションループの可視化
 
-**Diagram**
+**図**
 
 ```mermaid
 flowchart TD
-    Start([ページネーションを開始]) --> Init["カーソル = null を初期化<br/>allObjects = []"]
-    Init --> Query["getOwnedObjects を呼び出す<br/>(cursor, limit: 50)"]
-    Query --> Resp["レスポンスを受信:<br/>data[], hasNextPage, nextCursor"]
-    Resp --> Append["allObjects 配列に<br/>項目を追加"]
+    Start([ページネーションを開始する]) --> Init["cursor = null<br/>allObjects = [] を初期化する"]
+    Init --> Query["getOwnedObjects<br/>(cursor, limit: 50) を呼び出す"]
+    Query --> Resp["応答を受信する:<br/>data[], hasNextPage, nextCursor"]
+    Resp --> Append["項目を<br/>allObjects 配列に追加する"]
     Append --> Check{"hasNextPage == true?"}
-    Check -->|はい| Update["カーソル = nextCursor を更新"]
-    Check -->|いいえ| Done([蓄積したすべてのオブジェクトを返す])
-    Update -.->|次のページ| Query
+    Check -->|はい| Update["cursor = nextCursor に更新する"]
+    Check -->|いいえ| Done([累積されたすべてのオブジェクトを返す])
+    Update -.->|次ページ| Query
 ```
 
 **ASCII**
 
 ```text
-  ページネーションの流れ（カーソルループ）:
+  Pagination Flow (Cursor Loop):
 
-  ページネーションを開始
+  Start Pagination
         │
         ▼
-  カーソル = null を初期化
+  Initialize cursor = null
   allObjects = []
         │
         ▼
-  getOwnedObjects(cursor, limit: 50) を呼び出す
+  Call getOwnedObjects(cursor, limit: 50)
         │
         ▼
-  レスポンスを受信:
+  Receive response:
   data[], hasNextPage, nextCursor
         │
         ▼
-  allObjects に項目を追加
+  Append items to allObjects
         │
         ▼
   hasNextPage == true?
         │
-        ├── はい ─► カーソル = nextCursor を更新
-        │         └──► 「getOwnedObjects を呼び出す」に戻る
+        ├── Yes ─► Update cursor = nextCursor
+        │          └──► go back to "Call getOwnedObjects"
         │
-        └── いいえ ──► 蓄積したすべてのオブジェクトを返す
+        └── No ──► Return all accumulated objects
   ```
 
-## シグネチャ
+## パラメータ
 
-```typescript title="Signature"
+```typescript title="シグネチャ"
 client.getOwnedObjects(input: GetOwnedObjectsParams): Promise<PaginatedObjectsResponse>
 ```
 
 ## パラメータ
 
-このメソッドは、以下のプロパティを持つ設定オブジェクトを受け取ります：
+パラメータ タイプ 必須 説明
 
 | パラメータ | 型 | 必須 | 説明 |
 | :--- | :--- | :--- | :--- |
@@ -101,11 +101,11 @@ client.getOwnedObjects(input: GetOwnedObjectsParams): Promise<PaginatedObjectsRe
 
 ---
 
-## 戻り値
+## 返り値
 
 `Promise`を返し、これは`PaginatedObjectsResponse`オブジェクトに解決されます：
 
-```json title="Response"
+```json title="レスポンス"
 {
   "data": [
     { "data": { "objectId": "0xA...", "version": "1", "type": "0x2::coin::Coin<0x2::sui::SUI>" } },
@@ -128,7 +128,7 @@ client.getOwnedObjects(input: GetOwnedObjectsParams): Promise<PaginatedObjectsRe
 
 ## 使用例
 
-### インベントリの最初のページを取得する
+### 在庫の最初のページを取得する
 あるアドレスが所有する最初の5つのオブジェクトを取得する：
 
 ```javascript title="basicInventory.js"
@@ -145,7 +145,7 @@ response.data.forEach((item) => {
 });
 ```
 
-### Move構造体の型でアセットをフィルタリングする
+### Move構造型によって資産をフィルタリングする
 ユーザーが所有するSUIコインオブジェクトのみをクエリする。SUIはネットワークのネイティブコインです。他のトークンやNFTは除外します：
 
 ```javascript title="filterCoins.js"
@@ -160,7 +160,7 @@ const response = await client.getOwnedObjects({
 console.log(`Found ${response.data.length} SUI coin objects`);
 ```
 
-### 所有されているすべてのオブジェクトをページ単位で処理する
+### 所有するすべてのオブジェクトをページングする
 `while`ループを使用して、あるアドレスに属するすべてのオブジェクトを処理する：
 
 ```javascript title="pagination.js"
@@ -186,12 +186,12 @@ console.log(`Total objects fetched: ${allObjects.length}`);
 
 ---
 
-## よくあるエラー
+## 一般的なエラー
 
 | エラーコード | 原因 | 解決策 |
 | :--- | :--- | :--- |
 | `cursor_invalid` | `cursor` 文字列が有効期限を過ぎている、不正な形式をしている、または別のクエリからのものです。 | 前のクエリで `nextCursor` が返した正確な文字列を渡してください。 |
-| `limit_exceeded` | リクエストされた `limit` のサイズが FullNode のページ制限（通常は 50）を超えています。 | `limit` を 50 件以下に設定してください。 |
+| `limit_exceeded` | 要求された `limit` のサイズが FullNode のページ制限（通常は 50）を超えています。 | `limit` を 50 件以下に設定してください。 |
 
 ---
 
@@ -200,4 +200,4 @@ console.log(`Total objects fetched: ${allObjects.length}`);
 - [`getObject`](https://pvega62.github.io/software/ja/docs/typescript-tutorial/api-reference/api-get-object.md) 1 つのオンチェーンオブジェクトの詳細を取得します。
 - [`multiGetObjects`](https://pvega62.github.io/software/ja/docs/typescript-tutorial/api-reference/api-get-multi-objects.md) 一度のリクエストで複数のオブジェクトの詳細を取得します。
 - [オブジェクトデータの取得方法](https://pvega62.github.io/software/ja/docs/typescript-tutorial/sui-data-fetcher.md) Node.js での読み取り操作の使い方に関するステップバイステップのチュートリアルです。
-- [SuiClient アーキテクチャ](https://pvega62.github.io/software/ja/docs/typescript-tutorial/sui-client-concept.md) `SuiClient` および読み取り操作の概念的な設計について説明しています。
+- [SuiClientアーキテクチャ](https://pvega62.github.io/software/ja/docs/typescript-tutorial/sui-client-concept.md) `SuiClient` の概念設計と読み取り操作について説明しています。

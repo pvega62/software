@@ -8,7 +8,7 @@
 2. **`type`**：指出触发该故障的具体规则（参见[错误目录](https://pvega62.github.io/software/zh/docs/platform-api/errors.md)）。
 3. **`request_id`**：将此次请求与平台日志关联起来（以便进一步分析）。
 
-## 快速查询
+## 快速查找指南
 
 | 症状 | 状态 | 常见原因 | 解决方案 |
 |---|---|---|---|
@@ -22,7 +22,7 @@
 | 控制台输出了详细信息，但 shell 程序出现了故障。 | 401 | shell 程序遗漏了控制台添加的某些头部信息（即标题或元数据）。 | 请从控制台的输出中复制那些头部信息。 |
 | 请求会集中失败（即短时间内出现大量请求失败的情况）。 | 429 | 传递的凭证已经超出了有效时间窗口。 | 请遵守规则 `Retry-After`（即遵循相关的[速率限制](https://pvega62.github.io/software/zh/docs/platform-api/rate-limits.md)）。 |
 
-## 受保护的调用将返回 401 状态码
+## 安全请求会返回“401”错误。
 
 `WWW-Authenticate`头部字段包含了路由所要求的协议相关信息。
 
@@ -40,7 +40,7 @@ WWW-Authenticate: Bearer realm="bludhaven", error="invalid_token"
 
 在没有身份验证要求的路由上，永远不会返回 401 错误（例如：`GET /animals`、`GET /animals/{animalId}`、`POST /applicants`、`POST /sessions`、`POST /webhooks/test-dispatch` 这些路由都不需要凭证）。
 
-## 受保护的调用返回 403 错误
+## 安全请求会返回 403 错误。
 
 网关识别出了令牌，但该路由所需的权限范围（scope）并未包含在令牌中；系统会明确指出缺失的权限范围。
 
@@ -53,17 +53,17 @@ WWW-Authenticate: Bearer realm="bludhaven", error="insufficient_scope", scope="w
 会出现以下两种情况：
 
 - 客户端凭据令牌请求的范围过窄。请使用挑战中指定的范围重新提交令牌请求。
-- ## 当请求与动物相关的数据时，系统会返回 404 错误。
+- 当请求与动物相关的数据时，系统会返回 404 错误。
 
 问题出在授权环节。使用相同的令牌重试仍会返回相同的 `403` 错误。
 
-## 动物名称也会返回 404
+## 这个动物返回了“404”错误代码。
 
 `GET /animals/{animalId}` 接受以 `pet_` 开头的收容标识符。输入微芯片编号、名称或全大写形式时，均会返回 `404` 错误。
 
 首先发送 `GET /animals?status=AVAILABLE`，然后从页面中复制一个 `id`。该操作可以确认标识符的格式以及存放该动物的分支信息。
 
-## 一个原本有效的保留ID现在返回404错误
+## 之前有效的“hold id”现在返回 404 错误。
 
 根据设计，有两个目标会自动释放它们所持有的动物。
 
@@ -76,7 +76,7 @@ WWW-Authenticate: Bearer realm="bludhaven", error="insufficient_scope", scope="w
 
 生产环境中的持有记录在两种情况下都能保留下来，因为它们存储在持久化存储中。
 
-## 保留操作因 422 错误而失败
+## 持有操作会因 422 错误而失败。
 
 即使没有持有记录存在，平台也会拒绝接收不符合条件的动物。
 
@@ -86,13 +86,13 @@ WWW-Authenticate: Bearer realm="bludhaven", error="insufficient_scope", scope="w
 
 阅读动物记录，并将 `status` 提供给咨询师；在此情况下，等待列表中的条目比重试更有效，因为请求中的任何内容都无法改变最终结果。
 
-## 演示正常运行，而沙箱则拒绝请求
+## 演示功能可以正常使用，但沙箱环境却无法通过测试。
 
 沙箱网关执行了 **浏览器演示** 中未涉及的安全检查，这种差异解释了两者之间的几乎所有区别。
 
 通过网关提供的任意非开放路由发送一个令牌；可以使用客户端凭证生成令牌，或点击参考链接中的 “Connect” 按钮进行操作。伪造的字符串会返回 `401`，而具有正确路由范围的真实令牌则会返回 `403`。
 
-## 网关对已记录的操作返回了 404 响应
+## 对于已记录的操作，网关会返回 404 错误代码。
 
 这可能是由于部署版本过旧导致的；请确认网关加载的合约版本是否正确。
 
@@ -102,7 +102,7 @@ curl https://sandbox.bludhaven-pets.workers.dev/health
 
 当前版本的部署会返回 `operations: 24` 和 `secured: 19`；如果返回的数值较低，说明边缘节点仍在使用旧版本的响应数据，重新部署即可解决问题（参见 [版本控制](https://pvega62.github.io/software/zh/docs/platform-api/versioning.md)。
 
-## 升级处理
+## 如需升级处理，请发送邮件至 budbaker@bludhavenpets.com，并附上四个关键信息：
 
 发送邮件至 **budbaker@bludhavenpets.com**，并附上四个值。
 

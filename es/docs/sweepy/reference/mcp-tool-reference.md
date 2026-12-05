@@ -10,7 +10,7 @@ Cada herramienta devuelve una cadena JSON dentro de un bloque de contenido de te
 
 Un asistente activa una herramienta mediante una solicitud `tools/call`. Esta ejecuta un barrido con una espera de bloqueo prolongada:
 
-```json title="Request"
+```json title="Solicitud"
 {
   "jsonrpc": "2.0",
   "id": 1,
@@ -18,14 +18,14 @@ Un asistente activa una herramienta mediante una solicitud `tools/call`. Esta ej
   "params": {
     "name": "run_sweep",
     "arguments": {
-      "profile_path": "profiles/tech_writer.yaml",
+      "profile_path": "profiles/alex_rivera_paralegal.yaml",
       "wait_seconds": 300
     }
   }
 }
 ```
 
-```json title="Response, truncated"
+```json title="Respuesta, truncada"
 {
   "status": "ok",
   "sweep_status": "completed",
@@ -35,14 +35,14 @@ Un asistente activa una herramienta mediante una solicitud `tools/call`. Esta ej
   "previously_seen_count": 96,
   "active_count": 137,
   "top_match": {
-    "title": "Senior Technical Writer",
+    "title": "Senior Paralegal",
     "company": "Acme",
     "match_score": 92,
     "url": "https://example.com/jobs/4412"
   },
   "reports": {
-    "pdf": "C:\\Users\\Alex\\sweepy\\results\\tech_writer_mcp_2026-10-27-223115.pdf",
-    "csv": "C:\\Users\\Alex\\sweepy\\results\\tech_writer_mcp_2026-10-27-223115.csv"
+    "pdf": "C:\\Users\\Alex\\sweepy\\results\\alex_rivera_paralegal_mcp_2026-10-27-223115.pdf",
+    "csv": "C:\\Users\\Alex\\sweepy\\results\\alex_rivera_paralegal_mcp_2026-10-27-223115.csv"
   },
   "card_count": 24,
   "assessment_mode": "agent",
@@ -67,7 +67,11 @@ Sweepy incluye cuatro anotaciones de tipo MCP para cada herramienta. Un servidor
 
 | Herramienta | Solo lectura | Destructiva | Idempotente | Mundo abierto |
 |:-----|:----------|:------------|:-----------|:-----------|
+| `engine_catalog` | Sí | No | Sí | No |
+| `configure_engines` | No | Sí | Sí | No |
 | `create_profile` | No | Sí | Sí | No |
+| `profile_interview_questions` | Sí | No | Sí | No |
+| `create_profile_from_interview` | No | Sí | Sí | No |
 | `set_portfolio` | No | Sí | Sí | No |
 | `run_sweep` | No | Sí | No | Sí |
 | `get_sweep_status` | No | No | Sí | No |
@@ -81,6 +85,59 @@ Sweepy incluye cuatro anotaciones de tipo MCP para cada herramienta. Un servidor
 | `convert_document` | No | Sí | Sí | No |
 | `convert_docx` | No | Sí | Sí | No |
 
+## Motor y herramientas de entrevista
+
+### `engine_catalog`
+
+Informa las pruebas para elegir un motor y una junta. No elige.
+
+| Parámetro | Tipo | Valor por defecto | Descripción |
+|:----------|:-----|:--------|:------------|
+| `profile_path` | string | `null` | Perfil guardado. Su ubicación determina el país y el estado que deciden qué juntas nacionales pueden atenderlo. |
+| `location` | string | `null` | Ubicación para evaluar antes de que exista un perfil, como `"Sydney, Australia"`. Prevalece sobre la ubicación de un perfil guardado. |
+| `country` | string | `null` | Código ISO o nombre del país, como `"GB"`. Prevalece sobre `search.country`. |
+
+Devuelve `engines` (juntas, capacidades, estado de instalación, errores de preflight), `locale_boards` (una fila por cada junta nacional con `serves_country` y `serves_place`), `native_readers` (cuentas de semilla para el país), `profile` cuando se pasa una ruta, y `guidance`.
+
+Llámalo antes de `configure_engines` o `create_profile`. OpenRoles informa `seeded_boards`, por lo que un asistente nunca tiene que pedir al usuario los slugs de empleador.
+
+### `configure_engines`
+
+Aplica una elección de motor y tablero a un perfil guardado. Las comprobaciones previas de los adaptadores se ejecutan antes de que Sweepy escriba el archivo.
+
+| Parámetro | Tipo | Valor por defecto | Descripción |
+|:----------|:-----|:--------|:------------|
+| `profile_path` | string | Obligatorio | Perfil guardado que se va a modificar. |
+| `engines` | string array | `null` | IDs de motores para habilitar. Sustituye a `sources.enabled`; cualquier motor que omitas quedará desactivado. Déjalo sin establecer para reutilizar la lista actual. |
+| `boards` | object | `null` | Selecciones de tablero por motor, como `{"ats": ["greenhouse", "locale_boards"], "jobspy": ["indeed"]}`. También funciona una lista de `"engine:board"` strings. |
+| `locale_sites` | string array | `null` | IDs de tableros nacionales para activar, como `["reed"]` o `["ethical"]`. Cada ID debe corresponder al país del perfil. |
+| `sources_config` | object | `null` | Configuraciones adicionales de `sources` que se fusionan primero, como `{"keyed_api": {"providers": ["adzuna"]}}`. |
+| `dry_run` | boolean | `false` | Valida el plan y lo informa sin escribir el archivo. |
+
+Devuelve `profile_path`, `enabled_engines`, `boards_in_use`, `locale_boards`, `engines_not_enabled`, el bloque `sources` escrito, y `dry_run`.
+
+### `profile_interview_questions`
+
+Devuelve las preguntas del asistente, en orden, para que un asistente pueda realizar la misma entrevista en el chat.
+
+| Parámetro | Tipo | Valor por defecto | Descripción |
+|:----------|:-----|:--------|:------------|
+| `profile_path` | string | `null` | Perfil guardado cuyas respuestas sirven de base para todos los valores predeterminados. |
+
+Devuelve `questions`, cada uno con `id`, `label`, `writes_to`, `answer_type`, `hint`, `required`, `default` y `choices`. Sweepy requiere únicamente `name`, `titles`, `location` y `resume_path`. La pregunta opcional `zip` refina el área con un código postal. La pregunta `radius` que sigue mide a partir de ese código o de la ciudad en `location`. Un barrido de metro funciona con la ciudad sola. Un código postal fuera de los Estados Unidos necesita su tabla de países, construida una vez con `python tools/fetch_geo_data.py --postal <CC>`. Cuando falta esa tabla, el radio recurre a la ciudad.
+
+### `create_profile_from_interview`
+
+Construye un perfil a partir de las respuestas de entrevista claveadas por id. de pregunta. El archivo utiliza la misma estructura que guarda el asistente.
+
+| Parámetro | Tipo | Valor por defecto | Descripción |
+|:----------|:-----|:--------|:------------|
+| `answers` | objeto | Obligatorio | Id. de pregunta a responder, como `{"name": "Alice", "titles": ["UX Writer"], "location": "New York, NY", "zip": "10032", "radius": "25 mi", "resume_path": "C:/cv/alice.pdf"}`. |
+| `profile_path` | cadena | `null` | Perfil guardado para actualizar. Sus respuestas completan cada pregunta que omita el llamante. |
+| `output_filename` | cadena | `null` | Ruta personalizada YAML. Por defecto, el perfil guardado; o `profiles/{name}_{title}.yaml` para uno nuevo. |
+
+Devuelve `profile_path`, `enabled_engines`, `engines_not_enabled`, `resume_tracks`, los documentos de currículum y el estado del portafolio.
+
 ## Herramientas de perfil y difusión de información
 
 ### `create_profile`
@@ -90,7 +147,7 @@ Valida cada motor habilitado y luego crea el archivo de perfil YAML.
 | Parámetro | Tipo | Valor por defecto | Descripción |
 |:----------|:-----|:--------|:------------|
 | `name` | cadena de texto | Obligatorio | Nombre completo que se incluirá en el perfil. |
-| `titles` | arreglo de cadenas de texto | Obligatorio | Títulos de empleo objetivo, como `["Technical Writer", "UX Writer"]`. |
+| `titles` | matriz de cadenas | Obligatorio | Títulos de empleo objetivo, como `["Paralegal", "Legal Assistant"]`. |
 | `location` | cadena de texto | Obligatorio | Ubicación objetivo, como `"New York, NY"`. |
 | `resume_path` | cadena de texto | Obligatorio | Ruta hacia un PDF o un currículo en formato DOCX. |
 | `resume_tracks` | arreglo de objetos | `null` | Una entrada por cada puesto de trabajo; cada una incluye información adicional sobre el currículo (`name`) y, opcionalmente, otros datos complementarios (`path`). Sweepy evalúa cada publicación según el puesto al que corresponde. |
@@ -101,13 +158,21 @@ Valida cada motor habilitado y luego crea el archivo de perfil YAML.
 | `min_salary` | entero | `0` | Salario base anual mínimo. El valor cero indica que no hay requisito mínimo. |
 | `must_have_skills` | arreglo de cadenas de texto | `null` | Términos relacionados con las habilidades que aumentan las posibilidades de coincidencia con los requisitos del puesto. |
 | `synonyms` | arreglo de arreglos | `null` | Grupos de términos intercambiables, como `[["docs-as-code", "documentation as code"]]`. |
+| `boards` | objeto | `null` | Selecciones por motor de tablero, en el formato que devuelve el selector del asistente, como `{"ats": ["greenhouse", "locale_boards"], "jobspy": ["indeed"]}`. También funciona una lista de `"engine:board"` cadenas. |
+| `engines` | matriz de cadenas | `null` | Ids. de motores para habilitar, como `["jobspy", "ats", "keyed_api"]`. Sustituye a `sources.enabled`. |
+| `locale_sites` | matriz de cadenas | `null` | Ids. de tableros nacionales para activar, como `["reed"]`. Cada id. debe corresponder al país del perfil. |
+| `custom_platforms` | matriz de objetos | `null` | Dominios adicionales, cada uno con `name` y `domain`, como `[{"name": "Dice", "domain": "dice.com"}]`. |
 | `platforms` | objeto | `null` | Información sobre las plataformas utilizadas, incorporada al bloque `platforms` del perfil. |
 | `sources_config` | objeto | `null` | Selección del motor utilizado para procesar los datos, incorporada al bloque `sources` del perfil. Cada motor es validado antes de escribir los datos. |
 | `cache_config` | Objeto | `null` | Ajustes de caché: `enabled` y `ttl_seconds`. |
 | `orchestrator_config` | objeto | `null` | Configuraciones de tiempo de espera y mecanismos de detención automática de errores. |
 | `history_config` | objeto | `null` | Parámetros que determinan qué publicaciones se omitirán durante el proceso de difusión de información. |
 | `job_tracking` | boolean | `true` | Agrega las columnas de seguimiento de tareas al archivo CSV y mantiene los valores anteriores. |
-| `assessment` | string | `"agent"` | Puerta de control de informes: `agent` bloquea la generación de un informe siempre que al menos una de las tarjetas utilizadas tenga palabras clave en común. `keyword` permite la creación de informes que contengan únicamente palabras clave. |
+| `export_formats` | matriz de cadenas | `["pdf", "csv", "json"]` | Cualquier combinación de `pdf`, `csv` y `json`. |
+| `output_dir` | cadena | `null` | Carpeta para los archivos del barrido. El valor predeterminado es `results`. |
+| `timezone` | cadena | `null` | Reloj detrás de los nombres de los informes, como nombre IANA u offset `±HH:MM`. El valor predeterminado es la zona horaria de la máquina. |
+| `report_config` | objeto | `null` | `style`, `cards_per_page`, `max_cards` y `max_postings`. `0` para `max_cards` significa ilimitado. |
+| `assessment` | cadena | `"agent"` | Compuerta del informe. `agent` bloquea un informe mientras cualquier tarjeta tenga solapamiento de palabras clave por sí sola. `keyword` permite informes con solo palabras clave. |
 | `output_filename` | string | `null` | Ruta personalizada para el procesamiento de datos; por defecto, utiliza la ruta `profiles/{name}_{title}.yaml`. Sweepy convierte en minúsculas ambas partes de la ruta y reemplaza todos los caracteres no alfanuméricos por `_`. |
 
 `orchestrator_config` toma el objeto `timeout_per_source_seconds` y los objetos `circuit_breaker`, junto con `failure_threshold` y `cooldown_seconds`.
@@ -120,7 +185,7 @@ Devuelve `profile_path`, `enabled_engines`, `engines_not_enabled` y `resume_docu
 
 ### `set_portfolio`
 
-Añade o sustituye las carteras que envía un perfil guardado. Llámalo después de que el usuario haya dado nombre a una cartera.
+Parámetro Tipo Valor predeterminado Descripción
 
 | Parámetro | Tipo | Valor por defecto | Descripción |
 |:----------|:-----|:--------|:------------|
@@ -142,6 +207,7 @@ Ruta al archivo del perfil a utilizar. Si se omite, Sweepy utiliza el último pe
 | `profile_path` | cadena_de_caracteres | `null` | Ruta al perfil YAML. Cuando se omite, Sweepy utiliza el último perfil guardado; a continuación, el perfil más reciente que se encuentre en `profiles/`; y por último, el primer perfil convencional en el disco: `profiles/custom_profile.yaml`, `profiles/paralegal_nyc.yaml` o `config.sample.yaml`. |
 | `deduplicate` | boolean | `true` | Fusiona URL repetidas y publicaciones que coincidan de diferentes foros para esta ejecución. |
 | `include_seen` | boolean | `false` | Reporta publicaciones de barridos anteriores y actualiza su historial. |
+| `include_dead` | booleano | `false` | Vuelve a revisar las publicaciones confirmadas como muertas en el último día. |
 | `wait_seconds` | Entero | `45` | El tiempo de espera más largo antes de que la llamada devuelva información sobre su progreso. Se mantiene en el rango de 0 a 600. |
 | `timestamp` | cadena de texto | `null` | La hora local del usuario para los nombres de los informes, según el formato `YYYY-MM-DD-HHMMSS` o ISO 8601. Un asistente proporciona la hora que ya conoce a partir de la conversación, y esta se utiliza para marcar cada informe con la hora del usuario en lugar de la del servidor. |
 
@@ -157,9 +223,11 @@ Devuelve uno de los tres tipos de resultados:
 
 Espera a que el trabajo iniciado por `job_id` finalice y luego informa sobre su progreso.
 
-Cuando cada publicación descubierta es una resolicitud, `previously_seen_count` informa el número total de resolicitudes y `active_count` informa cero. Llame a `run_sweep` con `include_seen` configurado en `true` para revisarlas.
+Cuando cada publicación descubierta es una repetición, `previously_seen_count` informa el número total de repeticiones y `active_count` informa cero. Llame a `run_sweep` con `include_seen` configurado en `true` para revisarlas.
 
-Un proceso de limpieza („sweep“) realizado por MCP escribe los mismos nombres de los artefactos que la línea de comandos y agrega un marcador `mcp`, como en los archivos `results/tech_writer_mcp_2026-10-27-223115.pdf`, `.csv` y `.json` correspondientes. Una interfaz de línea de comandos (CLI) o un asistente (wizard) escriben el nombre sin el marcador, de modo que la carpeta muestra qué ruta generó cada informe. Se debe pasar el parámetro `timestamp` para estampar los archivos con la fecha y hora del usuario. De lo contrario, Sweepy obtiene la información de la hora actual del perfil (`export.timezone`).
+Un barrido MCP escribe los mismos nombres de artefactos que la línea de comandos y añade un marcador `mcp`, como en `results/alex_rivera_paralegal_mcp_2026-10-27-223115.pdf` y sus archivos `.csv` y `.json` correspondientes. Una ejecución de CLI o asistente escribe el nombre sin el marcador, de modo que la carpeta muestre qué ruta generó cada informe. Pasa `timestamp` para estampar los archivos con la fecha y hora propias del usuario. Sin él, Sweepy lee el reloj desde `export.timezone` del perfil.
+
+El asistente, la CLI y `run_sweep` llaman todos a `run_sweep_pipeline`, por lo que escriben los mismos archivos a partir de una misma lista ordenada. El PDF se limita a `report_limit` y indica el recuento total en la primera página. El CSV y JSON mantienen cada rol en el mismo orden. Un barrido sin coincidencias sigue escribiendo cada formato solicitado.
 
 ### `get_sweep_status`
 
@@ -197,7 +265,7 @@ El asistente lee el archivo del mismo modo en que lo haría un reclutador: consi
 
 - Cualquier término presente en las secciones estándar `Experience` o `Skills` cuenta como evidencia válida para la evaluación.
 - El mismo término que aparezca dentro de tablas, encabezados, pies de página, imágenes o barras laterales de dos columnas no se tiene en cuenta, ya que su importancia es menor.
-- El asistente indica el nombre del sistema ATS utilizado por la empresa cuando se muestra el enlace para enviar la solicitud.
+- El asistente indica la familia ATS cuando el enlace de solicitud lo revela, como Workday, Greenhouse, Lever, Ashby, iCIMS, Taleo, Workable o SmartRecruiters.
 - Todo lo que el sistema de análisis omita o no pueda procesar se incluye en el campo `concerns`.
 
 Un archivo faltante o ilegible devuelve el valor `text` y no genera ningún error. La ruta del archivo sigue apareciendo en la salida, por lo que el asistente puede informar del problema.
@@ -231,11 +299,9 @@ Se evalúa el documento, no el perfil: `get_jobs` devuelve el texto del currícu
 
 Se devuelve la tarjeta fusionada en formato PDF (`job`); una solicitud en lotes incluye `applied`, `jobs` y `rejected`; `rejected` indica los elementos cuyo identificador falta en la sesión actual.
 
-### `import_jobs`
+### `import_jobs` Añade roles encontrados y verificados mediante investigación independiente; por defecto, Sweepy no los confirma
 
-`import_jobs` Añade roles encontrados y verificados mediante investigación independiente; por defecto, Sweepy no los confirma
-
-Añade roles que han sido identificados y verificados por investigaciones independientes. Sweepy no los confirma de forma predeterminada.
+Parámetro Tipo Valor por defecto Descripción
 
 | Parámetro | Tipo | Valor por defecto | Descripción |
 |:----------|:-----|:--------|:------------|
@@ -256,7 +322,7 @@ Genera un PDF con las tarjetas de la sesión actual.
 | `playbook` | Cadena de texto | `""` | Nota de estrategia en texto plano. Los símbolos `&` y los corchetes angulares se renderizan en negrita (`**bold**`). Los saltos de línea se convierten en nuevos renglones. Sweepy guarda el texto junto con la sesión, por lo que una nueva llamada sin esta opción reutiliza el texto ya almacenado. Un valor vacío sin texto guardado genera un “playbook” predeterminado. |
 | `timestamp` | cadena de texto | `null` | La hora local del usuario para el nombre de archivo predeterminado, en formato `YYYY-MM-DD-HHMMSS` o ISO 8601. Solo se aplica cuando `output_filename` está vacío. |
 
-Devuelve `pdf_report`, `pages`, `card_count` y `playbook_saved`.
+Devuelve `pdf_report`, `pages`, `card_count`, `pdf_cards`, `pdf_limit` y `playbook_saved`. `card_count` cuenta cada tarjeta en la sesión. `pdf_cards` cuenta las tarjetas que imprimió el PDF, y `pdf_limit` informa el resumen de `report_limit`.
 
 Los perfiles por defecto están configurados en `report.assessment: "agent"`, lo que impide la visualización de los resultados mientras alguna tarjeta tenga solamente coincidencias de palabras clave. Las opciones `unassessed_job_ids` y `unassessed_titles` se utilizan para indicar los errores que deben ser considerados; esto ayuda al asistente a tomar las decisiones adecuadas. Puede establecerse `report.assessment: "keyword"` para permitir informes mixtos, o `SWEEPY_REQUIRE_JUDGMENTS=1` para aplicar ciertas restricciones a todos los perfiles, o incluso `export_report` para configuraciones específicas.
 
@@ -290,7 +356,7 @@ Reconstruye los archivos de informe a partir de un análisis previo (JSON).
 | `output_dir` | cadena de texto | `null` | Carpeta de salida; por defecto, es la misma que contiene el archivo fuente (JSON). |
 | `job_tracking` | booleano | `null` | Incluir columnas de seguimiento del trabajo en la exportación en CSV; déjalo desactivado para seguir la configuración del perfil (`export.tracking`). |
 
-Devuelve los valores `source_file`, `roles_exported`, `generated` y `errors`. El objeto `generated` contiene los valores `pdf`, `pdf_pages`, `png`, `csv`, `csv_rows` y `json` cuando la solicitud incluye dichos formatos. Una solicitud en formato PNG renderiza primero el archivo PDF. La salida generada por JSON escribe el contenido de `{stem}_export.json`, por lo que nunca sobrescribe el archivo fuente (el “sweep file”) del cual proviene la información.
+Devuelve `source_file`, `roles_exported`, `pdf_cards`, `pdf_limit`, `generated` y `errors`. El objeto `generated` contiene `pdf`, `pdf_pages`, `png`, `csv`, `csv_rows` y `json` cuando la solicitud incluye esos formatos. `pdf_cards` cuenta las tarjetas que imprimió el PDF y `pdf_limit` nombra el resumen de `report_limit`. Una solicitud de PNG renderiza primero el PDF. La salida JSON escribe `{stem}_export.json`, por lo que nunca sobrescribe el archivo del barrido que la alimenta. La herramienta lee `profiles/<stem>.yaml`. El PDF repite el encabezado del barrido, la ruta del portafolio y el límite máximo. Un PDF con límite máximo indica su propio límite en la primera página, y el CSV conserva cada fila.
 
 ### `clear_history`
 
@@ -318,15 +384,15 @@ Devuelve los valores de `pdf_path` y `source_path`.
 
 ### `convert_docx`
 
-Los perfiles se convierten en archivos PDF utilizando los valores «`python-docx`» y «`reportlab`». Si está disponible Microsoft Word, se utiliza el formato «`docx2pdf`» para generar los archivos PDF.
+Convierte un DOCX currículum a PDF con `python-docx` y `reportlab`. Cuando Microsoft Word está disponible, recurre a `docx2pdf`.
 
 | Parámetro | Tipo | Valor por defecto | Descripción |
 |:----------|:-----|:--------|:------------|
 | `docx_path` | cadena | Obligatorio | Ruta al archivo `.docx`. |
 | `pdf_path` | cadena_de_caracteres | `null` | Ruta de salida. Por defecto, utiliza la carpeta DOCX. |
 
+Devuelve `pdf_path`.
+
 ## Escribir rutas
 
 Los herramientas que generan salida la guardan dentro de la carpeta “Sweepy”. Cualquier intento de ejecución que se produzca fuera de esa carpeta fallará, a menos que se cambie el valor de `SWEEPY_ALLOW_EXTERNAL_WRITES` a `1`. Los archivos de entrada pueden estar en cualquier ruta que el proceso pueda abrir.
-
-Devuelve `pdf_path`.

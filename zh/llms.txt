@@ -7,7 +7,7 @@ This file contains links to documentation sections following the llmstxt.org sta
 ## Table of Contents
 
 - [《设计Artie——一款AI文档助手》](https://pvega62.github.io/software/zh/docs/artie-case-study.md): 本案例研究了Artie这款AI文档助手的设计过程。
-- [让 `ak.mean` 在 JAX 下可微分](https://pvega62.github.io/software/zh/docs/cm-pr/ak-mean-jax.md): 替换不可微的计数内核，让 JAX 能够通过 `ak.mean` 执行自动微分。
+- [在JAX下使ak.mean可微](https://pvega62.github.io/software/zh/docs/cm-pr/ak-mean-jax.md): 替换不可微的计数核，以便JAX能够对ak.mean进行自动微分
 - [修复 F-排序数组在 Protocol Buffers 中的编码/解码问题](https://pvega62.github.io/software/zh/docs/cm-pr/numpy-f-ordered-arrays.md): 解决 F-排序数组在 Protocol Buffers 中的编码/解码错误
 - [使用 Datadog 日志摄取 API 收集事件数据](https://pvega62.github.io/software/zh/docs/data-pipelines/api-ingest-stream.md): 该 API 用于将日志和事件数据发送至 Datadog，以便进行处理、路由及后续分发。
 - [云和 AI 并行可观测性：开始之前](https://pvega62.github.io/software/zh/docs/data-pipelines/before-you-begin.md): 使用 Datadog 日志管道和 Galileo 大型语言模型 (LLM) 可观测性所需的先决条件、工具和背景信息。
@@ -16,7 +16,7 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [创建一个 Postman 模拟服务器](https://pvega62.github.io/software/zh/docs/data-pipelines/creating-postman-mock-server.md): 设置一个 Postman 模拟服务器来模拟 Datadog 的日志导入 API。无需发送实际数据，即可测试请求格式和工作流程。
 - [在 Google Chrome 中安装和应用主题](https://pvega62.github.io/software/zh/docs/google-chrome-theme-installation.md): 关于在 Google Chrome 中安装、应用和重置自定义主题的分步指南。
 - [简介](https://pvega62.github.io/software/zh/docs/intro.md): 本网站展示了使用 Markdown 和 MDX 编写的软件文档样本，包括开发者指南、基于 OpenAPI 的 API 参考资料以及 Sweepy 产品的文档。
-- [身份验证与权限范围（Authentication and Scopes）](https://pvega62.github.io/software/zh/docs/platform-api/authentication.md): 在同意页面上批准授权，或用 curl 签发令牌，然后使用已签名的 OAuth 2.0 令牌调用受保护的路由。文中还介绍了十个权限范围，以及 401 与 403 的区别。
+- [身份验证与权限范围](https://pvega62.github.io/software/zh/docs/platform-api/authentication.md): 在同意页面上批准授权，或用 curl 签发令牌，然后使用已签名的 OAuth 2.0 令牌调用受保护的路由。文中还介绍了十个权限范围，以及 401 与 403 的区别。
 - [兽医合规性与市政许可](https://pvega62.github.io/software/zh/docs/platform-api/compliance-and-licensing.md): ISO微芯片追踪、狂犬病隔离政策、市政宠物许可费用以及绝育验证。
 - [Blüdhaven Pets的领域模型](https://pvega62.github.io/software/zh/docs/platform-api/domain-model.md): Blüdhaven Pets的核心实体关系、法定微芯片追踪机制、兽医检疫流程以及状态转换生命周期。
 - [错误与问题详情](https://pvega62.github.io/software/zh/docs/platform-api/errors.md): 该文档遵循 RFC 9457 的规范，列出了平台可能出现的九种错误类型，以及客户端应如何根据这些错误类型进行处理（即应创建相应的代码分支）。
@@ -40,9 +40,9 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [分页与列表端点](https://pvega62.github.io/software/zh/docs/stripe-api/concepts/pagination.md): 使用Stripe的列表端点实现分页功能，支持服务器端过滤，并避免因页面跳转导致的错误（这些错误会影响基于偏移量的客户端）。
 - [测试模式与测试卡片](https://pvega62.github.io/software/zh/docs/stripe-api/concepts/test-mode.md): 使用Stripe的测试模式来验证所有支付流程；列出会触发不同结果的卡片编号，并在切换到正式生产环境之前完成相应的检查。
 - [API版本控制与升级](https://pvega62.github.io/software/zh/docs/stripe-api/concepts/versioning.md): 为每个账户或每次请求指定一个特定的Stripe API版本；在正式上线前先进行升级测试，并确保响应解析的兼容性。
-- [创建支付意图（Create a PaymentIntent）](https://pvega62.github.io/software/zh/docs/stripe-api/payment-intent/create-payment-intent.md): 创建一个支付意图，以启动并跟踪客户的完整结账和结算流程。
-- [列出所有支付意图（List all Payment Intents）](https://pvega62.github.io/software/zh/docs/stripe-api/payment-intent/list-payment-intents.md): 使用基于光标的分页功能，查询和筛选历史支付意图（PaymentIntents）数据。
-- [搜索支付意图（Search Payment Intents）](https://pvega62.github.io/software/zh/docs/stripe-api/payment-intent/search-payment-intents.md): 使用Stripe搜索查询语言来搜索历史支付意图数据。
+- [创建支付意图](https://pvega62.github.io/software/zh/docs/stripe-api/payment-intent/create-payment-intent.md): 创建一个支付意图，以启动并跟踪客户的完整结账和结算流程。
+- [列出所有支付意图](https://pvega62.github.io/software/zh/docs/stripe-api/payment-intent/list-payment-intents.md): 使用基于游标的分页功能查询和过滤历史支付意图。
+- [搜索支付意图](https://pvega62.github.io/software/zh/docs/stripe-api/payment-intent/search-payment-intents.md): 使用Stripe搜索查询语言来搜索历史支付意图数据。
 - [接受信用卡支付](https://pvega62.github.io/software/zh/docs/stripe-api/quickstart/accept-a-payment.md): 从服务器端点和客户端确认信息出发，实现信用卡支付的完整流程；验证结果后完成订单处理。
 - [处理支付Webhook](https://pvega62.github.io/software/zh/docs/stripe-api/quickstart/handle-webhooks.md): 验证Stripe Webhook的签名，快速响应，消除重复配送，并根据相关事件完成订单处理。
 - [创建退款](https://pvega62.github.io/software/zh/docs/stripe-api/refund/create-refund.md): 为已完成的交易或 PaymentIntent 请求发起全额或部分退款。
@@ -56,18 +56,20 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [优化简历格式以提高匹配成功率](https://pvega62.github.io/software/zh/docs/sweepy/guides/resume-tips.md): 请按照规定的格式编写简历，以便Sweepy和招聘系统能够准确识别您列出的所有技能。
 - [Sweepy 如何对您的简历进行评分及其局限性](https://pvega62.github.io/software/zh/docs/sweepy/guides/scoring-and-limits.md): 了解 Sweepy 如何将您的简历和职位描述转化为匹配百分比，该数值无法衡量的因素，以及如何提高匹配分数。
 - [安装 Sweepy](https://pvega62.github.io/software/zh/docs/sweepy/installation.md): 请先安装 Python 和 Git，然后克隆仓库，并在您的电脑上设置 Sweepy。
-- [了解 Sweepy](https://pvega62.github.io/software/zh/docs/sweepy/intro.md): 了解 Sweepy 如何在 Greenhouse、Ashby、Lever、Workable 等平台上自动化您的求职过程。
+- [了解 Sweepy](https://pvega62.github.io/software/zh/docs/sweepy/intro.md): 了解 Sweepy 如何在 79 个招聘板、21 个国家招聘网站和 42 个国家范围内自动化您的求职工作。
+- [您能信任美国境外的Sweepy结果吗？](https://pvega62.github.io/software/zh/docs/sweepy/locale-caveats.md): 将扫描指向伦敦、拉各斯或圣弗朗西斯科-德马科里斯，然后在信任某项结果之前，查看引擎跳过了什么、读错了什么或从未收到什么。
 - [命令行参考](https://pvega62.github.io/software/zh/docs/sweepy/reference/cli-reference.md): 可以查询所有 Sweepy 命令和参数，了解五阶段的扫描流程、文档转换方式、调试输出结果以及定时执行功能。
 - [配置文件参考](https://pvega62.github.io/software/zh/docs/sweepy/reference/configuration-reference.md): 查看Sweepy配置文件支持的所有设置，包括搜索过滤器、简历跟踪方式、职位来源、报告格式以及导出格式。
 - [Sweepy 开发者参考](https://pvega62.github.io/software/zh/docs/sweepy/reference/developer-reference.md): 将每个 Sweepy 流程阶段映射到执行该阶段的模块，然后查看模块列表、依赖项以及支持的 Python 版本。
 - [使用 MCP 通过 AI 助手运行 Sweepy](https://pvega62.github.io/software/zh/docs/sweepy/reference/mcp-integration.md): 将 Sweepy 内置的 MCP 服务器连接到 Antigravity、Claude Desktop 或 VS Code，从而在对话中直接执行相关操作。
 - [Sweepy MCP 工具参考](https://pvega62.github.io/software/zh/docs/sweepy/reference/mcp-tool-reference.md): 查询所有十三个 Sweepy MCP 工具的信息，包括每个工具的参数、默认值、返回的数据以及使用提示。
-- [抓取来源与平台支持](https://pvega62.github.io/software/zh/docs/sweepy/reference/sources-and-platforms.md): 查看 Sweepy 默认查询的职位源、引擎运行每个来源的时机，以及哪些平台可与之配合。
+- [职业领域](https://pvega62.github.io/software/zh/docs/sweepy/reference/sectors.md): 选择标准职业分类（SOC）大类而非编写标题列表，即可查看每个领域提供的查询、职位名称和筛选条件。
+- [抓取源与平台支持](https://pvega62.github.io/software/zh/docs/sweepy/reference/sources-and-platforms.md): 审查Sweepy读取的每个源、启用该源的设置、其背后的种子文件，以及每个源在请求方面的成本。
 - [设置 Sweepy](https://pvega62.github.io/software/zh/docs/sweepy/setup.md): 使用 YAML 配置文件或交互式设置向导来创建您的搜索配置文件。
 - [理解您的搜索结果](https://pvega62.github.io/software/zh/docs/sweepy/understanding-results.md): 学习如何阅读PDF报告卡、匹配百分比、应用程序徽章以及CSV导出数据。
 - [multiGetObjects](https://pvega62.github.io/software/zh/docs/typescript-tutorial/api-reference/api-get-multi-objects.md): Sui TypeScript SDK 中 SuiClient 的 multiGetObjects 方法的详细 API 参考。了解参数模式、响应封装、部分失败处理、分块策略以及用于批量查询链上 Move 对象的代码示例。
 - [getObject](https://pvega62.github.io/software/zh/docs/typescript-tutorial/api-reference/api-get-object.md): Sui TypeScript SDK 中 SuiClient getObject 方法的详细 API 参考。 了解用于查询链上 Move 对象的参数模式、SuiObjectDataOptions 标志、响应封装、错误处理以及代码示例。
-- [getOwnedObjects](https://pvega62.github.io/software/zh/docs/typescript-tutorial/api-reference/api-get-owned-objects.md): Sui TypeScript SDK 中 `SuiClient` 的 `getOwnedObjects` 方法详细 API 参考。了解参数架构、基于光标的分页、Move 结构体过滤器，以及查询所拥有对象的代码示例。
+- [获取已拥有对象](https://pvega62.github.io/software/zh/docs/typescript-tutorial/api-reference/api-get-owned-objects.md): 这是 Sui TypeScript SDK 中 SuiClient getOwnedObjects 方法的详细 API 参考。可了解参数模式、基于游标的分页、Move 结构体过滤器以及查询已拥有对象的代码示例。
 - [SuiClient，您应用的'邮局职员'](https://pvega62.github.io/software/zh/docs/typescript-tutorial/sui-client-concept.md): SuiClient 如何处理您的应用与 Sui 区块链网络之间的通信。
 - [如何获取对象数据](https://pvega62.github.io/software/zh/docs/typescript-tutorial/sui-data-fetcher.md): 本教程介绍了如何从 Sui `devnet` 中获取对象数据。初次使用 Sui 的开发者可以参考本教程。
 - [使用写操作发送交易](https://pvega62.github.io/software/zh/docs/typescript-tutorial/write-transaction-tutorial.md): 本教程介绍如何使用 SuiClient 执行写操作，以转移 Sui 代币。

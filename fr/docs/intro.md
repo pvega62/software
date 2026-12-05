@@ -20,7 +20,7 @@ Parcourez les exemples par type de document et domaine :
 - [Utilisation de l’opération d’écriture pour envoyer une transaction](/docs/typescript-tutorial/write-transaction-tutorial). Un guide pour les développeurs sur la signature et la diffusion de transactions programmables.
 
 ### Documentation sur Sweepy pour la recherche d’emploi
-[Sweepy](https://github.com/pvega62/sweepy) parcourt les systèmes de suivi des candidats et les plateformes d’offres d’emploi, puis évalue chaque annonce en fonction du CV. Cet outil Python est open source et inclut un ensemble de documents de 14 pages couvrant l’installation, la configuration des profils ainsi que l’exportation des données sous format PDF ou CSV. Il décrit également un serveur utilisant le protocole Model Context Protocol (MCP) pour gérer les recherches depuis un assistant intelligent.
+[Sweepy](https://github.com/pvega62/sweepy) parcourt les systèmes de suivi des candidats et les plateformes d’offres d’emploi, puis évalue chaque annonce en fonction du CV. Cet outil Python est open source et inclut un ensemble de documents de 16 pages couvrant l’installation, la configuration des profils ainsi que l’exportation des données sous format PDF ou CSV. Il décrit également un serveur utilisant le protocole Model Context Protocol (MCP) pour gérer les recherches depuis un assistant intelligent.
 
 #### Débuter
 - [Découvrez Sweepy](/docs/sweepy/intro). Explication de la fonctionnalité de Sweepy, des cinq étapes du processus de recherche et de la manière dont l’outil évalue les CV.
@@ -75,13 +75,13 @@ Parcourez les exemples par type de document et domaine :
 
 ### Messages de commit et demandes de pull
 - [Correction des problèmes liés aux transferts de données via le protocole protobuf pour les arrays organisés selon un ordre spécifique](/docs/cm-pr/numpy-f-ordered-arrays) : Message de commit et description de la demande de pull issues d’un exercice écrit, avec le patch fourni pour contextualiser les modifications.
-- [Rendre `ak.mean` différentiable sous JAX](/docs/cm-pr/ak-mean-jax). Message de commit et description de la demande de pull (pull request) provenant d’un exercice d’écriture à réaliser à domicile ; le patch fourni est reproduit pour contextualiser.
+- [Rendre ak.mean différentiable sous JAX](/docs/cm-pr/ak-mean-jax). Message de commit et description de la demande de retrait d'un exercice d'écriture à faire à la maison, avec le correctif fourni reproduit à titre de contexte.
 
 ### Cas d’étude
 - [Conception d’Artie, un assistant de documentation basé sur l’IA](/docs/artie-case-study) : Étude d’ingénierie analysant les aspects liés à la conception des prompts, à la sécurité des modèles d’apprentissage automatique (LLM) et à l’architecture de récupération d’informations (RAG).
 - [Quand 92 % signifie des choses différentes](/docs/sweepy/case-study) : Étude d’UX concernant l’utilisation des étiquettes de scores, des lignes d’état et des indications dans l’interface de terminal de Sweepy.
 
-Pour consulter les sources Markdown brutes de ces documents, consultez le **[répertoire GitHub](https://github.com/pvega62/software/tree/01ff338290542a442ffaf6b5daa4d8790a7a880d/docs/raw-md-files)**.
+Pour consulter les sources Markdown brutes de ces documents, consultez le **[répertoire GitHub](https://github.com/pvega62/software/tree/main/docs/raw-md-files)**.
 
 ## Processus de création de documentation en tant que code
 - Rédaction en Markdown et MDX à l’aide de VS Code et d’Antigravity.

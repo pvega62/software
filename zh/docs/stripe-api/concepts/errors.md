@@ -65,7 +65,7 @@ Stripe会以HTTP状态码和JSON错误信息包的形式报告失败情况。状
 | `503` | `api_error` | Stripe 当前无法使用。 | 是的，需要采取重试策略（backoff）。 |
 | `504` | `api_error` | 请求在 Stripe 内部超时。 | 是的，需要采取重试策略（backoff）。 |
 
-## 拒付代码
+## 拒付代码说明
 
 每个 `card_error` 对应一个 `decline_code`，这些代码用于指示重试是否可行。
 
@@ -83,7 +83,7 @@ Stripe会以HTTP状态码和JSON错误信息包的形式报告失败情况。状
 重复尝试被拒绝的支付请求可能会导致更多拒付记录，从而提高账户的拒付率。仅对标记为“可以重试”的代码进行尝试，并在重试次数用尽后停止操作。
 :::
 
-## 制定重试策略
+## 构建重试策略
 
 仅对那些在第二次尝试时有可能成功的请求进行重试（这些请求属于`409`、`429`以及`5xx`系列）。每次重试之间应采用指数级的时间间隔（backoff）和随机延迟（jitter）策略。同时，需限制重试的次数。
 
@@ -113,7 +113,7 @@ async function requestWithRetry(url, options, attempts = 4) {
 
 在每个`POST`请求中，都需要关联一个[幂等性标识符](https://pvega62.github.io/software/zh/docs/stripe-api/concepts/idempotency.md)。如果没有这个标识符，超时后的重试可能会导致同一笔交易被重复扣费。
 
-## 重试前请先阅读响应
+## 重试前请先读取响应内容。
 
 请求头（`429`）中包含提示何时应再次尝试的信息；请务必阅读这些信息，而不是自行猜测。
 
@@ -122,7 +122,7 @@ async function requestWithRetry(url, options, attempts = 4) {
 | `Retry-After` | 下一次尝试前需要等待的秒数。 |
 | `Stripe-Rate-Limited-Reason` | 哪个限制被触发了（例如 `global-concurrency` 或 `endpoint-concurrency`）。 |
 
-1. 首先阅读`429`中的错误信息，并根据提示采取相应措施；`card_error`类型的错误需要客户手动处理，而`api_error`类型的错误则需要重试。
+单个端点上的 `429` 通常意味着并发请求过多，而非总请求数过多。发送更少的并行调用比延长退避时间能更快地解决问题。
 
 ## 诊断故障
 
@@ -137,12 +137,12 @@ async function requestWithRetry(url, options, attempts = 4) {
 | 错误 | 后果 | 修复方法 |
 |---|---|---|
 | 重新尝试每个 `4xx`。 | 复制失败的请求；浪费的配额。 | 仅重新尝试 `409`、`429` 和 `5xx`。 |
-| 修复了1秒的延迟机制； | 在系统故障后实现了同步重试功能； | 在所有延迟时间中加入了随机抖动（jitter）元素。 |
+| 固定1秒退避 | 故障后同步重试 | 在每次延迟中添加抖动。 |
 | 无密钥情况下的重试操作 | 重复收费现象 | 每次 `POST` 都发送 `Idempotency-Key`。 |
 | 向客户展示`message`内容。 | 造成混淆或泄露内部细节。 | 将`decline_code`内容映射到您自己的副本中。 |
 | Ignoring `request_log_url` | 调试过程缓慢。 | 将包含错误的链接记录下来。 |
 
-## 下一步
+## 下一步操作
 
 - [幂等请求](https://pvega62.github.io/software/zh/docs/stripe-api/concepts/idempotency.md)：用于确保写入操作的可靠重试。
 - 用于实现无`429`错误批量读取的[分页和列表端点](https://pvega62.github.io/software/zh/docs/stripe-api/concepts/pagination.md)。

@@ -53,9 +53,9 @@ results = stripe.PaymentIntent.search(
 print(f"Matched {len(results.data)} payment intents")
 ```
 
-## المعلمات
+## المعاملات
 
-### معلمات الاستعلام
+### معاملات الاستعلام
 
 | المعلمة | النوع | إلزامي | الوصف |
 |-----------|------|----------|-------------|
@@ -64,19 +64,19 @@ print(f"Matched {len(results.data)} payment intents")
 | `page` | سلسلة نصية | اختياري | مؤشر التصفح (Pagination cursor)؛ يجب توفير الرمز `next_page` الذي يتم إرجاعه في الاستجابة السابقة للحصول على الجزء التالي من البيانات. |
 | `expand[]` | مصفوفة من السلاسل النصية | اختياري | يُستخدم لتوسيع الخصائص المتداخلة في الكائنات المطابقة، مثل `expand[]=data.customer`. |
 
-## الردود
+## الاستجابات
 
-| الكود | الحالة (Status) | الوصف (Description) |
+| الكود | الحالة | الوصف |
 |------|--------|-------------|
 | `200` | OK | يُرجع السجلات المطابقة لعملية البحث بالإضافة إلى رموز التصفح. |
 | `400` | طلب غير صحيح (Bad Request) | يحتوي استعلام البحث على خطأ في الصيغة أو يحتوي على فلتر غير مدعوم. |
-| `401` | غير مصرح به (Unauthorized) | مفتاح سري غير موجود أو منتهي الصلاحية. |
+| `401` | غير مصرح به | المفتاح السري مفقود أو منتهي الصلاحية. |
 
 ### مثال على الاستجابة
 
-`200: OK`
+`200: OK` نقطة النهاية
 
-```json title="Response"
+```json title="استجابة"
 {
   "object": "search_result",
   "data": [
@@ -101,9 +101,9 @@ print(f"Matched {len(results.data)} payment intents")
 }
 ```
 
-### سمات الاستجابة
+### خصائص الاستجابة
 
-| الخاصية (Attribute) | النوع (Type) | الوصف (Description) |
+| الخاصية | النوع | الوصف |
 |-----------|------|-------------|
 | `object` | سلسلة نصية | معرف ثابت؛ يُرجع دائمًا قيمة `search_result`. |
 | `data` | مصفوفة من الكائنات | كائنات من نوع PaymentIntent تتوافق مع استعلام البحث. |
@@ -112,15 +112,15 @@ print(f"Matched {len(results.data)} payment intents")
 | `total_count` | عدد صحيح (integer) | العدد التقريبي للسجلات المطابقة. |
 | `url` | سلسلة نصية | عنوان المورد النسبي (relative resource address). |
 
-## استجابات الخطأ
+## استجابات الأخطاء
 
-| HTTP الحالة | نوع الخطأ | الكود | طريقة الحل |
+| HTTP الحالة | نوع الخطأ | الكود | الحل |
 |-------------|------------|------|------------|
 | `400` | `invalid_request_error` | `search_query_syntax_error` | التحقق من تطابق الاقتباسات، وعوامل المنطق (`AND`، `OR`، `NOT`)، وأسماء الحقول مع بيانات البحث. |
 
-`400: Bad Request`
+`400: Bad Request` نقطة النهاية
 
-```json title="Response"
+```json title="استجابة"
 {
   "error": {
     "type": "invalid_request_error",
@@ -131,14 +131,14 @@ print(f"Matched {len(results.data)} payment intents")
 }
 ```
 
-## قواعد ترقيم صفحات البحث
+## قواعد تصفح النتائج
 
-تختلف طريقة تصفح النتائج في هذا النظام عن نقاط النهاية القوائم القياسية في خدمة Stripe.
+تختلف طريقة تصفح النتائج في هذا النظام عن نقاط نهاية القوائم القياسية في خدمة Stripe.
 - لا تستخدم أبدًا رموز `starting_after` أو `ending_before` مع نقاط النهاية للبحث (search endpoints).
 - اقرأ قيمة حقل `next_page` من الاستجابة؛ إذا كانت غير فارغة، قدمها مباشرة كـ `page=<next_page>`.
 - تنتهي صلاحية رموز المؤشر (cursor tokens) بعد 30 دقيقة.
 
-## نقاط النهاية والمفاهيم ذات الصلة
+## المنافذ والمفاهيم ذات الصلة
 
-- [قائمة PaymentIntents](https://pvega62.github.io/software/ar/docs/stripe-api/payment-intent/list-payment-intents.md) – نقطة النهاية قياسية لعرض قائمة المؤشرات مع توافق بيانات فوري.
+- [قائمة PaymentIntents](https://pvega62.github.io/software/ar/docs/stripe-api/payment-intent/list-payment-intents.md) – نقطة نهاية قياسية لعرض قائمة المؤشرات مع توافق بيانات فوري.
 - [مفهوم التصفح التدريجي (Pagination)](https://pvega62.github.io/software/ar/docs/stripe-api/concepts/pagination.md) – قارن حركة المؤشر مع طريقة تصفح البيانات باستخدام رموز البحث.

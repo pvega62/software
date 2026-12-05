@@ -1,12 +1,12 @@
-# getOwnedObjects
+# الحصول على الكائنات المملوكة
 
-> مرجع مفصّل لواجهة برمجة تطبيقات الطريقة `getOwnedObjects` في `SuiClient` ضمن Sui TypeScript SDK. يشرح مخططات المعاملات، والتصفح القائم على المؤشر، ومرشحات بنى Move، وأمثلة شيفرة لاستعلام الكائنات المملوكة.
+> مرجع API مفصل لدالة getOwnedObjects في SuiClient ضمن Sui TypeScript SDK. تعرّف على هياكل المعاملات، التصفح بناءً على المؤشر، فلاتر هيكل Move، وأمثلة كود لاستعلام الكائنات المملوكة.
 
 ## `getOwnedObjects`
 
 رسم توضيحي لعملية التصفية:
 
-استخدم هذه الطريقة لملء لوحات التحكم في المحافظ وإدارة مخزون المستخدمين؛ يمكن للحساب أن يحتوي على آلاف العناصر. تُعيد واجهة برمجة التطبيقات (API) الخاصة بـ Sui العناصر المملوكة للمستخدم في صفحات منفصلة، مع دعم للتصفح عبر المؤشر (cursor-based pagination). تقوم تقنية RPC (JavaScript Object Notation Remote Procedure Call) بإرسال هذا الطلب إلى عقدة كاملة (fullnode) تابعة لنظام Sui. يتم قراءة البيانات من حالة العقدة الكاملة وتنفيذ العملية فورًا دون الحاجة إلى إجراء معاملات أو استخدام وحدات طاقة (gas)، ولا يحتاج المستخدمون إلى توقيع خاص بالمحفظة لتنفيذ الطلب.
+استخدم هذه الدالة لملء لوحات تحكم المحافظ وإدارة جرد المستخدمين. يمكن للحساب أن يحتوي على آلاف الكائنات. تُرجع API Sui الكائنات المملوكة في صفحات منفصلة مع تصفح بناءً على المؤشر. JSON-RPC (JavaScript Object Notation Remote Procedure Call) ترسل هذا الطلب إلى عقدة Sui كاملة. `getOwnedObjects` تقرأ من حالة العقدة الكاملة وتُنفَّذ فورًا دون معاملة أو غاز. لا يحتاج المتصلون إلى توقيع محفظة.
 
 - **الفئة:** `SuiClient`
 - **الحزمة:** `@mysten/sui/client`
@@ -25,53 +25,53 @@
 
 ### عرض حلقة تصفية الصفحات
 
-**Diagram**
+**رسم تخطيطي**
 
 ```mermaid
 flowchart TD
-    Start([بدء الترقيم]) --> Init["تهيئة المؤشر = null<br/>allObjects = []"]
+    Start([بدء التصفح صفحةً بصفحة]) --> Init["تهيئة cursor = null<br/>allObjects = []"]
     Init --> Query["استدعاء getOwnedObjects<br/>(cursor, limit: 50)"]
-    Query --> Resp["استلام الاستجابة:<br/>data[], hasNextPage, nextCursor"]
+    Query --> Resp["استقبال الاستجابة:<br/>data[], hasNextPage, nextCursor"]
     Resp --> Append["إضافة العناصر إلى<br/>مصفوفة allObjects"]
     Append --> Check{"هل hasNextPage == true؟"}
-    Check -->|نعم| Update["تحديث المؤشر = nextCursor"]
-    Check -->|لا| Done([إرجاع جميع الكائنات المجمّعة])
+    Check -->|نعم| Update["تحديث cursor = nextCursor"]
+    Check -->|لا| Done([إرجاع جميع الكائنات المجمعة])
     Update -.->|الصفحة التالية| Query
 ```
 
 **ASCII**
 
 ```text
-  تدفق الترقيم (حلقة المؤشر):
+  Pagination Flow (Cursor Loop):
 
-  بدء الترقيم
+  Start Pagination
         │
         ▼
-  تهيئة المؤشر = null
+  Initialize cursor = null
   allObjects = []
         │
         ▼
-  استدعاء getOwnedObjects(cursor, limit: 50)
+  Call getOwnedObjects(cursor, limit: 50)
         │
         ▼
-  استلام الاستجابة:
+  Receive response:
   data[], hasNextPage, nextCursor
         │
         ▼
-  إضافة العناصر إلى allObjects
+  Append items to allObjects
         │
         ▼
   hasNextPage == true?
         │
-        ├── نعم ─► تحديث المؤشر = nextCursor
-        │          └──► العودة إلى "استدعاء getOwnedObjects"
+        ├── Yes ─► Update cursor = nextCursor
+        │          └──► go back to "Call getOwnedObjects"
         │
-        └── لا ──► إرجاع جميع الكائنات المجمّعة
+        └── No ──► Return all accumulated objects
   ```
 
 ## التوقيع
 
-```typescript title="Signature"
+```typescript title="توقيع"
 client.getOwnedObjects(input: GetOwnedObjectsParams): Promise<PaginatedObjectsResponse>
 ```
 
@@ -105,7 +105,7 @@ client.getOwnedObjects(input: GetOwnedObjectsParams): Promise<PaginatedObjectsRe
 
 تُرجع قيمة من نوع `Promise` تمثل كائنًا من نوع `PaginatedObjectsResponse`.
 
-```json title="Response"
+```json title="استجابة"
 {
   "data": [
     { "data": { "objectId": "0xA...", "version": "1", "type": "0x2::coin::Coin<0x2::sui::SUI>" } },
@@ -200,4 +200,4 @@ console.log(`Total objects fetched: ${allObjects.length}`);
 - [`getObject`](https://pvega62.github.io/software/ar/docs/typescript-tutorial/api-reference/api-get-object.md) يسترجع تفاصيل كائن واحد موجود في السلسلة.
 - [`multiGetObjects`](https://pvega62.github.io/software/ar/docs/typescript-tutorial/api-reference/api-get-multi-objects.md) يسترجع تفاصيل عدة كائنات دفعة واحدة.
 - [كيفية استرجاع بيانات الكائنات](https://pvega62.github.io/software/ar/docs/typescript-tutorial/sui-data-fetcher.md) يقدم دليلاً خطوة بخطوة لاستخدام عمليات القراءة في Node.js.
-- [معمارية SuiClient](https://pvega62.github.io/software/ar/docs/typescript-tutorial/sui-client-concept.md): يشرح هذا الرسم التخطيطي التصميم المفاهيمي لطريقة `getOwnedObjects` وعمليات القراءة في نظام Sui.
+- [بنية SuiClient](https://pvega62.github.io/software/ar/docs/typescript-tutorial/sui-client-concept.md) تشرح التصميم المفاهيمي لـ `SuiClient` وعمليات القراءة.

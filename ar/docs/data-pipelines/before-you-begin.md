@@ -14,13 +14,13 @@
 
 2. اتبع الوثائق الموصى بها بالترتيب التالي:
 
-   - ## الأدوات المطلوبة
+   - الأدوات المطلوبة
 
 استقبال سجلات Datadog:
 
 1. **[تدفقات الأحداث وأنظمة المراقبة](https://pvega62.github.io/software/ar/docs/data-pipelines/concept-observability-pipelines.md)**: استكشف المعمارية المفاهيمية وكيفية عمل أداة Datadog بالتعاون مع أداة Galileo.
 2. **[إرسال الأحداث باستخدام واجهة برمجة التطبيقات لاستيعاب السجلات في Datadog](https://pvega62.github.io/software/ar/docs/data-pipelines/api-ingest-stream.md)**. تعرف على معاملات نقطة النهاية (endpoint parameters)، طرق المصادقة، ومخططات بيانات الحمولة (payload schemas).
-3. **[توجيه سجلات تطبيق السحابة إلى خط أنابيب المعالجة](https://pvega62.github.io/software/ar/docs/data-pipelines/route-cloud-app-logs-guide.md)**. اتبع دليلًا عمليًا لإرسال والتحقق من عينات سجلات التطبيق.
+3. ٣. **[توجيه سجلات تطبيق السحابة إلى خط أنابيب المعالجة](https://pvega62.github.io/software/ar/docs/data-pipelines/route-cloud-app-logs-guide.md)**. اتبع دليلًا عمليًا لإرسال والتحقق من عينات سجلات التطبيق.
 
 ## الأدوات التي ستحتاجها
 
@@ -91,22 +91,22 @@ npm install galileo
 
 تستخدم عمليات العمل (workflows) مسارين رئيسيين:
 
-**Diagram**
+**رسم تخطيطي**
 
 ```mermaid
 flowchart LR
-    A["تطبيق سحابي"] -->|HTTP POST| B["Datadog<br/>واجهة استقبال السجلات"]
-    B --> C["خط المعالجة<br/> • التحليل<br/> • الإثراء<br/> • التوجيه"]
-    C --> D{{"الوجهات<br/> • S3<br/> • SIEM<br/> • التنبيهات"}}
+    A["تطبيق سحابي"] -->|HTTP POST| B["واجهة برمجة تطبيقات استقبال سجلات Datadog<br/>"]
+    B --> C["خط أنابيب<br/> • تحليل<br/> • إثراء<br/> • توجيه"]
+    C --> D{{"وجهات<br/> • S3<br/> • ⟦3⟦⟡2⟧ • تنبيهات"}}
 
-    A -->|Galileo SDK| E["Galileo<br/>تدفق السجلات"]
-    E --> F["محرك<br/>التقييم"]
-    F --> G{{"المؤشرات<br/>والتقييم"}}
+    A -->|مكتبة تطوير Galileo| E["تدفق سجلات Galileo<br/>"]
+    E --> F["محرك التقييم<br/>"]
+    F --> G{{"المقاييس و<br/>التقييم"}}
 ```
 
 **ASCII**
 
-```text title="ASCII diagram"
+```text title="ASCII رسم تخطيطي"
        [Cloud App]
       /           \
 |HTTP POST|   |Galileo SDK|

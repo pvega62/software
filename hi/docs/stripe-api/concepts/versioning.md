@@ -117,5 +117,5 @@ SDK के रिलीज़ होने पर एक डिफ़ॉल्�
 ## अगले कदम
 
 - [त्रुटियाँ एवं पुनरावृत्तियाँ](https://pvega62.github.io/software/hi/docs/stripe-api/concepts/errors.md): जब संस्करण-परिवर्तन (version change) प्रोडक्शन में किसी प्रक्रिया को बाधित कर देता है।
-- [अप्रभावी अनुरोध (Idempotent Requests)]0) अपग्रेड के दौरान पुनरावृत्ति (Retry) व्यवहार के लिए।
+- [पुनरावृत्ति-सुरक्षित अनुरोध](https://pvega62.github.io/software/hi/docs/stripe-api/concepts/idempotency.md) अपग्रेड के दौरान पुनःप्रयास व्यवहार के लिए।
 - प्रत्येक संस्करण के पीछे [Stripe API चेंजलॉग](https://docs.stripe.com/changelog) है।

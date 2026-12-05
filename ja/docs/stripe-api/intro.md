@@ -21,7 +21,7 @@ Stripe APIは、顧客間、お客様のプラットフォーム、および銀�
 ```mermaid
 flowchart TD
     A["顧客"] -->|"支払い方法"| B["PaymentIntent"]
-    B -->|"確認"| C["請求"]
+    B -->|"確認する"| C["請求する"]
     C -->|"総額"| D["残高"]
     C -->|"手数料"| E["残高取引"]
     E -.->|"純額"| D
@@ -89,7 +89,7 @@ curl https://api.stripe.com/v1/balance \
 
 | HTTP 状態 | エラータイプ | 一般的な原因 |
 |---|---|---|
-| `400` | `invalid_request_error` | パラメータが欠落しているか、形式が不正確か、範囲外です。 |
+| `400` | `invalid_request_error` | パラメータが欠落している、形式が不正確です、または範囲外です。 |
 | `401` | `invalid_request_error` | キーが欠落している、無効になっている、または別のアカウントに属している。 |
 | `402` | `card_error` | 発行者が請求を拒否した。 |
 | `403` | `invalid_request_error` | このリソースに対するアクセス権限が不足している。 |
@@ -114,7 +114,7 @@ curl https://api.stripe.com/v1/balance \
 
 ネットワークのタイムアウトにより、Stripeがリクエストを処理したかどうかが不明確になる場合は、各`POST`のリクエストに`Idempotency-Key`ヘッダーを送信し、再試行時にも同じキーを使用してください。そうすることでStripeは二重に請求するのではなく、元の結果を返します。
 
-【恒等操作のリクエスト（Idempotent Requests）】0この項目では、キーの選択方法やStripeが結果をどれくらい保持するかについて説明しています。また、新しいパラメータを使用して同じキーを再利用した際に発生するエラーについても解説しています。
+[イデンポテントなリクエスト](https://pvega62.github.io/software/ja/docs/stripe-api/concepts/idempotency.md)では、キーの選び方とStripeが結果をどれくらい保存するかについて説明しています。また、新しいパラメーターを伴って同じキーを再利用した際に発生するエラーについても扱っています。
 
 ## 次のステップ（Next Steps）
 
@@ -125,7 +125,7 @@ curl https://api.stripe.com/v1/balance \
 
 ## 次のステップ
 
-- オブジェクトのライフサイクルにおける「Stripeを通じたマネーの流れ」（[How money moves through Stripe](https://pvega62.github.io/software/ja/docs/stripe-api/concepts/money-flow.md)）
+- オブジェクトのライフサイクルにおける「Stripeを通じたマネーの流れ」（[お金の流れ方](https://pvega62.github.io/software/ja/docs/stripe-api/concepts/money-flow.md)）
 - [認証とキー管理](https://www.example.com/authentication-and-key-management/)0最初のキーに関する情報（例：生成方法や設定手順など）
 - エンドツーエンドのフローにおいて、[カード支払いを受け入れます](https://pvega62.github.io/software/ja/docs/stripe-api/quickstart/accept-a-payment.md)。
 - 統合の強化のために、[イデンプotentなリクエスト](https://pvega62.github.io/software/ja/docs/stripe-api/concepts/idempotency.md)および[エラーと再試行](https://pvega62.github.io/software/ja/docs/stripe-api/concepts/errors.md)を実施する。

@@ -11,7 +11,7 @@ Node.jsを使用して、Sui `devnet`から原始的なオブジェクトデー�
 
 このチュートリアルでは、`SuiClient`を使用して**読み取り操作**を行います。**Sui `devnet`**からオンチェーン上の**非代替トークン**オブジェクトを照会し、その属性を確認します。
 
-このチュートリアルでは軽量なNode.jsスクリプトを作成します。このスクリプトはネットワークに接続し、リクエストしたオブジェクトの情報を出力します。
+このチュートリアルでは軽量なNode.jsスクリプトを作成します。このスクリプトはネットワークに接続し、リクエストしたオブジェクトのJSONを出力します。
 
 ## 前提条件
 
@@ -24,18 +24,18 @@ Node.jsを使用して、Sui `devnet`から原始的なオブジェクトデー�
 ## 1. プロジェクトの設定
 
 1. 新しいディレクトリを作成し、開きます。
-    ```bash title="Terminal"
+    ```bash title="ターミナル"
     mkdir sui-data-fetcher && cd sui-data-fetcher
     ```
 
 2. Node.jsプロジェクトを初期化し、ESモジュール用に設定します。
-    ```bash title="Terminal"
+    ```bash title="ターミナル"
     npm init -y
     npm pkg set type="module"
     ```
 
 3. Sui TypeScript SDKをインストールします。
-    ```bash title="Terminal"
+    ```bash title="ターミナル"
     npm install @mysten/sui
     ```
 
@@ -105,7 +105,7 @@ fetchObjectData();
 
 テルミナルでスクリプトを実行します。
 
-```bash title="Terminal"
+```bash title="ターミナル"
 node index.js
 ```
 
@@ -113,7 +113,7 @@ node index.js
 
 このようなJSON構造が表示されるはずです：
 
-```json title="Output"
+```json title="出力"
 {
   "objectId": "0x7d...",
   "version": "120",

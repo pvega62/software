@@ -21,16 +21,16 @@ sequenceDiagram
     participant S as आपका सर्वर
     participant A as Stripe API
     participant W as वेबहुक हैंडलर
-    C->>S: चेकआउट फ़ॉर्म सबमिट करें
+    C->>S: Submit checkout form
     S->>A: POST /v1/payment_intents
-    A-->>S: PaymentIntent और client_secret
+    A-->>S: PaymentIntent and client_secret
     S-->>C: client_secret
-    C->>A: भुगतान विधि से पुष्टि करें
-    A-->>C: स्थिति requires_action या succeeded
+    C->>A: Confirm with payment method
+    A-->>C: Status requires_action or succeeded
     A->>W: payment_intent.succeeded
-    W->>W: हस्ताक्षर सत्यापित करें
+    W->>W: Verify signature
     W->>A: 200 OK
-    W->>S: ऑर्डर पूरा करें
+    W->>S: Fulfill the order
 ```
 
 नंबरयुक्त चरण एक क्रम में हैं। चरण 7 में दर्शाया गया है कि इवेंट तब आता है जब ग्राहक पहले ही परिणाम देख चुका होता है; इसलिए ग्राहक ऑर्डर पूर्ति का ट्रिगर नहीं बन सकता।

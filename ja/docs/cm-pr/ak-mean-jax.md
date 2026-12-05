@@ -1,12 +1,12 @@
-# JAX 上で `ak.mean` を微分可能にする
+# JAX下でak.meanを微分可能にする
 
-> 微分不可能なカウントカーネルを置き換え、JAX が `ak.mean` を自動微分できるようにします。
+> 非微分可能なカウントカーネルを置き換え、JAXがak.meanを通じて自動微分できるようにする
 
 :::note[サンプルコンテキスト]
 以下の問題の記述、パッチ、再現コード、テスト結果は、私に与えられた宿題からのものです。コミットメッセージとプルリクエストの説明は私が作成したものです。
 :::
 
-## 問題の記述
+## 問題の状況
 
 > > `main`ブランチで報告されました。
 >
@@ -36,7 +36,7 @@ jax.value_and_grad(mean_jet_pt, argnums=0)(jets)
 ```
 
 Result:
-```text title="Error output"
+```text title="エラー出力"
 RuntimeError: Cannot differentiate through count_zero
 
 This error occurred while calling
@@ -123,12 +123,12 @@ Fixes #2595.
 
 JAX を使用して `ak.mean` を通じて微分を行うと以下のようなエラーが発生します：
 
-```text title="Error"
+```text title="エラー"
 RuntimeError: Cannot differentiate through count_zero
 ```
 
 以下のように呼び出した場合にこのエラーが表示されます：
-```text title="Traceback snippet"
+```text title="トレースバックの一部"
     ak.mean(
         <Array [[...], [...], ..., [...], [...]] type='140 * var * float32'>
     )
@@ -155,7 +155,7 @@ RuntimeError: Cannot differentiate through count_zero
 
 再現パターンは、各要素に対する`1/N`の正しい値および期待される勾配を返すようになりました。
 
-```python title="Verification"
+```python title="検証"
 import awkward as ak
 import jax
 
@@ -166,7 +166,7 @@ jax.value_and_grad(lambda x: ak.mean(x))(arr)
 
 既存のNumPyバックエンドテストは`ak.mean`、`ak.var`、`ak.std`、`ak.corr`、`ak.covar`、`ak.linear_fit`、`ak.moment`について変更なく正常に実行されます。カバレッジには`axis=None`、`axis=-1`、および不規則な入力データも含まれます。
 
-### ノート
+### メモ
 
 - 公開APIの呼び出しは、既存のシグネチャを維持します。
 - このパッチは既存の依存関係のみを利用しています。

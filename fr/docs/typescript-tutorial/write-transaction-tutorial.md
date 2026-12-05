@@ -17,9 +17,9 @@ Vous pouvez utiliser `SuiClient` pour interroger les données. Cette action de l
 Effectuez maintenant une **opération d'écriture** pour transférer des jetons Sui. Cette modification mettant à jour l'état de la chaîne, vous devez respecter deux conditions :
 
 1. **Importez les dépendances et configurez le client**
-2. **Payer les frais de gaz.** Une petite commission Sui permet de rémunérer le réseau pour le traitement de la transaction.
+2. **Construire la transaction**
 
-## Prérequis
+## Étape 1 : Configurer le projet
 
 Pour exécuter ce tutoriel, vous avez besoin de :
 - Utilisez un portefeuille financé. Votre portefeuille doit disposer d’une phrase de récupération de 12 mots ainsi que des jetons Sui `devnet`. Demandez des jetons gratuits via la [fontaine à jetons Sui](https://faucet.sui.io), la [fontaine à jetons Sui sur Discord](https://discord.gg/sui) ou un portefeuille compatible.
@@ -27,7 +27,7 @@ Pour exécuter ce tutoriel, vous avez besoin de :
 
 Installez le paquet nécessaire si nécessaire :
 
-```bash title="Terminal"
+```bash title="Terminal - point de terminaison"
 npm install @mysten/sui
 ```
 
@@ -37,7 +37,7 @@ Ne conservez pas les clés de configuration dans le code de l’application ; ut
 La démo stocke une phrase en mémoire. Ne sauvegardez jamais cette phrase sur GitHub.
 :::
 
-## 1. Importez les dépendances et configurez le client
+## Importer les dépendances et configurer le client
 
 Créez un fichier nommé `transfer.js`. Importez `SuiClient` pour la communication en réseau et `Ed25519Keypair` pour signer la transaction.
 
@@ -62,7 +62,7 @@ console.log(`📦 Sender Address: ${senderAddress}`);
 Avant d’envoyer une transaction, votre adresse d’expéditeur doit disposer de jetons de test pour payer les frais de traitement (« gas fees »). Copiez le texte affiché sur votre terminal (`Sender Address`) et demandez des jetons Devnet depuis le [Sui Faucet](https://faucet.sui.io). Vous pouvez également rejoindre la communauté Sui sur [Discord](https://discord.gg/sui) et demander des jetons dans le canal approprié (`#devnet-faucet`).
 :::
 
-## 2. Créer la transaction
+## Construire la transaction
 
 Dans Sui, vous construisez une **transaction** plutôt que d’envoyer des commandes brutes. Une transaction regroupe les actions que le réseau doit exécuter.
 
@@ -82,31 +82,25 @@ const [coinToSend] = tx.splitCoins(tx.gas, [1000]);
 tx.transferObjects([coinToSend], RECIPIENT);
 ```
 
-## 3. Signer et soumettre la transaction
+## 3. Signez et soumettez la transaction
 
 Cette étape calcule et paie les frais de transaction (« gas ») avant d’exécuter l’opération sur la chaîne de blocs.
 
-**Diagram**
+**Diagram - diagramme**
 
 ```mermaid
 flowchart LR
-    Build["1. Construire la transaction<br/>(splitCoins, transfer)"] --> Sign["2. Signer avec la paire de clés<br/>(preuve cryptographique)"]
-    Sign --> Submit["3. Envoyer via SuiClient<br/>(diffuser sur Devnet)"]
+    Build["1. Construire la transaction<br/>(splitCoins, transfer)"] --> Sign["2. Signer avec le jeu de clés<br/>(preuve cryptographique)"]
+    Sign --> Submit["3. Soumettre via SuiClient<br/>(diffusion sur Devnet)"]
 ```
 
 **ASCII**
 
 ```text
-  1. Construire la transaction
-     splitCoins, transfer
-        │
-        ▼
-  2. Signer avec la paire de clés
-     preuve cryptographique
-        │
-        ▼
-  3. Envoyer via SuiClient
-     diffuser sur Devnet
+  ┌─────────────────────────┐      ┌───────────────────────┐      ┌──────────────────────────┐
+  │  1. Build Transaction   │ ───► │  2. Sign with Keypair │ ───► │  3. Submit via SuiClient │
+  │  splitCoins, transfer   │      │  Cryptographic proof  │      │  Broadcast to Devnet     │
+  └─────────────────────────┘      └───────────────────────┘      └──────────────────────────┘
   ```
 
 Lorsque vous appelez `signAndExecuteTransaction`, le `SuiClient` :
@@ -135,7 +129,7 @@ async function sendTransaction() {
 sendTransaction();
 ```
 
-## Comprendre le « gas » dans cette transaction
+## Compréhension des frais de transaction
 
 Il n’est pas nécessaire de calculer manuellement ces frais.
 
@@ -146,7 +140,7 @@ Il n’est pas nécessaire de calculer manuellement ces frais.
 
 En cas de succès, le script affiche un **Résumé de la transaction** (Transaction Digest). Utilisez ce résumé pour suivre l’avancement de la transaction :
 
-```text title="Terminal output"
+```text title="Terminal output - sortie du terminal"
 📦 Sender Address: 0x123...
 📝 Signing and submitting transaction...
 ✅ Transaction Submitted!
@@ -159,7 +153,7 @@ L’explorateur affiche les détails de la transaction : utilisation des frais d
 
 ---
 
-## Étapes suivantes
+## Prochaines étapes
 
 Maintenant que vous avez effectué votre première transaction sur la chaîne de blocs :
 

@@ -31,12 +31,13 @@ Un adoptant qui rate la collecte programmée perd son acompte après une périod
 
 Prenez en compte cette distinction dans les rapports : la taxe de licence apparaît dans le total des frais de la demande, mais elle n’est pas incluse dans les revenus remboursables.
 
+Périodes éligibles au remboursement
+
 ## Périodes de qualification pour le remboursement
 
-La plateforme mesure la période de validité de la fenêtre d’action à partir de la date indiquée par `submitted_at` dans l’application, et non à partir de la date de début de l’utilisation du service.
+La plateforme mesure la période d’utilisation de l’application à partir de l’élément `submitted_at`, et non à partir de la date de début de l’utilisation.
 
 | Fenêtre | État de l’application | Remboursement émis |
-La ville de Blüdhaven perçoit les frais de licence d'un montant de 25 $. Blüdhaven Pets perçoit ces frais pour le compte de la ville et les reverse chaque mois. Ces frais ne sont jamais remboursés à l'adoptant via l'API. En cas d'annulation d'une adoption, la plateforme annule l'enregistrement de la licence auprès du service de contrôle des animaux et émet un avoir par l'intermédiaire de la municipalité, et non via le prestataire de paiement.
 |---|---|---|
 | Entre 0 et 48 heures après `submitted_at` | Avant la livraison | Tarif de placement plus fournitures non ouvertes. |
 | De 48 heures à 7 jours après `submitted_at` | Avant la livraison | 50 % du montant de la réservation, plus les fournitures non ouvertes. |
@@ -62,7 +63,7 @@ La variable `reason` peut prendre quatre valeurs ; le tableau des délais déter
 
 ## Procédure de remboursement
 
-```bash title="Issue a partial placement-fee refund"
+```bash title="Effectuer un remboursement partiel des frais de placement"
 curl -X POST https://api.bludhavenpets.com/v1/refunds \
   -H "Authorization: Bearer $BLUDHAVEN_TOKEN" \
   -H "Idempotency-Key: 8f14e45f-ceea-467f-a1c2-3d4e5f607182" \

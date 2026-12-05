@@ -10,7 +10,7 @@
 ## 开始使用前，请确保具备以下条件：
 
 - 可以直接从云应用程序中发送日志，无需安装 Datadog 代理程序。
-- 对传入的数据应用管道处理程序（pipeline processors），例如 Grok 解析器（Grok Parser）、重映射器（Remapper）和查找处理程序（Lookup Processor）。
+- 对传入的数据应用管道处理器（pipeline processors），例如 Grok 解析器（Grok Parser）、重映射器（Remapper）和查找处理器（Lookup Processor）。
 - 根据日志内容，将日志路由到相应的索引、归档目录或警报系统。
 - 通过将此端点与采样和过滤规则结合使用，降低索引成本。
 
@@ -28,30 +28,30 @@
 | 地区 | 网站地址 |
   |---|---|
 | 东海岸（US East） | `datadoghq.com` |
-  | US3 West | `us3.datadoghq.com` |
+| US3 West | `us3.datadoghq.com` |
 | US5 中部地区 | `us5.datadoghq.com` |
 | 欧盟 | `datadoghq.eu` |
-  | AP1 Japan | `ap1.datadoghq.com` |
+| AP1 Japan | `ap1.datadoghq.com` |
 | AP2 澳大利亚 | `ap2.datadoghq.com` |
 
 - `curl` 或者已经安装了 Postman。
-- 0格式化的日志数据（log payloads）。
+- JSON-格式化的日志有效载荷。
 
 ## 管道概述
 
-**Diagram**
+**图表**
 
 ```mermaid
 flowchart LR
-    A["云应用<br/>或微服务"] -->|POST /api/v2/logs| B["Datadog<br/>日志采集 API"]
-    B --> C["日志管道<br/>• Grok 解析器<br/>• 重映射器<br/>• 查找处理程序"]
-    C --> D["路由引擎<br/>• 过滤<br/>• 索引<br/>• 采样规则"]
-    D --> E{{"目标<br/>日志浏览器 · S3 · SIEM · 告警"}}
+    A["云应用<br/>或微服务"] -->|POST /api/v2/logs| B["Datadog<br/>日志摄取API"]
+    B --> C["日志流水线<br/>• Grok解析器<br/>• 重映射器<br/>• 查找处理器"]
+    C --> D["路由引擎<br/>• 过滤器<br/>• 索引<br/>• 抽样规则"]
+    D --> E{{"目标<br/>日志浏览器 · S3 · SIEM · 警报"}}
 ```
 
 **ASCII**
 
-```text title="ASCII diagram"
+```text title="ASCII 图表"
  [Cloud App]      POST /api/v2/logs     [Datadog Log]
  [or Microservice] -------------------> [Ingestion API]
                                                |
@@ -105,7 +105,7 @@ POST `https://http-intake.logs.{dd_site}/api/v2/logs`
 
 ### 示例数据格式
 
-```json title="Payload: single log"
+```json title="载荷：单条日志"
 [
   {
     "message": "Transaction failed: Gateway timeout",
@@ -122,7 +122,7 @@ POST `https://http-intake.logs.{dd_site}/api/v2/logs`
 ```
 
 :::note
-使用国际标准化组织（ISO）8601协调世界时（UTC）格式来表示时间戳（`timestamp`）。Datadog会根据这个时间戳来对日志时间线进行对齐；没有时间戳的日志将使用数据摄入时间。Datadog接受最多18小时之前的时间戳。
+对于`timestamp`，请使用国际标准化组织（ISO）8601协调世界时（UTC）格式。Datadog会在Log Explorer中将日志时间线与此值对齐。没有时间戳的日志将使用摄取时间。Datadog接受最多过去18小时的时间戳。
 :::
 
 ### cURL 示例
@@ -165,24 +165,24 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 
 当收到数据后，Datadog会返回`202 Accepted`响应，响应体中包含一个空的JSON对象。日志事件将在几秒钟内显示在日志浏览器中。
 
-```http title="Response: 202 Accepted"
+```http title="响应：202 已接受"
 HTTP/1.1 202 Accepted
 Content-Type: application/json
 ```
 
-```json title="Response body: 202 Accepted"
+```json title="响应体：202 已接受"
 {}
 ```
 
 ### 400 错误请求（表示客户端发送的请求格式不正确或无法被服务器理解）
 
-当数据格式验证失败时，Datadog会返回 400 错误代码：
+当有效载荷验证失败时，Datadog会返回此代码：
 
 - 使用了错误的 JSON 语法，或者未对某些字符进行转义处理。
 - 该数据包缺少必需的 `message` 字段。
 - 未压缩的数据量超过了 5 MB 的限制。
 
-```json title="Response: 400 Bad Request"
+```json title="响应：400 错误请求"
 {
   "errors": [
     {
@@ -194,11 +194,11 @@ Content-Type: application/json
 }
 ```
 
-### 当数据体积超过5MB（未压缩状态）时，Datadog会返回 429“请求过多”错误。
+### 401未授权和403禁止
 
 如果缺少`DD-API-KEY`头部信息，Datadog会返回`401 Unauthorized`；如果API密钥验证失败或没有日志摄入权限，也会返回`401 Unauthorized`。
 
-```json title="Response: 403 Forbidden"
+```json title="响应：403 禁止访问"
 {
   "errors": [
     {
@@ -210,11 +210,11 @@ Content-Type: application/json
 }
 ```
 
-### 413 载荷过大
+### 如果您发送了过多的请求，请减少请求次数，或将多个日志对象合并到一个数据包中再发送。
 
 当请求的数据量（未压缩）超过 5 MB 时，Datadog 会返回此代码。
 
-```json title="Response: 413 Payload Too Large"
+```json title="响应：413 载荷过大"
 {
   "errors": [
     {
@@ -226,7 +226,7 @@ Content-Type: application/json
 }
 ```
 
-### 429 请求过多
+### 其他可重试的错误代码……
 
 您发送的请求太多了。请减少请求数量，或者将多个日志对象合并到一个数组中作为数据包发送。
 
@@ -238,7 +238,7 @@ Content-Type: application/json
 
 **限制条件：**
 
-```json title="Payload: batched logs"
+```json title="载荷：批量日志"
 [
   {
     "message": "User login succeeded",
@@ -284,9 +284,9 @@ Content-Type: application/json
 
 ## 下一步操作
 
-- 将云应用日志路由到处理流程中。
+- [将云应用日志路由到处理流程中](https://pvega62.github.io/software/zh/docs/data-pipelines/route-cloud-app-logs-guide.md)
 - [创建一个 Postman 模拟服务器](https://pvega62.github.io/software/zh/docs/data-pipelines/creating-postman-mock-server.md)
 - [并行可观测性概述](https://pvega62.github.io/software/zh/docs/data-pipelines/before-you-begin.md)
 - [事件流与可观测性管道](https://pvega62.github.io/software/zh/docs/data-pipelines/concept-observability-pipelines.md)
 - [Datadog日志采集API参考](https://docs.datadoghq.com/api/latest/logs/)
-- [日志处理流程处理程序](https://docs.datadoghq.com/logs/log_configuration/processors/)
+- [日志处理流程处理器](https://docs.datadoghq.com/logs/log_configuration/processors/)

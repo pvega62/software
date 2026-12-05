@@ -117,5 +117,5 @@ function readAmount(intent) {
 ## الخطوات التالية
 
 - [الأخطاء وإعادات المحاولة](https://pvega62.github.io/software/ar/docs/stripe-api/concepts/errors.md) عندما يتسبب تغيير الإصدار في توقف عملية الاتصال في بيئة الإنتاج.
-- طلبات عديمة التأثير (Idempotent requests)، وسلوك إعادة المحاولة (Retry behavior) أثناء الترقية.
+- [طلبات متكافئة](https://pvega62.github.io/software/ar/docs/stripe-api/concepts/idempotency.md) لسلوك إعادة المحاولة أثناء الترقية.
 - سجل تغييرات واجهة برمجة التطبيقات (API) الخاصة بـ [Stripe](https://docs.stripe.com/changelog) لكل إصدار.

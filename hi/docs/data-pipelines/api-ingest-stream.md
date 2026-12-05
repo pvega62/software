@@ -5,15 +5,15 @@
 यह एंडपॉइंट संरचित एवं अर्ध-संरचित डेटा के उच्च-दक्षता वाले एवं रीयल-टाइम इनगेजमेंट का समर्थन करता है।
 
 इस API द्वारा समर्थित कार्य:
+अर्ध-संरचित JSON पेलोड्स।
 
-## इस API द्वारा समर्थित क्रियाएँ
+## शुरू करने से पहले
 
 - क्लाउड ऐप्स से डेटा सीधे भेजें, बिना Datadog एजेंट इंस्टॉल किए।
 - आने वाले डेटा पर पाइपलाइन प्रोसेसर जैसे Grok Parser, Remapper, और Lookup Processor लागू करें।
 - कंटेंट के आधार पर रूट लॉग्स को इंडेक्स, आर्काइव्स, या अलर्ट डेस्टिनेशन्स में भेजें।
 - इस एंडपॉइंट को सैंपलिंग (sampling) एवं फिल्टरिंग (filtering) नियमों के साथ जोड़कर इंडेक्सिंग लागत (indexing cost) को कम करें।
 
-**Log Ingestion API** के साथ JSON लॉग इवेंट्स सीधे Datadog Log Management में भेजें। आप क्लाउड ऐप्स, माइक्रोसर्विसेज़, या किसी भी ऐसे सिस्टम से लॉग्स भेज सकते हैं जो टेलीमेट्री उत्पन्न करता है। लॉग्स कुछ ही सेकंड में **Log Explorer** में दिखाई देते हैं। उन्हें प्रोसेस, रूट और आर्काइव करने के लिए **Log Pipelines** का उपयोग करें।
 :::note
 क्रेडेंशियल्स (credentials) प्रबंधित करने के लिए [Datadog API एवं एप्लिकेशन कुंजियों](https://docs.datadoghq.com/account_management/api-app-keys/) को देखें।
 :::
@@ -39,19 +39,19 @@
 
 ## पाइपलाइन का अवलोकन
 
-**Diagram**
+**आरेख**
 
 ```mermaid
 flowchart LR
-    A["क्लाउड ऐप<br/>या माइक्रोसर्विस"] -->|POST /api/v2/logs| B["Datadog<br/>लॉग इनजेशन API"]
+    A["क्लाउड ऐप<br/>या माइक्रोसर्विस"] -->|POST /api/v2/logs| B["Datadog<br/>लॉग इनजेस्टियन API"]
     B --> C["लॉग पाइपलाइन<br/>• Grok पार्सर<br/>• रीमैपर<br/>• लुकअप प्रोसेसर"]
-    C --> D["रूटिंग इंजन<br/>• फ़िल्टर<br/>• इंडेक्स<br/>• सैंपलिंग नियम"]
+    C --> D["राउटिंग इंजन<br/>• फ़िल्टर<br/>• इंडेक्स<br/>• सैंपलिंग नियम"]
     D --> E{{"गंतव्य<br/>लॉग एक्सप्लोरर · S3 · SIEM · अलर्ट"}}
 ```
 
 **ASCII**
 
-```text title="ASCII diagram"
+```text title="ASCII आरेख"
  [Cloud App]      POST /api/v2/logs     [Datadog Log]
  [or Microservice] -------------------> [Ingestion API]
                                                |
@@ -105,7 +105,7 @@ POST `https://http-intake.logs.{dd_site}/api/v2/logs`
 
 ### उदाहरण पेलोड
 
-```json title="Payload: single log"
+```json title="पेलोड: एकल लॉग"
 [
   {
     "message": "Transaction failed: Gateway timeout",
@@ -149,7 +149,7 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 
 ## प्रतिक्रिया कोड
 
-| कोड | स्थिति (Status) | विवरण (Description) |
+| कोड (Code) | स्थिति (Status) | विवरण (Description) |
 |---|---|---|
 | `202` | स्वीकृत (Accepted) | पेलोड स्वीकृत हुआ एवं अनुक्रमण के लिए कतार में है। |
 | `400` | खराब अनुरोध (Bad Request) | फॉर्मेटिंग या सत्यापन त्रुटि। |
@@ -165,23 +165,24 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 
 एक `202 Accepted` प्रतिक्रिया से पुष्टि होती है कि Datadog ने पेलोड (payload) प्राप्त कर लिया है। प्रतिक्रिया-शरीर (response body) में एक खाली JSON ऑब्जेक्ट होता है। लॉग-इवेंट (log events) कुछ सेकंड के भीतर “लॉग-एक्सप्लोरर” (Log Explorer) में दिखाई देते हैं।
 
-```http title="Response: 202 Accepted"
+```http title="प्रतिक्रिया: 202 स्वीकृत"
 HTTP/1.1 202 Accepted
 Content-Type: application/json
 ```
 
-```json title="Response body: 202 Accepted"
+```json title="प्रतिक्रिया निकाय: 202 स्वीकृत"
 {}
 ```
 
 ### 401 – अनधिकृत एवं 403 – निषिद्ध
 
-- गलत JSON सिंटैक्स या अनएस्केप्ड कैरेक्टर।
+413 – पेलोड बहुत बड़ा: अनुरोध-पेलोड 5 MB से अधिक है।
+
+- 429 – अत्यधिक अनुरोध: अत्यधिक अनुरोध भेजे गए; कम अनुरोध भेजें, या लॉग-ऑब्जेक्टों को एक ही पेलोड में समूहित करें।
 - पेलोड में आवश्यक `message` फील्ड नहीं है।
 - अनकंप्रेस्ड पेलोड 5 मेगाबाइट की सीमा से अधिक है।
 
-डेटाडॉग यह कोड तब लौटाता है जब पेलोड सत्यापन में विफल हो जाता है:
-```json title="Response: 400 Bad Request"
+```json title="प्रतिक्रिया: 400 दुरुस्त न किया गया अनुरोध"
 {
   "errors": [
     {
@@ -197,7 +198,7 @@ Content-Type: application/json
 
 जब `DD-API-KEY` हेडर अनुपस्थित होता है, तो Datadog `401 Unauthorized` लौटाता है। जब API कुंजी की प्रमाणीकरण प्रक्रिया विफल हो जाती है या लॉग इनग्रेशन (log ingestion) की अनुमति नहीं होती, तो Datadog `403 Forbidden` लौटाता है।
 
-```json title="Response: 403 Forbidden"
+```json title="प्रतिक्रिया: 403 निषिद्ध"
 {
   "errors": [
     {
@@ -213,7 +214,7 @@ Content-Type: application/json
 
 जब अनुरोध का पेलोड (request payload) 5 मेगाबाइट से अधिक होता है (अनकंप्रेस्ड अवस्था में), तो डेटाडॉग (Datadog) यह कोड वापस करता है।
 
-```json title="Response: 413 Payload Too Large"
+```json title="प्रतिक्रिया: 413 पेलोड बहुत बड़ा है"
 {
   "errors": [
     {
@@ -237,7 +238,7 @@ Content-Type: application/json
 
 एक ही अनुरोध में **1,000 तक लॉग एंट्रीज़** भेजें; डेटाडॉग इसे उच्च-मात्रा वाली सेवाओं के लिए सलाह देता है।
 
-```json title="Payload: batched logs"
+```json title="पेलोड: बैच्ड लॉग"
 [
   {
     "message": "User login succeeded",
@@ -259,8 +260,8 @@ Content-Type: application/json
 
 **सीमाएँ:**
 
-- लोड आकार: **5 एमबी** बिना संपीड़ित
-- प्रत्येक लॉग का आकार: **1 एमबी**
+- सामान्य उपयोग के मामले:
+- समस्या निवारण:
 - सरणी के प्रविष्टियाँ: **1,000** लॉग ऑब्जेक्ट्स
 
 ## सामान्य उपयोग के मामले
@@ -281,7 +282,7 @@ Content-Type: application/json
 | टाइमस्टैम्प अनुक्रम से बाहर है | यह या तो गैर-यूटीसी (non-UTC) या गैर-आईएसओ 8601 (non-ISO 8601) प्रारूप में है, या 18 घंटों से पुराना है | `"2025-11-15T08:30:00Z"` प्रारूप का उपयोग करें। घटना के 18 घंटे के भीतर लॉग भेजें। |
 | `429 Too Many Requests` | दर सीमा (Rate Limit) पार हो गई। | लॉग ऑब्जेक्ट्स को एक ही ऐरे (array) में संग्रहीत करें। |
 
-## अगले चरण
+## अगले कदम
 
 - [क्लाउड ऐप के लॉग्स को पाइपलाइन में भेजें](https://pvega62.github.io/software/hi/docs/data-pipelines/route-cloud-app-logs-guide.md)
 - [एक पोस्टमैन मॉक सर्वर बनाएँ](https://pvega62.github.io/software/hi/docs/data-pipelines/creating-postman-mock-server.md)

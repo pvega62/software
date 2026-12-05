@@ -113,7 +113,7 @@ def list_available_animals(token):
 
 वह क्लाइंट (client) जो “envelope shape” (आवरण का आकार) के अनुसार कार्य करता है, `Array.isArray(body.data)` पर ही दोनों ही स्थितियों (cases) को संभालता है। उसे अनुबंध (contract) में घोषित आकार को ही पढ़ना चाहिए, न कि किसी सूची (list) को मान लेना चाहिए।
 
-## संबंधित गाइड।
+## संबंधित गाइड
 
 - [त्रुटियाँ एवं समस्याओं का विवरण](https://pvega62.github.io/software/hi/docs/platform-api/errors.md): किसी खराब `limit` पर `400` क्या लौटाता है?
 - [दर सीमाएँ](https://pvega62.github.io/software/hi/docs/platform-api/rate-limits.md) – एक विस्तृत पृष्ठ (wide page) लूप द्वारा ट्रिगर किया जा सकने वाला “429” त्रुटि कोड।

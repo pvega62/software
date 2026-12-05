@@ -31,7 +31,7 @@
 X-Bludhaven-Signature: t=1795123456,v1=5d41402abc4b2a76b9719d911017c5926c459992f026a0b72a6a8b1a7f05252b
 ```
 
-- `t`：网关签署交付记录时的UNIX纪元时间戳（以秒为单位）。
+- `t`：网关签署投递时的 UNIX 时间戳，单位为秒。
 - `v1`：使用您的 Webhook 签名密钥，对 `t={timestamp},v1={raw_body}` 中的数据进行计算后得到的小写十六进制摘要（长度为 HMAC 到 SHA256 个字符）。
 
 ## 在 Node.js 中验证签名
@@ -162,7 +162,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
 node scripts/verify-webhook.mjs webhook-dispatch.json
 ```
 
-```text title="Output"
+```text title="输出"
 event             adoption.hold.expired
 secret            whsec_sandbox_bludhaven_test_secret_9981
 signature header  t=1795123456,v1=5d41402a...
@@ -179,7 +179,7 @@ PASS: HMAC-SHA256 signature verified.
 
 验证工具还会拒绝超过300秒旧时的请求；在重放存档的测试数据时，请务必再次发送`--ignore-age`。
 
-## 相关指南：
+## 相关指南
 
 - [领域模型](https://pvega62.github.io/software/zh/docs/platform-api/domain-model.md) – 采用流程的状态机及生命周期触发器。
 - [身份验证与权限范围](https://pvega62.github.io/software/zh/docs/platform-api/authentication.md) - API密钥及OAuth凭证的管理。

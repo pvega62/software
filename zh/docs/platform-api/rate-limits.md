@@ -6,7 +6,7 @@
 
 ## 429状态码的含义
 
-```http title="429 Too Many Requests"
+```http title="429 请求过多"
 HTTP/1.1 429 Too Many Requests
 content-type: application/problem+json
 retry-after: 12
@@ -21,7 +21,7 @@ x-ratelimit-remaining: 0
 }
 ```
 
-| 头部字段 | 含义 |
+| 请求头 | 含义 |
 |---|---|
 | `Retry-After` | 下一次尝试前需要等待的秒数 |
 | `X-RateLimit-Remaining` | 当前时间窗口内剩余的请求数量（此处显示为`0`） |
@@ -43,7 +43,7 @@ x-ratelimit-remaining: 0
 
 在繁忙的周六，每次销售后同步库存的系统会耗尽其允许的请求次数；通过以下三个习惯可以避免这种情况：
 
-- ## 有效的重试策略
+- 有效的重试策略
 - 首先读取`GET /retail/inventory`的数据，等待相应时间后添加一个随机偏移量，以防止多个系统在同一秒内重复尝试请求。
 - 两个循环都会返回错误代码“429”；如果调用者已用完请求次数，系统应记录此次失败。
 

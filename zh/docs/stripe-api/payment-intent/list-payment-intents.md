@@ -1,17 +1,17 @@
-# 列出所有支付意图（List all Payment Intents）
+# 列出所有支付意图
 
-> 使用基于光标的分页功能，查询和筛选历史支付意图（PaymentIntents）数据。
+> 使用基于游标的分页功能查询和过滤历史支付意图。
 
-返回一个按创建日期降序排列的 PaymentIntents 列表，该列表支持使用光标进行页面导航。
+返回按创建日期降序排列的 PaymentIntent 列表，采用游标分页。
 
 GET `https://api.stripe.com/v1/payment_intents`
 
 :::note[安全性]
-
 请务必在服务器端执行此调用。请勿在客户端代码中暴露机密 API 密钥。
+
 :::
 
-## 参数（## Parameters）
+## 示例
 
 **cURL**
 
@@ -52,30 +52,30 @@ print(f"Fetched {len(payment_intents.data)} records")
 
 ## 参数
 
-### 参数 | 类型 | 是否必填 | 描述
+### 查询参数
 
-| 参数 | 类型 | 必填 | 说明 |
+| 参数 | 类型 | 是否必填 | 描述 |
 |-----------|------|----------|-------------|
-| `limit` | 整数 | 可选 | 需返回的对象数量（范围：1–100），默认值为10。 |
+| `limit` | 整数 | 可选 | 需要返回的对象数量，范围为 1 至 100。默认值为 10。 |
 | `starting_after` | 字符串 | 可选 | 光标位置。传递一个对象ID以获取此记录之前创建的结果片段。 |
 | `ending_before` | 字符串 | 可选 | 光标位置。传递一个对象ID以获取此记录之前的结果片段。 |
 | `customer` | 字符串 | 可选 | 过滤结果，仅返回与特定客户ID关联的PaymentIntents。 |
-| `created` | 对象 | 可选 | 使用`created[gte]=1690000000`等比较运算符按Unix时间戳进行过滤。 |
+| `created` | 对象 | 可选 | 使用比较运算符（如`created[gte]=1690000000`）按Unix时间戳进行过滤。 |
 | `expand[]` | 字符串数组 | 可选 | 展开每个返回元素中的嵌套属性（例如`expand[]=data.latest_charge`）。 |
 
-## Code | 状态码 | 描述
+## 响应结果
 
 | 代码 | 状态 | 描述 |
 |------|--------|-------------|
 | `200` | Bad Request | 参数验证错误（例如指定的限制值超过100）。 |
 | `400` | Unauthorized | 未授权或密钥已过期。 |
-| `401` | 未经授权 | 密钥缺失或已过期。 |
+| `401` | 权限未获授权 | 密钥缺失或已过期。 |
 
 ### 响应示例
 
-`200: OK`
+`200: OK`端点
 
-```json title="Response"
+```json title="响应"
 {
   "object": "list",
   "data": [
@@ -99,20 +99,20 @@ print(f"Fetched {len(payment_intents.data)} records")
 
 | 属性 | 类型 | 描述 |
 |-----------|------|-------------|
-| `object` | 字符串 | 常量标识符；始终返回 `list`。 |
+| `object` | 字符串（string） | 常量标识符（Constant identifier），始终返回 `list`。 |
 | `data` | 对象数组 | 包含符合查询条件的 PaymentIntent 对象的数组。 |
-| `has_more` | 布尔值 | 如果存在超出当前显示范围的记录，则设置为 `true`。 |
-| `url` | 字符串 | 数据集合的相对资源地址。 |
+| `has_more` | 布尔值（boolean） | 如果存在超出当前显示范围的记录，则设置为 `true`。 |
+| `url` | 字符串（string） | 数据集合的相对资源地址（Relative resource address）。 |
 
 ## 错误响应
 
-| HTTP 状态 | 错误类型 | 代码 | 解决方案 |
+| HTTP | 状态 | 错误类型 | 代码 | 解决方案
 |-------------|------------|------|------------|
-| `400` | `invalid_request_error` | `parameter_invalid_integer` | `limit` 应以整数形式输入（范围：1–100）。 |
+| `400` | `invalid_request_error` | `parameter_invalid_integer` | 将 `limit` 作为 1 到 100 之间的整数值传递。 |
 
-`400: Bad Request`
+`400: Bad Request`端点
 
-```json title="Response"
+```json title="响应"
 {
   "error": {
     "type": "invalid_request_error",
@@ -129,7 +129,7 @@ Stripe 使用基于游标的分页方式（通过 `starting_after` 和 `ending_b
 2. 如果 `has_more` 的值等于 `true`，则读取 `data` 数组中最后一个元素的 `id` 部分内容。
 3. 再次调用该端点，并传入 `starting_after=<last_id>` 参数。
 
-## 相关端点和概念：
+## 相关端点和概念
 
 - [创建一个 PaymentIntent](https://pvega62.github.io/software/zh/docs/stripe-api/payment-intent/create-payment-intent.md)。启动结账流程。
 - [分页概念](https://pvega62.github.io/software/zh/docs/stripe-api/concepts/pagination.md)：深入探讨光标语义及过滤规则。

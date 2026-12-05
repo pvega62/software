@@ -12,15 +12,15 @@ Blüdhaven Pets平台负责协调宠物的接收、市政许可申请、兽医�
 
 ## 核心实体
 
-**Diagram**
+**图表**
 
 ```mermaid
 flowchart TD
-    Branch["Retail Branch"] --> Animal["Animal"]
-    Animal <--> Health["Health Record"]
-    Animal <--> Hold["Adoption Hold"]
-    Animal --> Inventory["Inventory"]
-    Hold --> Applicant["Applicant"]
+    Branch["零售网点"] --> Animal["动物"]
+    Animal <--> Health["健康记录"]
+    Animal <--> Hold["收养暂缓"]
+    Animal --> Inventory["库存"]
+    Hold --> Applicant["申请人"]
 ```
 
 **ASCII**
@@ -41,13 +41,13 @@ flowchart TD
                          +-------------------+     +--------------------+
 ```
 
-### 实体门店（Branch）
+### 实体门店（Branch） \{#branch\}
 
 共有三个实体门店为Blüdhaven提供服务，合约将这些门店的标识符定义为`BranchId`枚举类型。所有宠物接收记录、领养待处理信息及供应订单名称均使用该标识符进行唯一标识。
 
 | 字段 | 类型 | 约束条件 | 描述 |
 |---|---|---|---|
-| `id` | string | `BranchId` enum | `loc_harbor_04`, `loc_downtown_01`, or `loc_westend_08`. |
+| `id` | 字符串 | `BranchId` 枚举 | `loc_harbor_04`、`loc_downtown_01` 或 `loc_westend_08`。 |
 | `name` | 字符串（string） | 无特定约束 | 实体门店的交易名称。 |
 | `kind` | 字符串（string） | `intake`、`retail`或`transitional`枚举类型 | 必填项 |
 | `city` | 字符串 | - | 该设施服务的行政区划。 |
@@ -70,7 +70,7 @@ flowchart TD
 | `weight_kg` | 数字 | 浮点数 | 最后一次体检时的体重（单位：千克）。 |
 | `microchip_id` | 字符串 | 必须包含15位数字 | 符合ISO 11784和11785标准的微芯片标识符。 |
 | `status` | 字符串 | 枚举类型 | 状态机的当前阶段。 |
-| `intake_branch_id` | 字符串 | `BranchId` | 枚举类型 | 来自[分支](#实体门店branch)中的三个选项之一，表示动物的来源设施。
+| `intake_branch_id` | 字符串 | `BranchId` | 枚举类型 | 来自[分支](#branch)中的三个选项之一，表示动物的来源设施。
 | `intake_date` | 字符串（日期） | 根据ISO 8601格式 | 官方记录的动物被收容或领养的时间戳。 |
 | `adoption_fee_cents` | 整数 | 分（货币单位） | 收容费用：Harbor分部每只狗收取15000分（即150美元）。 |
 | `temperament_tags` | 字符串数组 | 自由文本 | 用于筛选领养申请的信息，例如`good-with-cats`所示的内容。 |
@@ -110,17 +110,17 @@ flowchart TD
 
 每只动物都会按照严格的状态机进行转换；未注册或未经认证的状态会直接返回到初始状态（`422 Unprocessable Content`）。
 
-**Diagram**
+**图表**
 
 ```mermaid
 flowchart TD
     Intake["INTAKE"] --> Vet["VET_CLEARANCE"]
-    Vet -->|Passes exam and rabies log| Available["AVAILABLE"]
-    Vet -->|Fails quarantine or illness| Quarantine["MEDICAL_QUARANTINE"]
-    Quarantine -->|Cured and certified| Available
+    Vet -->|通过考试与狂犬病记录| Available["AVAILABLE"]
+    Vet -->|隔离失败或患病| Quarantine["MEDICAL_QUARANTINE"]
+    Quarantine -->|已治愈并获认证| Available
     Available --> Reserved["RESERVED_HOLD"]
-    Reserved -->|Adoption fee paid and license filed| Adopted["ADOPTED"]
-    Reserved -->|30-min TTL expires or cancelled| Available
+    Reserved -->|收养费已支付且许可证已提交| Adopted["ADOPTED"]
+    Reserved -->|30分钟TTL过期或被取消| Available
 ```
 
 **ASCII**
@@ -156,7 +156,7 @@ flowchart TD
 
 ## 并发控制规则与30分钟锁定期限
 
-为防止店内顾客与线上申请人同时尝试预订同一只动物而出现竞态条件：
+法规与市政要求
 
 1. **原子性持有位置检查（Atomic Hold Placement）**：该机制确保目标动物在写入包含`POST /adoptions/holds`的锁定记录之前，会先存储`status: "AVAILABLE"`。
 2. **冲突处理机制**（Conflict Response）会返回一个 HTTP `409 Conflict` 使用 RFC 9457 标准 `ProblemDetails` 当该动物已被列入“待处理”（active hold）状态时，不得再次对其进行相关操作。

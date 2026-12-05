@@ -1,4 +1,4 @@
-# Diagnostic d’une requête échouée
+# Dépannage d’une demande échouée
 
 > Symptômes à corriger lorsqu’une intégration avec Blüdhaven Pets échoue (allant d’un message d’erreur 401 à une réponse indéfinie).
 
@@ -22,7 +22,7 @@ La plupart des problèmes peuvent être résolus en suivant cet ordre de procéd
 | La console envoie une erreur, mais le programme d’exécution (shell) échoue également | Code 401 | Le programme omet un en-tête ajouté par la console | Copiez cet en-tête depuis le fragment de code de la console. |
 | Les demandes échouent de manière sporadique. | 429 | Les informations d’authentification ont dépassé la période de validité prévue. | Respectez les restrictions de fréquence spécifiées par `Retry-After` ([limites de vitesse](https://pvega62.github.io/software/fr/docs/platform-api/rate-limits.md)). |
 
-## Un appel sécurisé renvoie un code 401
+## Une demande sécurisée renvoie également le code 401
 
 L’en-tête `WWW-Authenticate` spécifie le type de procédure à suivre.
 
@@ -40,7 +40,7 @@ Cinq raisons peuvent entraîner ce type de réponse :
 
 Une erreur 401 n’apparaît jamais sur une route ouverte, car cinq routes ne nécessitent aucune authentification (`GET /animals`, `GET /animals/{animalId}`, `POST /applicants`, `POST /sessions`, `POST /webhooks/test-dispatch`).
 
-## Un appel sécurisé renvoie le code d'erreur 403
+## Une demande sécurisée retourne une erreur 403
 
 Le passerelle a reconnu le token, mais la route requiert un champ de données (un “scope”) qui manque au token. La réponse indique le nom de ce champ de données.
 
@@ -53,17 +53,17 @@ La valeur `type` correspond à `https://api.bludhavenpets.com/errors/insufficien
 Deux situations peuvent entraîner cette erreur :
 
 - La correction doit être appliquée au moment de l’autorisation ; une nouvelle tentative avec le même token retournera toujours la même réponse.
-- Un écran de consentement a approuvé un sous-ensemble. Relancez Connect et validez la portée requise pour l'itinéraire.
+- Une demande concernant un animal retourne une erreur 404.
 
 La solution réside dans la phase d'autorisation. Une nouvelle tentative avec le même jeton renvoie le même code d'erreur `403`.
 
-## Un animal renvoie un code d'erreur 404
+## Un animal renvoie un code d’erreur 404
 
 `GET /animals/{animalId}` récupère l’identifiant d’entrée, qui commence par `pet_`. Un numéro de puce électronique renvoie la valeur `404`, tout comme un nom, ainsi qu’une variante en majuscules.
 
 Envoyez d’abord `GET /animals?status=AVAILABLE`, puis copiez `id` depuis la page. Cette action confirme à la fois la forme de l’identifiant et la branche qui contient l’animal.
 
-## Un identifiant de réservation qui fonctionnait auparavant renvoie désormais une erreur 404
+## L’identifiant utilisé pour le contrôle de l’animal retourne maintenant un code d’erreur 404
 
 Deux cibles perdent automatiquement leur contrôle sur l’animal.
 
@@ -76,7 +76,7 @@ Aucune des deux solutions n’a permis de libérer l’animal via l’API ; effe
 
 Un contrôle en mode production survit à ces deux cas, car il est stocké dans un espace de stockage fiable.
 
-## Une suspension échoue avec le code 422
+## Une tentative de libération échoue avec le code d’erreur 422
 
 La plateforme refuse de libérer un animal qui ne répond pas aux critères requis, même s’il n’existe aucun contrôle actif sur cet animal.
 
@@ -86,13 +86,13 @@ La plateforme refuse de libérer un animal qui ne répond pas aux critères requ
 
 Lisez le dossier de l’animal et présentez la valeur `status` au conseiller. Une entrée sur la liste d’attente est préférable à une tentative de réémission de la demande, car rien dans celle-ci ne peut changer le résultat final.
 
-## La démo fonctionne, mais le bac à sable la refuse
+## La démo fonctionne correctement, mais le environnement de test (sandbox) refuse d’accepter la demande
 
-La passerelle « sandbox » applique les exigences de sécurité que la **démonstration dans le navigateur** ne respecte pas, et c'est cette différence qui explique la quasi-totalité des divergences entre les deux cibles.
+Le portail d’accès à l’environnement de test impose des exigences de sécurité que la démo basée sur le navigateur ignore ; cette différence explique presque toutes les disparités entre les deux environnements.
 
 Envoyez un token généré par le portail depuis une route autre que celles autorisées. Vous pouvez créer ce token avec les informations d’authentification fournies par le client, ou cliquez sur “Connecter” dans l’interface de référence. Une chaîne de caractères inventée retournera la valeur `401`, tandis qu’un token valide mais provenant d’une route non autorisée retournera la valeur `403`.
 
-## La passerelle renvoie un code 404 pour une opération documentée
+## Le portail répond par un code d’erreur 404 pour une opération bien documentée
 
 Un déploiement obsolète est probablement à l’origine du problème ; vérifiez le contrat chargé par le portail.
 
@@ -102,18 +102,18 @@ curl https://sandbox.bludhaven-pets.workers.dev/health
 
 Un déploiement actuel retournera les valeurs `operations: 24` et `secured: 19`. Un nombre inférieur à ces valeurs indique que l’environnement d’exécution utilise une ancienne version des données de réponse ; un redéploiement résoudra ce problème ([versionning](https://pvega62.github.io/software/fr/docs/platform-api/versioning.md)).
 
-## Remontée d'incident
+## En cas d’urgence, écrivez à budbaker@bludhavenpets.com en incluant quatre informations essentielles
 
 Écrivez à **budbaker@bludhavenpets.com** en indiquant quatre valeurs.
 
 - Le `X-Request-Id` présent dans la réponse erronée.
-- L'opération et la cible : environnement de production ou bac à sable.
+- L’opération et le cible.
 - L’état de l’application et l’URI correspondant (`type`).
 - Une date-horaire avec l’heure de zone.
 
 La fonctionnalité de suivi des appels (traces) qui permet d’identifier les problèmes sans avoir à reproduire l’appel lui-même ; un rapport sans cette information coûte un aller-retour en réseau.
 
-## Guides associés
+## Guides connexes
 
 - [Erreurs et détails des problèmes](https://pvega62.github.io/software/fr/docs/platform-api/errors.md) : les neuf types d’erreurs et les actions à entreprendre pour chaque type.
 - [Authentification et autorisations](https://pvega62.github.io/software/fr/docs/platform-api/authentication.md) : comment obtenir un jeton d’autorisation valide.

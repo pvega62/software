@@ -50,7 +50,7 @@ response = requests.post(
 )
 ```
 
-## Choisissez la valeur de la clé
+## Choisissez une clé-valore
 
 La clé doit être unique pour chaque opération et rester stable lors des tentatives de réexécution (retries). N’importe quelle chaîne de caractères de longueur maximale 255 caractères peut être utilisée. La plupart des intégrations adoptent l’une des deux stratégies suivantes.
 
@@ -84,13 +84,15 @@ Le cas `idempotency_error` indique une erreur : la même clé a été envoyée a
 
 ## Définir la période de conservation des données
 
-**Où l’appliquer**
+Vérifier le comportement
+
+- Où l’appliquer
 - **Réconciliation différée.** Une tâche qui réitère les demandes d’hier rencontre le même problème (un écart dans les données). Il faut lire l’objet en fonction de son identifiant (ID) plutôt que de réécrire les données.
-- **Réutilisation des clés sur plusieurs jours.** Une clé basée sur une date, comme `charge-2026-11-09`, peut entraîner un conflit avec la tentative de réexécution de la même opération prévue pour demain. Il est nécessaire d’inclure l’ID de l’objet dans la clé, et non seulement la date.
+- **Réutilisation des clés sur plusieurs jours.** Une clé basée sur la date comme `charge-2026-11-09` entre en collision avec le réessai de demain de la même clé. Incluez l'ID de l'objet dans la clé, et non uniquement la date.
 
 ## Vérifier le comportement
 
-Envoyez la même valeur `POST` deux fois, avec la même clé et le même contenu ; la seconde réponse contiendra le même ID de paiement (PaymentIntent ID).
+Envoyez le même `POST` deux fois avec une clé et un corps. La deuxième réponse renvoie le même ID PaymentIntent.
 
 ```bash
 KEY=$(uuidgen)

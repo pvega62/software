@@ -120,7 +120,7 @@ curl -s https://api.stripe.com/v1/balance -u "$STRIPE_SECRET_KEY:" | jq '.object
 | `401` 仅在生产环境中使用。 | 在该部署中，环境变量为空。 | 请检查生产环境的密钥存储（secret store）。 |
 | 请求被延迟，随后失败 | 代理服务器阻止了从 HTTPS 到 `api.stripe.com` 的出站连接。 | 允许端口 443 上的主机进行通信。 |
 
-## 下一步操作：
+## 下一步操作
 
 - [幂等请求](https://pvega62.github.io/software/zh/docs/stripe-api/concepts/idempotency.md)是为了确保重试操作`POST`的安全性。
 - [错误与重试机制](https://pvega62.github.io/software/zh/docs/stripe-api/concepts/errors.md)：将每次失败情况映射到相应的恢复步骤。

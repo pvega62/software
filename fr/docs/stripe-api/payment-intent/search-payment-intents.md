@@ -70,13 +70,13 @@ print(f"Matched {len(results.data)} payment intents")
 |------|--------|-------------|
 | `200` | OK | Retourne les enregistrements correspondant à la recherche ainsi que les tokens de pagination. |
 | `400` | Demande incorrecte | L’expression de recherche contient une erreur de syntaxe ou utilise un filtre de champ non pris en charge. |
-| `401` | Accès non autorisé | Clé secrète manquante ou expirée. |
+| `401` | Unauthorized | Clé secrète manquante ou expirée. |
 
 ### Exemple de réponse
 
 `200: OK`
 
-```json title="Response"
+```json title="Réponse"
 {
   "object": "search_result",
   "data": [
@@ -101,7 +101,7 @@ print(f"Matched {len(results.data)} payment intents")
 }
 ```
 
-### Attributs de la réponse
+### Attributs de réponse
 
 | Attribut | Type | Description |
 |-----------|------|-------------|
@@ -112,7 +112,7 @@ print(f"Matched {len(results.data)} payment intents")
 | `total_count` | Entier | Nombre approximatif d’enregistrements correspondants. |
 | `url` | Chaîne de caractères | Adresse relative de la ressource recherchée. |
 
-## Réponses d’erreur
+## Réponses aux erreurs
 
 | HTTP État | Type d’erreur | Code | Solution |
 |-------------|------------|------|------------|
@@ -120,7 +120,7 @@ print(f"Matched {len(results.data)} payment intents")
 
 `400: Bad Request`
 
-```json title="Response"
+```json title="Réponse"
 {
   "error": {
     "type": "invalid_request_error",
@@ -138,7 +138,7 @@ La pagination de la recherche diffère des points de terminaison standards de la
 - Lisez la valeur du champ `next_page` dans la réponse ; si elle n’est pas nulle, fournissez-la directement en tant que `page=<next_page>`.
 - Les jetons utilisés pour le curseur de recherche expirent après 30 minutes.
 
-## Points de terminaison et concepts connexes
+## Endpoints et concepts connexes
 
-- [List PaymentIntents](https://pvega62.github.io/software/fr/docs/stripe-api/payment-intent/list-payment-intents.md) – Point de terminaison standard permettant de lister les intentions de paiement avec une cohérence des données immédiate.
+- [Liste toutes les intentions de paiement](https://pvega62.github.io/software/fr/docs/stripe-api/payment-intent/list-payment-intents.md) – Point de terminaison standard permettant de lister les intentions de paiement avec une cohérence des données immédiate.
 - [Concept de pagination](https://pvega62.github.io/software/fr/docs/stripe-api/concepts/pagination.md) – Comparaison des déplacements du curseur avec le système de pagination basé sur les jetons de recherche.

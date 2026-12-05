@@ -50,7 +50,7 @@ Le contrat spécifie un véritable serveur d'autorisation ; par conséquent, l'e
 | Entrée console | Action | En-tête |
 |---|---|---|
 | `bludhaven_oauth` | Connectez-vous, approuvez le contenu, puis envoyez-le | `Authorization: Bearer <token>` |
-| `api_key` | Paste `bpk_sandbox_pos_7f3a91c4` | `X-API-Key: <key>` |
+| `api_key` | Coller `bpk_sandbox_pos_7f3a91c4` | `X-API-Key: <key>` |
 
 La clé d’autorisation couvre les routes dédiées au commerce de détail. Pour les opérations concernant des animaux, utilisez `bpk_sandbox_ops_2d8be05f`. Le [guide d’authentification](https://pvega62.github.io/software/fr/docs/platform-api/authentication.md) indique les fonctionnalités accessibles avec chaque clé publiée.
 
@@ -63,7 +63,7 @@ curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
 
 Une route sécurisée sans en-tête renvoie automatiquement `401 Unauthorized`, accompagnée d’un corps de données contenant `ProblemDetails` et d’une demande d’autorisation (`WWW-Authenticate`). Une clé fictive échoue également, car le portail vérifie la validité de cette clé dans son registre.
 
-## Des parcours qui valent le détour
+## Flux à exécuter
 
 ### Lire un enregistrement d’animal
 
@@ -127,7 +127,7 @@ Les opérations se déroulent comme dans la console : envoyez « `POST /adoption
 
 La valeur `GET /health` affiche le contrat chargé par le système, le nombre d’opérations effectuées, le nombre d’opérations de “hold” en cours, les points de terminaison OAuth, ainsi que le nombre de clés publiées par le système. Exécutez cette commande après un déploiement pour confirmer que le système est bien connecté au réseau.
 
-### Tester l’envoi direct pré-signé vers le stockage
+### Test de téléchargement pré-signé directement vers le stockage : générez une URL de téléchargement signée, puis transmettez les données binaires directement vers le stockage sans passer par l’API de l’application
 
 Générez une URL de téléchargement signée, puis transférez directement les octets binaires vers le stockage sans faire passer les fichiers par l'API de l'application :
 
@@ -170,15 +170,15 @@ Le passerelle fonctionne dans des environnements isolés de courte durée. Un en
 
 :::
 
-## Ce que chaque cible peut faire
+## Ce que chaque cible peut faire…
 
 | Capacité | Démonestration en ligne | Passerelle de test | Production |
 |---|---|---|---|
 | Fonctionne sur le site déployé (HTTPS) | Oui | Oui | Oui, avec des identifiants d’accès |
 | Retourne des données conformes aux spécifications du contrat | Oui | Oui | Oui |
 | Applique la machine d’état de mise en œuvre (adoption state machine). | Retient, lit et libère les données. | Retient, lit et libère les informations. | Yes |
-| Applique le délai d'attente TTL de 30 minutes | Compte à rebours uniquement, pas de « reaper » | Compte à rebours, pas de « reaper », peut se réinitialiser | Oui |
-| Conserve les enregistrements entre les requêtes | Ne les conserve que jusqu'au rafraîchissement | Ne les conserve que jusqu'à la réinitialisation d'un isolat | Oui |
+| Applique une période de conservation des données de 30 minutes | Seule une comptabilité du temps restant est effectuée, pas de mécanisme de récupération automatique des données | Seule une comptabilité du temps restant est effectuée, pas de mécanisme de récupération automatique des données ; possibilité de réinitialisation | Oui |
+| Conserve les enregistrements entre les différentes demandes | Ne conserve que les informations relatives aux demandes en attente de traitement | Ne conserve que les informations relatives aux demandes en attente de réinitialisation de l’environnement isolé | Oui |
 | Exige l’utilisation d’identifiants d’accès | Non | Oui, uniquement pour les routes sécurisées | Oui |
 | Vérifie la signature et la portée du jeton utilisé | Non | Oui | Oui |
 

@@ -89,7 +89,7 @@ curl -X POST http://localhost:4242/create-payment-intent \
 
 ## क्लाइंट में भुगतान की पुष्टि करें।
 
-`Stripe.js` लोड करें एवं ग्राहक के कार्ड की जानकारी की पुष्टि करें। `Stripe`, कार्ड जानकारी का प्रसंस्करण स्वयं करता है; इसलिए कार्ड नंबर कभी भी आपके सर्वर तक नहीं पहुँचता।
+Stripe.js लोड करें और ग्राहक के कार्ड के साथ इरादा की पुष्टि करें। एंडपॉइंट कार्ड दर्ज करने का प्रबंधन करता है, इसलिए कार्ड नंबर कभी भी आपके सर्वर तक नहीं पहुँचता।
 
 ```html title="checkout.html"
 <div id="card-element"></div>
@@ -223,7 +223,7 @@ function showDecline(message, code) {
 4. भुगतान की योजना एवं फाइल में उल्लिखित बैंक खाते (bank account) की पुष्टि करें।
 5. `5xx` प्रतिक्रियाओं एवं विफल वेबफंकों (failed webhooks) के लिए अलर्ट सेट करें।
 
-## अगले चरण
+## अगले कदम
 
 - [भुगतान वेबफंकों को संभालें](https://pvega62.github.io/software/hi/docs/stripe-api/quickstart/handle-webhooks.md) ताकि सत्यापित इवेंटों से ऑर्डर पूरे हो सकें।
 - [आइडेम्पोटेंट अनुरोध](https://pvega62.github.io/software/hi/docs/stripe-api/concepts/idempotency.md) (Idempotent requests) का उपयोग रिट्राय प्रक्रियाओं के लिए करें।

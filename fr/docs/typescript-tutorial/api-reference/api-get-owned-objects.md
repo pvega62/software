@@ -1,6 +1,6 @@
 # getOwnedObjects
 
-> Référence API détaillée de la méthode SuiClient `getOwnedObjects` du SDK TypeScript de Sui. Découvrez les schémas de paramètres, la pagination par curseur, les filtres de structure Move et des exemples de code pour interroger les objets détenus.
+> Référence détaillée de l’API pour la méthode getOwnedObjects de SuiClient dans le SDK TypeScript Sui. Découvrez les schémas des paramètres, la pagination basée sur curseur, les filtres de structure Move, ainsi que des exemples de code pour interroger les objets possédés.
 
 ## `getOwnedObjects`
 
@@ -25,48 +25,48 @@ Fullnodes effectue la pagination des résultats afin d’éviter de longues late
 
 ### Visualisation du boucle de pagination
 
-**Diagram**
+**Diagramme**
 
 ```mermaid
 flowchart TD
-    Start([Démarrer la pagination]) --> Init["Initialiser curseur = null<br/>allObjects = []"]
+    Start([Lancer la pagination]) --> Init["Initialiser cursor = null<br/>allObjects = []"]
     Init --> Query["Appeler getOwnedObjects<br/>(cursor, limit: 50)"]
-    Query --> Resp["Recevoir la réponse :<br/>data[], hasNextPage, nextCursor"]
+    Query --> Resp["Recevoir la réponse:<br/>data[], hasNextPage, nextCursor"]
     Resp --> Append["Ajouter les éléments à<br/>la liste allObjects"]
-    Append --> Check{"hasNextPage == true ?"}
-    Check -->|Oui| Update["Mettre à jour curseur = nextCursor"]
-    Check -->|Non| Done([Renvoyer tous les objets accumulés])
+    Append --> Check{"hasNextPage == true?"}
+    Check -->|Oui| Update["Mettre à jour cursor = nextCursor"]
+    Check -->|Non| Done([Retourner tous les objets accumulés])
     Update -.->|Page suivante| Query
 ```
 
 **ASCII**
 
 ```text
-  Flux de pagination (boucle de curseur) :
+  Pagination Flow (Cursor Loop):
 
-  Démarrer la pagination
+  Start Pagination
         │
         ▼
-  Initialiser curseur = null
+  Initialize cursor = null
   allObjects = []
         │
         ▼
-  Appeler getOwnedObjects(cursor, limit: 50)
+  Call getOwnedObjects(cursor, limit: 50)
         │
         ▼
-  Recevoir la réponse :
+  Receive response:
   data[], hasNextPage, nextCursor
         │
         ▼
-  Ajouter les éléments à allObjects
+  Append items to allObjects
         │
         ▼
   hasNextPage == true?
         │
-        ├── Oui ─► Mettre à jour curseur = nextCursor
-        │          └──► Revenir à « Appeler getOwnedObjects »
+        ├── Yes ─► Update cursor = nextCursor
+        │          └──► go back to "Call getOwnedObjects"
         │
-        └── Non ──► Renvoyer tous les objets accumulés
+        └── No ──► Return all accumulated objects
   ```
 
 ## Signature
@@ -105,7 +105,7 @@ Le paramètre `filter` limite les requêtes sur le serveur fullnode, économisan
 
 Retourne un objet `Promise` qui se résout en un objet `PaginatedObjectsResponse` :
 
-```json title="Response"
+```json title="Réponse"
 {
   "data": [
     { "data": { "objectId": "0xA...", "version": "1", "type": "0x2::coin::Coin<0x2::sui::SUI>" } },

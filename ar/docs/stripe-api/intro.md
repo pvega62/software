@@ -20,12 +20,12 @@
 
 ```mermaid
 flowchart TD
-    A["العميل"] -->|"طريقة الدفع"| B["PaymentIntent"]
-    B -->|"التأكيد"| C["عملية الدفع"]
-    C -->|"إجمالي المبلغ"| D["الرصيد"]
-    C -->|"الرسوم"| E["معاملة الرصيد"]
-    E -.->|"صافي المبلغ"| D
-    D -->|"صرف المبلغ"| F["حساب بنكي"]
+    A["عميل"] -->|"طريقة دفع"| B["PaymentIntent"]
+    B -->|"يؤكد"| C["خصم"]
+    C -->|"إجمالي"| D["رصيد"]
+    C -->|"رسوم"| E["معاملة رصيد"]
+    E -.->|"صافي"| D
+    D -->|"صرف"| F["حساب بنكي"]
 ```
 
 تبدأ عملية الدفع كنية (Intent)؛ تسجل هذه النية المبلغ والحالة حتى يؤكد طريقة الدفع ذلك. بعد التأكيد، يتم إنشاء معاملة شحن (Charge) ويتم تحويل الأموال، ثم تسجل معاملة الرصيد (BalanceTransaction) المبلغ الإجمالي ورسوم Stripe والمبلغ الصافي. تظهر الأموال المستحقة في الرصيد وتُخرج عبر عملية دفع (Payout).
@@ -118,7 +118,7 @@ curl https://api.stripe.com/v1/balance \
 
 ## تنسيق المحتوى
 
-- ## الخطوات التالية
+- الخطوات التالية
 - **البدء السريع.** قم بـ [قبول دفعة ببطاقة ائتمانية](https://pvega62.github.io/software/ar/docs/stripe-api/quickstart/accept-a-payment.md) و[معالجة إشارات الدفع عبر الويب](https://pvega62.github.io/software/ar/docs/stripe-api/quickstart/handle-webhooks.md) لبناء تكامل فعّال استنادًا إلى هذه المفاهيم.
 - **مرجع نقطة النهاية (Endpoint Reference):** يوثق كل صفحة مجموعة من نقاط النهاية المتعلقة بالتوازن (Balance)، ونوايا الدفع (Payment Intent)، وعمليات الاسترداد (Refund)، مع تفاصيل المعاملات مثل المعاملات، وخصائص الاستجابة (Response Attributes)، بالإضافة إلى أمثلة على الأخطاء (Error Examples).
 - **الدلائل:** [استخدام Postman للاتصال بواجهة برمجة التطبيقات (API) الخاصة بـ Stripe](https://pvega62.github.io/software/ar/docs/stripe-api/using-postman.md) يسمح بإرسال طلبات مصادق عليها دون الحاجة إلى كتابة أي كود.
@@ -126,6 +126,6 @@ curl https://api.stripe.com/v1/balance \
 ## الخطوات التالية
 
 - [كيفية تحرك الأموال عبر خدمة Stripe](https://pvega62.github.io/software/ar/docs/stripe-api/concepts/money-flow.md) خلال دورة حياة الكائن.
-- [المصادقة وإدارة المفاتيح](https://pvega62.github.io/software/ar/docs/stripe-api/concepts/authentication.md) للمفتاح الأول.
+- إدارة المصادقة والمفاتيح ([Authentication and Key Management](https://pvega62.github.io/software/ar/docs/stripe-api/concepts/authentication.md)) للمفتاح الأول.
 - [قبول دفعة ببطاقة الائتمان](https://pvega62.github.io/software/ar/docs/stripe-api/quickstart/accept-a-payment.md) لإتمام عملية الدفع من البداية إلى النهاية.
-- طلبات متكررة (Idempotent Requests)0أخطاء ومحاولات إعادة الاتصال (Errors and Retries)1تدابير لتعزيز قوة عملية الدمج (Measures to Enhance Integration)
+- [طلبات متكافئة](https://pvega62.github.io/software/ar/docs/stripe-api/concepts/idempotency.md) و[أخطاء وإعادة المحاولة](https://pvega62.github.io/software/ar/docs/stripe-api/concepts/errors.md) لتعزيز متانة التكامل.

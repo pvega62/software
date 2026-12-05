@@ -4,7 +4,7 @@
 
 Le mode de test exécute l’ensemble de l’API sur un ensemble de données distinct. Les paiements sont effectués sans que de l’argent réel ne soit déplacé ; les champs de réponse correspondent à ceux du mode en ligne.
 
-## Séparer les environnements
+## Séparez les environnements
 
 | | Mode de test | Mode en ligne |
 |---|---|---|
@@ -15,7 +15,7 @@ Le mode de test exécute l’ensemble de l’API sur un ensemble de données dis
 
 Les objets ne franchissent jamais la frontière entre les modes : un client de test n’existe pas pour une clé réelle, et un paiement réel est invisible pour une clé de test. Un numéro de carte de type `404` indique que la clé et l’objet appartiennent à des modes différents.
 
-## Déclenchez un résultat à l'aide d'une carte de test
+## Déclenchez un résultat avec une carte de test
 
 Stripe conserve les numéros de carte qui produisent un résultat prédéfini. Vous pouvez utiliser n’importe quelle date d’expiration future. Utilisez également n’importe quel code CVC (code de vérification de la carte) à trois chiffres, sauf indication contraire dans le tableau.
 
@@ -42,7 +42,7 @@ curl https://api.stripe.com/v1/payment_intents \
 
 Stripe propose des méthodes de paiement destinées aux tests, comme `pm_card_visa`, qui permettent de sauter l’étape de saisie du numéro de carte dans les tests exclusivement serveur.
 
-## Testez les quatre scénarios
+## Exécutez les quatre scenarii décrits ci-dessus
 
 Prévoyez quatre scénarios possibles avant de lancer la procédure de paiement.
 
@@ -61,9 +61,9 @@ curl -s https://api.stripe.com/v1/charges -u "$STRIPE_SECRET_KEY:" | jq '.data[]
 
 Utilisez le journal des demandes (request log) présent dans le tableau de bord pour confirmer le contenu exact du paquet de données envoyé (payload). La valeur `request_log_url` présente dans un envoi d’erreur correspond à la même entrée dans ce journal.
 
-## Faire avancer le temps avec les horloges de test
+## Opération
 
-Les tests d'abonnement dépendent du temps. Une horloge de test fait avancer les cycles de facturation sans tenir compte du calendrier.
+Créer une horloge de test | Démarre une chronologie simulée à un moment précis.
 
 | Opération | Effet |
 |---|---|
@@ -81,7 +81,7 @@ Le mode de test accumule des données ; supprimez les enregistrements créés pa
 La suppression d’un objet en mode de test est définitive ; assurez-vous que l’objet concerné appartient bien au mode de test avant d’exécuter un script de nettoyage sur une liste d’identifiants.
 :::
 
-## Liste de contrôle de mise en production
+## Liste de contrôle pour la mise en ligne
 
 1. Remplacez chaque clé de test par une clé réelle dans le stockage de secrets de production.
 2. Vérifiez que la version API par défaut de l’ compte correspond à celle que vous avez testée.

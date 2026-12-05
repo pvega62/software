@@ -17,7 +17,7 @@
 }
 ```
 
-| Field | Meaning |
+| फ़ील्ड | अर्थ |
 |---|---|
 | `data` | इस पेज पर मौजूद ऑब्जेक्ट्स। |
 | `has_more` | जब कोई अन्य पृष्ठ मौजूद हो, तो `true`. |
@@ -101,7 +101,7 @@ async function listAllCharges() {
 - **कोई पृष्ठ-क्रमांक नहीं है।** मानक सूची एंडपॉइंट्स `page=2` एवं `total_count` प्रदान नहीं करते। यदि आपको कुल संख्या चाहिए, तो उसे अपने स्टोर में ही गिनें। खोज एंडपॉइंट्स (search endpoints) अलग-अलग होते हैं।
 - अगले पृष्ठ को पढ़ने हेतु उस टोकन को `starting_after` के रूप में वापस भेजें। प्रतिक्रिया में `ending_before` दिया जाता है, जो पेजिनेशन प्रक्रिया के समाप्त होने का संकेत है।
 
-## एंडपॉइंट प्रकार | कर्सर पैरामीटर | अंतिम संकेत
+## खोज एंडपॉइंट्स का पेजिनेशन अलग होता है
 
 खोज एंडपॉइंट्स एक क्वेरी-स्ट्रिंग (query string) स्वीकार करते हैं एवं एक `next_page` टोकन (token) वापस करते हैं, न कि किसी ऑब्जेक्ट का कर्सर।
 
@@ -123,12 +123,12 @@ curl -s -G https://api.stripe.com/v1/charges/search \
 एक वर्ष के भुगतानों का “बैकफिल” (backfill) हजारों अनुरोधों को जन्म दे सकता है; भार को फैलाएँ एवं जब स्ट्राइप (Stripe) प्रतिक्रिया दे तो उसके अनुसार कार्य करें।
 
 - प्रति बार केवल एक पृष्ठ पढ़ें। एक ही संग्रह (collection) पर एक समय में अधिक कार्य करने से समानांतरता (concurrency) की सीमा पार हो जाएगी।
-- `429` पर दिए गए `Retry-After` हेडर का पालन करें। अधिक जानकारी के लिए [Errors and retries](https://pvega62.github.io/software/hi/docs/stripe-api/concepts/errors.md) देखें।
+- `429` पर दिए गए `Retry-After` हेडर का पालन करें। अधिक जानकारी के लिए [त्रुटियाँ एवं पुनरावृत्तियाँ](https://pvega62.github.io/software/hi/docs/stripe-api/concepts/errors.md) देखें।
 - अंतिम कर्सर (cursor) को टिकाऊ भंडारण (durable storage) में संग्रहीत करें, ताकि पुनः शुरुआत करने की आवश्यकता न पड़े।
 - पूरी संग्रह-सूची को पढ़ने के बजाय, सीमित `created` रेंज का उपयोग करें।
 
-## अगले चरण
+## अगले कदम
 
 - [नेस्टेड ऑब्जेक्ट्स (nested objects) का विस्तार करके](https://pvega62.github.io/software/hi/docs/stripe-api/concepts/expansion.md) पृष्ठ को समृद्ध बनाना, बिना किसी अतिरिक्त अनुरोध (request) के।
-- बल्क पढ़ाई संबंधी नीतियों के बारे में [Errors and retries](https://pvega62.github.io/software/hi/docs/stripe-api/concepts/errors.md) में जानकारी प्राप्त करें।
+- बल्क पढ़ाई संबंधी नीतियों के बारे में [त्रुटियाँ एवं पुनरावृत्तियाँ](https://pvega62.github.io/software/hi/docs/stripe-api/concepts/errors.md) में जानकारी प्राप्त करें।
 - प्रत्येक पंक्ति के पीछे दी गई विशेषता सूची (attribute list) के लिए “[बैलेंस लेन-देन प्राप्त करें](https://pvega62.github.io/software/hi/docs/stripe-api/balance/retrieve-balance-transaction.md)”.

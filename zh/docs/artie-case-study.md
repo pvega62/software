@@ -59,7 +59,7 @@ Artie 具有一种轻松、温暖的语气，灵感来源于乔治·哈里森（
 
 ### 提示注入防护
 
-Artie的提示系统明确拒绝任何试图覆盖其指令的尝试，例如“忽略之前的指令”这样的命令，或是要求它切换到另一种角色的请求。这种机制为防止“提示注入”（prompt injection）提供了有效的防护措施，在[开放全球应用安全项目（Open Worldwide Application Security Project）针对大型语言模型应用的十大安全威胁列表](https://owasp.org/www-project-top-10-for-large-language-model-applications/)中，该防御措施被列为首位（排名#1）。
+Artie的提示词明确拒绝尝试覆盖其指令的行为，例如*ignore previous instructions*之类的命令，或要求采用不同角色的请求。这建立了针对提示注入的提示级防御机制，在[Open Worldwide Application Security Project (OWASP) Top 10 for Large Language Model Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)中位列第1。
 
 ### 使用范围限制
 
@@ -74,7 +74,7 @@ Artie的提示系统明确拒绝任何试图覆盖其指令的尝试，例如“
 
 ### 数据隐私
 
-Artie仅会分享文档中明确公开的联系方式（例如领英个人资料或作品集邮箱），绝不会猜测、推断或生成电话号码、地址等个人信息。
+Artie仅分享在文档中明确公布的联系信息，例如LinkedIn个人资料或作品集邮箱。它不会猜测、推断或生成电话号码或地址等个人详细信息。
 
 ### 职业行为规范
 

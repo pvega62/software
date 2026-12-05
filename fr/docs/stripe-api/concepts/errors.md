@@ -42,7 +42,7 @@ Enregistrez chaque erreur (`request_log_url`) : cela permet de retracer le chemi
 
 Quatre codes d’erreur (`type`) sont définis sur la plateforme.
 
-| `type` | Meaning | Retry |
+| `type` | Signification | Réessayer |
 |---|---|---|
 | `invalid_request_error` | Un paramètre manque ou est mal formé ; l’objet requis n’existe pas, ou l’utilisateur n’a pas les autorisations nécessaires pour accéder aux données. | Non. Corrigez la demande. |
 | `card_error` | L’émetteur de la carte a refusé le paiement ; une authentification est requise. | Dépend du code `decline_code`. |

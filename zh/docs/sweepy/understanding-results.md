@@ -12,7 +12,7 @@
 
 每个职位卡片代表一个当前有效的招聘信息。以下是Alex的律师助理职位搜索结果示例：
 
-```powershell title="Sample job card"
+```powershell title="样例工作卡"
 ┌────────────────────────────────────────────────────────────────────────┐
 │  Rank: #1                                                              │
 │  Match: 92% MATCH                                                      │
@@ -38,7 +38,7 @@
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
-[![Alex的律师助理职位搜索报告页眉，以及匹配度为92%的第一个职位卡片](./sample_report_header.png)](./sample_report_header.png "点击查看高清图片")
+[![Alex的律师助理扫描报告页眉，随后是匹配度为92%的首个法律助理卡片](./sample_report_header.png)](./sample_report_header.png "打开全分辨率图像")
 
 ### 匹配百分比得分
 该系统会解析职位描述，并将其与从您的简历PDF或Word文件中提取的文本进行比对。职位要求的匹配程度占得分的60%，关键词的匹配程度占剩余的40%：
@@ -60,13 +60,13 @@
 标签`[SUBMIT: <resume track>]`显示了Sweepy将简历分配到的具体招聘岗位。如果您的个人资料中指定了相关岗位名称（`resume.tracks`），系统会将简历发送到与该岗位匹配度最高的招聘信息对应的分类中；标签会使用该分类的颜色进行显示。对于只包含一份简历的个人资料，系统会使用简历文件名作为分类名称。
 
 ### 薪资与福利信息
-当Sweepy获取到薪资数据时，会以格式化的方式展示薪资范围。Greenhouse元数据、Lever提供的薪资区间以及Ashby设定的薪酬等级可作为参考依据。纽约市的招聘信息会明确列出薪资信息，Sweepy会自动读取这些数据；若招聘信息未提供薪资信息，系统会从招聘文本中提取最可靠的薪资数值。
+当Sweepy找到薪资数据时，Compensation会输出格式化范围。Greenhouse元数据、Lever薪资范围以及Ashby薪酬层级提供结构化字段。纽约市委员会Built In NYC会在每条招聘信息中列出薪资，Sweepy会读取该薪资。Workable不发送薪资数据，因此Sweepy会从招聘文本中提取首个可信数值。
 
 卡片会保留招聘信息中使用的货币单位：小时制职位显示为`$45 - $55 / hour`，月度职位显示为`$8K - $10K / month`，年度职位显示为`$85K - $110K`。系统会忽略与奖金、股权、融资轮次或津贴相关的数值。您可以在个人资料中设置`search.salary_from_description: false`，以仅显示结构化的薪资信息。
 
 [![第2至第4张卡片显示了匹配分数、小时工资、薪资范围，以及一张Sweepy未找到薪资数据的卡片](./sample_report_cards.png)](./sample_report_cards.png “打开全分辨率图片”)
 
-`search.min_salary`过滤器用于比较年度薪资：Sweepy会将时薪（按2,080小时计算）和月薪（按12个月计算）进行转换；随后会剔除那些年度薪资低于`search.min_salary`的职位。
+`search.min_salary`过滤器比较年度薪资。Sweepy会将时薪按2,080小时换算，将月薪按12个月换算。随后它会剔除任何最高年度数值仍低于`search.min_salary`的职位。
 
 “Benefits”部分始终通过`Not disclosed`显示（即不包含模型生成的内容）；而通过MCP连接的模型则会同时将这两部分内容都写入`submit_judgments`中，并可能提供董事会从未公开过的薪酬数据。
 
@@ -75,7 +75,7 @@
 
 **应用技巧**会显示在每张卡片上。评分系统会选出求职申请内容与求职者简历中共有的前三项关键词，并用一句话进行总结；如果这些关键词没有重叠，则提示信息会变为通用性的指导建议。
 
-```text title="Application Tip lines"
+```text title="应用提示行"
 Highlight your Litigation Support, document management, court filings experience in your application.
 Tailor your cover letter to the core responsibilities listed in the role.
 ```
@@ -86,10 +86,10 @@ Tailor your cover letter to the core responsibilities listed in the role.
 
 [![最终卡片及应用策略指南（列出每份简历所涉及的六个职位）](./sample_report_playbook.png)](./sample_report_playbook.png "点击查看高清图片")
 
-通过 MCP，助理可以用自己的策略备注替换该表格。 将文本作为纯文本传递给 `render_report`，渲染结果将与您输入的内容非常接近。& 符号和尖括号保持不变，换行符将转换为行间距，而 `**bold**` 会添加强调效果。Sweepy 会将该笔记与当前会话一起保存。后续渲染时该笔记仍会保留。
+通过MCP，助手可以将该策略表格替换为自己的提示信息；只需将文本以纯文本形式传递给`render_report`，系统就会按照您输入的内容进行显示。其中，&和&lt;&gt;符号会保持原样，换行符会被转换为实际的换行，而`**bold**`会用于强调某些内容。Sweepy会将这些提示信息保存在会话数据中，后续渲染时仍会保留这些信息。
 
 ### 可点击链接
-每张卡片都会链接到相应的求职申请页面；原生阅读器会直接打开雇主的招聘页面，而聚合工具则会提供来源招聘平台的链接。点击`[Apply on <platform> Job Board]`后，相关页面会在浏览器中打开。Sweepy会从Greenhouse、Lever、Ashby、Workable以及Built In NYC等平台直接获取职位信息；可选的`openroles`和`jobdrop`引擎还会添加Workday平台的职位信息。
+每张卡片均链接至该招聘信息本身。原生读取器提供雇主的职业页面，而聚合器则提供来源招聘板块。选择`[Apply on <platform> Job Board]`会在您的浏览器中打开该页面。Sweepy直接从十个雇主读取器中读取职位，包括Greenhouse、Lever、Ashby、Workable、SmartRecruiters和Workday。21个全国性招聘板块和18个Computrabajo站点提供各自的链接。扫描无法读取的招聘信息会以预填搜索链接的形式出现在交接区块中，对应该渠道。
 
 ## 求职申请徽章与简历分类
 
@@ -106,29 +106,47 @@ Sweepy会扫描每份求职申请中的详细信息，并为每张卡片添加�
 
 除了 PDF 文件外，该引擎还会生成一个配套的 CSV 文件。CSV（Comma Separated Values）表示“逗号分隔的值”，该文件包含原始的表格数据。
 
-该PDF文件适合阅读，同时支持链接打开。CSV文件则便于数据追踪。每行包含卡片中的所有字段以及职位描述片段。Sweepy将描述片段截断至1,000个字符，并在句子结尾处进行截断处理；这样片段既能符合Notion表格的2,000字符限制，也能在Excel中清晰显示。`badge`、`match_score`、`min_amount`、`max_amount`、`currency`、`key_matches`、`missing_skills`和`playbook`这几列分别显示了PDF文件中的数值（以徽章、百分比、薪资范围或应用提示的形式）。CSV文件还包含了PDF文件未涵盖的职位信息（默认仅显示前24张卡片的数据）。
+PDF适合阅读和打开链接。CSV支持流水线追踪。每行包含41列。卡片字段、招聘信息摘录以及八列追踪字段构成该集合。`export.description_chars`默认将摘录长度设为1,000字符，并在句子边界处截断。将其设为`0`则获取完整正文。该摘录符合Notion单元格2,000字符的限制，在Excel中也能清晰显示。`badge`、`match_score`、`min_amount`、`max_amount`、`currency`、`key_matches`、`missing_skills`和`playbook`列重复PDF中以徽章、百分比、薪资范围和应用提示形式展示的值。
 
-### 在 Microsoft Excel 或 Google 表格中进行跟踪
+### 按格式划分的覆盖率
 
+扫描会对职位进行一次排名，并将该列表写入每个文件。职位在PDF、PNG、CSV以及JSON中的排名、得分、标题、雇主和链接均保持不变。文件数量会有所不同，因为包含400张卡片的PDF难以阅读。
+
+向导、命令行以及MCP `run_sweep`工具均调用同一流水线，因此这三者都会写入相同的文件。
+
+- **CSV和JSON会列出所有职位。** 行保持排名顺序，即1到N。
+- **PDF和PNG会打印前24个职位。** `report.max_cards`（24）和`report.max_postings`（300）都会限制页数，取较小的正值生效。将二者中的任意一个设为`0`即可取消该限制。
+- **带上限的PDF会在第一页注明这一点。** 其内容为“此PDF打印300个职位中的前24个。CSV和JSON文件列出全部300个职位。”覆盖率行会在同一句话中提及`24 of 300 Live Links`。
+- **空扫描仍会写入所有请求的文件。** PDF会说明没有职位匹配，CSV保留其表头行，而JSON则保留`[]`。如果您已经看过这些职位，导致扫描未发现新内容时，其行为也相同。
+
+### 在 Microsoft Excel 或 Google Sheets 中进行跟踪记录。
 该 CSV 文件以八列跟踪信息结尾：`date_applied`、`status`、`interview_stage`、`offer_amount`、`offer_date`、`follow_up_date`、`contact` 和 `notes`。在处理数据流的过程中，请根据实际情况填写这些列的内容。双击 `.csv` 文件可在 Excel 中打开它，或将其上传到 Google Sheets 中。
 
-Sweepy 会读取同一配置文件之前的导出数据，并将您的条目复制到最新文件中。您在周一标记为 **已应用** 的职位，到周五仍显示为 **已应用**。匹配操作基于职位发布链接进行，因此即使链接已被替换，系统仍会通过职位名称、公司和地点进行匹配。 您可以在个人资料中通过 `export.tracking: false` 禁用这些列，或从 **Sweep 设置** 中进行设置。
+Sweepy会读取同一用户资料之前的导出数据，并将您的信息复制到最新的文件中。您在周一标记为“Applied”的职位，在周五仍然会显示为“Applied”。匹配功能是基于发布链接进行的，因此即使链接被替换，匹配结果仍会依据职位名称、公司和地点来显示。您可以通过在资料中添加`export.tracking: false`来关闭这些列的显示，或者通过“Sweep设置”来调整相关选项。
+
+### 读取薪资与日期
+
+- **`currency` 指定 Sweepy 存储的标签，而非看板打印的货币。** 解析器读取 `$`、`€` 和 `£`，以及 USD、EUR、GBP、CAD 和 AUD。任何其他货币均回退至 `USD`，因此迪拉姆或奈拉卡可能显示为 `USD`。
+- **用作千位分隔符的句点会留下空白。** `45.000 €` 会被解析为 `45.0`，因此范围会收缩，且 `min_amount` 保持为空白。德语、荷兰语、意大利语和葡萄牙语的薪资记录均以这种方式书写。
+- **文件名时钟遵循 `export.timezone`。** `local` 使用机器时间，`UTC` 固定协调世界时，而诸如 `Europe/London` 这样的 IANA 名称或诸如 `+01:00` 这样的偏移量，则会用另一个时区对文件进行标记。
+
+[区域设置注意事项](https://pvega62.github.io/software/zh/docs/sweepy/locale-caveats.md) 涵盖美国境外的完整路由。
 
 ### 将内容导入 Notion
 Notion应用程序会将CSV文件中的数据行添加到其完整的数据库中。它不会更新现有的数据行；因此，只需导入一个CSV文件，之后便可以在Notion中跟踪后续的更改。
 
 要将 CSV 文件导入 Notion 数据库中：
 1. 打开您的 Notion 工作区。
-2. 创建一个页面，然后在“**入门**”下选择**表格**或**看板**。
-3. 在全屏数据库界面中打开 `...` 菜单，选择 **与 CSV 合并**，然后选择您生成的文件。
+2. 创建一个新页面，在“开始使用”（Get started with）选项下选择“表格”（Table）或“看板”（Board）。
+3. 在全屏显示的数据库界面中，点击 `...` 菜单，选择“与 CSV 合并”（Merge with CSV），然后选择您生成的 CSV 文件。
 4. 将 CSV 文件中的每一列映射到 Notion 中的相应属性。Notion 会为每个表头创建一个属性；如果表头与已存在的属性匹配，数据就会自动填充到这些属性中。
 
 Notion 无法从 CSV 文件中生成关系、汇总数据或计算公式。
 
-## 每日求职流程
+## 您已经安装了 Sweepy 并配置好了搜索设置，还阅读了首份搜索结果报告。
 
 现在您已经具备了自动化求职所需的所有工具。每天早上运行搜索任务，然后申请符合要求的职位吧。
 
-现在，您已经具备了实现求职自动化所需的一切条件。每天早上运行一次筛选，然后向最匹配的职位投递简历。
+祝您好运！
 
 祝您好运。

@@ -8,9 +8,9 @@
 
 使用此方法可在一次网络调用中合并许多对象查询。与逐个查询对象相比，此方法可以减少延迟。`multiGetObjects` 直接读取全节点的本地状态。它无需交易或 gas 即可立即运行。
 
-- **类:** `SuiClient`
-- **包:** `@mysten/sui/client`
-- **操作类型:** 读取操作
+- **类别：** `SuiClient`
+- **软件包：** `@mysten/sui/client`
+- **操作类型：** 读取操作
 
 ---
 
@@ -18,11 +18,11 @@
 
 调用 `multiGetObjects` 比在循环中调用 `getObject` 效率高得多。它通过将多个对象查询合并为单个远程过程调用（RPC），从而降低了网络延迟。
 
-```text title="顺序与批量对比"
-顺序 getObject (N 次往返):
+```text title="顺序处理与批量处理的比较"
+Sequential getObject (N Round Trips):
 App ── getObject(A) ──► Fullnode ──► App ── getObject(B) ──► Fullnode
 
-批量 multiGetObjects (1 次往返):
+Batch multiGetObjects (1 Round Trip):
 App ──────────── multiGetObjects([A, B, C]) ────────────► Fullnode
 App ◄─────────── [ResultA, ResultB, ResultC] ─────────── Fullnode
 ```
@@ -35,9 +35,9 @@ client.multiGetObjects(input: MultiGetObjectsParams): Promise<SuiObjectResponse[
 
 ## 参数
 
-该方法接受一个包含以下属性的配置对象：
+该方法接受一个配置对象，该对象包含以下属性：
 
-| 参数 | 类型 | 必需 | 描述 |
+| 参数 | 类型 | 是否必填 | 描述 |
 | :--- | :--- | :--- | :--- |
 | `ids` | `string[]` | **是** | 由 32 字节十六进制对象 ID 组成的数组。 |
 | `options` | `SuiObjectDataOptions` | 否 | 用于切换特定数据字段的配置标志。适用于**所有**请求的对象。 |
@@ -86,12 +86,12 @@ const results = await client.multiGetObjects({
     }
 });
 
-// 处理结果
+// Process the results
 results.forEach((result) => {
     if (result.data) {
-        console.log("找到项目:", result.data.display?.data?.name);
+        console.log("Found Item:", result.data.display?.data?.name);
     } else {
-        console.warn("加载项目失败:", result.error);
+        console.warn("Item failed to load:", result.error);
     }
 });
 ```
@@ -100,9 +100,9 @@ results.forEach((result) => {
 由于大多数公共 RPC 节点对单次请求限制为 50 个项目，对于大型列表请使用分块辅助函数：
 
 ```javascript title="chunking.js"
-import { chunk } from 'lodash'; // 或您自己的辅助函数
+import { chunk } from 'lodash'; // or your own helper
 
-const allIds = [/* ... 200 个 ID 的数组 ... */];
+const allIds = [/* ... array of 200 IDs ... */];
 const CHUNK_SIZE = 50;
 const chunks = chunk(allIds, CHUNK_SIZE);
 
@@ -111,7 +111,7 @@ for (const batch of chunks) {
         ids: batch,
         options: { showType: true }
     });
-    // 处理 batchResults...
+    // Process batchResults...
 }
 ```
 
@@ -131,7 +131,7 @@ SDK 严格保留输入数组的索引顺序：
 
 ---
 
-## 另请参阅
+## 参见
 
 - **[`getObject`](https://pvega62.github.io/software/zh/docs/typescript-tutorial/api-reference/api-get-object.md)**: 检索单个链上对象的详细信息。
 - **[`getOwnedObjects`](https://pvega62.github.io/software/zh/docs/typescript-tutorial/api-reference/api-get-owned-objects.md)**: 列出特定地址拥有的所有对象。

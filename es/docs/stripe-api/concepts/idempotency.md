@@ -6,7 +6,7 @@ Un tiempo de espera (timeout) puede hacer que el resultado sea incierto; es posi
 
 El encabezado `Idempotency-Key` elimina este riesgo. Stripe almacena el resultado de la primera solicitud bajo esa clave y devuelve el mismo resultado en cada intento posterior.
 
-## Mecánica de las claves
+## Mecánica de la clave
 
 1. El cliente genera una clave única para cada operación lógica.
 2. El dato `POST` es enviado a Stripe junto con la clave incluida en el encabezado.
@@ -15,7 +15,7 @@ El encabezado `Idempotency-Key` elimina este riesgo. Stripe almacena el resultad
 
 Stripe almacena en caché tanto los errores como los éxitos. Si la primera solicitud devuelve un valor de `400`, cada intento posterior con ese mismo clave también devolverá el mismo valor de `400`.
 
-## Enviar una clave
+## Envía una clave
 
 ```bash
 curl https://api.stripe.com/v1/payment_intents \
@@ -50,7 +50,7 @@ response = requests.post(
 )
 ```
 
-## Elige el valor de la clave
+## Elija la pareja clave-valor
 
 La clave debe ser única para cada operación y mantenerse estable durante los intentos de reenvío (retries). Cualquier cadena de hasta 255 caracteres es válida. La mayoría de las integraciones utilizan una de estas dos estrategias:
 
@@ -63,7 +63,7 @@ La clave debe ser única para cada operación y mantenerse estable durante los i
 Genere la clave una sola vez, fuera del ciclo de reenvíos. Si se utiliza `crypto.randomUUID()` dentro del ciclo de reenvíos, se creará una nueva clave para cada intento, convirtiendo así cada reenvío en una solicitud independiente.
 :::
 
-## Gestiona los tres resultados
+## Maneje los tres posibles resultados
 
 | Resultado | Significado | Acción a tomar |
 |---|---|---|
@@ -82,15 +82,15 @@ El caso de `idempotency_error` puede indicar la existencia de un error: la misma
 }
 ```
 
-## Establece el periodo de retención
+## Configurar el período de retención
 
 Stripe conserva los resultados durante 24 horas. Este período genera tres casos especiales:
 
-- **Reintentos prolongados.** Una cola que lleva más de 24 horas intentando una operación llega a un intervalo en el que no hay ningún resultado almacenado. En ese caso, el reintento se ejecuta como una nueva solicitud. Limita el intervalo de reintentos a menos de 24 horas o comprueba el estado del objeto antes de volver a intentarlo.
+- Verificar el comportamiento
 - **Reconciliación retrasada.** Una tarea que reproduce las solicitudes de ayer se encuentra con el mismo problema. Lee el objeto por su ID en lugar de reproducir la escritura.
 - **Reutilización de claves entre días.** Una clave basada en la fecha, como `charge-2026-11-09`, entra en conflicto con el reintento de mañana con la misma clave. Incluye el ID del objeto en la clave, no solo la fecha.
 
-## Comprueba cómo funciona
+## Dónde aplicarlo
 
 Envíe lo mismo. `POST` Se realiza dos veces con la misma clave y el mismo cuerpo de datos; la segunda respuesta devuelve el mismo ID de PaymentIntent.
 
@@ -118,9 +118,9 @@ Aplique una clave a cada `POST` que genere o modifique dinero.
 - Realizar un cobro autorizado.
 - Creación de un cliente; el llamante puede intentar de nuevo.
 
-Omitir los encabezados en `GET` y `DELETE`. Un `GET` no cambia nada, y una resolicitud de `DELETE` devuelve el mismo resultado.
+Omitir los encabezados en `GET` y `DELETE`. Un `GET` no cambia nada, y una repetición de `DELETE` devuelve el mismo resultado.
 
-## Próximos pasos
+## Pasos siguientes
 
 - [Errores y reintentos](https://pvega62.github.io/software/es/docs/stripe-api/concepts/errors.md): información sobre el plan de reintentos y las reglas de retroceso (backoff).
 - [Cómo fluye el dinero a través de Stripe](https://pvega62.github.io/software/es/docs/stripe-api/concepts/money-flow.md): descripción de los objetos que estas llamadas generan.

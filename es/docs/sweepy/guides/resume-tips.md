@@ -10,11 +10,13 @@ Un segundo campo de texto o una página escaneada pueden ocultar toda la lista d
 Esta página explica cómo funciona el proceso de análisis de currículos por parte de Sweepy. Para conocer la fórmula de evaluación y el diseño de los informes, consulte [Comprender sus resultados](https://pvega62.github.io/software/es/docs/sweepy/understanding-results.md).
 :::
 
-## Lo que Sweepy puede leer
+## ¿Qué puede leer Sweepy
+
+Sweepy puede leer archivos en formato PDF y Word. No es necesario convertir el currículo primero; el propio convertidor de Sweepy genera un archivo PDF simplificado
 
 Sweepy puede leer archivos PDF y Word en la ubicación indicada por `resume.path`. Señale la ruta del archivo en `.docx`, y Sweepy leerá directamente sus párrafos y tablas. No es necesario convertir primero el archivo de Word en otro formato. Mantenga la opción `.docx` si su editor soporta ambos formatos; un conversor de terceros puede reorganizar el contenido del archivo y luego Sweepy lo leerá en ese nuevo orden.
 
-Cuando necesite una copia en formato PDF, utilice el propio convertidor de Sweepy. Este genera un PDF sencillo y ordenado a partir de los mismos párrafos y tablas. El proceso de extracción recupera las mismas palabras de ambos archivos. Consulte [Convierta cualquier documento con `--convert`](https://pvega62.github.io/software/es/docs/sweepy/reference/cli-reference.md#convierte-cualquier-documento-con---convert).
+Cuando necesite una copia en formato PDF, utilice el propio convertidor de Sweepy. Este genera un PDF sencillo y ordenado a partir de los mismos párrafos y tablas. El proceso de extracción recupera las mismas palabras de ambos archivos. Consulte [Convierta cualquier documento con `--convert`](https://pvega62.github.io/software/es/docs/sweepy/reference/cli-reference.md#convert-any-document-with---convert).
 
 Realice una prueba de copia-y-pega: Abra su currículo, seleccione todo el texto y cópielo a un editor de texto simple. Esto le mostrará el orden en el que se extraen los datos.
 
@@ -31,7 +33,7 @@ Cuando Sweepy no puede leer tu currículo y dejas el campo `must_have_skills` va
 Ejecute reconocimiento óptico de caracteres (OCR) en la imagen escaneada antes de dirigir el dispositivo Sweepy hacia ella. El OCR añade una capa de texto real a la imagen, lo que permite que el dispositivo interprete correctamente las palabras contenidas en ella. La mayoría de las aplicaciones de escaneo y editores de PDF incluyen esta opción.
 :::
 
-### Haz la prueba de copiar y pegar
+### Ejecuta la prueba de copiar y pegar
 
 Abra su currículo, seleccione todo el texto y cópielo en un editor de texto plano. El texto plano muestra el orden en el que los elementos fueron extraídos, algo que un panel de texto enriquecido podría ocultar.
 
@@ -40,12 +42,12 @@ Abra su currículo, seleccione todo el texto y cópielo en un editor de texto pl
 - En **macOS**, abra el PDF en “Preview” y presione **⌘+A**, luego **⌘+C**. Cambie TextEdit a modo de texto plano con **⇧+⌘+T** antes de pegar el contenido.
 - En **Linux**, abra el PDF con Evince u Okular, luego presione **Ctrl+A** y después **Ctrl+C**. Pegue el texto en un editor como gedit o Kate.
 
-En un teclado macOS, **⌘** es la tecla Comando y **⇧** es la tecla Mayús.
+En un teclado de macOS, **⌘** es la tecla Comando y **⇧** es la tecla Mayús.
 :::
 
 Si el contenido que se intenta pegar está desordenado, vacío o no tiene sentido, Sweepy lo interpreta de la misma manera. Arregle el archivo antes de ejecutar la tarea de limpieza (sweep).
 
-## Formato que interrumpe la lectura continua
+## Un formato que interrumpe el flujo de texto
 
 Los extractores de texto leen el contenido de una página de arriba abajo. Los cambios en el diseño de la página alteran el orden en el que devuelven el texto. Los sistemas de seguimiento de candidatos utilizan el mismo tipo de extracción de datos.
 
@@ -59,7 +61,7 @@ Los extractores de texto leen el contenido de una página de arriba abajo. Los c
 | **Letras compuestas y fuentes decorativas** | Las letras compuestas `fi` y `fl`, así como otros glifos poco comunes, pueden ser interpretados incorrectamente o generar resultados inútiles (es decir, “basura” en términos de datos procesables). |
 | **Emojis y glifos de viñetas personalizados** | A menudo no se muestran correctamente o se distorsionan. Utiliza un guion común o una viñeta redonda en su lugar. |
 
-## Lo que prefieren los sistemas de seguimiento de candidatos
+## Un solo campo, de arriba abajo: Evite diseños con barras laterales
 
 Los sistemas de seguimiento de candidatos (ATS) analizan cientos de currículos utilizando el mismo tipo de extracción que usa Sweepy. Dales una columna limpia con texto real.
 
@@ -77,7 +79,7 @@ Los sistemas de seguimiento de candidatos (ATS) analizan cientos de currículos 
 Ten siempre un currículum limpio para la mayoría de las solicitudes. Sweepy puede enviar un archivo diferente por cada pista, ya que `tracks[].route_keywords` elige el currículum que se va a adjuntar. Esa configuración nunca cambia la puntuación de coincidencia.
 :::
 
-### Puntuación del modelo sobre el texto extraído
+### Puntuación del modelo en el texto extraído
 
 A través del Protocolo de Contexto del Modelo, tu asistente recibe el texto extraído de cada sección del currículo, indicado en `resume_documents`. Ese texto es evaluado de la misma manera en que lo analiza el sistema de selección de personal (ATS) utilizado por la empresa que publicó el anuncio. Un término que se encuentre dentro de una tabla, encabezado, pie de página, imagen o barra lateral tiene menos importancia que el mismo término en una sección indicada en `Experience` o `Skills`.
 
@@ -111,9 +113,9 @@ Sweepy genera la lista a partir de tus habilidades esenciales y de las mencionad
 
 1. Tu lista `must_have_skills`.
 2. Cada término cuenta en el cálculo de la superposición de palabras clave; no incluyas términos que no realmente poseas.
-3. La lista incorporada en el currículo también se utiliza para organizar los datos.
+3. Al agregar términos específicos de tu industria, ten en cuenta que Sweppy ignora la diferencia entre mayúsculas y minúsculas y trata las formas plurales de los términos.
 4. Sus términos no contables más frecuentes.
-5. Las frases que ya están escritas en mayúsculas deben mantenerse así, incluso si existen niveles de importancia superiores.
+5. Las frases que ya se encuentran en un nivel superior (denominado “tier stronger”) deben escribirse en mayúsculas.
 
 Los 60 términos más relevantes sobreviven, en ese mismo orden. Los términos que se publican siguen la misma estructura; su número máximo es de 25 y provienen del bloque de requisitos o calificaciones de la publicación que los incluye.
 
@@ -129,9 +131,9 @@ Trate a `must_have_skills` como la lista de términos real que debe incluirse. A
 Cada término cuenta para el cálculo de la superposición de palabras clave. Una lista larga sigue disminuyendo la puntuación de los roles que no incluyen la mayoría de esos términos; por lo tanto, mantén la lista solo con los términos que realmente tienes.
 :::
 
-## Añadir términos específicos del sector
+## Agregar términos específicos de la industria \{#adding-industry-specific-terms\}
 
-El sistema de búsqueda ignora la diferencia entre mayúsculas y minúsculas y también reconoce las formas plurales de los términos. Sweepy incluye una lista de alias predefinidos para acrónimos técnicos comunes.
+El proceso de coincidencia ignora la mayúscula y la minúscula y maneja las formas plurales. Sweepy incluye una lista de alias integrada para acrónimos técnicos comunes, entre los que se encuentran:
 
 - `API` / `application programming interface`
 - `UX` / `user experience`
@@ -154,11 +156,23 @@ Sweepy considera que todos los términos dentro de un mismo grupo son intercambi
 - Un grupo debe contener al menos dos términos. Sweepy ignora los grupos que solo tienen un término.
 - Para que la coincidencia sea válida, es necesario que se utilice toda la frase. Enumere `legal research` y `legal researcher` como términos separados si desea que ambos sean contabilizados.
 
-La [referencia de configuración](https://pvega62.github.io/software/es/docs/sweepy/reference/configuration-reference.md#sinónimos-del-currículum) describe estos ajustes campo por campo.
+La [referencia de configuración](https://pvega62.github.io/software/es/docs/sweepy/reference/configuration-reference.md#resume-synonyms) describe estos ajustes campo por campo.
 
 ## Cómo funcionan las clasificaciones
 
-El porcentaje de coincidencia mide el vocabulario común. Un rol que encaje dentro del contexto puede obtener una puntuación baja; una alta superposición indica que es necesario examinar más detenidamente el contenido publicado. Tú decides si aplicar este criterio o no.
+El porcentaje de coincidencia mide el vocabulario común. Un rol que encaje dentro del contexto puede obtener una puntuación baja; una alta superposición indica que es necesario examinar más detenidamente el contenido publicado. Tú decides si aplicas este criterio o no.
+
+## Escribe el currículum en el idioma del mercado
+
+Una búsqueda en Madrid, Berlín o São Paulo devuelve ofertas redactadas en español, alemán o portugués. Sweepy puede enviar los títulos de empleo locales, pero la puntuación sigue comparando palabras. Un currículum en inglés comparte casi nada con una oferta en español. Cada tarjeta obtiene una puntuación cercana a cero.
+
+Estas rutas reducen la brecha:
+
+- **Añade una pista por idioma.** Proporciona a `resume.tracks[]` un currículum en español o alemán con su propio `route_keywords`, y Sweepy dirige cada oferta al currículum escrito para ella.
+- **Copia las palabras de la oferta en `resume.synonyms`.** Escribir `jefe de almacén` junto a `warehouse manager` permite que un mismo grupo cubra ambos idiomas.
+- **Ordena por salario y orden del tablero.** Descarta `min_salary` y lee el CSV en orden del tablero cuando una búsqueda en idioma local es la única opción.
+
+[Precauciones por región](https://pvega62.github.io/software/es/docs/sweepy/locale-caveats.md) enumera la ruta y los límites del analizador que se aplican fuera de los Estados Unidos.
 
 :::tip[Conectar Sweepy con IA]
 Sweepy compara los términos y nunca adivina la intención del usuario. [Conecte un modelo lingüístico grande (LLM) a través del Protocolo de Contexto de Modelo](https://pvega62.github.io/software/es/docs/sweepy/reference/mcp-integration.md) si desea que Sweepy utilice el contexto y razonamiento avanzado en sus resultados.

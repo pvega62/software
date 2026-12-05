@@ -9,8 +9,8 @@ Récupère les détails et les métadonnées sur la chaîne de nombreux objets S
 Utilisez cette méthode pour regrouper de nombreuses requêtes d'objets en un seul appel réseau. Cette approche réduit la latence par rapport aux requêtes individuelles. `multiGetObjects` lit directement l'état local du nœud complet. Elle s'exécute immédiatement sans transaction ni gas.
 
 - **Classe :** `SuiClient`
-- **Paquet :** `@mysten/sui/client`
-- **Type d'opération :** opération de lecture
+- **Paket:** `@mysten/sui/client`
+- **Type d’opération :** Opération de lecture
 
 ---
 
@@ -18,11 +18,11 @@ Utilisez cette méthode pour regrouper de nombreuses requêtes d'objets en un se
 
 L'appel de `multiGetObjects` est plus efficace que l'appel de `getObject` dans une boucle. Il réduit la latence réseau en regroupant de nombreuses requêtes d'objets dans un seul appel de procédure à distance (RPC).
 
-```text title="Comparaison entre le traitement séquentiel et par lots"
-getObject séquentiel (N allers-retours) :
+```text title="Comparaison séquentielle vs par lots"
+Sequential getObject (N Round Trips):
 App ── getObject(A) ──► Fullnode ──► App ── getObject(B) ──► Fullnode
 
-multiGetObjects par lots (1 aller-retour) :
+Batch multiGetObjects (1 Round Trip):
 App ──────────── multiGetObjects([A, B, C]) ────────────► Fullnode
 App ◄─────────── [ResultA, ResultB, ResultC] ─────────── Fullnode
 ```
@@ -35,7 +35,7 @@ client.multiGetObjects(input: MultiGetObjectsParams): Promise<SuiObjectResponse[
 
 ## Paramètres
 
-La méthode accepte un objet de configuration comportant les propriétés suivantes :
+La méthode accepte un objet de configuration contenant les propriétés suivantes :
 
 | Paramètre | Type | Obligatoire | Description |
 | :--- | :--- | :--- | :--- |
@@ -48,11 +48,11 @@ La plupart des nœuds RPC publics imposent une limite généralement fixée à 5
 
 ---
 
-## Valeur de retour
+## Valeur retournée
 
 Renvoie une `Promise` qui se résout en un **tableau** d'objets `SuiObjectResponse`.
 
-L'ordre des éléments du tableau correspond exactement à l'ordre des identifiants transmis dans la requête :
+L'ordre du tableau correspond exactement à l'ordre des `ids` transmis dans la demande :
 
 ```json title="Réponse"
 [
@@ -70,7 +70,7 @@ L'ordre des éléments du tableau correspond exactement à l'ordre des identifia
 
 ---
 
-## Exemples d'utilisation
+## Exemples d’utilisation
 
 ### Récupération en masse des métadonnées de NFT et des attributs d'affichage
 Interrogez une liste d'identifiants de NFT pour afficher les champs sur la chaîne et les URL des images :
@@ -86,12 +86,12 @@ const results = await client.multiGetObjects({
     }
 });
 
-// Traiter les résultats
+// Process the results
 results.forEach((result) => {
     if (result.data) {
-        console.log("Élément trouvé :", result.data.display?.data?.name);
+        console.log("Found Item:", result.data.display?.data?.name);
     } else {
-        console.warn("Échec du chargement de l'élément :", result.error);
+        console.warn("Item failed to load:", result.error);
     }
 });
 ```
@@ -100,9 +100,9 @@ results.forEach((result) => {
 Étant donné qu'une limite de 50 éléments s'applique par requête sur la plupart des nœuds RPC publics, utilisez une fonction utilitaire de découpage pour les listes volumineuses :
 
 ```javascript title="chunking.js"
-import { chunk } from 'lodash'; // ou votre propre fonction utilitaire
+import { chunk } from 'lodash'; // or your own helper
 
-const allIds = [/* ... tableau de 200 identifiants ... */];
+const allIds = [/* ... array of 200 IDs ... */];
 const CHUNK_SIZE = 50;
 const chunks = chunk(allIds, CHUNK_SIZE);
 
@@ -111,7 +111,7 @@ for (const batch of chunks) {
         ids: batch,
         options: { showType: true }
     });
-    // Traiter batchResults...
+    // Process batchResults...
 }
 ```
 

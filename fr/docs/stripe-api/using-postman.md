@@ -6,11 +6,11 @@
 
 Postman envoie les demandes et affiche les réponses. Un espace de travail partagé permet à votre équipe de travailler sur la même collection.
 
-## Conditions préalables à la connexion
+## Prérequis de connexion
 
 Rassemblez ces éléments avant de commencer :
 
-- A [Postman account](https://www.postman.com/).
+- Un [compte Postman](https://www.postman.com/).
 - Un compte Stripe avec accès au tableau de bord.
 - Accès réseau à `https://api.stripe.com/`, l’adresse de base pour les demandes à l’API de Stripe.
 
@@ -23,11 +23,11 @@ Rassemblez ces éléments avant de commencer :
 
 Entrez “Stripe” dans le champ de recherche, puis sélectionnez l’espace de travail “Stripe Developers”.
 
-3.  Saisissez **Stripe** dans le champ de recherche, puis sélectionnez l'espace de travail **Stripe Developers**.
+3.  Choisissez l’icône “Collections”, puis sélectionnez la collection dont le nom contient la date la plus récente.
 
 ![Résultats de la recherche Postman listant les collections d’API de Stripe et leur date de création](./img/stripe-developers-apis-search.png)
 
-Le résultat affiche l'espace de travail **Stripe Developers**. La ligne en dessous indique *API Stripe Developers*.
+La collection ainsi créée apparaîtra dans la section “Collections” de votre espace de travail.
 
 4.  Sélectionnez l'icône **Collections**, puis choisissez la collection dont le nom comporte la date la plus récente.
 5.  Sélectionnez **Fork** pour ajouter la collection à votre propre espace de travail.
@@ -68,16 +68,16 @@ Envoyez une requête nécessitant votre clé. Le point de terminaison « balance
 2.  Sélectionnez **Envoyer**.
 
     :::tip[Réponse réussie]
-Une réponse `200 OK` renvoie un objet JSON, ce qui confirme que Stripe a accepté la clé.
+Si la réponse est de type `200 OK`, cela signifie que Postman n’a pas envoyé de clé valide ; vérifiez que le nom de la variable utilisée correspond à celui défini dans la collection, et que la valeur affichée est bien la clé API (et non la clé publiable).
     :::
 
     :::danger[Réponse d’erreur]
-Une réponse `401` signifie que Postman n'a pas envoyé de clé valide. Vérifiez que le nom de la variable correspond à celui de la collection. Vérifiez également que le champ **Valeur actuelle** contient la clé API, et non la clé publiable.
+Si la réponse est de type `401`, cela signifie que la clé n’a pas les autorisations nécessaires pour cet endpoint ; accordez ces autorisations dans le tableau de bord, ou utilisez une clé avec des droits plus larges.
 
 Une réponse de type `403` indique que la clé ne dispose pas des autorisations nécessaires pour cet endpoint. Accordez les autorisations via le tableau de bord, ou utilisez une clé offrant un accès plus large.
     :::
 
-## Étapes suivantes
+## Prochaines étapes
 
 - [Obtenir le solde](https://pvega62.github.io/software/fr/docs/stripe-api/balance/obtain-balance.md).
 - [Créer un remboursement](https://pvega62.github.io/software/fr/docs/stripe-api/refund/create-refund.md).

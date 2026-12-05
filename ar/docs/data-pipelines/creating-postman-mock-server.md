@@ -4,13 +4,13 @@
 
 يشرح هذا الدليل كيفية استخدام ملفات Postman النموذجية المتوفرة لمحاكاة واجهة برمجة التطبيقات (API) لاستيعاب سجلات Datadog محليًا. يمكنك التحقق من تنسيقات الطلبات واختبار استجابات الأخطاء واتباع أمثلة الدليل العملي دون إرسال البيانات إلى حساب Datadog فعلي.
 
-## المتطلبات الأساسية
+## المتطلبات المسبقة
 
 - **[Postman](https://www.postman.com/downloads/)** (إصدار سطح المكتب أو الويب).
 - ملفات JSON المضمنة في هذا المشروع. نزِّل كل ملف قبل أن تبدأ:
 
   | ملف | الغرض |
-|---|---|
+  |---|---|
 | [`DataPipeline-Environment.json`](pathname:///software/downloads/mock-postman-json/DataPipeline-Environment.json) | يُعرِّف المتغيرات القابلة لإعادة الاستخدام: `dd_site` و`mock_base_url` و`dd_api_key`. |
 | [`DataPipeline-postman-collection.json`](pathname:///software/downloads/mock-postman-json/DataPipeline-postman-collection.json) | يرسل طلبات حقيقية إلى واجهة برمجة تطبيقات استيعاب السجلات في Datadog (`/api/v2/logs`). |
 | [`DataPipeline-MockServer-Collection.json`](pathname:///software/downloads/mock-postman-json/DataPipeline-MockServer-Collection.json) | يقوم بتكوين استجابات وهمية لنقاط النهاية نفسها باستخدام خادم وهمي من Postman. |
@@ -31,10 +31,11 @@
 
 ## 2. إنشاء الخادم الوهمي
 
-1. في Postman، انتقل إلى **الخوادم الوهمية** في الشريط الجانبي الأيسر.
-2. انقر على **إنشاء خادم وهمي**.
-3. حدد **خط أنابيب البيانات — مجموعة الخوادم الوهمية**.
-4. احتفظ بالإعدادات الافتراضية وانقر على **إنشاء خادم وهمي**.
+1. في شريط جانب Postman، افتح قائمة الإضافة، ثم اختر **Mock Server**.
+2. حدد **Existing collection**.
+3. تحت **Collection**، حدد **Data Pipeline Mock Server Collection**. تحت **Environment**، حدد **Data Pipeline Environment**.
+4. حدد **Deploy**.
+5. انسخ عنوان mock server من سطح المكتب.
 
 يقوم Postman بإنشاء عنوان خادم وهمي فريد، على سبيل المثال:
 `https://a12b34cd-1234-5678.mock.pstmn.io`
@@ -49,7 +50,7 @@
 # Before
 https://mock-server-url-from-postman.io
 
-# بعد
+# After
 https://a12b34cd-1234-5678.mock.pstmn.io
 ```
 
@@ -63,7 +64,7 @@ https://a12b34cd-1234-5678.mock.pstmn.io
 
 يعيد الخادم الوهمي استجابة محاكاة `202 Accepted` ويعيد تشغيل جسم المثال المحفوظ:
 
-```json title="الاستجابة: 202 Accepted"
+```json title="الاستجابة: 202 مقبول"
 {
   "status": "accepted",
   "message": "Log event received by mock server."
@@ -76,7 +77,7 @@ https://a12b34cd-1234-5678.mock.pstmn.io
 
 يرفض Datadog أي حدث يفتقد الحقل المطلوب `message`. لإعادة إنتاج هذا الرفض، احذف حقل `message` من جسم الطلب واختر **Send** مرة أخرى. يقارن Postman الجسم بكل مثال محفوظ ويعيد مثال `400`:
 
-```json title="الاستجابة: 400 Bad Request"
+```json title="الاستجابة: 400 طلب خاطئ"
 {
   "errors": [
     {
@@ -102,35 +103,34 @@ https://a12b34cd-1234-5678.mock.pstmn.io
 | الاختبار باستخدام Datadog الحقيقي | `DataPipeline-postman-collection.json` | `{{dd_site}}` → `datadoghq.com` |
 | الاختبار محليًا أو دون اتصال بالإنترنت | `DataPipeline-MockServer-Collection.json` | `{{mock_base_url}}` → عنوانك الوهمي |
 
-يتيح لك هذا النهج التحقق من تنسيقات الطلبات والاستجابات قبل إرسال البيانات الحية إلى
-حساب Datadog الخاص بك.
+ضع `dd_api_key` في البيئة قبل إرسال طلب حي. تتحقق هذه الطريقة من صيغ الطلب والاستجابة قبل إرسال البيانات إلى حساب Datadog الخاص بك.
 
 ## تصور تدفق الطلبات
 
-**Diagram**
+**مخطط**
 
 ```mermaid
 sequenceDiagram
-    participant Dev as Postman (المستخدم)
-    participant Mock as خادم Postman الوهمي
-    participant Resp as استجابة وهمية
+    participant Dev as Postman (مستخدم)
+    participant Mock as Postman Mock Server
+    participant Resp as استجابة مزيفة
 
     Dev->>Mock: POST /api/v2/logs
     Note right of Dev: الرؤوس: DD-API-KEY, Content-Type
-    Note right of Dev: النص: مصفوفة سجلات JSON
-    Mock-->>Resp: مقارنة الطلب بالأمثلة المحفوظة
-    Resp-->>Dev: إرجاع 202 Accepted أو خطأ 400/401
+    Note right of Dev: المحتوى: JSON مصفوفة سجلات
+    Mock-->>Resp: Evaluate against saved examples
+    Resp-->>Dev: Return 202 Accepted or 400/401 error
 ```
 
 **ASCII**
 
-```text title="مخطط ASCII"
+```text title="ASCII مخطط"
 +-----------------------+                       +-----------------------+
-|        Postman        |   POST /api/v2/logs   |       خادم وهمي       |
-|       (العميل)        | --------------------> |                       |
-|                       |                       |  تقييم الطلب          |
-|    - رأس DD-API-KEY   |                       |  مقارنة بالأمثلة      |
-|    - نص سجل JSON      | <-------------------- |                       |
+|        Postman        |   POST /api/v2/logs   |      Mock Server      |
+|       (Client)        | --------------------> |                       |
+|                       |                       |  Evaluate request     |
+|   - DD-API-KEY header |                       |  against examples     |
+|   - JSON log body     | <-------------------- |                       |
 |                       |   202 / 400 / 401     |                       |
 +-----------------------+                       +-----------------------+
 ```
@@ -152,6 +152,6 @@ sequenceDiagram
 ## الخطوات التالية
 
 - [واجهة برمجة تطبيقات استيعاب السجلات](https://pvega62.github.io/software/ar/docs/data-pipelines/api-ingest-stream.md)
-- [توجيه سجلات تطبيق السحابة إلى مسار معالجة](https://pvega62.github.io/software/ar/docs/data-pipelines/route-cloud-app-logs-guide.md)
-- [نظرة عامة على قابلية المراقبة المتوازية](https://pvega62.github.io/software/ar/docs/data-pipelines/before-you-begin.md)
-- [تدفقات الأحداث وخطوط أنابيب القابلية للمراقبة](https://pvega62.github.io/software/ar/docs/data-pipelines/concept-observability-pipelines.md)
+- [توجيه سجلات تطبيقات السحابة إلى خط أنابيب معالجة البيانات](https://pvega62.github.io/software/ar/docs/data-pipelines/route-cloud-app-logs-guide.md)
+- [نظرة عامة على إمكانيات المراقبة المتوازية](https://pvega62.github.io/software/ar/docs/data-pipelines/before-you-begin.md)
+- [تدفقات الأحداث وخطوط أنابيب المراقبة](https://pvega62.github.io/software/ar/docs/data-pipelines/concept-observability-pipelines.md)

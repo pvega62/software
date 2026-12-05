@@ -8,13 +8,13 @@ Blüdhaven Pets coordonne les adoptions d’animaux de compagnie à travers troi
 
 Lorsqu’un candidat commence un entretien ou effectue une commande en ligne, votre application cliente doit demander un blocage temporaire des données concernées.
 
-**Diagram**
+**Diagramme**
 
 ```mermaid
 flowchart LR
-    Animal["Available Animal"] --> Post["POST /adoptions/holds"]
-    Post --> Hold["30-Minute Hold Granted"]
-    Post -->|Second concurrent request| Conflict["HTTP 409 Conflict"]
+    Animal["Animal disponible"] --> Post["POST /adoptions/holds"]
+    Post --> Hold["Retenue de 30 minutes accordée"]
+    Post -->|Deuxième demande concurrente| Conflict["HTTP Conflit 409"]
 ```
 
 **ASCII**
@@ -52,7 +52,7 @@ curl -X POST https://api.bludhavenpets.com/v1/adoptions/holds \
 
 `201 Created`
 
-```json title="Response"
+```json title="Réponse"
 {
   "id": "hld_77a28f",
   "animal_id": "pet_krypto_210",
@@ -65,11 +65,11 @@ curl -X POST https://api.bludhavenpets.com/v1/adoptions/holds \
 }
 ```
 
-## Gestion des collisions 409 Conflict
+## Gestion des collisions de conflit 409
 
-Lorsqu’un autre membre du personnel ou un candidat en ligne réserve un animal en premier, l’extrémité de connexion (endpoint) retourne la valeur HTTP `409 Conflict` conformément à la norme RFC 9457 `ProblemDetails`.
+Lorsqu’un autre membre du personnel ou un candidat en ligne réserve un animal en premier, le point de terminaison retourne la valeur HTTP `409 Conflict` conformément à la norme RFC 9457 `ProblemDetails`.
 
-```json title="409 Conflict Response"
+```json title="Réponse au conflit 409"
 {
   "type": "https://api.bludhavenpets.com/errors/adoption-hold-conflict",
   "title": "Adoption Hold Conflict",

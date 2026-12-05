@@ -8,7 +8,7 @@
 
 Writage, Microsoft Word में Markdown सहायता जोड़ता है। आप Word के भीतर Markdown फ़ाइलें खोल, संपादित और सहेज सकते हैं। Wiki रिपॉजिटरी में पुश की गई हर Markdown फ़ाइल Wiki पर एक पेज बन जाती है, और फ़ाइल का नाम पेज का नाम तय करता है।
 
-## पूर्वापेक्षाएँ
+## पूर्व-आवश्यकताएँ
 
 - [Microsoft Word के लिए Writage ऐड-इन](https://www.writage.com/)
 

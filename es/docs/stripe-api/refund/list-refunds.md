@@ -2,12 +2,11 @@
 
 > Recupera una colección paginada de reembolsos históricos filtrados por tipo de carga o intento de pago (PaymentIntent)
 
-Ejecuta esta llamada desde tu servidor. No expongas las claves API secretas en el código del lado del cliente.
+Devuelve una lista de todos los reembolsos emitidos en tu cuenta, paginada por cursor y ordenada por fecha de creación descendente.
 
 GET `https://api.stripe.com/v1/refunds`
 
 :::note[Seguridad]
-
 Ejecute esta llamada desde su servidor. No exponga las claves secretas de la API en el código del cliente.
 
 :::
@@ -67,17 +66,17 @@ print(f"Fetched {len(refunds.data)} refund records")
 
 ## Respuestas
 
-| Code | Estado | Descripción |
+| Código | Estado | Descripción |
 |------|--------|-------------|
 | `200` | OK | Devuelve una colección paginada de objetos de reembolso. |
 | `400` | Bad Request | Falló la validación de parámetros (por ejemplo, se especificó un límite inválido). |
-| `401` | Unauthorized | Clave secreta faltante o caducada. |
+| `401` | No autorizado | Clave secreta faltante o caducada. |
 
 ### Ejemplo de respuesta
 
 `200: OK`
 
-```json title="Response"
+```json title="Respuesta"
 {
   "object": "list",
   "data": [
@@ -99,7 +98,7 @@ print(f"Fetched {len(refunds.data)} refund records")
 }
 ```
 
-### Atributos de respuesta
+### Atributos de la respuesta
 
 | Atributo | Tipo | Descripción |
 |-----------|------|-------------|
@@ -116,7 +115,7 @@ print(f"Fetched {len(refunds.data)} refund records")
 
 `400: Bad Request`
 
-```json title="Response"
+```json title="Respuesta"
 {
   "error": {
     "type": "invalid_request_error",
@@ -126,7 +125,7 @@ print(f"Fetched {len(refunds.data)} refund records")
 }
 ```
 
-## Puntos de conexión (endpoints) y conceptos relacionados
+## Puntos de conexión y conceptos relacionados
 
 - [Crear un reembolso](https://pvega62.github.io/software/es/docs/stripe-api/refund/create-refund.md): Realizar nuevos reembolsos completos o parciales para los clientes.
 - [Recuperar un reembolso](https://pvega62.github.io/software/es/docs/stripe-api/refund/retrieve-refund.md): Ver detalles de seguimiento y números de referencia de un reembolso específico.

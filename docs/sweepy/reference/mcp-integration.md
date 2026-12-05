@@ -7,7 +7,7 @@ An AI assistant can run Sweepy for you. You describe the role you want, and the 
 That connection uses the **Model Context Protocol (MCP)**. MCP is a shared language that connects an AI assistant to tools installed on your computer. Sweepy includes a built-in MCP server in `server.py`. It runs over `stdio` transport, so it talks to your client locally and doesn't open a network port.
 
 :::note
-MCP is optional. Sweepy works fully from terminal commands without any AI assistant. The server adds a conversational layer on top of the same engine. It also adds the model's judgement and intelligence to the deterministic scoring and filtering that Sweepy already performs.
+MCP is optional. Sweepy works fully from terminal commands without any AI assistant. The server adds a conversational layer on top of the same engine. It also lets your assistant judge each match and record why the candidate fits.
 :::
 
 ## Before you connect
@@ -18,11 +18,15 @@ MCP is optional. Sweepy works fully from terminal commands without any AI assist
 
 ## Available tools
 
-Sweepy exposes thirteen tools to your assistant. Each one returns a JSON payload and declares read-only, destructive, idempotent, and open-world hints.
+Sweepy exposes seventeen tools to your assistant. Each returns a JSON payload. Each declares four hints: read-only, destructive, idempotent, and open-world.
 
 | Tool | What it does |
 | :--- | :--- |
+| `engine_catalog` | Reports every engine, board, and seed count for a place, plus which national boards serve it. |
+| `configure_engines` | Applies an engine and board choice to a saved profile. |
 | `create_profile` | Builds, validates, and saves a YAML profile from a PDF or DOCX resume. |
+| `profile_interview_questions` | Returns the wizard's questions so an assistant can run the same interview. |
+| `create_profile_from_interview` | Builds a profile from interview answers keyed by question id. |
 | `set_portfolio` | Attaches a portfolio URL, file, or piece list to a saved profile. |
 | `run_sweep` | Runs the five-stage pipeline in the background and stores deterministic cards. |
 | `get_sweep_status` | Waits on a running sweep and reports its progress. |
@@ -36,23 +40,19 @@ Sweepy exposes thirteen tools to your assistant. Each one returns a JSON payload
 | `convert_document` | Converts a supported document to PDF. |
 | `convert_docx` | Converts a DOCX resume to PDF. |
 
-The [MCP tool reference](https://pvega62.github.io/software/docs/sweepy/reference/mcp-tool-reference.md) goes into further detail. It lists each parameter, default, payload, and behavior hint.
+See the [MCP tool reference](https://pvega62.github.io/software/docs/sweepy/reference/mcp-tool-reference.md). It lists every parameter, default, payload, and hint.
 
 ## Choose job search engines
 
-When you omit `sources_config`, `create_profile` enables the built-in JobSpy and
-ATS engines. It also enables optional engines that have a working install and
-valid defaults. The tool returns `enabled_engines` and `engines_not_enabled`,
-so you can see which engines run and which still need setup.
+The assistant starts with `engine_catalog`. That tool reports install state, credential readiness, country coverage, seed counts for the profile's country, and which national boards serve the place. It doesn't choose. The assistant weighs the evidence.
 
-OpenRoles searches only the company boards you list. Add company slugs before
-you enable it. Apify may incur charges. Enable it if you wish.
-Sweepy doesn't install optional packages automatically. You don't need to
-select engines for every search. Choose explicitly only when an engine needs
-setup, paid-service consent, or a search constraint.
+`configure_engines` then writes the choice to a saved profile. It takes `engines`, `boards`, and `locale_sites`, and every adapter passes its preflight check before the file changes. A `dry_run` reports the plan without writing.
 
-Pass `sources_config` when you choose engines explicitly. Sweepy keeps that
-selection instead of adding other engines. This JSON selects two engines:
+When you omit `sources_config`, `create_profile` enables the built-in JobSpy and applicant tracking system (ATS) engines, plus optional engines that have a working install and valid defaults. The tool returns `enabled_engines` and `engines_not_enabled`, so you can see which engines run and which still need setup.
+
+OpenRoles searches only the company boards you list. When you name none, `engine_catalog` reports the `seeded_boards` it would read. Sweepy doesn't install optional packages automatically. Choose engines explicitly only when one needs setup, a credential, or a search constraint.
+
+Pass `sources_config` when you choose engines explicitly. Sweepy keeps that selection instead of adding other engines. This JSON selects two engines:
 
 ```json
 {
@@ -60,6 +60,29 @@ selection instead of adding other engines. This JSON selects two engines:
   "openroles": {"companies": ["figma", "stripe"]}
 }
 ```
+
+## Run a search outside the United States
+
+The assistant passes the place, and Sweepy resolves the country from it:
+
+```json
+{
+  "name": "Alice Chen",
+  "titles": ["Account Executive"],
+  "location": "London, United Kingdom",
+  "resume_path": "C:/cv/alice.pdf",
+  "engines": ["jobspy", "ats", "keyed_api"],
+  "locale_sites": ["reed"]
+}
+```
+
+The place sets three rules:
+
+- **A national board must serve it.** `locale_sites` accepts `reed` for Britain and refuses `mcf` for a London search, because that board serves Singapore.
+- **`search.country` overrides the place.** A profile that names `GB` keeps that route even when the location string is ambiguous.
+- **The title language follows the country.** A Spanish sector search sends the Spanish titles inside the `max_locale_queries` budget.
+
+The pay parser and the English-only filters limit searches in other markets. [Locale caveats](https://pvega62.github.io/software/docs/sweepy/locale-caveats.md) lists every difference.
 
 ## One-shot and hybrid tool flows
 
@@ -80,7 +103,7 @@ run_sweep -> get_jobs -> submit_judgments -> render_report
 A live sweep can keep running after a client timeout. When `run_sweep` returns `sweep_status: "running"`, call `get_sweep_status` with the returned `job_id` until it reports `completed`. Then continue with `get_jobs`.
 
 :::tip
-You don't need an LLM for a working report. The `run_sweep` tool alone renders the full cards PDF from deterministic fields, exactly like a terminal sweep.
+You don't need a large language model (LLM) for a working report. The `run_sweep` tool alone renders the full cards PDF from deterministic fields, matching what a terminal sweep produces.
 :::
 
 Each card shows one of two score labels:
@@ -92,23 +115,11 @@ Each card shows one of two score labels:
 
 ## Verify and supplement sweep results
 
-Treat every sweep result as a starting set, then verify each match against the
-posting. After `run_sweep`, inspect `skipped_sources` and report source failures.
-Review roles with `get_jobs`, then compare each posting with your resume and
-stated preferences before your assistant submits an LLM judgment.
+Treat every sweep result as a starting set, then verify each match against the posting. After `run_sweep`, inspect `skipped_sources` and report source failures. Review roles with `get_jobs`, then compare each posting with your resume and stated preferences before your assistant submits an LLM judgment.
 
-When your assistant has web or search tools, ask it to verify promising roles on
-employer career pages or their ATS. It can also search for relevant roles Sweepy
-missed, add verified non-duplicate postings through `import_jobs`, and include
-those roles in the report with `render_report`. Your assistant must not invent
-postings or fill missing job details with guesses.
+When your assistant has web or search tools, ask it to verify promising roles on employer career pages or their ATS. It can also search for relevant roles Sweepy missed. Add verified non-duplicate postings through `import_jobs`, then include them in the report with `render_report`. Your assistant must not invent postings or fill missing job details with guesses.
 
-Sweepy's URL checker keeps some URLs as unverified when a host blocks access, rate
-limits requests, or times out. A 403 or 429 doesn't prove a posting expired. Confirm
-the listing on an accessible employer source when possible, or treat it as
-unverified. If your assistant has no search tool, or sources remain inaccessible,
-disclose that the results may be incomplete. Avoid repeating a sweep with
-unchanged settings after an error.
+Sweepy's URL checker keeps some URLs as unverified when a host blocks access, rate limits requests, or times out. A 403 or 429 doesn't prove a posting expired. Confirm the listing on an accessible employer source when possible, or treat it as unverified. If your assistant has no search tool, or sources remain inaccessible, disclose that the results may be incomplete. Avoid repeating a sweep with unchanged settings after an error.
 
 ## Connecting to Antigravity or Claude Desktop
 
@@ -129,9 +140,9 @@ Add Sweepy to your client's MCP configuration file, named `mcp_config.json` or `
 
 Replace `/path/to/sweepy` with the absolute path to your Sweepy folder, then restart the client. Once registered, you can ask for work like this:
 
-- *"Create a Sweepy profile for Alex searching for remote Technical Writer roles in New York. The resume is at `path/to/resume.pdf`."*
-- *"Run a sweep with the writer profile and show the top 5 matches."*
-- *"Regenerate the PDF from the last pedro_writer sweep and save it to the Desktop."*
+- *"Create a Sweepy profile for Alex searching for Paralegal and Legal Assistant roles in New York. The resume is at `path/to/resume.pdf`."*
+- *"Run a sweep with the paralegal profile and show the top 5 matches."*
+- *"Regenerate the PDF from the last `alex_rivera_paralegal` sweep and save a copy into the `results/` folder."*
 - *"Convert `path/to/notes.md` to PDF next to the original file."*
 
 :::caution[Writing outside the Sweepy folder]

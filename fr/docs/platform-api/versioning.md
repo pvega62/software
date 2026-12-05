@@ -39,11 +39,11 @@ La ligne concernant les valeurs énumérées est celle que les équipes manquent
 ## Quatre règles pour un client fiable
 
 1. **Gérer les codes d’état inconnus.** Les enregistrer dans les logs, afficher un message d’échec générique et continuer le fonctionnement du système.
-2. **Effectuez le branchement sur `type`, et non sur `detail`.** L’URI de l’erreur est un identifiant stable ([errors](https://pvega62.github.io/software/fr/docs/platform-api/errors.md)).
+2. **Effectuez le branchement sur `type`, et non sur `detail`.** L’URI de l’erreur est un identifiant stable ([Erreurs et détails du problème](https://pvega62.github.io/software/fr/docs/platform-api/errors.md)).
 3. **Gérer un code d'état inconnu.** Le consigner dans le journal des événements, afficher un message d'erreur générique et continuer à exécuter le programme.
 4. **Faites figurer la version du contrat dans votre ensemble de tests.** Une différence entre les versions apparaîtra alors comme une échec de test, et non comme un rapport client.
 
-La règle 4 coûte une ligne dans un projet de gestion continue du code (Continuous Integration – CI). Récupérez le contrat et comparez-le. `info.version` Si la valeur affichée diffère de la valeur fixe (« pinned value »), la compilation échoue. Une personne lit alors délibérément le rapport de différences («diff») généré par ce processus.
+La règle quatre occupe une ligne dans un job CI. Récupérer le contrat, comparer `info.version` avec la valeur figée, et faire échouer la compilation lorsqu'elle change. Quelqu'un lit ensuite délibérément le diff.
 
 ## Mises à l’obsolescence
 

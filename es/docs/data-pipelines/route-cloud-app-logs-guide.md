@@ -12,42 +12,42 @@ Este flujo de trabajo confirma tres cosas:
 2. La API de ingesta de registros acepta tu matriz JSON.
 3. El evento aparece en Log Explorer.
 
-## Antes de empezar
+## Antes de comenzar
 
-Asegúrate de tener:
+Asegúrese de tener lo siguiente:
 - **Una clave de API de Datadog** con permisos de ingesta de registros. La encontrarás en **Configuración de la organización** → **Claves de API**.
 - **La dirección de tu sitio** de Datadog, por ejemplo `datadoghq.com` o `ap2.datadoghq.com`.
 - **Acceso a un terminal** para ejecutar `curl`, o **Postman**.
 
-## Resumen de la canalización
+## Descripción general del proceso de ingesta
 
-**Diagram**
+**Diagrama**
 
 ```mermaid
 flowchart LR
-    A["App en la nube"] -->|Log JSON| B["API de ingesta de registros"]
-    B --> C{"Canalización de registros"}
-    C -->|status:ERROR| D["Log Explorer"]
-    C -->|Sin coincidencia| E["Índice predeterminado"]
+    A["Aplicación en la nube"] -->|JSON Registro| B["API de ingestión de registros"]
+    B --> C{"Tubería de registros"}
+    C -->|estado:ERROR| D["Explorador de registros"]
+    C -->|Sin coincidencias| E["Índice predeterminado"]
 ```
 
 **ASCII**
 
-```text title="ASCII diagram"
-[App en la nube]
+```text title="ASCII diagrama"
+  [Cloud App]
        |
-       | Log JSON
+       | JSON Log
        v
-  [API de ingesta]
+  [Log Ingestion API]
        |
        v
-{ Canalización }
+{ Log Pipeline }
        |
        +-----------------------+
        |                       |
-       v status:ERROR          v Sin coincidencia
+       v status:ERROR          v No Match
 +-----------------------+    +-----------------------+
-|     Log Explorer      |    |    Índice predet.     |
+|     Log Explorer      |    |    Default Index      |
 +-----------------------+    +-----------------------+
 ```
 
@@ -98,7 +98,7 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 
 ### Respuesta esperada
 
-```json title="Response"
+```json title="Respuesta"
 {}
 ```
 
@@ -112,7 +112,7 @@ Una respuesta `202 Accepted` con un cuerpo JSON vacío significa que la API de i
 
 El evento aparece en unos segundos:
 
-```text title="Live tail output"
+```text title="Salida de cola en tiempo real"
 [ERROR] 2025-11-15T08:30:00Z service=payment-gateway msg="Transaction failed..."
 ```
 
@@ -150,10 +150,10 @@ Añade procesadores a la canalización cuando el flujo funcione:
 | `Log not in Log Explorer` | Comprueba si hay un filtro de canalización que excluya el evento y después revisa el filtro del índice. |
 | `Timestamp out of order` | Envía marcas de tiempo ISO 8601 en UTC, por ejemplo `2025-11-15T08:30:00Z`, dentro de las 18 horas posteriores al evento. |
 
-## Próximos pasos
+## Pasos siguientes
 
-- [API de ingesta de registros](https://pvega62.github.io/software/es/docs/data-pipelines/api-ingest-stream.md)
-- [Flujos de eventos y canalizaciones de observabilidad](https://pvega62.github.io/software/es/docs/data-pipelines/concept-observability-pipelines.md)
+- [API de ingestión de registros de actividad](https://pvega62.github.io/software/es/docs/data-pipelines/api-ingest-stream.md)
+- [Flujos de eventos y pipelines de observabilidad](https://pvega62.github.io/software/es/docs/data-pipelines/concept-observability-pipelines.md)
 - [Descripción general de la observabilidad paralela](https://pvega62.github.io/software/es/docs/data-pipelines/before-you-begin.md)
-- [Crear un servidor de simulación de Postman](https://pvega62.github.io/software/es/docs/data-pipelines/creating-postman-mock-server.md)
+- [Crea un servidor de simulación (mock server) en Postman](https://pvega62.github.io/software/es/docs/data-pipelines/creating-postman-mock-server.md)
 - Prueba a enviar distintos tipos de registro, como registros de máquinas virtuales, registros de contenedores y eventos de API.

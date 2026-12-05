@@ -13,18 +13,18 @@ Ambas credenciales funcionan en el portal de pruebas (sandbox); cada ruta segura
 
 Cinco rutas están abiertas para todos: `GET /animals`, `GET /animals/{animalId}`, `POST /applicants`, `POST /sessions` y `POST /webhooks/test-dispatch` no requieren autenticación adicional. Un posible usuario puede navegar por el catálogo antes de crear una cuenta, y el destinatario de un servicio no necesita ninguna credencial.
 
-## Inicia sesión desde la referencia
+## Inicie sesión desde la referencia
 
 El portal de entorno de pruebas (sandbox) ejecuta el servidor de autorización; por lo tanto, al pulsar el botón “Conectar” se completa un proceso de inicio de sesión real.
 
-1. Abre la [referencia interactiva](https://pvega62.github.io/software/es/docs/platform-api/reference.md). En el menú desplegable aparece primero **Sandbox gateway**, así que selecciónalo si aparece otro destino.
+1. Abra la [referencia interactiva](https://pvega62.github.io/software/es/docs/platform-api/reference.md). La lista desplegable muestra primero “Sandbox gateway”; por lo tanto, selecciónela si se muestra otro destino.
 2. Abra el panel de autenticación y presione **Conectar** en `bludhaven_oauth`.
 3. Aprobar la pantalla de consentimiento. Esta muestra los permisos solicitados por el cliente; tanto los botones Aprobar como Negar están disponibles.
 4. La consola devuelve un token. Envíe una solicitud segura y el gateway verifica la firma, la fecha de vencimiento y los permisos solicitados.
 
 La pantalla de consentimiento permanece activa en el gateway, por lo que el proceso abandona brevemente la página. Si la referencia se ejecuta dentro de un elemento incrustado y la ventana emergente no puede devolver el código, abra la [referencia independiente](https://pvega62.github.io/software/scalar-view) y haga el inicio de sesión allí.
 
-## El flujo del código de autorización
+## El flujo de código de autorización
 
 El portal publica ambos tipos de puntos finales (endpoints); el contrato los especifica bajo la etiqueta `bludhaven_oauth`.
 
@@ -84,7 +84,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 
 Un token de credenciales del cliente no incluye un token de actualización, ya que el cliente puede generar uno nuevo en cualquier momento.
 
-## Autentícate con una clave de API
+## Autenticarse con una clave API
 
 Un terminal de registro y un proceso nocturno no utilizan navegador ni sesiones; cada uno de ellos utiliza una clave específica, y cada clave cubre únicamente las rutas necesarias para su funcionamiento.
 
@@ -137,7 +137,7 @@ El ciclo de rotación de las claves se realiza en tres pasos:
 
 Una clave que se rota un viernes por la noche puede inhabilitar la caja registradora para realizar ventas el sábado.
 
-## Cuando falla una llamada
+## Cuando una llamada falla
 
 El gateway responde indicando dos tipos de errores, y el encabezado (header) distingue entre ellos.
 
@@ -150,7 +150,7 @@ El cuerpo de texto representado por `403` indica el alcance (scope) que falta en
 
 El cuerpo de texto representado por `401` describe el motivo para el cual se solicita una credencial específica; de esta manera, el lector entiende qué tipo de información se necesita para completar la ruta. Una ruta que solo acepta un “token” rechaza cualquier clave que no corresponda a ese formato (representada por `That route takes an OAuth bearer token, not an API key.`).
 
-## El catálogo de ámbitos
+## El catálogo de alcances
 
 Cada alcance permite realizar una acción específica. Solicite únicamente los datos necesarios para el flujo de trabajo; un token de socio con el estado `admin:adoptions` puede anular una solicitud en curso.
 
@@ -167,7 +167,7 @@ Cada alcance permite realizar una acción específica. Solicite únicamente los 
 | `write:retail` | Realiza el envío y cancelación de pedidos de suministro. |
 | `admin:adoptions` | Resuelve conflictos relacionados con las suspensiones de pedidos y realiza reembolsos en cualquier partida de costo. |
 
-## Sesiones de los usuarios
+## Sesiones para los adoptantes
 
 El solicitante nunca ve los detalles del proceso de adopción; el portal público intercambia el correo electrónico y la contraseña por un token de corta duración.
 
@@ -189,7 +189,7 @@ El sistema genera un nuevo token con cada solicitud; copie el valor del token re
 
 El portal almacena el token en memoria y nunca lo guarda en el almacenamiento; solo el solicitante puede leerlo. Por lo tanto, una sesión robada no puede acceder a datos sensibles. Cuando el token se retira (`DELETE /sessions/current`), una nueva solicitud con él devolverá un código de éxito (`401`).
 
-## ¿Qué destino valida qué?
+## ¿Qué objetivo valida qué?
 
 | Objetivo | Verificación de credenciales |
 |---|---|
@@ -199,7 +199,7 @@ El portal almacena el token en memoria y nunca lo guarda en el almacenamiento; s
 
 El entorno de producción no añade nada que no pueda ser probado en el entorno de pruebas, ya que la demostración utiliza un servidor de autorización real.
 
-## Esquemas compatibles con la plataforma
+## Esquemas que soporta la plataforma
 
 Hay cuatro tipos de credenciales que pueden utilizarse con la API. El contrato los denomina tres como esquemas de seguridad; el cuarto tipo utiliza un formato basado en tokens.
 
@@ -212,7 +212,7 @@ Hay cuatro tipos de credenciales que pueden utilizarse con la API. El contrato l
 
 OAuth se utiliza para integraciones que requieren credenciales personales, mientras que un token se utiliza para credenciales almacenadas en dispositivos.
 
-### Lo que aporta la versión de producción
+### Lo que añade la versión de producción
 
 Detrás de la puerta de enlace de producción hay dos funcionalidades adicionales, ya que una demostración pública no puede incluirlas.
 
@@ -223,6 +223,6 @@ Los webhooks salientes firman cada solicitud con HMAC (`X-Bludhaven-Signature`),
 
 La opción HTTP Basic no se muestra aquí. En cada solicitud, los datos se envían en texto plano, y un token de portador se utiliza para las comunicaciones entre servidores, junto con un ámbito específico de uso.
 
-## Solicitar credenciales
+## Credenciales de solicitud
 
 Envíe un correo electrónico a **budbaker@bludhavenpets.com** para obtener un ID de cliente o una clave API asignada. Indique los ámbitos de uso necesarios para la integración y la rama del código correspondiente. Incluya también el contenido del campo `X-Request-Id` de cualquier respuesta fallida.

@@ -126,7 +126,7 @@ curl -s -G https://api.stripe.com/v1/payment_intents/pi_3Rsx4dDtWMrPDtgt0mUrePJ9
 
 La sortie affiche « `"object"` ». Si l’on supprime ce marqueur, le même commandement affiche « `"string"` ».
 
-## Prochaines étapes…
+## Prochaines étapes
 
 - [Pagination et points de terminaison de liste](https://pvega62.github.io/software/fr/docs/stripe-api/concepts/pagination.md) pour parcourir une collection avec possibilité d’expansion des données.
 - [Récupérer une transaction de solde](https://pvega62.github.io/software/fr/docs/stripe-api/balance/retrieve-balance-transaction.md) pour un champ « `source` » qui peut être étendu.

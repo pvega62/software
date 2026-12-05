@@ -4,7 +4,7 @@
 
 ## 欢迎来到我的技术写作作品集
 
-本作品集涵盖六个项目的开发者指南、API 参考和案例研究。每个页面在仓库中都有对应的 Markdown 或 MDX 源文件，方便你对照渲染结果与源码。
+本作品集涵盖六个项目的开发者指南、API 参考和案例研究。每个页面在仓库中都有对应的 Markdown 或 MDX 源文件，方便您对照渲染结果与源码。
 
 ## 作品集导航
 
@@ -20,7 +20,7 @@
 - [使用写入操作发送交易数据](/docs/typescript-tutorial/write-transaction-tutorial)：开发者指南，介绍如何签名并广播可编程交易信息。
 
 ### Sweepy 工具的职位搜索功能说明
-[Sweepy](https://github.com/pvega62/sweepy)：该工具会查询求职者跟踪系统和招聘网站，并根据求职者的简历对职位信息进行排名。Sweepy 是一个开源项目，附带 14 页的文档资料，内容包括安装方法、配置设置以及数据导出（PDF 或 CSV 格式）。同时，它还介绍了用于执行搜索任务的 Model Context Protocol (MCP) 服务器。
+[Sweepy](https://github.com/pvega62/sweepy)：该工具会查询求职者跟踪系统和招聘网站，并根据求职者的简历对职位信息进行排名。Sweepy 是一个开源项目，附带 16 页的文档资料，内容包括安装方法、配置设置以及数据导出（PDF 或 CSV 格式）。同时，它还介绍了用于执行搜索任务的 Model Context Protocol (MCP) 服务器。
 
 #### 入门指南
 - [了解 Sweepy 的工作原理](/docs/sweepy/intro)：解释 Sweepy 的功能、数据处理流程（共五个阶段），以及它如何评估求职者的简历质量。
@@ -81,7 +81,7 @@
 - [设计AI文档助手Artie](/docs/artie-case-study)：一项工程案例研究，探讨了提示工程、大型语言模型(LLM)的安全性以及检索式问答(RAG)的实现架构。
 - [当“92%”代表不同含义时](/docs/sweepy/case-study)：一项关于Sweepy终端界面中分数标签、状态提示及用户提示设计的用户体验案例研究。
 
-如需查看这些文档的原始Markdown源代码，请访问**[GitHub仓库](https://github.com/pvega62/software/tree/01ff338290542a442ffaf6b5daa4d8790a7a880d/docs/raw-md-files)**。
+如需查看这些文档的原始Markdown源代码，请访问**[GitHub仓库](https://github.com/pvega62/software/tree/main/docs/raw-md-files)**。
 
 ## “文档即代码”的工作流程
 - 使用VS Code和Antigravity工具以Markdown及MDX格式编写文档。

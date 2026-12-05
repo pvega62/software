@@ -8,13 +8,13 @@
 
 عندما يبدأ المتقدم مقابلة أو عملية الدفع عبر الإنترنت، يجب على تطبيق العميل طلب حجز مؤقت:
 
-**Diagram**
+**رسم تخطيطي**
 
 ```mermaid
 flowchart LR
-    Animal["Available Animal"] --> Post["POST /adoptions/holds"]
-    Post --> Hold["30-Minute Hold Granted"]
-    Post -->|Second concurrent request| Conflict["HTTP 409 Conflict"]
+    Animal["حيوان متاح"] --> Post["POST /adoptions/holds"]
+    Post --> Hold["تم منح فترة انتظار لمدة 30 دقيقة"]
+    Post -->|طلب متزامن ثانٍ| Conflict["HTTP تعارض 409"]
 ```
 
 **ASCII**
@@ -50,9 +50,9 @@ curl -X POST https://api.bludhavenpets.com/v1/adoptions/holds \
 
 ### استجابة ناجحة
 
-`201 Created`
+`201 Created` نقطة النهاية
 
-```json title="Response"
+```json title="استجابة"
 {
   "id": "hld_77a28f",
   "animal_id": "pet_krypto_210",
@@ -69,7 +69,7 @@ curl -X POST https://api.bludhavenpets.com/v1/adoptions/holds \
 
 عندما يطالب عضو آخر من الطاقم أو متقدم عبر الإنترنت بحق استخدام الحيوان أولاً، فإن نقطة النهاية (endpoint) ترجع قيمة HTTP `409 Conflict` وفقًا لمعيار RFC 9457`ProblemDetails`.
 
-```json title="409 Conflict Response"
+```json title="استجابة تعارض 409"
 {
   "type": "https://api.bludhavenpets.com/errors/adoption-hold-conflict",
   "title": "Adoption Hold Conflict",

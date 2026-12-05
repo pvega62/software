@@ -2,17 +2,17 @@
 
 > 查看单个账本事件的总额、手续费明细以及最终结算情况。
 
-一旦Stripe创建了余额交易记录，该记录就不会被修改。当收费状态发生变化或退款完成时，Stripe会生成新的交易记录而非修改原有记录。
+根据标识符检索余额交易记录。每笔余额交易都会记录收费、退款、付款或争议对应的准确财务账簿变动。
 
 GET `https://api.stripe.com/v1/balance_transactions/{id}`
 
 :::note[账本的不可变性]
 
-## 示例
+一旦Stripe创建了余额交易记录，该记录就不会被修改。当收费状态发生变化或退款完成时，Stripe会生成新的交易记录而非修改原有记录。
 
 :::
 
-## 参数
+## 示例
 
 **cURL**
 
@@ -45,6 +45,8 @@ txn = stripe.BalanceTransaction.retrieve("txn_1NirD82eZvKYlo2CIvbtLWuY")
 print(f"Net amount: {txn.net} {txn.currency}")
 ```
 
+## 参数
+
 ### 路径变量
 
 | 参数 | 类型 | 是否必填 | 描述 |
@@ -57,20 +59,20 @@ print(f"Net amount: {txn.net} {txn.currency}")
 |-----------|------|----------|-------------|
 | `expand[]` | 字符串数组 | 可选 | 用于展开相关对象；使用 `expand[]=source` 可返回完整的收费（Charge）或退款（Refund）对象。 |
 
-## 回复
+## 响应结果
 
 | 代码 | 状态 | 描述 |
 |------|--------|-------------|
-| `200` | 已通过 | 返回余额交易对象。 |
+| `200` | OK | 返回余额交易对象。 |
 | `400` | OK | 返回余额交易对象。 |
-| `401` | Bad Request | 客户发送了格式错误的交易ID或无效的扩展参数。 |
+| `401` | 权限未获授权 | 密钥缺失或已过期。 |
 | `404` | Unauthorized | 未提供或密钥已过期。 |
 
 ### 响应示例
 
 `200: OK`
 
-```json title="Response"
+```json title="响应"
 {
   "id": "txn_1NirD82eZvKYlo2CIvbtLWuY",
   "object": "balance_transaction",
@@ -117,13 +119,13 @@ print(f"Net amount: {txn.net} {txn.currency}")
 
 ## 错误响应
 
-| HTTP 状态 | 错误类型 | 代码 | 解决方案 |
+| HTTP | 状态 | 错误类型 | 代码 | 解决方案
 |-------------|------------|------|------------|
 | `404` | `invalid_request_error` | `resource_missing` | 验证 `txn_` ID 是否存在于当前环境中（生产模式或测试模式）。 |
 
 `404: Not Found`
 
-```json title="Response"
+```json title="响应"
 {
   "error": {
     "type": "invalid_request_error",

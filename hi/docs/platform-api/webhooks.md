@@ -31,12 +31,12 @@
 X-Bludhaven-Signature: t=1795123456,v1=5d41402abc4b2a76b9719d911017c5926c459992f026a0b72a6a8b1a7f05252b
 ```
 
-- `t`: गेटवे द्वारा डिलीवरी पर हस्ताक्षर किए जाने का समय (सेकंड में)।
-- `v1`: आपके वेबफिंग साइनिंग सीक्रेट का उपयोग करके `t={timestamp},v1={raw_body}` पर गणना किया गया छोटे अक्षरों में लिखा गया हेक्साडेसिमल डाइजेस्ट।
+- `t`: गेटवे द्वारा डिलीवरी पर हस्ताक्षर किए जाने के समय का UNIX एपॉक टाइमस्टैम्प सेकंड में।
+- `v1`: आपके वेबहुक साइनिंग सीक्रेट का उपयोग करके `t={timestamp},v1={raw_body}` पर गणना किया गया छोटे अक्षरों वाला हेक्साडेसिमल HMAC-SHA256 डाइजेस्ट।
 
-## Node.js में सिग्नेचर सत्यापित करें
+## हस्ताक्षर की पुष्टि Python में भी की जा सकती है।
 
-## Python में सिग्नेचर सत्यापित करें
+सैंडबॉक्स में परीक्षण किया जा सकता है; सैंडबॉक्स गेटवे एक परीक्षण एंडपॉइंट प्रदान करता है। यह एक वास्तविक पेलोड पर हस्ताक्षर करता है एवं हेडर वापस करता है।
 
 ```javascript title="verify-webhook.mjs"
 import crypto from 'node:crypto';
@@ -88,6 +88,8 @@ export function verifyWebhookSignature({ rawBody, signatureHeader, secret, toler
   return JSON.parse(rawBody);
 }
 ```
+
+## प्राप्तकर्ता को इस एंडपॉइंट की ओर निर्देशित करें ताकि बैकग्राउंड इवेंट की प्रतीक्षा किए बिना ही हस्ताक्षर प्रक्रिया का परीक्षण किया जा सके।
 
 ```python title="verify_webhook.py"
 import hmac
@@ -160,7 +162,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
 node scripts/verify-webhook.mjs webhook-dispatch.json
 ```
 
-```text title="Output"
+```text title="आउटपुट"
 event             adoption.hold.expired
 secret            whsec_sandbox_bludhaven_test_secret_9981
 signature header  t=1795123456,v1=5d41402a...

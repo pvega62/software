@@ -1,8 +1,8 @@
-# Create a PaymentIntent
+# Crear un PaymentIntent
 
 > Cree un objeto PaymentIntent para iniciar y seguir el ciclo de vida completo del proceso de pago y liquidación del cliente.
 
-Se crea un objeto de tipo `PaymentIntent` para iniciar y seguir el ciclo de pago de un cliente, desde la creación del mismo hasta el proceso de autorización y captura de los datos de pago.
+Crea un PaymentIntent para iniciar y rastrear el ciclo de vida del pago de un cliente desde la creación de la intención hasta la autorización y la captura.
 
 POST `https://api.stripe.com/v1/payment_intents`
 
@@ -81,22 +81,22 @@ print(f"Client secret: {payment_intent.client_secret}")
 | `capture_method` | string | Opcional | El valor por defecto es `automatic`. Pasa el valor `manual` para autorizar el pago de inmediato y retener los datos de la transacción durante hasta 7 días. |
 | `confirm` | boolean | Opcional | Si se activa `true`, se intenta confirmar el PaymentIntent de inmediato con el método de pago asociado. |
 | `payment_method` | string | Opcional | Identificador del método de pago (`pm_123`) que se asociará directamente con este intento. |
-| `expand[]` | matriz de cadenas | Opcional | Identifica recursos relacionados que se pueden mostrar de forma integrada, como `expand[]=latest_charge`. |
+| `expand[]` | array of strings | Opcional | Identifica recursos relacionados que se pueden mostrar de forma integrada, como `expand[]=latest_charge`. |
 
 ## Respuestas
 
-| Code | Estado | Descripción |
+| Código | Estado | Descripción |
 |------|--------|-------------|
 | `200` | OK | Devuelve el PaymentIntent creado junto con el valor `status: "requires_payment_method"`. |
 | `400` | Solicitud incorrecta | Fallo en la validación de parámetros debido a la falta de información sobre la moneda o a una cantidad no procesable. |
-| `401` | No autorizado | Clave secreta ausente o caducada. |
+| `401` | No autorizado | Clave secreta faltante o caducada. |
 | `409` | Conflicto | Ya hay una solicitud en curso que utiliza esta clave de idempotencia. |
 
 ### Ejemplo de respuesta
 
 `200: OK`
 
-```json title="Response"
+```json title="Respuesta"
 {
   "id": "pi_3Rsx4dDtWMrPDtgt0mUrePJ9",
   "object": "payment_intent",
@@ -142,7 +142,7 @@ print(f"Client secret: {payment_intent.client_secret}")
 
 `400: Bad Request`
 
-```json title="Response"
+```json title="Respuesta"
 {
   "error": {
     "type": "invalid_request_error",

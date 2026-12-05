@@ -36,9 +36,9 @@ Sweepy affiche des messages indiquant l’avancement de la recherche en temps r�
 
 L’affichage du terminal ci-dessous provient de l’analyse effectuée par Alex en tant que paralégal. Considérez-le comme un exemple ; les nombres exacts, les noms de fichiers et les résultats peuvent varier à chaque exécution.
 
-```text title="Terminal output"
+```text title="Sortie du terminal"
 ================================================================================
-Sweepy v3.1.0
+Sweepy v4.0.0
 Profile: Alex Rivera — Paralegal, Legal Assistant, Litigation Support Specialist, Legal Secretary (New York, NY)
 Execution method: cli
 ================================================================================
@@ -55,12 +55,15 @@ Execution method: cli
   -> Searching Lever.................... Found 0 postings
   -> Searching Workable................. Found 1 postings
   -> Searching SmartRecruiters.......... Found 0 postings
-  -> Searching Breezy HR................ Found 0 postings
+  -> Searching Workday.................. Found 12 postings
   -> Searching Glassdoor................ Found 30 postings
   -> Searching Indeed................... Found 20 postings
   -> Searching LinkedIn................. Found 66 postings
   -> Searching Built In NYC............. Found 19 postings
   * Total discovered: 137 postings
+  Coverage gaps (excluded from the counts above):
+    [x] zip_recruiter: bot check, so the board answered nothing
+  -> Dropped 8 postings outside the area filter
 
 [3/5] Validating URLs...
   -> Checking all 137 links for active status...
@@ -92,6 +95,12 @@ Sweep Complete!
 
 Une telle analyse prend quelques minutes, en fonction de la vitesse de votre connexion Internet, de l’état de la mémoire cache et du nombre de plateformes examinées.
 
+Le journal affiche trois lignes qui modifient un résultat :
+
+- **`Country: US`** nomme l'itinéraire choisi par Sweepy. Un pays vide est interprété comme `undetermined`, et Sweepy demande les États-Unis à Indeed.
+- **`Location filter`** affiche le rayon, le code postal et le nombre d'endroits proches ajoutés par le gazetteer.
+- **`Coverage gaps`** nomme chaque source qui n'a fourni aucune réponse. Un tableau situé derrière une vérification par bot apparaît ici au lieu de disparaître dans le total global.
+
 ### Étapes de l’analyse
 
 | Étape | Ce qui se passe | À quoi devez-vous prêter attention |
@@ -117,9 +126,9 @@ Une fois la recherche terminée, ouvrez le dossier `results` dans l’installati
 Get-ChildItem results
 ```
 
-Le répertoire affiche des fichiers marqués de la date et de l’heure d’aujourd’hui. Le nom du fichier indique le temps d’exécution, exprimé en heures, lu selon l’heurezone définie par `export.timezone`, qui correspond par défaut à l’heure de votre ordinateur.
+Ce dossier contient des fichiers portant la date et l’heure de la recherche ; les noms de ces fichiers indiquent également le temps écoulé depuis le début de la session (mesuré sur une horloge de 24 heures), selon l’heure régionale définie par `export.timezone` (par défaut, celle de votre ordinateur).
 
-```text title="Terminal output"
+```text title="Sortie du terminal"
     Directory: C:\Users\Alex\sweepy\results
 
 Mode                 LastWriteTime         Length Name
@@ -147,7 +156,7 @@ sweepy --run
 Chaque nouvelle publication est marquée dans le nom du fichier avec la date et l’heure correspondantes, afin que les résultats précédents ne soient pas supprimés. Si aucune nouvelle publication n’apparaît, Sweepy affiche le message `No new postings since your last sweep` et laisse le dossier `results` intact. Avec le temps, le dossier `results` rassemble ainsi l’historique complet de vos recherches d’emploi.
 
 :::tip[Automatiser les recherches quotidiennes]
-Sous Windows, vous pouvez créer une tâche planifiée pour lancer le balayage chaque matin à 8 h 00. Sous macOS/Linux, utilisez une tâche `cron`. La [référence de la ligne de commande](https://pvega62.github.io/software/fr/docs/sweepy/reference/cli-reference.md#planifier-des-exécutions-quotidiennes) couvre les deux approches.
+Sous Windows, vous pouvez créer une tâche planifiée pour lancer le balayage chaque matin à 8 h 00. Sous macOS/Linux, utilisez une tâche `cron`. La [référence de la ligne de commande](https://pvega62.github.io/software/fr/docs/sweepy/reference/cli-reference.md#schedule-daily-runs) couvre les deux approches.
 :::
 
 Vous avez terminé votre première recherche automatisée. Ouvrez maintenant le fichier PDF pour consulter les résultats et les indicateurs visuels associés.

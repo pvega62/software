@@ -6,48 +6,48 @@
 
 ## 在路由之前验证采集
 
-先验证采集路径。确认事件到达后，再构建解析规则或将数据路由到昂贵的 SIEM 工具。
+首先验证数据摄取路径。在确认事件已到达后，构建解析规则，或将数据路由至成本高昂的安全信息和事件管理（SIEM）工具。
 此工作流确认三件事：
 1. 您的 Datadog API 密钥通过身份验证。
 2. 日志采集 API 接受您的 JSON 数组。
 3. 事件出现在日志浏览器中。
 
-## 开始之前
+## 在开始之前
 
-确认您已准备好：
+请确保您已准备好以下内容：
 - 具有日志采集权限的 **Datadog API 密钥**。在 **组织设置** → **API 密钥** 中找到它。
 - **您的 Datadog 站点**地址，例如 `datadoghq.com` 或 `ap2.datadoghq.com`。
 - 可运行 `curl` 的 **终端访问权限**，或 **Postman**。
 
 ## 管道概述
 
-**Diagram**
+**图**
 
 ```mermaid
 flowchart LR
-    A["云应用"] -->|JSON 日志| B["日志采集 API"]
-    B --> C{"日志管道"}
-    C -->|status:ERROR| D["Log Explorer"]
-    C -->|无匹配| E["默认索引"]
+    A["云应用"] -->|JSON 日志| B["日志摄取 API"]
+    B --> C{"日志流水线"}
+    C -->|status:ERROR| D["日志浏览器"]
+    C -->|无匹配项| E["默认索引"]
 ```
 
 **ASCII**
 
-```text title="ASCII diagram"
-  [云应用]
+```text title="ASCII 图"
+  [Cloud App]
        |
-       | JSON 日志
+       | JSON Log
        v
-  [日志摄取 API]
+  [Log Ingestion API]
        |
        v
-{ 日志管道 }
+{ Log Pipeline }
        |
        +-----------------------+
        |                       |
-       v status:ERROR          v 无匹配
+       v status:ERROR          v No Match
 +-----------------------+    +-----------------------+
-|     Log Explorer      |    |       默认索引        |
+|     Log Explorer      |    |    Default Index      |
 +-----------------------+    +-----------------------+
 ```
 
@@ -98,7 +98,7 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 
 ### 预期响应
 
-```json title="Response"
+```json title="响应"
 {}
 ```
 
@@ -110,9 +110,9 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 2. 按 `service:payment-gateway` 过滤。
 3. 选择 **Live Tail**。
 
-事件在几秒内出现：
+该事件会在几秒钟内出现：
 
-```text title="Live tail output"
+```text title="实时尾部输出"
 [ERROR] 2025-11-15T08:30:00Z service=payment-gateway msg="Transaction failed..."
 ```
 
@@ -150,10 +150,10 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 | `Log not in Log Explorer` | 检查是否有排除该事件的管道过滤器，然后检查索引过滤器。 |
 | `Timestamp out of order` | 在事件发生后 18 小时内发送 ISO 8601 UTC 时间戳，例如 `2025-11-15T08:30:00Z`。 |
 
-## 下一步
+## 下一步操作
 
-- [日志采集 API](https://pvega62.github.io/software/zh/docs/data-pipelines/api-ingest-stream.md)
-- [事件流和可观测性管道](https://pvega62.github.io/software/zh/docs/data-pipelines/concept-observability-pipelines.md)
-- [并行可观测性概览](https://pvega62.github.io/software/zh/docs/data-pipelines/before-you-begin.md)
-- [创建 Postman 模拟服务器](https://pvega62.github.io/software/zh/docs/data-pipelines/creating-postman-mock-server.md)
+- [日志摄取 API](https://pvega62.github.io/software/zh/docs/data-pipelines/api-ingest-stream.md)
+- [事件流与可观测性管道](https://pvega62.github.io/software/zh/docs/data-pipelines/concept-observability-pipelines.md)
+- [并行可观测性概述](https://pvega62.github.io/software/zh/docs/data-pipelines/before-you-begin.md)
+- [创建一个 Postman 模拟服务器](https://pvega62.github.io/software/zh/docs/data-pipelines/creating-postman-mock-server.md)
 - 尝试发送不同类型的日志，例如虚拟机日志、容器日志和 API 事件。

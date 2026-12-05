@@ -10,7 +10,7 @@
 
 1. **आवश्यक उपकरण:**
 
-   - क्लाउड ऐप्स से JSON लॉग्स एकत्र करें। Datadog Log Ingestion API का उपयोग करें। पाइपलाइन प्रोसेसर लागू करें। डेटा को डाउनस्ट्रीम गंतव्यों पर भेजें।
+   - आवश्यक प्रमाणीकरण: डेटाडॉग के लिए प्रमाणीकरण जानकारी।
 
 2. **गैलिलियो (Galileo) के साथ एलएलएम (LLM) का ट्रेसिंग एवं मूल्यांकन**
 
@@ -45,7 +45,7 @@ pip install galileo
 npm install galileo
 ```
 
-- **एक कोड एडिटर** [VS Code](https://code.visualstudio.com/download), [Cursor](https://www.cursor.com/), और [Antigravity](https://antigravity.google/) को सपोर्ट करता है।
+- एक कोड एडिटर [VS Code](https://code.visualstudio.com/download), [Cursor](https://www.cursor.com/), और [Antigravity](https://antigravity.google/) का समर्थन करता है।
 
 ## आपको जो प्रमाण-पत्र (Credentials) चाहिए
 
@@ -85,28 +85,28 @@ npm install galileo
 - क्लाउड या माइक्रोसर्विस वातावरण के बारे में जागरूकता
 - क्लाउड या माइक्रोसर्विस वातावरण की जागरूकता
 
-## अवधारणात्मक मॉडल
-
-कार्यप्रवाह दो ट्रैकों का उपयोग करते हैं:
-
 यह व्यावहारिक मार्गदर्शिका POST अनुरोधों को चरण-दर-चरण समझाती है।
 
-**Diagram**
+## अवधारणात्मक मॉडल
+
+कार्यप्रवाह दो ट्रैक का उपयोग करते हैं:
+
+**आरेख**
 
 ```mermaid
 flowchart LR
-    A["क्लाउड ऐप"] -->|HTTP POST| B["Datadog<br/>लॉग इनजेशन API"]
+    A["क्लाउड ऐप"] -->|HTTP POST| B["Datadog<br/>लॉग इनजेस्टियन API"]
     B --> C["पाइपलाइन<br/> • पार्स<br/> • एनरिच<br/> • रूट"]
-    C --> D{{"गंतव्य<br/> • S3<br/> • SIEM<br/> • अलर्ट"}}
+    C --> D{{"डेस्टिनेशन<br/> • S3<br/> • ⟦3⟦<br/> • अलर्ट्स"}}
 
     A -->|Galileo SDK| E["Galileo<br/>लॉग स्ट्रीम"]
-    E --> F["मूल्यांकन<br/>इंजन"]
-    F --> G{{"मेट्रिक्स और<br/>मूल्यांकन"}}
+    E --> F["इवैल्यूएशन<br/>इंजन"]
+    F --> G{{"मेट्रिक्स और<br/>इवैल्यूएशन"}}
 ```
 
 **ASCII**
 
-```text title="ASCII diagram"
+```text title="ASCII आरेख"
        [Cloud App]
       /           \
 |HTTP POST|   |Galileo SDK|

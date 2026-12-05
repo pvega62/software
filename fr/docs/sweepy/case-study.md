@@ -8,7 +8,7 @@ Sweepy est un outil de recherche d’emploi basé sur un terminal. Son interface
 
 **Une règle fondamentale de l’interface de Sweepy :** **Chaque chaîne de caractères doit indiquer elle-même son contexte.** Les étiquettes de score précisent par exemple qui a généré le chiffre affiché ; les informations d’état suivent la même logique, depuis la ligne d’état principale jusqu’aux suggestions d’aide associées aux différentes fonctionnalités de l’outil. Le calcul du score est particulièrement complexe, car un pourcentage peut sembler informatif même si l’utilisateur ne comprend pas comment l’outil l’a obtenu.
 
-## Deux pourcentages, deux questions
+## Deux méthodes de notation
 
 Sweepy évalue les postes en fonction d’un CV de deux manières différentes.
 
@@ -28,11 +28,11 @@ Le processus se déroule comme suit : plateforme de lancement → assistant de c
 
 Les cartes 3 à 8 suivent cet ordre. La carte 2 présente le score, qui n’apparaît qu’après la fin de l’analyse et constitue la base sur laquelle le reste de la page est construit. La carte 1 décrit le problème, et la carte 9 explique les contraintes associées à chaque candidat.
 
-### Un emplacement de score, deux auteurs
+### Un seul espace pour le score, deux auteurs possibles
 
 Chaque analyse attribue un score à chaque carte en se basant sur le nombre de mots communs. Cependant, une évaluation de type MCP remplace ce score par sa propre interprétation. En l’absence de différenciation claire dans les étiquettes, le lecteur ne peut pas déterminer qui a établi le score et ne peut donc pas évaluer la fiabilité de celui-ci.
 
-### Distinguer un chiffre d'un jugement
+### Distinction entre le comptage des mots communs et l’appréciation de l’agent
 
 ![Une fiche de rapport PDF indiquant 92 % de mots communs pour le poste le mieux classé](./screenshots/sweepy-10-pdf-score-report.png)
 
@@ -51,7 +51,7 @@ La ligne concernant le rang PDF répète l’étiquette entre parenthèses : `#1
 
 L’icône de l’application est d’abord affichée sous forme de texte, puis en couleur. “`[STANDARD / QUICK APPLY]`” indique une soumission standard, tandis que “`[EXTENDED RESPONSES REQUIRED]`” indique un poste nécessitant des exemples d’écriture. La troisième carte affiche “`[EXTENDED RESPONSES REQUIRED]`” ainsi que le parcours professionnel du candidat. Les deux étiquettes sont visibles même sans couleur, ce qui est important pour l’accessibilité et pour les appareils qui ne peuvent pas afficher les couleurs.
 
-### Identité, portée et état de préparation en une seule ligne
+### Identité, champ d’application et niveau de préparation en une seule ligne
 
 ![Lancement de l’outil “Sweepy” avec la ligne d’état “Profil actuel : aucun profil chargé / Créer un profil pour commencer”](./screenshots/sweepy-01-launchpad-empty.png)
 
@@ -61,15 +61,15 @@ La ligne “`Current profile: none loaded  /  build one to start`” indique l�
 
 Dans une interface graphique, la ligne d’état est le seul élément persistant ; elle sert à la fois de titre et d’indicateur de préparation du candidat.
 
-### Verbe, complément d'objet, puis l'objectif du lecteur
+### Verbe, objet, puis l’objectif du lecteur
 
-![Des tuiles de lancement présentant le nom d’une action suivie de son objet, sous-titrées par chaque objectif de l’utilisateur](./screenshots/sweepy-03-tile-subtitles.png)
+![Des tuiles de lancement présentant un verbe suivi d’un nom d’objet sous chaque sous-titre de but utilisateur](./screenshots/sweepy-03-tile-subtitles.png)
 
 Les paires `START SWEEP` et `Run your job search now` correspondent aux éléments de l’interface. Chaque « tuile » affiche deux lignes : un nom et un sous-titre qui résument la fonction de l’option « Entrer » en termes compréhensibles pour l’utilisateur. La ligne `SWEEP SETTINGS` contient le contenu de la ligne `Ranking, cards, tracking` ; la ligne `SWEEPY'S TOOLBOX` contient le contenu de la ligne `Edit profile, logs, help`. La ligne `EXIT SWEEPY` présente la fonction de la ligne `Save changes and close`, qui vise à aider l’utilisateur à conserver son travail (c’est-à-dire à sauvegarder ses données).
 
 Les tuiles représentant des actions commencent par un verbe et son objet ; les autres indiquent un lieu ou une sortie. Les sous-titres expliquent les termes techniques en langage clair. Les nombres à deux chiffres identifient chaque tuile (pas l’ordre dans lequel elles sont disposées). La première ligne du tableau associe les tuiles 01 et 04. Il est possible d’ajouter des tuiles sans modifier l’ordre général du tableau. La navigation se fait à l’aide des flèches et de la touche Enter.
 
-### Conseils de mise en forme dans l'invite
+### Conseils de formatage dans les instructions de l’assistant
 
 ![Une instruction de l’assistant demandant “Quels postes de travail recherchez-vous ?” avec la précision “Séparez plusieurs postes avec une virgule”](./screenshots/sweepy-04-wizard-titles.png)
 
@@ -77,26 +77,26 @@ Les tuiles représentant des actions commencent par un verbe et son objet ; les 
 
 Les instructions sont écrites sur une seule ligne ; lorsque le formatage est important, la règle correspondante est indiquée en retrait.
 
-```text title="Job roles"
+```text title="Rôles d'emploi"
 What job titles are you looking for?
   (Separate multiple titles with a comma)
 ```
 
 L’instruction relative au salaire mentionne explicitement l’option de saut.
 
-```text title="Salary"
+```text title="Salaire"
 What is your minimum target salary? (Leave blank to skip):
 ```
 
 La règle est affichée juste à côté de l’option permettant de modifier la réponse ; l’utilisateur reste sur l’écran pendant la modification. Les terminaux ne proposent pas d’outils d’aide visuelle (tooltip).
 
-### Modifier une réponse sans relancer l'assistant
+### Modifier une réponse sans relancer l’assistant
 
 ![Le menu après l’assistant présente `Edit an answer` comme une option de premier choix](./screenshots/sweepy-06-post-wizard-menu.png)
 
-L’assistant guide l’utilisateur à travers quinze étapes ; la touche Esc permet de revenir à une question précédente. L’écran d’examen liste les différentes options proposées (`← Back`, `Submit profile`, puis neuf autres actions). La commande `Edit an answer` se trouve directement en dessous de la carte `Submit profile`. La fonction de révision est accessible après avoir soumis les réponses. Si l’utilisateur souhaite modifier une réponse, il n’est pas nécessaire de réexécuter toutes les étapes.
+Le guide exécute dix-sept étapes, et Esc revient d'une question à la fois. L'étape du rayon se mesure à partir du code postal lorsque l'utilisateur en fournit un, et à partir de la ville dans le cas contraire. L'écran d'examen affiche onze entrées : `← Back`, puis `Submit profile`, puis neuf actions. `Edit an answer` se trouve directement sous `Submit profile`. La révision est à une ligne de la soumission. Un lecteur qui souhaite modifier une réponse ne relance pas chaque invite.
 
-### Libellés des cinq étapes
+### Étiquettes des étapes pour les cinq phases du processus
 
 ![Sortie de terminal listant les cinq étapes du processus](./screenshots/sweepy-07-progress-mid.png)
 
@@ -112,13 +112,13 @@ L’exécution depuis la ligne de commande marque les cinq étapes, chacune indi
 
 Les lignes de journal affichent le numéro de l’étape ; les données de progression fournies par MCP décrivent en revanche le détail du travail (comme dans les exemples `step 3` et `total 5`, étiquetées respectivement `Validating URLs`). La ligne `Scoring roles` présente la liste des éléments sélectionnés pendant l’évaluation. Les lecteurs peuvent ainsi savoir à quel stade se trouve l’exécution et quels éléments restent à traiter. Une barre de progression pourrait suggérer une durée que l’outil ne peut pas connaître.
 
-### L'attente qui renvoie un identifiant de tâche
+### L’attente qui retourne un identifiant de tâche
 
 Une opération de nettoyage en temps réel peut durer plus d’une minute. En mode MCP, l’appel de l’outil renvoie directement l’état de l’exécution sans attendre la fin de l’opération, ce qui permet de respecter la limite de temps imparti au client et indique que le travail se poursuit.
 
 Par défaut, `run_sweep` attend 45 secondes ; `wait_seconds` ajuste cette durée, tandis que `SWEEPY_MCP_WAIT_SECONDS` réduit cette limite pour certains types de serveurs. L’état de l’exécution comprend des informations telles que l’objet `job_id`, la valeur `progress`, la valeur `elapsed_seconds`, et d’autres données (`message`).
 
-```json title="MCP running state"
+```json title="État d'exécution de MCP"
 {
   "status": "ok",
   "sweep_status": "running",
@@ -134,19 +134,19 @@ Le client effectue des demandes à `get_sweep_status` en utilisant `job_id` jusq
 
 La durée de 45 secondes est une valeur par défaut définie par `_DEFAULT_WAIT_SECONDS` et limitée par `_MAX_WAIT_SECONDS` ; les valeurs de `progress` et `elapsed_seconds` peuvent varier à chaque exécution, tout comme celle de `debug_log`. La ligne `message` indique le nom de l’appel d’outil suivant, plutôt que de répéter les numéros déjà connus du client.
 
-### Impossible de dissimuler un texte médiocre
+### Aucun moyen de masquer des informations insuffisantes ou incompréhensibles dans l’interface : celle-ci repose entièrement sur du texte, et aucune autre aide visuelle (comme un indicateur d’avancement) n’est disponible. Les étiquettes doivent être claires et autonomes
 
 L'interface repose uniquement sur du texte, et le cadre coupe tout ce qui dépasse. Une étiquette doit être autonome, car aucun autre élément à l'écran ne la explique. Les messages d'état indiquent où en est le lecteur, sans qu'il y ait de curseur de chargement sur lequel s'appuyer.
 
 La règle de nommage est respectée : `START SWEEP`, `LOAD PROFILE` et `BUILD PROFILE` commencent par l’action correspondante. Leurs sous-titres la réaffirment en tant qu’objectif du lecteur, de sorte que personne n’a besoin de comprendre le concept de “profil” pour savoir ce qui suit. L’étiquette “score” applique la même règle aux nombres. `KEYWORD OVERLAP` indique le comptage déterministe, tandis que `MATCH` représente le jugement d’un agent.
 
-## La largeur du cadre tronque les chaînes trop longues
+## La largeur de la fenêtre coupe les chaînes de caractères trop longues
 
 Le terminal définit les règles de présentation du texte. Le texte est le seul élément qui fournit des informations explicites ; les éléments trop longs sont coupés. Une erreur doit indiquer à la fois le problème et la solution dans la même ligne, afin que le lecteur ne puisse pas passer à une autre ligne pour obtenir plus d’informations.
 
 Chaque chaîne de caractères est contextualisée : `Could not parse salary %r. Enter a number like 65000, 65,000, or 65k.` indique ce qui a échoué et ce qu’il faut saisir à la place ; `%r` remplace l’entrée rejetée ; `Current profile: none loaded  /  build one to start` fait de même pour un profil manquant. Une interface graphique pourrait afficher la seconde moitié de ces informations dans une aide contextuelle. Ici, chaque ligne contient les deux parties de l’information.
 
-## L'étiquette comme seule explication
+## L’étiquette est la seule explication nécessaire
 
 L’étiquette indique qui a créé le résultat affiché. Les documents précisent : « Une carte `MATCH` reflète un jugement ; une carte `KEYWORD OVERLAP` reflète des informations partagées ». Une étiquette est imprimée à côté du résultat pour que le lecteur sache immédiatement d’où provient cette information.
 
@@ -156,19 +156,19 @@ L’étiquette correspond à l’auteur de l’analyse, et non à l’interface 
 
 La nomination des éléments graphiques (comme les « tiles ») suit la même règle : `BUILD PROFILE` indique l’action effectuée par cet élément, tandis que son sous-titre `Set up your job search` présente le résultat attendu par l’utilisateur. `LOAD PROFILE` précise ensuite `Open a search you saved`, qui décrit la fonction de ce même élément graphique.
 
-## Ce que j’ai rédigé et comment je l’ai vérifié
+## Ce que j’ai écrit et comment je l’ai vérifié
 
 **Rôle.** J’ai rédigé toutes les chaînes de caractères relatives aux produits citées dans ce cas d’étude. Ces chaînes concernent les sous-titres des écrans d’information, les messages d’encouragement affichés par l’assistant, les notifications de progression, ainsi que les informations de validation. Les étiquettes indiquant l’origine des scores et le transfert de données entre les systèmes (`message`) ont été ajoutées ultérieurement. J’ai supervisé la création de ces éléments à l’aide des outils Copilot et Gemini, en suivant les directives définies au niveau du répertoire et les critères de qualité mis en place par le système de contrôle continu (CI). J’ai également vérifié la précision de ces chaînes de caractères par rapport au code source de Sweepy.
 
-## Évaluez le niveau de confiance, puis agissez
+## Calibrez votre confiance avant d’agir
 
 Avant de prendre une décision basée sur un résultat, il est important de s’assurer de la fiabilité du système. L’interface ne peut pas expliquer comment Sweepy a calculé le résultat ou combien de temps a pris le processus. Les étiquettes et les messages d’état le font de manière concise, même en l’absence d’éléments visuels d’information.
 
-## Les quinze invites dans l'ordre
+## Les dix-sept invites dans l'ordre
 
-Le guide d’utilisation comporte quinze étapes. Les quinze instructions de niveau supérieur s’affichent dans leur ordre ; les questions à réponse oui/non sont présentées sous forme de sélecteurs oui/non.
+Le guide exécute dix-sept étapes. Les dix-sept invites de niveau supérieur apparaissent dans l'ordre, et les questions oui/non s'affichent sous forme de sélecteur oui/non. L'invite du rayon suit le code postal. Elle se mesure à partir de ce code lorsque la réponse en contient un, et à partir de la ville dans le cas contraire.
 
-```powershell title="Wizard prompts"
+```powershell title="Prompts du wizard"
 ? What is your name?
 > 
 
@@ -176,7 +176,15 @@ Le guide d’utilisation comporte quinze étapes. Les quinze instructions de niv
   (Separate multiple titles with a comma)
 >
 
-? Where do you want to work? (City, State):
+? Where do you want to work? (City, Country, or City, State):
+>
+
+? ZIP or postal code for your search area?
+  (Leave blank to skip)
+>
+
+? How far from 10032 should the search reach, in miles?
+  (Leave blank to search the city alone)
 >
 
 ? Do you want to see remote-only roles? (Y/n)
@@ -189,7 +197,7 @@ Le guide d’utilisation comporte quinze étapes. Les quinze instructions de niv
 ? What is your minimum target salary? (Leave blank to skip):
 >
 
-? Which boards do you want to search? Pick from any engine; downloaded engines are labeled.
+? Which boards do you want to search? Employer boards, national boards, and downloaded engines are grouped.
 
 ? Do you want to add custom platforms or ATS domains? (Y/n)
 

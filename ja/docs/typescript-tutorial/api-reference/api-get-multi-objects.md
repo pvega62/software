@@ -4,11 +4,13 @@
 
 ## `multiGetObjects`
 
-このメソッドを使用すると、複数のオブジェクトクエリを1回のネットワーク呼び出しにまとめることができます。この方法により、オブジェクトを個別にクエリする場合に比べてレイテンシを低減できます。`multiGetObjects` は、フルノードのローカル状態から直接読み取ります。トランザクションやガスを必要とせず、即座に実行されます。
+32バイトの16進数Object IDにより、複数のSuiオブジェクトについてオンチェーン詳細およびメタデータを1回のバッチリクエストで取得します。
+
+- クラス: `multiGetObjects`
 
 - **パッケージ:** `SuiClient`
 - **パッケージ:** `@mysten/sui/client`
-- **操作の種類：** 読み取り操作
+- 概要
 
 ---
 
@@ -16,8 +18,7 @@
 
 ループ内で`multiGetObjects`を呼び出す方が`getObject`を呼び出すよりもはるかに効率的です。これは、複数のオブジェクトクエリを1つのリモートプロシージャコール（RPC）でまとめることでネットワーク遅延を削減するためです。
 
-32バイトの16進数オブジェクトIDを指定することで、多数のSuiオブジェクトのオンチェーン詳細情報とメタデータを、1回のバッチリクエストで取得します。
-```text title="Sequential vs batch comparison"
+```text title="シーケンシャル対バッチ比較"
 Sequential getObject (N Round Trips):
 App ── getObject(A) ──► Fullnode ──► App ── getObject(B) ──► Fullnode
 
@@ -28,18 +29,18 @@ App ◄─────────── [ResultA, ResultB, ResultC] ───�
 
 ## パラメータ
 
-```typescript title="Signature"
+```typescript title="シグネチャ"
 client.multiGetObjects(input: MultiGetObjectsParams): Promise<SuiObjectResponse[]>
 ```
 
 ## パラメータ
 
-このメソッドは、以下のプロパティを持つ設定オブジェクトを受け取ります：
+パラメータ タイプ 必須 説明
 
 | パラメータ | 型 | 必須 | 説明 |
 | :--- | :--- | :--- | :--- |
-| `ids` | `string[]` | いいえ | 特定のデータフィールドを切り替えるための設定フラグ。リクエストされた**すべて**のオブジェクトに適用されます |
-| `options` | `SuiObjectDataOptions` | いいえ | 特定のデータフィールドの表示/非表示を切り替えるための設定フラグ。リクエストされた**すべての**オブジェクトに適用されます。 |
+| `ids` | `string[]` | いいえ | 特定のデータフィールドを切り替えるための設定フラグ。要求された**すべて**のオブジェクトに適用されます |
+| `options` | `SuiObjectDataOptions` | いいえ | 特定のデータフィールドをオン/オフにするための設定フラグです。すべてのリクエストされたオブジェクトに適用されます。 |
 
 :::note
 ほとんどのパブリックRPCノードでは、通常、1回のリクエストにつき50個のIDという制限が設けられています。これより大きなバッチを処理する場合は、配列を複数のチャンクに分割する必要があります。
@@ -47,13 +48,13 @@ client.multiGetObjects(input: MultiGetObjectsParams): Promise<SuiObjectResponse[
 
 ---
 
-## 戻り値
+## 返り値
 
 `Promise`を返し、その値は`SuiObjectResponse`オブジェクトからなる**配列**として解釈されます。
 
 配列の順序は、リクエストで渡された`ids`の順序と完全に一致しています。
 
-```json title="Response"
+```json title="レスポンス"
 [
   {
     "data": { "objectId": "0xA...", "version": "1" }
@@ -123,8 +124,8 @@ for (const batch of chunks) {
 
 ### インデックス順序の保持
 SDKは入力配列のインデックス順序を維持します。
-- `results[0]` corresponds to `ids[0]`
-- `results[1]` corresponds to `ids[1]`
+- `results[0]` は `ids[0]` に対応します
+- `results[1]` は `ids[1]` に対応します
 
 この順序に従えば、結果を元のデータソースに直接マッピングできます。
 

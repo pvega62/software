@@ -14,9 +14,7 @@ Cette page explique comment cette approche de conception résout ces problèmes.
 
 ---
 
-## Répartition du public
-
-Réorientation de l’audience : Artie s’adresse à deux types d’utilisateurs via une seule interface conversationnelle
+## Réorientation de l’audience : Artie s’adresse à deux types d’utilisateurs via une seule interface conversationnelle
 
 Au lieu de créer des flux de navigation distincts ou de demander aux utilisateurs de s’identifier eux-mêmes, le système dirige leurs questions en fonction de leur intention. Les questions techniques reçoivent des réponses détaillées basées sur l’index du contenu documentaire ; les questions relatives au portfolio sont traitées en intégrant le contexte du CV avec les exemples d’écriture disponibles sur le site. Si le contexte du CV n’est pas présent dans l’index, Artie dirige les visiteurs vers la page « À propos de moi ».
 
@@ -76,7 +74,7 @@ Chaque catégorie a des limites claires ; l’assistant ne prend donc pas en com
 
 ### Confidentialité des données
 
-Artie ne partage que les informations de contact explicitement publiées dans la documentation (par exemple, un profil LinkedIn ou une adresse e-mail associée à un portfolio). Il ne devine pas, n’infère pas et ne génère pas de détails personnels tels que des numéros de téléphone ou des adresses.
+Artie ne partage que les informations de contact explicitement publiées dans la documentation, telles qu'un profil LinkedIn ou une adresse e-mail de portfolio. Il ne devinera pas, n'inférera pas et ne générera pas de détails personnels comme des numéros de téléphone ou des adresses.
 
 ### Limites professionnelles
 

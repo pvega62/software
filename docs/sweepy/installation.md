@@ -201,12 +201,15 @@ Sweepy relies on a few extra libraries to work:
 - **pymupdf:** reads and extracts text from your resume PDF.
 - **python-docx:** reads and converts `.docx` resumes.
 - **python-jobspy:** scrapes job boards securely without requiring an API key.
-- **beautifulsoup4:** parses HTML from the Greenhouse, Lever, Workable, and Built In NYC sources.
+- **beautifulsoup4:** parses HTML from the employer and national board readers.
 - **reportlab:** generates the styled PDF report with clickable links.
 - **requests:** sends web requests to check if URLs are still active.
 - **pyyaml** & **questionary:** handle the interactive configuration wizard. **prompt-toolkit** supplies its keyboard controls.
 - **pandas:** structures scraped job data and builds CSV spreadsheet exports.
+- **tzdata:** supplies the IANA timezone database on Windows, so `export.timezone` accepts a name such as `Europe/London`.
 - **mcp** & **anyio:** run the optional Model Context Protocol server that connects Sweepy to an AI assistant.
+
+The checkout also includes the geography bundle and the sector files as data, not as packages. `data/geo/` holds four files for 34,255 cities, 252 countries, and the US ZIP tables, and `data/sectors/` holds the 23 sector files. The checkout lands near 6 MB of geography and about 3.2 MB for `cities.csv` alone. Postal tables for other countries are optional. Build one with `python tools/fetch_geo_data.py --postal <CC>`, which writes `data/geo/postal/<CC>.csv` outside git.
 
 :::caution[Python 3.13]
 If you use **Python 3.13**, install the [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) first and select the **"Desktop development with C++"** workload. Python 3.13 is new enough that some packages, such as `pymupdf`, may compile from source and require those tools. Skip this step on Python 3.12 or older.
@@ -225,7 +228,7 @@ That command installs every dependency and registers a `sweepy` command in your 
 Text scrolls by as Python downloads and installs each package. When the cursor returns, installation is complete.
 
 :::tip
-Did you get a "command not found" error for `pip`? Try `pip3 install -e .` instead. On some systems, Python 3 uses `pip3` as the command name.
+Did you get a “command not found” error for `pip`? Try `pip3 install -e .` instead. On some systems, Python 3 uses `pip3` as the command name.
 :::
 
 ## Verify your installation
@@ -239,8 +242,8 @@ sweepy --version
 If your shell can't find `sweepy`, reopen the terminal or run `python swee.py --version` instead. You'll see:
 
 ```text title="Terminal output"
-Sweepy v3.1.0
-Python 3.13.1 | pymupdf 1.28.2 | reportlab 5.0.1
+Sweepy v4.0.0
+Python 3.13.5 | pymupdf 1.28.2 | reportlab 5.0.1
 Ready to sweep.
 ```
 

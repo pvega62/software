@@ -2,7 +2,7 @@
 
 > « Créez un objet PaymentIntent pour initier et suivre l’ensemble du processus de commande et de règlement du client. »
 
-Crée un objet de type `PaymentIntent` pour lancer et suivre le cycle de paiement d’un client, depuis la création de l’intention de paiement jusqu’à l’autorisation et à la capture des fonds.
+Crée un PaymentIntent pour initier et suivre le cycle de vie du paiement d'un client, depuis la création de l'intention jusqu'à l'autorisation et à la capture.
 
 POST `https://api.stripe.com/v1/payment_intents`
 
@@ -68,7 +68,7 @@ print(f"Client secret: {payment_intent.client_secret}")
 
 ## Paramètres
 
-### Paramètres de corps
+### Paramètres du corps
 
 | Paramètre | Type | Obligatoire | Description |
 |-----------|------|----------|-------------|
@@ -89,14 +89,14 @@ print(f"Client secret: {payment_intent.client_secret}")
 |------|--------|-------------|
 | `200` | OK | Retourne l’objet PaymentIntent créé avec les informations fournies (`status: "requires_payment_method"`). |
 | `400` | Demande incorrecte | Vérification des paramètres échouée en raison de l’absence de monnaie ou d’un montant non interprétable. |
-| `401` | Accès non autorisé | Clé secrète manquante ou expirée. |
+| `401` | Unauthorized | Clé secrète manquante ou expirée. |
 | `409` | Conflit | Une demande concurrente est déjà en cours avec cette clé d’idempotence. |
 
 ### Exemple de réponse
 
 `200: OK`
 
-```json title="Response"
+```json title="Réponse"
 {
   "id": "pi_3Rsx4dDtWMrPDtgt0mUrePJ9",
   "object": "payment_intent",
@@ -120,7 +120,7 @@ print(f"Client secret: {payment_intent.client_secret}")
 }
 ```
 
-### Attributs de la réponse
+### Attributs de réponse
 
 | Attribut | Type | Description |
 |-----------|------|-------------|
@@ -131,9 +131,9 @@ print(f"Client secret: {payment_intent.client_secret}")
 | `status` | string | État actuel du cycle de vie. Débute à `requires_payment_method` avant de passer à `processing` ou `succeeded`. |
 | `capture_method` | Chaîne de caractères | Soit `automatic`, soit `manual`. |
 | `metadata` | Objet | Paires clé-valeur personnalisées stockées avec cette transaction. |
-| `livemode` | Booleen | La valeur est `true` pour les transactions en production en temps réel, et `false` en mode test. |
+| `livemode` | Une valeur booléenne | La valeur est `true` pour les transactions en production réelle et `false` en mode de test. |
 
-## Réponses d’erreur
+## Réponses aux erreurs
 
 | HTTP État | Type d’erreur | Code | Solution |
 |-------------|------------|------|------------|
@@ -142,7 +142,7 @@ print(f"Client secret: {payment_intent.client_secret}")
 
 `400: Bad Request`
 
-```json title="Response"
+```json title="Réponse"
 {
   "error": {
     "type": "invalid_request_error",
@@ -156,8 +156,8 @@ print(f"Client secret: {payment_intent.client_secret}")
 
 Assurez-vous toujours d’inclure l’en-tête `Idempotency-Key` lors de la création d’une PaymentIntention. Si une attente réseau interrompt la demande, réenvoyez le même contenu de la demande avec la même clé. Stripe garantit que les clients ne seront jamais facturés deux fois pour des jetons d’idempotence identiques au cours d’une période de 24 heures.
 
-## Points de terminaison et concepts connexes
+## Endpoints et concepts connexes
 
-- [Début rapide pour accepter des paiements](https://pvega62.github.io/software/fr/docs/stripe-api/quickstart/accept-a-payment.md) : Tutoriel pas à pas pour créer une intention de paiement et la confirmer dans le navigateur.
+- [Début rapide pour accepter un paiement](https://pvega62.github.io/software/fr/docs/stripe-api/quickstart/accept-a-payment.md) : tutoriel pas à pas pour créer une intention de paiement et la confirmer dans un navigateur.
 - [Concept d’idempotence](https://pvega62.github.io/software/fr/docs/stripe-api/concepts/idempotency.md) : Comprendre le mécanisme de cache sur 24 heures et la gestion des conflits.
 - [Liste des Intentions de paiement](https://pvega62.github.io/software/fr/docs/stripe-api/payment-intent/list-payment-intents.md) : Afficher et filtrer les intentions de paiement historiques.

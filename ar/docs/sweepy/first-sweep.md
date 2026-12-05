@@ -8,19 +8,19 @@
 
 1. افتح موجه الأوامر (Terminal) في المجلد الذي يحتوي على نسخة البرنامج المكررة منها (`sweepy`). إذا كنت قد أغلقت موجه الأوامر منذ الخطوة السابقة، فافتحه مرة أخرى وعد إلى الخطوة `sweepy`.
 
-    ```powershell title="Terminal"
+    ```powershell title="طرفية"
     cd sweepy
     ```
 
 2. قم بتشغيل البرنامج باستخدام ملف التكوين الخاص بك.
 
-    ```powershell title="Terminal"
+    ```powershell title="طرفية"
     sweepy --profile profiles/paralegal_nyc.yaml
     ```
 
 يحتوي مجلد `profiles` على ملف `paralegal_nyc.yaml`؛ يمكنك أيضًا استخدام الاختصار الموجود في هذا المجلد لتشغيل البرنامج.
 
-```powershell title="Terminal"
+```powershell title="طرفية"
 sweepy --run
 ```
 
@@ -36,9 +36,9 @@ sweepy --run
 
 الناتج المعروض في التطبيق التقني أعلاه مأخوذ من عملية فحص أجراها أليكس؛ التفاصيل (الأرقام، أسماء الملفات، النتائج) قد تتغير مع كل عملية جديدة.
 
-```text title="Terminal output"
+```text title="إخراج الطرفية"
 ================================================================================
-Sweepy v3.1.0
+Sweepy v4.0.0
 Profile: Alex Rivera — Paralegal, Legal Assistant, Litigation Support Specialist, Legal Secretary (New York, NY)
 Execution method: cli
 ================================================================================
@@ -55,12 +55,15 @@ Execution method: cli
   -> Searching Lever.................... Found 0 postings
   -> Searching Workable................. Found 1 postings
   -> Searching SmartRecruiters.......... Found 0 postings
-  -> Searching Breezy HR................ Found 0 postings
+  -> Searching Workday.................. Found 12 postings
   -> Searching Glassdoor................ Found 30 postings
   -> Searching Indeed................... Found 20 postings
   -> Searching LinkedIn................. Found 66 postings
   -> Searching Built In NYC............. Found 19 postings
   * Total discovered: 137 postings
+  Coverage gaps (excluded from the counts above):
+    [x] zip_recruiter: bot check, so the board answered nothing
+  -> Dropped 8 postings outside the area filter
 
 [3/5] Validating URLs...
   -> Checking all 137 links for active status...
@@ -92,9 +95,15 @@ Sweep Complete!
 
 تستغرق عملية الفحص بضع دقائق، وذلك حسب سرعة الإنترنت، حالة الكاش (cache)، وعدد المنصات المستخدمة.
 
+يطبع السجل ثلاثة أسطر تغيّر نتيجة:
+
+- **`Country: US`** يسمّي المسار الذي اختاره Sweepy. بلد فارغ يُقرأ كـ `undetermined`، وSweepy يطلب من Indeed الولايات المتحدة.
+- **`Location filter`** يطبع النصف قطر، والرمز البريدي، وعدد الأماكن القريبة التي أضافها دليل الأسماء الجغرافية.
+- **`Coverage gaps`** يسمّي كل مصدر لم يُجب بشيء. لوحة خلف فحص البوت تظهر هنا بدلاً من أن تختفي ضمن العدد الإجمالي.
+
 ### مراحل عملية الفحص
 
-| المرحلة | ما الذي يحدث | ما يجب مراقبته |
+| المرحلة | ما يحدث | ما يجب مراقبته |
 |:------|:-------------|:------------------|
 | **تحميل ملف البيانات** | يقرأ ملف الإعدادات الخاص بك (YAML) | يتأكد من أن عناوينك وموقعك تتطابق مع بيانات الملف |
 | **الاكتشاف** | يرسل طلبات بحث إلى كل نظام لتتبع المتقدمين | يعرض عدد المنشورات الخام التي أرجعها كل منصة |
@@ -113,13 +122,13 @@ Sweep Complete!
 
 بعد اكتمال عملية البحث، قم بفتح المجلد `results` الموجود في مكان تثبيت برنامج Sweepy.
 
-```powershell title="Terminal"
+```powershell title="طرفية"
 Get-ChildItem results
 ```
 
 يعرض هذا المجلد الملفات التي تحمل تاريخ ووقت عملية البحث؛ يتم تسجيل وقت العملية وفقًا للتوقيت الزمني المحدد بواسطة رمز `export.timezone`، والذي يكون افتراضيًا مطابقًا لتوقيت جهازك.
 
-```text title="Terminal output"
+```text title="إخراج الطرفية"
     Directory: C:\Users\Alex\sweepy\results
 
 Mode                 LastWriteTime         Length Name
@@ -131,7 +140,7 @@ Mode                 LastWriteTime         Length Name
 :::tip[فتح سريع على Windows]
 انقر نقرتين متتاليتين على ملف PDF في مستكشف الملفات، أو قم بتنفيذ الأمر التالي في سطر الأوامر لفتحه فورًا.
 
-```powershell title="Terminal"
+```powershell title="طرفية"
 start results\paralegal_nyc_2026-10-21-010656.pdf
 ```
 :::
@@ -140,14 +149,14 @@ start results\paralegal_nyc_2026-10-21-010656.pdf
 
 يدعم برنامج Sweepy إجراء عمليات بحث يومية؛ قم بتنفيذ نفس الأمر كل صباح للعثور على المنشورات الجديدة.
 
-```powershell title="Terminal"
+```powershell title="طرفية"
 sweepy --run
 ```
 
 تقوم كل عملية بحث بتسجيل تاريخ ووقت العملية على اسم الملف، لذا لن تتم مسح النتائج السابقة أبدًا. عندما لا تظهر أي منشورات جديدة، يقوم البرنامج بعرض رمز `No new postings since your last sweep` ويترك الملف `results` دون تغيير. مع مرور الوقت، يتم تجميع تاريخ كامل لعمليات البحث الخاصة بك في المجلد `results`.
 
 :::tip[أتمتة عمليات البحث اليومية]
-على نظام ويندوز، يمكنك إنشاء مهمة مجدولة لتنفيذ عملية البحث كل صباح الساعة 8:00 صباحًا؛ على نظامي macOS ولينكس، استخدم أداة `cron` لتنفيذ العملية. توفر [المراجع المتعلقة بسطر الأوامر](https://pvega62.github.io/software/ar/docs/sweepy/reference/cli-reference.md#جدولة-التنفيذ-اليومي) شرحًا لكلا الطريقتين.
+على نظام ويندوز، يمكنك إنشاء مهمة مجدولة لتنفيذ عملية البحث كل صباح الساعة 8:00 صباحًا؛ على نظامي macOS ولينكس، استخدم أداة `cron` لتنفيذ العملية. توفر [المراجع المتعلقة بسطر الأوامر](https://pvega62.github.io/software/ar/docs/sweepy/reference/cli-reference.md#schedule-daily-runs) شرحًا لكلا الطريقتين.
 :::
 
 لقد أكملت أول عملية بحث آلية لك؛ الآن، قم بفتح ملف PDF ومراجعة نتائج البحث والأشارات الملونة المرتبطة بها.

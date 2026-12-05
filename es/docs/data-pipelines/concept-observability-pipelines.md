@@ -35,20 +35,20 @@ Estos componentes funcionan en conjunto. Datadog informa que ha ocurrido un prob
 
 ## Arquitectura de pipeline a alto nivel
 
-**Diagram**
+**Diagrama**
 
 ```mermaid
 flowchart TD
-    A["Fuentes de eventos<br/>• Aplicaciones en la nube<br/>• Contenedores<br/>• Servicios LLM"] --> B["Capa de ingesta"]
-    B --> B1["Datadog<br/>API de ingesta de registros"]
-    B --> B2["Galileo SDK"]
-    B1 --> C["Capa de procesamiento<br/>• Analizar<br/>• Enriquecer<br/>• Enmascarar"]
+    A["Fuentes de eventos<br/>• Aplicaciones en la nube<br/>• Contenedores<br/>• Servicios LLM"] --> B["Capa de ingestión"]
+    B --> B1["API de ingestión de registros Datadog<br/>"]
+    B --> B2["SDK de Galileo"]
+    B1 --> C["Capa de procesamiento<br/>• Analizar<br/>• Enriquecer<br/>• Ocultar"]
     C --> D["Motor de enrutamiento<br/>• Filtros<br/>• Muestreo<br/>• Reglas"]
     D --> E{{"Destinos operativos"}}
-    E --> E1["Archivo en S3"]
+    E --> E1["Archivo S3"]
     E --> E2["SIEM"]
-    E --> E3["Alertas y paneles de control"]
-    B2 --> F["Flujo de registros de Galileo<br/>• Trazas<br/>• Spans<br/>• Sesiones"]
+    E --> E3["Alertas y paneles"]
+    B2 --> F["Flujo de registros de Galileo<br/>• Rastros<br/>• Intervalos<br/>• Sesiones"]
     F --> G{{"Evaluación de IA"}}
     G --> G1["Métricas y puntuación"]
     G --> G2["Experimentos"]
@@ -56,7 +56,7 @@ flowchart TD
 
 **ASCII**
 
-```text title="ASCII diagram"
+```text title="ASCII diagrama"
                 [Event Sources]
     (Cloud Apps, Containers, LLM Services)
                        |
@@ -120,7 +120,9 @@ Una vez que los datos ingresan al sistema de Datadog, los procesadores los trans
 - **Analizador de datos sensibles**: oculta información personal identificable (PII) antes de almacenarla.
 - **Analizador Grok**: extrae campos estructurados de las cadenas de registro brutas.
 - **Remapador**: reasigna atributos anidados, como `meta.customer_id`, a otros valores.
-- **Procesador de búsqueda**: enriquece los registros con datos de referencia externos, como la asignación de nombres `service` a etiquetas `team_owner`.
+Procesador de búsqueda: enriquece los registros con datos de referencia externa (por ejemplo, asignando nombres de atributos a etiquetas específicas).
+- En Galileo, se configuran las métricas para cada flujo de registros. Los evaluadores Luna SLM analizan la corrección, el cumplimiento de los requisitos contextuales y el tono de las respuestas registradas.
+Mapeo de `service` nombres a `team_owner` etiquetas.
 
 Esta capa controla a dónde van los datos procesados, según los criterios de contenido, necesidades empresariales o requisitos de cumplimiento. En Datadog, el enrutamiento se configura a través de **canales de registro** e **índices**.
 
@@ -132,13 +134,15 @@ La capa de enrutamiento controla a dónde van los eventos procesados. Las reglas
 - Aplica una regla de muestreo para reducir la cantidad de registros de `status:info` que llegan al índice.
 - Reenvía los eventos relacionados con la seguridad a una integración específica de SIEM.
 - Utiliza la función **Reenvío de registros** para enviar subconjuntos de registros a puntos finales externos.
+HTTP puntos finales.
 
 En Galileo, se enruta la telemetría agrupando los registros en proyectos y flujos de registro (log streams). Esa estructura permite evaluar y comparar las trazas (traces) representadas por `dev`, `staging` y `production`.
 
-### Casos de uso comunes con Datadog:
+### 4. Capa de destino
+
+Casos de uso comunes con Datadog:
 
 | Tipo de destino | Ejemplos |
-Los flujos de observabilidad envían eventos procesados a destinos posteriores que se dedican exclusivamente a una tarea:
 |---|---|
 | Almacenamiento de objetos | Amazon S3, Google Cloud Storage (GCS), Azure Blob Storage |
 | SIEM | Splunk, Chronicle, QRadar |
@@ -166,9 +170,10 @@ Una redirección más eficiente reduce los costos y el tiempo de ejecución de l
 
 - Las aplicaciones modernas generan dos flujos de telemetría: uno contiene registros operativos y el otro registros de interacción con los modelos LLM.
 - Datadog se encarga de la ingesta, procesamiento y enrutamiento de estos datos, utilizando un sistema basado en pipelines diseñado para infraestructuras de alto rendimiento.
+Galileo gestiona la telemetría de IA a través de herramientas de trazabilidad integradas en el SDK y evaluaciones basadas en métricas para funciones impulsadas por modelos LLM.
 - El proceso de procesamiento limpia y enriquece los datos; el enrutamiento los dirige hacia el destino adecuado.
 - Un pipeline bien diseñado reduce costos y asegura la fiabilidad de los datos, proporcionando información sobre la calidad de la infraestructura y de las tecnologías de IA en una misma estrategia de observabilidad.
-- Un proceso bien diseñado reduce los costes y garantiza la fiabilidad de los datos. Ofrece información sobre la infraestructura y los indicadores de calidad de la IA, además de los indicadores de calidad de los modelos, todo ello dentro de una misma estrategia de observabilidad.
+- Pasos siguientes:
 
 ## Pasos siguientes
 

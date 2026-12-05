@@ -2,13 +2,13 @@
 
 > Consulta y filtra intentos de pago históricos utilizando paginación basada en cursor.
 
-Ejecute siempre esta llamada desde su servidor: No exponga las claves API secretas en el código del lado del cliente.
+Devuelve una lista de PaymentIntents paginada por cursor y ordenada por fecha de creación descendente.
 
 GET `https://api.stripe.com/v1/payment_intents`
 
 :::note[Seguridad]
-
 Realiza siempre esta llamada desde tu servidor. No reveles claves secretas de la API en el código del lado del cliente.
+
 :::
 
 ## Ejemplos
@@ -65,17 +65,17 @@ print(f"Fetched {len(payment_intents.data)} records")
 
 ## Respuestas
 
-| Code | Estado | Descripción |
+| Código | Estado | Descripción |
 |------|--------|-------------|
 | `200` | OK | Devuelve una lista paginada de PaymentIntents. |
 | `400` | Bad Request | Error de validación de parámetros, como especificar un límite superior a 100. |
-| `401` | Unauthorized | Clave secreta faltante o caducada. |
+| `401` | No autorizado | Clave secreta faltante o caducada. |
 
 ### Ejemplo de respuesta
 
 `200: OK`
 
-```json title="Response"
+```json title="Respuesta"
 {
   "object": "list",
   "data": [
@@ -95,14 +95,14 @@ print(f"Fetched {len(payment_intents.data)} records")
 }
 ```
 
-### Atributos de respuesta
+### Atributos de la respuesta
 
 | Atributo | Tipo | Descripción |
 |-----------|------|-------------|
 | `object` | cadena de texto | Identificador constante. Siempre devuelve `list`. |
 | `data` | arreglo de objetos | Un arreglo que contiene objetos PaymentIntent que coinciden con los filtros de la consulta. |
-| `has_more` | booleano | Se establece en `true` si existen registros adicionales más allá de la ventana actual. |
-| `url` | cadena de texto | Dirección relativa del recurso para la colección. |
+| `has_more` | booleano | Se establece en `true` si existen registros adicionales más allá del rango actual. |
+| `url` | cadena de texto | Dirección relativa del recurso correspondiente. |
 
 ## Respuestas de error
 
@@ -112,7 +112,7 @@ print(f"Fetched {len(payment_intents.data)} records")
 
 `400: Bad Request`
 
-```json title="Response"
+```json title="Respuesta"
 {
   "error": {
     "type": "invalid_request_error",
@@ -129,7 +129,7 @@ Stripe utiliza una paginación basada en el cursor, con `starting_after` y `endi
 2. Si `has_more` es igual a `true`, lee el contenido de la posición `id` del arreglo `data`.
 3. Llama al punto de terminación (endpoint) nuevamente, pasando como parámetro `starting_after=<last_id>`.
 
-## Puntos de terminación y conceptos relacionados
+## Puntos de conexión y conceptos relacionados
 
 - [Crear un PaymentIntent](https://pvega62.github.io/software/es/docs/stripe-api/payment-intent/create-payment-intent.md): Inicia transacciones de pago.
 - [Concepto de paginación](https://pvega62.github.io/software/es/docs/stripe-api/concepts/pagination.md): Profundiza en la semántica del cursor y las reglas de filtrado.

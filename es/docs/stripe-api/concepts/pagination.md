@@ -4,7 +4,7 @@
 
 Un punto final de la lista (endpoint) devuelve una página de resultados y un marcador que indica la siguiente página. Tu cliente sigue este marcador hasta que el valor de `has_more` cambie a falso.
 
-## El sobre de la lista
+## El “envoltorio” de la información de la lista
 
 ```json
 {
@@ -25,7 +25,7 @@ Un punto final de la lista (endpoint) devuelve una página de resultados y un ma
 
 El objeto más reciente aparece primero, y el orden de los elementos no cambia entre páginas, ya que el cursor apunta a un objeto concreto en lugar de a un índice numérico.
 
-## Establece el tamaño de la página
+## Configuración del tamaño de la página
 
 `limit` permite configurar el tamaño de la página; los valores posibles son `1`, `100`, etc. El valor predeterminado es `10`, lo cual es adecuado para paneles de control interactivos, pero puede reducir la eficiencia de las operaciones en lotes.
 
@@ -79,29 +79,29 @@ async function listAllCharges() {
 Las bibliotecas oficiales se encargan de la paginación por ti: en Node.js, itera sobre los valores de `stripe.charges.list({ limit: 100 })` y `for await`; en Python, llama a la función `.auto_paging_iter()` sobre la lista devuelta; en Java, llama a la función `autoPagingIterable()` sobre el objeto `StripeCollection`. Comprueba la firma de la función según la versión del SDK que tengas instalada antes de usarla.
 :::
 
-## Filtrar en el servidor
+## Filtra los datos en el servidor: esto reduce el volumen de información procesada por el cliente
 
 Un filtro reduce el conjunto de resultados antes de que Stripe lo presente en forma paginada. Filtrar los datos en el lado del cliente después de la solicitud obliga a leer toda la colección.
 
 | Filtro | Ejemplo | Ámbito de aplicación |
 |---|---|---|
-| Intervalo de tiempo | `created[gte]=1735689600&created[lt]=1738368000` | Cargos, reembolsos y movimientos de saldo |
-| Estado | `status=available` | Transacciones de saldo |
+Otra opción de filtro: | Estado | `created[gte]=1735689600&created[lt]=1738368000` | Transacciones de saldo |
+Otro ejemplo: | Cliente | `status=available` | Cargos, intentos de pago, facturas |
 | Cliente | `customer=cus_QyJ8...` | Cargos, intenciones de pago, facturas |
 | Pagos | `payout=po_1N...` | Transacciones acumuladas en un único pago |
 
 Combina filtros para que todo el contenido relacionado con un trabajo de conciliación quede dentro de una sola página. Un trabajo diario que lee los cargos de ayer, dentro del rango especificado por `created`, puede mostrarse completamente en una única página.
 
-## Pagination con cursor frente a la pagination con desplazamiento
+## Paginación con cursor en comparación con la paginación por desplazamiento
 
-La paginación desplazada pide la página 2 en la fila 100. La base de datos se desplaza cuando llega un nuevo cargo entre solicitudes, así que la fila 100 pasa a ser la 101 y un registro aparece dos veces. Un cursor señala el último objeto que has visto. Los nuevos cargos aparecen entonces por delante del cursor y nunca interrumpen el recorrido.
+Este diseño tiene dos consecuencias para el cliente:
 
 Los puntos finales de búsqueda funcionan de manera diferente:
 
 - **Sin números de página**: Un punto final de lista estándar no proporciona valores como `page=2` ni `total_count`. Si necesitas conocer el número total de resultados, cuéntalos tú mismo. Los puntos finales de búsqueda funcionan de forma diferente (ver la siguiente sección).
 - **Sin acceso aleatorio**: Para avanzar, utiliza `starting_after`; para retroceder, utiliza `ending_before`. Estas funciones no te permitirán acceder directamente a la página 40 de un total de 200 páginas.
 
-## Los puntos finales de búsqueda se paginan de forma diferente
+## Los puntos finales de búsqueda (search endpoints) se paginan de manera diferente
 
 Los puntos finales de búsqueda (search endpoints) aceptan una cadena de consulta (query string) y devuelven un token `next_page` en lugar de un cursor de objeto.
 
@@ -118,16 +118,16 @@ Envía de vuelta el token como `page` para leer la siguiente página. Una respue
 | Lista estándar | `starting_after` | `has_more: false` |
 | Buscar | `page` | `next_page: null` |
 
-## Mantén las lecturas masivas dentro de los límites de frecuencia
+## Reservar las lecturas masivas de datos dentro de los límites de velocidad establecidos
 
-Un proceso de recuperación de cargos acumulados durante más de un año puede generar miles de solicitudes. Distribuya la carga de trabajo y reduzca la frecuencia de las solicitudes cuando Stripe imponga restricciones.
+Un proceso de recuperación de cargos acumulados durante más de un año puede generar miles de solicitudes. Distribuya la carga de trabajo y reduzca la frecuencia de las peticiones cuando Stripe imponga restricciones.
 
 - Lea una página a la vez; no realice operaciones en paralelo sobre la misma colección para no exceder el límite de concurrencia.
 - Respete el encabezado `Retry-After` dentro de cada elemento `429`. Consulte la sección [Errores y reintentos](https://pvega62.github.io/software/es/docs/stripe-api/concepts/errors.md) para más detalles.
 - Almacene en caché la posición del cursor en un almacenamiento fiable, de modo que un reinicio del sistema continúe desde el punto donde se detuvo.
 - Prefiera un rango de datos más restringido (`created`) en lugar de procesar toda la colección de una sola vez.
 
-## Próximos pasos
+## Pasos siguientes
 
 - [Expandir objetos anidados](https://pvega62.github.io/software/es/docs/stripe-api/concepts/expansion.md) para enriquecer una página sin realizar solicitudes adicionales.
 - [Errores y reintentos](https://pvega62.github.io/software/es/docs/stripe-api/concepts/errors.md) en la política de retroceso (backoff) utilizada durante las lecturas masivas de datos.

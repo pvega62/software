@@ -49,6 +49,7 @@ Deterministic scoring trades understanding for speed. Judgment calls stay out of
 - **Seniority and scope.** `Led` and `supported` extract the same way. Years of experience, team size, and budget ownership never reach the score.
 - **Transfer between fields.** Skills from another field count only once your resume names the overlap. `lesson planning` matches no posting until your resume also says `instructional design`.
 - **Career direction and outcomes.** A 30% row can describe a better fit than a 60% row with more shared vocabulary. The score can't see your goals.
+- **Language.** Keyword overlap compares words. An English resume scores near zero against a Spanish, German, or Portuguese posting. A local-language sweep ranks by pay and board order instead of by score.
 
 Treat the percentage as a reading order. It tells you which postings deserve your time.
 

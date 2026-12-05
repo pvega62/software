@@ -9,7 +9,7 @@
 3. **pip**：用于安装 Sweppy 所需的额外库。Windows 和 macOS 的官方安装程序中已包含 pip；Linux 发行版则通过系统包管理器添加 pip。
 
 :::note
-本指南会详细指导从未使用过终端的用户完成整个安装过程。如果您已经安装了 Python 3.10 或更高版本以及 Git，请直接跳到 [步骤 3](#第三步下载-sweepy)。
+本指南会详细指导从未使用过终端的用户完成整个安装过程。如果您已经安装了 Python 3.10 或更高版本以及 Git，请直接跳到 [步骤 3](#step-3-download-sweepy)。
 :::
 
 ## 步骤 1：打开终端
@@ -20,7 +20,7 @@
 
 按下 **Windows 键**，输入 **PowerShell**，然后选择 **Windows PowerShell**。
 
-```powershell title="Terminal"
+```powershell title="终端"
 Windows PowerShell
 Copyright (C) Microsoft Corporation. All rights reserved.
 
@@ -31,7 +31,7 @@ PS C:\Users\YourName>
 
 按下 **Command + Space**，输入 **Terminal**，然后按 **Enter**。
 
-```bash title="Terminal"
+```bash title="终端"
 Last login: Mon Oct 19 14:40:23 on ttys000
 yourname@MacBook-Pro ~ %
 ```
@@ -40,7 +40,7 @@ yourname@MacBook-Pro ~ %
 
 在大多数 Linux 发行版中，按下 **Ctrl + Alt + T** 可以打开终端窗口。
 
-```bash title="Terminal"
+```bash title="终端"
 yourname@ubuntu:~$
 ```
 
@@ -52,13 +52,13 @@ Sweepy 需要 **Python 3.10 或更高版本**。请检查您是否已经安装�
 
 在终端中输入以下命令并按 **Enter**：
 
-```powershell title="Terminal"
+```powershell title="终端"
 python --version
 ```
 
 在 macOS 和 Linux 上，该命令为 `python3 --version`。
 
-如果显示 “`Python 3.10.x`” 或更高版本，说明您已经安装了 Python，请直接跳到 [步骤 3](#第三步下载-sweepy)。
+如果显示 “`Python 3.10.x`” 或更高版本，说明您已经安装了 Python，请直接跳到 [步骤 3](#step-3-download-sweepy)。
 
 如果您看到类似 `'python' is not recognized` 的错误信息，或者系统版本低于 3.10，请按照以下安装步骤进行操作。
 
@@ -72,7 +72,7 @@ python --version
 
 然后在新的终端窗口中再次确认安装结果。
 
-```powershell title="Terminal"
+```powershell title="终端"
 PS C:\Users\YourName> python --version
 Python 3.13.1
 ```
@@ -89,7 +89,7 @@ Python 3.13.1
 
 然后在新的终端窗口中再次确认安装结果。
 
-```bash title="Terminal"
+```bash title="终端"
 yourname@MacBook-Pro ~ % python3 --version
 Python 3.13.1
 ```
@@ -98,7 +98,7 @@ Python 3.13.1
 
 在终端中运行以下两条命令：
 
-```bash title="Terminal"
+```bash title="终端"
 sudo apt update
 sudo apt install python3 python3-pip python3-venv
 ```
@@ -109,14 +109,14 @@ sudo apt install python3 python3-pip python3-venv
 
 然后在新的终端窗口中再次确认安装结果。
 
-```bash title="Terminal"
+```bash title="终端"
 yourname@ubuntu:~$ python3 --version
 Python 3.12.3
 ```
 
-在 Windows、macOS 和 Linux 系统中，所有与 Python 版本相关的操作（如使用 `version` 命令）的格式都是相同的。请关闭终端，重新打开它，然后运行 `version` 命令。如果显示的版本号为 3.10 或更高，说明 Python 已经安装完成并可以使用了。
+Windows、macOS 和 Linux 选项卡都以相同的校验结束。关闭终端，再次打开它，然后运行 version 命令。版本号为 3.10 或更高即表示 Python 已就绪。
 
-## 第三步：下载 Sweepy
+## 第三步：下载 Sweepy \{#step-3-download-sweepy\}
 
 :::note[下载 Sweepy 的源文件]
 选择一种下载方式：可以使用下面介绍的 **Git** 方法，或者从 [Sweepy 的发布页面](https://github.com/pvega62/sweepy/releases) 下载 ZIP 文件。
@@ -134,7 +134,7 @@ Git 会将项目文件复制到您的电脑上，并记录其版本历史；这�
 
 首先检查是否已经安装了 Git：
 
-```powershell title="Terminal"
+```powershell title="终端"
 git --version
 ```
 
@@ -149,7 +149,7 @@ git --version
 3. 接受所有默认设置并点击 “Install”。
 4. 关闭终端，重新打开它，然后确认：
 
-```powershell title="Terminal"
+```powershell title="终端"
 PS C:\Users\YourName> git --version
 git version 2.45.1
 ```
@@ -158,7 +158,7 @@ git version 2.45.1
 
 运行此命令，macOS会提示您安装Xcode命令行工具（其中包含Git）。
 
-```bash title="Terminal"
+```bash title="终端"
 yourname@MacBook-Pro ~ % git --version
 xcode-select: note: install requested for command line developer tools
 ```
@@ -167,26 +167,26 @@ xcode-select: note: install requested for command line developer tools
 
 **Linux**
 
-```bash title="Terminal"
+```bash title="终端"
 yourname@ubuntu:~$ sudo apt install git
 ```
 
 接下来，请确认安装结果。
 
-```bash title="Terminal"
+```bash title="终端"
 yourname@ubuntu:~$ git --version
 git version 2.45.1
 ```
 
 现在，通过运行相应命令来下载Sweepy软件。
 
-```powershell title="Terminal"
+```powershell title="终端"
 git clone https://github.com/pvega62/sweepy.git
 ```
 
 此操作会在您的电脑上创建一个名为`sweepy`的新文件夹。请进入该文件夹。
 
-```powershell title="Terminal"
+```powershell title="终端"
 cd sweepy
 ```
 
@@ -201,22 +201,25 @@ Sweepy需要一些额外的库才能正常运行：
 - **pymupdf:** 用于读取并提取简历PDF文件中的文本内容。
 - **python-docx:** 用于读取和转换 `.docx` 格式的简历文件。
 - 可以通过一条命令安装所有依赖库：
-- 在Python下载和安装各个库的过程中，屏幕上会显示进度条。当光标返回时，安装即已完成。
-- **reportlab**: 用于生成包含可点击链接的格式化 PDF 报告。
-- ## 验证安装结果
+- **beautifulsoup4:** 从雇主和国家委员会读取器中解析 HTML。
+- **reportlab:** 生成带有可点击链接的样式化 PDF 报告。
+- 验证安装结果
 - 运行以下命令，确认所有依赖库都已正确安装：
 - **pandas**: 用于处理抓取到的工作数据，并生成 CSV 格式的电子表格文件。
+- **tzdata:** 在 Windows 上提供 IANA 时区数据库，因此 `export.timezone` 可接受诸如 `Europe/London` 这样的名称。
 - **mcp** 和 **anyio**: 运行可选的 Model Context Protocol 服务器，该服务器用于将 Sweepy 与 AI 助手连接起来。
 
+检出还包括地理数据包和行业文件作为数据，而非作为包。`data/geo/` 包含用于 34,255 个城市、252 个国家以及美国 ZIP 表的四份文件，而 `data/sectors/` 包含 23 个行业文件。检出产生的地理数据量接近 6 MB，仅 `cities.csv` 就约为 3.2 MB。其他国家的邮政表为可选。使用 `python tools/fetch_geo_data.py --postal <CC>` 构建一个，它会将 `data/geo/postal/<CC>.csv` 写入 git 之外。
+
 :::caution[Python 3.13]
-如果您使用的是 **Python 3.13**, 请先安装 [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/), 并选择 “Desktop development with C++” 工作负载。由于 Python 3.13 是较新的版本, 某些包（如 `pymupdf`）可能需要通过源代码进行编译, 因此需要这些工具。在 Python 3.12 及更低版本上可以跳过此步骤。
+如果您使用的是 **Python 3.13**，请先安装 [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)，并选择 “Desktop development with C++” 作为开发工作负载。由于 Python 3.13 是较新的版本，某些包（如 `pymupdf`）可能需要通过源代码进行编译，因此这些工具是必需的。对于 Python 3.12 及更早版本，可以跳过此步骤。
 
 Sweepy的自动化测试覆盖了Python 3.10到3.12版本。这些版本是目前最稳定、最适合使用的Python版本。
 :::
 
 通过一个命令安装所有软件包：
 
-```powershell title="Terminal"
+```powershell title="终端"
 pip install -e .
 ```
 
@@ -232,15 +235,15 @@ pip install -e .
 
 执行这个快速检查，以确认所有软件都已正确安装：
 
-```powershell title="Terminal"
+```powershell title="终端输出"
 sweepy --version
 ```
 
 如果您的 shell 无法找到 `sweepy`，请重新打开终端或运行 `python swee.py --version`。此时您会看到相关提示信息。
 
 ```text title="Terminal output"
-Sweepy v3.1.0
-Python 3.13.1 | pymupdf 1.28.2 | reportlab 5.0.1
+Sweepy v4.0.0
+Python 3.13.5 | pymupdf 1.28.2 | reportlab 5.0.1
 Ready to sweep.
 ```
 

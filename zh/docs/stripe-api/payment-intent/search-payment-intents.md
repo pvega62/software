@@ -1,18 +1,18 @@
-# 搜索支付意图（Search Payment Intents）
+# 搜索支付意图
 
 > 使用Stripe搜索查询语言来搜索历史支付意图数据。
 
-查询符合结构化搜索条件的历史支付意图（PaymentIntents）数据。支持在金额、货币、客户、状态和元数据等字段上进行匹配。
+查询符合结构化搜索条件的历史支付意图 (`PaymentIntents`)数据。支持在金额、货币、客户、状态和元数据等字段上进行匹配。
 
 GET `https://api.stripe.com/v1/payment_intents/search`
 
 :::warning[一致性延迟]
 
-注意：请勿使用搜索 API 进行实时订单处理或读写确认操作。搜索索引是异步运行的；在正常情况下，新创建的记录会在 1 分钟内显示在结果中。在平台出现故障时，索引延迟可能长达 1 小时。当需要立即获取一致的结果时，请使用 [List PaymentIntents](https://pvega62.github.io/software/zh/docs/stripe-api/payment-intent/list-payment-intents.md) 端点或 Webhook 事件。
+不要使用搜索 API 进行实时订单履约或写后读取确认流程。搜索索引以异步方式运行。在正常运行情况下，新创建的记录会在一分钟内出现。在平台发生故障期间，索引延迟可能达到一小时。当需要即时一致性时，请使用 [列出所有支付意图](https://pvega62.github.io/software/zh/docs/stripe-api/payment-intent/list-payment-intents.md) 端点或 webhook 事件。
 
 :::
 
-## 参数：
+## 示例
 
 **cURL**
 
@@ -53,7 +53,7 @@ results = stripe.PaymentIntent.search(
 print(f"Matched {len(results.data)} payment intents")
 ```
 
-## 查询参数：
+## 参数
 
 ### 查询参数
 
@@ -66,17 +66,17 @@ print(f"Matched {len(results.data)} payment intents")
 
 ## 响应结果
 
-| 代码 | 状态码 | 描述 |
+| 代码 | 状态 | 描述 |
 |------|--------|-------------|
 | `200` | OK | 返回匹配的搜索结果及分页令牌。 |
 | `400` | Bad Request | 搜索查询存在语法错误或使用了不支持的字段过滤器。 |
-| `401` | Unauthorized | 未提供有效的密钥或密钥已过期。 |
+| `401` | 权限未获授权 | 密钥缺失或已过期。 |
 
 ### 响应示例
 
 `200: OK`
 
-```json title="Response"
+```json title="响应"
 {
   "object": "search_result",
   "data": [
@@ -114,13 +114,13 @@ print(f"Matched {len(results.data)} payment intents")
 
 ## 错误响应
 
-| HTTP | 状态 | 错误类型 | 代码 | 解决方法
+| HTTP | 状态 | 错误类型 | 代码 | 解决方案
 |-------------|------------|------|------------|
 | `400` | `invalid_request_error` | `search_query_syntax_error` | 根据搜索参考资料，检查引号的使用、布尔运算符（`AND`、`OR`、`NOT`）以及字段名的正确性。 |
 
 `400: Bad Request`
 
-```json title="Response"
+```json title="响应"
 {
   "error": {
     "type": "invalid_request_error",

@@ -95,17 +95,13 @@ def list_available_animals(token):
         cursor = page["next_cursor"]
 ```
 
-## Tratar el cursor como opaco
-
-Tratar el cursor como “opaco” (es decir, no modificarlo durante la interacción con la página)
+## Tratar el cursor como “opaco” (es decir, no modificarlo durante la interacción con la página)
 
 El valor codificado representa una posición elegida por el servidor; un cliente que lo decodifica y genera su propio resultado puede tener problemas si el formato cambia, siempre y cuando dicho cambio no viole los acuerdos establecidos en el contrato.
 
 Transmitir el valor completo sin cortarlo, decodificarlo ni reformatearlo. Este debe encajar dentro de un parámetro de consulta; algunos servidores proxy pueden truncar partes del valor que consideren excesivamente largas; es importante conservar todo el contenido.
 
-## Mantener los filtros estables
-
-Mantener los filtros inmutables durante todo el proceso de recorrido de las páginas
+## Mantener los filtros inmutables durante todo el proceso de recorrido de las páginas
 
 Cada cursor corresponde al conjunto de filtros que lo generó; enviar los valores `status`, `species`, `branch_id` y `temperament_tag` sin cambios en cada página.
 

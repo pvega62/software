@@ -10,7 +10,7 @@ Utiliza este método para combinar muchas consultas de objetos en una sola llama
 
 - **Clase:** `SuiClient`
 - **Paquete:** `@mysten/sui/client`
-- **Tipo de operación:** operación de lectura
+- **Costo en “gas”: No se consume.
 
 ---
 
@@ -18,11 +18,11 @@ Utiliza este método para combinar muchas consultas de objetos en una sola llama
 
 La llamada a `multiGetObjects` resulta mucho más eficiente que llamar a `getObject` en un bucle. Reduce la latencia de red al combinar muchas consultas de objetos en una única llamada a procedimiento remoto (RPC).
 
-```text title="Comparación entre el modo secuencial y el modo por lotes"
-getObject secuencial (N idas y vueltas):
+```text title="Comparación secuencial frente a por lotes"
+Sequential getObject (N Round Trips):
 App ── getObject(A) ──► Fullnode ──► App ── getObject(B) ──► Fullnode
 
-multiGetObjects por lotes (1 ida y vuelta):
+Batch multiGetObjects (1 Round Trip):
 App ──────────── multiGetObjects([A, B, C]) ────────────► Fullnode
 App ◄─────────── [ResultA, ResultB, ResultC] ─────────── Fullnode
 ```
@@ -35,9 +35,9 @@ client.multiGetObjects(input: MultiGetObjectsParams): Promise<SuiObjectResponse[
 
 ## Parámetros
 
-El método acepta un objeto de configuración con las siguientes propiedades:
+El método acepta un objeto de configuración que contiene las siguientes propiedades:
 
-| Parámetro | Tipo | Requerido | Descripción |
+| Parámetro | Tipo | Obligatorio | Descripción |
 | :--- | :--- | :--- | :--- |
 | `ids` | `string[]` | **Sí** | Un array de ID de objeto hexadecimales de 32 bytes. |
 | `options` | `SuiObjectDataOptions` | No | Indicadores de configuración para activar campos de datos específicos. Se aplica a **todos** los objetos solicitados. |
@@ -48,11 +48,11 @@ La mayoría de los nodos RPC públicos imponen un límite de, normalmente, 50 ID
 
 ---
 
-## Valor de retorno
+## Valor devuelto
 
 Devuelve una `Promise` que se resuelve en un **array** de objetos `SuiObjectResponse`.
 
-El orden del array se corresponde exactamente con el orden de los ID de objeto pasados en la solicitud:
+El orden del array corresponde exactamente al orden de los `ids` pasados en la solicitud:
 
 ```json title="Respuesta"
 [
@@ -86,12 +86,12 @@ const results = await client.multiGetObjects({
     }
 });
 
-// Procesar los resultados
+// Process the results
 results.forEach((result) => {
     if (result.data) {
-        console.log("Elemento encontrado:", result.data.display?.data?.name);
+        console.log("Found Item:", result.data.display?.data?.name);
     } else {
-        console.warn("No se pudo cargar el elemento:", result.error);
+        console.warn("Item failed to load:", result.error);
     }
 });
 ```
@@ -100,9 +100,9 @@ results.forEach((result) => {
 Dado que en la mayoría de los nodos RPC públicos se aplica un límite de 50 elementos por solicitud, utiliza una función auxiliar de fragmentación para listas extensas:
 
 ```javascript title="chunking.js"
-import { chunk } from 'lodash'; // o tu propia función auxiliar
+import { chunk } from 'lodash'; // or your own helper
 
-const allIds = [/* ... array de 200 IDs ... */];
+const allIds = [/* ... array of 200 IDs ... */];
 const CHUNK_SIZE = 50;
 const chunks = chunk(allIds, CHUNK_SIZE);
 
@@ -111,7 +111,7 @@ for (const batch of chunks) {
         ids: batch,
         options: { showType: true }
     });
-    // Procesar batchResults...
+    // Process batchResults...
 }
 ```
 
@@ -131,7 +131,7 @@ Puedes confiar en este orden para mapear los resultados directamente a tu fuente
 
 ---
 
-## Ver también
+## Véase también
 
 - **[`getObject`](https://pvega62.github.io/software/es/docs/typescript-tutorial/api-reference/api-get-object.md)**: recuperar detalles de un objeto individual en la cadena.
 - **[`getOwnedObjects`](https://pvega62.github.io/software/es/docs/typescript-tutorial/api-reference/api-get-owned-objects.md)**: listar todos los objetos que pertenecen a una dirección específica.

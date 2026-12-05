@@ -74,7 +74,7 @@ print(f"Updated metadata: {refund.metadata}")
 |-----------|------|----------|-------------|
 | `id` | 字符串 | 必填项 | 用于标识退款的唯一标识符，前缀为 `re_`。 |
 
-### 标题参数
+### 请求头参数
 
 | 参数 | 类型 | 是否必填 | 描述 |
 |-----------|------|----------|-------------|
@@ -89,7 +89,7 @@ print(f"Updated metadata: {refund.metadata}")
 
 ## 响应结果
 
-| 代码 | 状态码 | 描述 |
+| 代码 | 状态 | 描述 |
 |------|--------|-------------|
 | `200` | OK | 返回更新后的退款信息。 |
 | `400` | 错误请求（Bad Request） | 元数据键的长度超过了限制。 |
@@ -100,9 +100,9 @@ print(f"Updated metadata: {refund.metadata}")
 
 ### 响应示例
 
-`200: OK`
+`200: OK`端点
 
-```json title="Response"
+```json title="响应"
 {
   "id": "re_1Nispe2eZvKYlo2Cd31jOCgZ",
   "object": "refund",
@@ -133,16 +133,16 @@ print(f"Updated metadata: {refund.metadata}")
 
 ## 错误响应
 
-| HTTP 状态码 | 错误类型 | 错误代码 | 解决方案 |
+| HTTP | 状态 | 错误类型 | 代码 | 解决方案
 |-------------|------------|------|------------|
 | `400` | `invalid_request_error` | `metadata_key_too_long` | 请确保元数据键的名称长度不超过40个字符。 |
 | `404` | `invalid_request_error` | `resource_missing` | 请确认退款标识符在当前环境中是否存在。 |
 | `400` | `idempotency_error` | 无。该消息表明该键属于另一组参数。 | 一个键只能用于相同的内容（即相同的参数组合）；如果内容发生变化，则需要使用新的键。 |
 | `409` | `idempotency_error` | 无。该消息表示请求正在处理中。 | 等待之前的请求完成，然后再查看其结果。 |
 
-`400: Bad Request`
+`400: Bad Request`端点
 
-```json title="Response"
+```json title="响应"
 {
   "error": {
     "type": "invalid_request_error",

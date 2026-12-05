@@ -45,7 +45,7 @@ Vous pouvez autoriser le prélèvement et effectuer le paiement en même temps, 
 Chaque mouvement financier génère un nouvel objet `BalanceTransaction`. Cet enregistrement contient trois informations :
 
 - Un remboursement crée une nouvelle transaction de solde avec un montant négatif. Les paiements effectués par le vendeur génèrent également un objet `amount`. Il est nécessaire de concilier ces données avec le livre comptable pour garantir l’exactitude des comptes.
-- ### Étape 4 : Les fonds bloqués sont désormais disponibles pour le paiement ou le transfert. L’objet `fee` contient deux listes :
+- Étape 4 : Les fonds bloqués sont désormais disponibles pour le paiement ou le transfert. L’objet `fee` contient deux listes :
 - **`net`.** La somme qui modifie réellement le solde.
 
 Un remboursement génère une deuxième transaction de solde présentant un montant négatif. Les paiements effectués par les utilisateurs créent également une telle transaction. Il convient de concilier ces données avec le livre comptable. Aucun autre enregistrement ne reflète les frais afférents à ces opérations.
@@ -94,7 +94,7 @@ Un rejet met fin à l’essai de paiement sans qu’aucun frais ne soit débité
 Les rejets sont classés en fonction de leur probabilité de succès :
 
 - **Refus catégoriques.** L’émetteur rejette la carte de manière définitive, par exemple… `lost_card` or `stolen_card`Ne pas réessayer.
-- **Refus doux.** L’émetteur rejette cette tentative. 0Une nouvelle tentative ultérieure peut réussir.
+- **Refus souples.** L'émetteur rejette cette tentative, comme `insufficient_funds`. Un nouvel essai ultérieur peut réussir.
 
 ### Un remboursement…
 
@@ -118,7 +118,7 @@ Un litige peut entraîner trois transactions dans le compte du client : la premi
 
 Une capture manuelle peut consommer moins de la quantité autorisée. Un blocage d’une valeur de 50 $, effectué alors que la quantité réelle est de 40 $, entraîne une facture pour la différence. `4000` Le système rembourse les 10 $ restants au client. Une seule transaction de solde enregistre le montant de 40 $.
 
-## Prochaines étapes
+## Où aller ensuite
 
 - [Authentification et gestion des clés](https://pvega62.github.io/software/fr/docs/stripe-api/concepts/authentication.md) pour envoyer la première demande de remboursement.
 - [Demandes idempotentes](https://pvega62.github.io/software/fr/docs/stripe-api/concepts/idempotency.md) pour tenter à nouveau le prélèvement sans le dupliquer.

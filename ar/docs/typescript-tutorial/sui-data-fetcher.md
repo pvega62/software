@@ -9,33 +9,33 @@
 
 ## نظرة عامة
 
-في هذا الدرس التعليمي، ستستخدم `SuiClient` لتنفيذ **عملية قراءة**. ستقوم بالاستعلام عن كائن **رمز غير قابل للاستبدال** على السلسلة من **شبكة Sui `devnet`**. ثم ستقوم بفحص سماته.
+في هذا الدليل، ستستخدم Sui `SuiClient` لتنفيذ عملية قراءة؛ ستقوم بالاستعلام عن كائن رمز غير قابل للتبديل (non-fungible token) من Sui `devnet`، ثم ستفحص خصائصه.
 
 يقوم الدليل بإنشاء سكريبت خفيف الوزن باستخدام Node.js يتصل بالشبكة ويطبع بيانات الكائن المطلوب.
 
-## المتطلبات الأساسية
+## المتطلبات المسبقة
 
 - **Node.js:** إصدار 18.0.0 أو أحدث.
-- **مدير الحزم:** `npm` أو `yarn`.
+- أداة إدارة الحزم (Package Manager): `npm` أو `yarn`.
 - القدرة على استخدام سطر الأوامر (Terminal) ومهارات أساسية فيه.
 
 ---
 
-## 1. قم بإعداد المشروع
+## 1. إعداد المشروع
 
-1.  ## 2. تهيئة العميل
-    ```bash title="Terminal"
+1.  إنشاء دليل جديد وفتحه:
+    ```bash title="طرفية"
     mkdir sui-data-fetcher && cd sui-data-fetcher
     ```
 
 2.  إنشاء مشروع Node وتهيئته لاستخدام وحدات ES:
-    ```bash title="Terminal"
+    ```bash title="طرفية"
     npm init -y
     npm pkg set type="module"
     ```
 
-3.  ## 3. كتابة منطق الاستعلام
-    ```bash title="Terminal"
+3.  تثبيت مكتبة Sui TypeScript SDK:
+    ```bash title="طرفية"
     npm install @mysten/sui
     ```
 
@@ -101,11 +101,11 @@ async function fetchObjectData() {
 fetchObjectData();
 ```
 
-## 4. قم بتشغيل البرنامج النصي والتحقق من النتائج
+## 4. قم بتشغيل البرنامج وتحقق من صحة النتائج
 
 قم بتشغيل السكريبت في تطبيق الترمينال الخاص بك:
 
-```bash title="Terminal"
+```bash title="طرفية"
 node index.js
 ```
 
@@ -113,7 +113,7 @@ node index.js
 
 يجب أن ترى هيكلًا على شكل JSON كما يلي:
 
-```json title="Output"
+```json title="مخرجات"
 {
   "objectId": "0x7d...",
   "version": "120",

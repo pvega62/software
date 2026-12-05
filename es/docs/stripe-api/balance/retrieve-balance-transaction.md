@@ -1,14 +1,14 @@
 # Recuperar una transacción de saldo
 
-> Inspeccionar las cantidades brutas, el desglose de las comisiones de procesamiento y los asentamientos netos para un evento contable individual.
+> Inspeccionar importes brutos, desglose de comisiones y liquidaciones netas de un evento contable.
 
-Notas importantes: Una transacción de saldo nunca cambia una vez que ha sido creada por Stripe. Cuando el estado de un cobro cambia o un reembolso se completa, Stripe crea una nueva transacción de saldo en lugar de editar la antigua.
+Recupera un registro de transacción de saldo por su identificador. Cada transacción de saldo registra el movimiento contable exacto de un cobro, un reembolso, un pago o una disputa.
 
 GET `https://api.stripe.com/v1/balance_transactions/{id}`
 
 :::note[Inmutabilidad del libro mayor]
 
-Ejemplos: …
+Una transacción de saldo nunca cambia una vez que ha sido creada por Stripe. Cuando el estado de un cobro cambia o un reembolso se completa, Stripe crea una nueva transacción de saldo en lugar de editar la antigua.
 
 :::
 
@@ -51,13 +51,13 @@ print(f"Net amount: {txn.net} {txn.currency}")
 
 | Parámetro | Tipo | Obligatorio | Descripción |
 |-----------|------|----------|-------------|
-| `id` | cadena de texto | Obligatorio | El identificador de la transacción de saldo, que comienza con el prefijo `txn_`. |
+| `id` | cadena de texto | Obligatorio | Identificador de la transacción de saldo, que empieza con `txn_`. |
 
 ### Parámetros de consulta
 
 | Parámetro | Tipo | Obligatorio | Descripción |
 |-----------|------|----------|-------------|
-| `expand[]` | Array de cadenas de texto | Opcional | Expande los objetos relacionados en línea. Soporta el parámetro `expand[]=source` para obtener el objeto completo de carga (Charge) o reembolso (Refund). |
+| `expand[]` | Array de cadenas | Opcional | Expande los objetos relacionados. Acepta `expand[]=source` para obtener el objeto de carga (Charge) o reembolso (Refund). |
 
 ## Respuestas
 
@@ -65,14 +65,14 @@ print(f"Net amount: {txn.net} {txn.currency}")
 |------|--------|-------------|
 | `200` | OK | Devuelve el objeto de la transacción. |
 | 0 | Solicitud incorrecta | El cliente envió un ID de transacción malformado o un parámetro `expand` inválido. |
-| `401` | No autorizado | Clave secreta ausente o caducada. |
+| `401` | No autorizado | Clave secreta faltante o caducada. |
 | `404` | No encontrado | No existe ningún ID de transacción que coincida en la cuenta. |
 
 ### Ejemplo de respuesta
 
 `200: OK`
 
-```json title="Response"
+```json title="Respuesta"
 {
   "id": "txn_1NirD82eZvKYlo2CIvbtLWuY",
   "object": "balance_transaction",
@@ -125,7 +125,7 @@ print(f"Net amount: {txn.net} {txn.currency}")
 
 `404: Not Found`
 
-```json title="Response"
+```json title="Respuesta"
 {
   "error": {
     "type": "invalid_request_error",

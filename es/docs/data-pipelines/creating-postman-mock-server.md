@@ -38,7 +38,7 @@ Después de la importación, Postman muestra tres elementos:
 5. Copia la dirección del servidor de simulación desde el banco de trabajo.
 
 Postman genera una dirección única para el servidor de simulación, por ejemplo:
-`https://a12b34cd-1234-5678.mock.pstmn.io`
+`https://a12b34cd-1234-5678.mock.pstmn.io` punto final
 
 ## 3. Actualiza la variable de entorno
 
@@ -47,10 +47,10 @@ Postman genera una dirección única para el servidor de simulación, por ejempl
 3. Sustituye el marcador de posición por la dirección que copiaste:
 
 ```text title="mock_base_url"
-# Antes
+# Before
 https://mock-server-url-from-postman.io
 
-# Después
+# After
 https://a12b34cd-1234-5678.mock.pstmn.io
 ```
 
@@ -64,7 +64,7 @@ https://a12b34cd-1234-5678.mock.pstmn.io
 
 El servidor de simulación devuelve una respuesta `202 Accepted` simulada y reproduce el cuerpo de ejemplo guardado:
 
-```json title="Response: 202 Accepted"
+```json title="Respuesta: 202 Aceptada"
 {
   "status": "accepted",
   "message": "Log event received by mock server."
@@ -77,7 +77,7 @@ La API real de ingesta de registros de Datadog devuelve `202 Accepted` con un ob
 
 Datadog rechaza un evento que omite el campo obligatorio `message`. Para reproducir ese rechazo, elimina el campo `message` del cuerpo de la solicitud y selecciona **Enviar** otra vez. Postman puntúa el cuerpo frente a todos los ejemplos guardados y devuelve el ejemplo `400`:
 
-```json title="Response: 400 Bad Request"
+```json title="Respuesta: 400 Solicitud incorrecta"
 {
   "errors": [
     {
@@ -107,30 +107,30 @@ Define `dd_api_key` en el entorno antes de enviar una solicitud real. Este enfoq
 
 ## Visualizar el flujo de la solicitud
 
-**Diagram**
+**Diagrama**
 
 ```mermaid
 sequenceDiagram
-    participant Dev as Postman (usuario)
-    participant Mock as Servidor de simulación de Postman
-    participant Resp as Respuesta simulada
+    participant Dev as Postman (Usuario)
+    participant Mock as Servidor de prueba de Postman
+    participant Resp as Respuesta de prueba
 
     Dev->>Mock: POST /api/v2/logs
-    Note right of Dev: Cabeceras: DD-API-KEY, Content-Type
-    Note right of Dev: Cuerpo: matriz de registros JSON
-    Mock-->>Resp: Compara la solicitud con los ejemplos guardados
-    Resp-->>Dev: Devuelve 202 Accepted o un error 400/401
+    Note right of Dev: Encabezados: DD-API-KEY, Content-Type
+    Note right of Dev: Cuerpo: JSON matriz de registros
+    Mock-->>Resp: Evaluate against saved examples
+    Resp-->>Dev: Return 202 Accepted or 400/401 error
 ```
 
 **ASCII**
 
-```text title="ASCII diagram"
+```text title="ASCII diagrama"
 +-----------------------+                       +-----------------------+
-|        Postman        |   POST /api/v2/logs   | Servidor de simulación|
-|       (Cliente)       | --------------------> |                       |
-|                       |                       |  Evalúa la solicitud  |
-|  - Cabecera DD-API-KEY|                       | frente a los ejemplos |
-|  - Cuerpo JSON de logs| <-------------------- |                       |
+|        Postman        |   POST /api/v2/logs   |      Mock Server      |
+|       (Client)        | --------------------> |                       |
+|                       |                       |  Evaluate request     |
+|   - DD-API-KEY header |                       |  against examples     |
+|   - JSON log body     | <-------------------- |                       |
 |                       |   202 / 400 / 401     |                       |
 +-----------------------+                       +-----------------------+
 ```
@@ -149,9 +149,9 @@ El mismo patrón se aplica cuando documentas el **kit de desarrollo de software 
 funciones instrumentadas en un flujo de registros `dev` antes de promoverlas a `production`, y así confirmas que configuras
 bien las métricas de evaluación antes de que fluya el tráfico real de usuarios.
 
-## Próximos pasos
+## Pasos siguientes
 
-- [API de ingesta de registros](https://pvega62.github.io/software/es/docs/data-pipelines/api-ingest-stream.md)
-- [Enrutar registros de aplicaciones en la nube a una canalización](https://pvega62.github.io/software/es/docs/data-pipelines/route-cloud-app-logs-guide.md)
+- [API de ingestión de registros de actividad](https://pvega62.github.io/software/es/docs/data-pipelines/api-ingest-stream.md)
+- [Enrutar los registros de la aplicación en la nube hacia un proceso de análisis](https://pvega62.github.io/software/es/docs/data-pipelines/route-cloud-app-logs-guide.md)
 - [Descripción general de la observabilidad paralela](https://pvega62.github.io/software/es/docs/data-pipelines/before-you-begin.md)
-- [Flujos de eventos y canalizaciones de observabilidad](https://pvega62.github.io/software/es/docs/data-pipelines/concept-observability-pipelines.md)
+- [Flujos de eventos y pipelines de observabilidad](https://pvega62.github.io/software/es/docs/data-pipelines/concept-observability-pipelines.md)

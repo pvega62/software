@@ -6,7 +6,7 @@ Une limite de fréquence s’applique à chaque identifiant d’authentification
 
 ## Ce qu’une réponse 429 indique
 
-```http title="429 Too Many Requests"
+```http title="429 Trop de demandes"
 HTTP/1.1 429 Too Many Requests
 content-type: application/problem+json
 retry-after: 12
@@ -21,7 +21,7 @@ x-ratelimit-remaining: 0
 }
 ```
 
-| En-tête | Signification |
+| En-tête          | Signification                          |
 |---|---|
 | `Retry-After` | Seconde d’attente avant la prochaine tentative |
 | `X-RateLimit-Remaining` | Nombre de demandes restantes dans la fenêtre actuelle (indiqué ici par `0`) |
@@ -43,7 +43,7 @@ Le code d’erreur “429” est considéré comme définitif ; traitez le table
 
 Un système qui met à jour l’inventaire après chaque vente épuise rapidement ses ressources un samedi chargé. Trois habitudes permettent de limiter ce phénomène :
 
-- ## Une méthode efficace pour éviter les erreurs :
+- Une méthode efficace pour éviter les erreurs :
 - Le registre `GET /retail/inventory` effectue des demandes (polls) à intervalles réguliers. Chaque fois qu’il est activé (en fonction de l’affichage actuel), son trafic de données augmente.
 - Vérifier la mise en cache du catalogue des animaux. Une page d’adoption présentant les mêmes dix profils nécessite une seule requête pour obtenir les données.
 

@@ -4,7 +4,10 @@
 
 تدعم هذه الواجهة استيراد كميات كبيرة من البيانات في الوقت الفعلي، سواء كانت مهيكلة أو شبه مهيكلة.
 
-## الإجراءات المدعومة بواسطة هذه الواجهة
+الإجراءات المدعومة بواسطة هذه الواجهة:
+حمولات بيانات شبه مُنظمة.
+
+## قبل البدء
 
 - إرسال السجلات مباشرةً من التطبيقات السحابية دون تثبيت وكيل Datadog.
 - تطبيق معالجات خطوط العمليات (pipeline processors)، مثل Grok Parser وRemapper وLookup Processor، على البيانات الواردة.
@@ -25,10 +28,10 @@
 | المنطقة | عنوان الموقع |
   |---|---|
 | الولايات المتحدة الشرقية | `datadoghq.com` |
-  | US3 West | `us3.datadoghq.com` |
-  | US5 Central | `us5.datadoghq.com` |
+| US3 West | `us3.datadoghq.com` |
+| US5 Central | `us5.datadoghq.com` |
 | الاتحاد الأوروبي | `datadoghq.eu` |
-  | AP1 Japan | `ap1.datadoghq.com` |
+| AP1 Japan | `ap1.datadoghq.com` |
 | AP2 أستراليا | `ap2.datadoghq.com` |
 
 - يجب أن يكون تطبيق `curl` أو Postman مثبتًا.
@@ -36,19 +39,19 @@
 
 ## نظرة عامة على خط أنابيب الاستيراد
 
-**Diagram**
+**رسم تخطيطي**
 
 ```mermaid
 flowchart LR
-    A["تطبيق سحابي<br/>أو خدمة مصغرة"] -->|POST /api/v2/logs| B["Datadog<br/>واجهة استقبال السجلات"]
-    B --> C["خط أنابيب السجلات<br/>• محلل Grok<br/>• مُعيد التعيين<br/>• معالج البحث في الجداول المرجعية"]
-    C --> D["محرك التوجيه<br/>• الفلاتر<br/>• الفهارس<br/>• قواعد أخذ العينات"]
-    D --> E{{"الوجهات<br/>مستكشف السجلات · S3 · SIEM · التنبيهات"}}
+    A["تطبيق سحابي<br/>أو خدمة صغيرة"] -->|POST /api/v2/logs| B["واجهة برمجة تطبيقات استقبال سجلات Datadog<br/>"]
+    B --> C["أنبوب السجلات<br/>• محلل Grok<br/>• إعادة تعيين المسارات<br/>• معالج البحث"]
+    C --> D["محرك التوجيه<br/>• فلاتر<br/>• فهارس<br/>• قواعد العينات"]
+    D --> E{{"وجهات الوصول<br/>مستكشف السجلات · S3 · SIEM · تنبيهات"}}
 ```
 
 **ASCII**
 
-```text title="ASCII diagram"
+```text title="ASCII رسم تخطيطي"
  [Cloud App]      POST /api/v2/logs     [Datadog Log]
  [or Microservice] -------------------> [Ingestion API]
                                                |
@@ -102,7 +105,7 @@ POST `https://http-intake.logs.{dd_site}/api/v2/logs`
 
 ### مثال على بيانات السجلات
 
-```json title="Payload: single log"
+```json title="حمولة: سجل واحد"
 [
   {
     "message": "Transaction failed: Gateway timeout",
@@ -162,18 +165,16 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 
 تأكيد استلام Datadog للبيانات من خلال رد برمجي برقم `202 Accepted`؛ يحتوي جسم الرد على كائن فارغ من نوع JSON، وتظهر السجلات في أداة “Log Explorer” خلال ثوانٍ قليلة.
 
-```http title="Response: 202 Accepted"
+```http title="استجابة: 202 مقبول"
 HTTP/1.1 202 Accepted
 Content-Type: application/json
 ```
 
-```json title="Response body: 202 Accepted"
+```json title="جسم الاستجابة: 202 مقبول"
 {}
 ```
 
-### 400: طلب غير صالح
-
-رد برمجي رقم 400: يُرجع عند فشل التحقق من صحة البيانات المرسلة
+### رد برمجي رقم 400: يُرجع عند فشل التحقق من صحة البيانات المرسلة
 
 ردود برمجية رقم 401 و403: يُرجع عند غياب الرأس المطلوب أو عند فشل التحقق من صحة مفتاح الواجهة البرمجية أو عدم وجود صلاحيات لاستيعاب السجلات.
 
@@ -181,7 +182,7 @@ Content-Type: application/json
 - المحتوى المرسل يفتقر إلى الحقل الإلزامي `message`.
 - الحجم غير المضغوط يتجاوز الحد الأقصى وهو 5 ميجابايت.
 
-```json title="Response: 400 Bad Request"
+```json title="استجابة: 400 طلب خاطئ"
 {
   "errors": [
     {
@@ -197,7 +198,7 @@ Content-Type: application/json
 
 يقوم Datadog بإرجاع القيمة `401 Unauthorized` عندما يكون رأس البيانات (`DD-API-KEY`) غائبًا. كما يقوم Datadog بإرجاع القيمة `403 Forbidden` عندما تفشل عملية التحقق من صحة مفتاح الواجهة البرمجية (API key) أو عندما لا تتوفر صلاحيات استيراد السجلات (log ingestion permissions).
 
-```json title="Response: 403 Forbidden"
+```json title="استجابة: 403 ممنوع"
 {
   "errors": [
     {
@@ -213,7 +214,7 @@ Content-Type: application/json
 
 يقوم Datadog بإرجاع هذا الكود عندما يتجاوز حجم بيانات الطلب ٥ ميغابايتات (MB) قبل فك ضغطها.
 
-```json title="Response: 413 Payload Too Large"
+```json title="استجابة: 413 الحمولة كبيرة جدًا"
 {
   "errors": [
     {
@@ -237,7 +238,7 @@ Content-Type: application/json
 
 **الحدود:**
 
-```json title="Payload: batched logs"
+```json title="حمولة: سجلات مجمعة"
 [
   {
     "message": "User login succeeded",
@@ -257,10 +258,10 @@ Content-Type: application/json
 ]
 ```
 
-**الحدود:**
+حالات استخدام شائعة:
 
-- حجم الحمولة: **5 ميغابايت** بدون ضغط.
-- حجم السجل الفردي: **1 ميغابايت**.
+- استكشاف الأخطاء:
+- حجم الملف اليومي لكل مستخدم: **1 ميغابايت**
 - عناصر المصفوفة: **1,000** كائن سجل
 
 ## حالات الاستخدام الشائعة

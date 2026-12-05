@@ -23,7 +23,7 @@ Un point de terminaison webhook public accepte le trafic HTTP en provenance d’
 
 La vérification de la signature prouve que Blüdhaven Pets est l’auteur des données transmises et que celles-ci sont fraîches.
 
-## Format de l'en-tête de signature
+## Format de l’en-tête de la signature
 
 L’en-tête « `X-Bludhaven-Signature` » comprend une date horaire (« UNIX ») et un digest hexadécimal (« HMAC-SHA256 ») calculé à partir du contenu de la livraison :
 
@@ -114,7 +114,7 @@ def verify_webhook(raw_bytes: bytes, sig_header: str, secret: str, tolerance: in
     return json.loads(raw_bytes.decode("utf-8"))
 ```
 
-## Test de l'envoi dans l'environnement de test
+## Test de l’envoi des données dans l’environnement de test
 
 Le portail de sandbox fournit un point d’arrivée (endpoint) pour les tests. Il signe le contenu du paquet de données (payload) et retourne les en-têtes (headers) correspondants. Dirigez votre récepteur vers ce point d’arrivée pour tester la gestion des signatures sans attendre d’événement en arrière-plan.
 
@@ -162,7 +162,7 @@ La réponse contient le secret de signature, la signature calculée ainsi que le
 node scripts/verify-webhook.mjs webhook-dispatch.json
 ```
 
-```text title="Output"
+```text title="Sortie"
 event             adoption.hold.expired
 secret            whsec_sandbox_bludhaven_test_secret_9981
 signature header  t=1795123456,v1=5d41402a...
@@ -179,7 +179,7 @@ Modifiez un caractère du contenu transmis (payload), et le programme de vérifi
 
 Le vérificateur rejette également les envois effectués il y a plus de 300 secondes, ce qui ferme la fenêtre de répétition (replay). Activez la valeur `--ignore-age` lorsque vous répétez un test archivé.
 
-## Guides associés
+## Guides connexes
 
 - [Modèle de domaine](https://pvega62.github.io/software/fr/docs/platform-api/domain-model.md) : machine des états et déclencheurs de cycle de vie pour l’adoption.
 - [Authentification et autorisations](https://pvega62.github.io/software/fr/docs/platform-api/authentication.md) – Gestion des clés API et des données d’authentification OAuth.

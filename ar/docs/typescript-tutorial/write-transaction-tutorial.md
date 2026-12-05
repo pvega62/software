@@ -27,7 +27,7 @@
 
 قم بتثبيت الحزمة اللازمة إذا لزم الأمر.
 
-```bash title="Terminal"
+```bash title="طرفية"
 npm install @mysten/sui
 ```
 
@@ -86,33 +86,27 @@ tx.transferObjects([coinToSend], RECIPIENT);
 
 يقوم هذا الخطوة بحساب تكلفة استهلاك الوقود (gas) ودفعها قبل تنفيذ المعاملة على الشبكة.
 
-**Diagram**
+**مخطط**
 
 ```mermaid
 flowchart LR
-    Build["1. إنشاء المعاملة<br/>(splitCoins, transfer)"] --> Sign["2. التوقيع بزوج المفاتيح<br/>(إثبات تشفيري)"]
-    Sign --> Submit["3. الإرسال عبر SuiClient<br/>(البثّ إلى Devnet)"]
+    Build["1. بناء المعاملة<br/>(splitCoins, transfer)"] --> Sign["2. التوقيع باستخدام زوج المفاتيح<br/>(إثبات تشفيري)"]
+    Sign --> Submit["3. إرسال عبر SuiClient<br/>(بث إلى Devnet)"]
 ```
 
 **ASCII**
 
 ```text
-  1. إنشاء المعاملة
-     splitCoins, transfer
-        │
-        ▼
-  2. التوقيع بزوج المفاتيح
-     إثبات تشفيري
-        │
-        ▼
-  3. الإرسال عبر SuiClient
-     البثّ إلى Devnet
+  ┌─────────────────────────┐      ┌───────────────────────┐      ┌──────────────────────────┐
+  │  1. Build Transaction   │ ───► │  2. Sign with Keypair │ ───► │  3. Submit via SuiClient │
+  │  splitCoins, transfer   │      │  Cryptographic proof  │      │  Broadcast to Devnet     │
+  └─────────────────────────┘      └───────────────────────┘      └──────────────────────────┘
   ```
 
 عند استدعاء الدالة `signAndExecuteTransaction`، تقوم الدالة `SuiClient` بما يلي:
-1. تقوم الدالة بتقدير تكلفة استهلاك الوقود، حيث تحسب التعقيد الحسابي وتحدد الميزانية المطلوبة لاستهلاك الوقود.
+1. ١. تقوم الدالة بتقدير تكلفة استهلاك الوقود، حيث تحسب التعقيد الحسابي وتحدد الميزانية المطلوبة لاستهلاك الوقود.
 2. تقوم الطريقة بتوقيع المعاملة؛ أنت (`keypair`) توافق على تغيير الحالة.
-3. تقوم الدالة بإرسال المعاملة عبر طريقة الاستدعاء الإجرائي عن بُعد (Remote Procedure Call – RPC) إلى الشبكة.
+3. ٣. تقوم الدالة بإرسال المعاملة عبر طريقة الاستدعاء الإجرائي عن بُعد (Remote Procedure Call – RPC) إلى الشبكة.
 
 ```javascript title="transfer.js"
 async function sendTransaction() {
@@ -140,11 +134,13 @@ sendTransaction();
 لا حاجة لحساب تكلفة استهلاك الوقود يدويًا؛ حيث يقوم مكتبة التطوير بتقدير التكلفة تلقائيًا وتحديد الميزانية الكافية لدفعها.
 
 - تقوم مكتبة التطوير أيضًا باختيار عملة Sui من محفظة المستخدم لتغطية تكلفة استهلاك الوقود؛ احتفظ ببعض العملات Sui في المحفظة لهذا الغرض.
-## النتيجة المتوقعة
+- النتيجة المتوقعة:
+
+## بعد نجاح عملية التنفيذ، تطبع السكريبت ملخصًا للمعاملة، ويمكن استخدام هذا الملخص لتتبع حالة المعاملة
 
 بعد النجاح، يطبع السكريبت ملخصًا للمعاملة (Transaction Digest). استخدم هذا الملخص لتتبع تفاصيل المعاملة.
 
-```text title="Terminal output"
+```text title="إخراج الطرفية"
 📦 Sender Address: 0x123...
 📝 Signing and submitting transaction...
 ✅ Transaction Submitted!
@@ -153,12 +149,14 @@ Digest (Tracking ID): 5T7x...9B2a
 
 قم بنسخ الملخص، ثم ابحث عنه في موقع [Suiscan](https://suiscan.xyz/devnet/home).
 
-## الخطوات التالية
+الخطوات التالية:
 
 ---
+
+## الخطوات التالية
 
 الآن بعد أن أكملت أول عملية كتابة معاملة على السلسلة الخاصة بك…
 
 - اقرأ دليل [كيفية الحصول على بيانات الكائن](https://pvega62.github.io/software/ar/docs/typescript-tutorial/sui-data-fetcher.md) لفحص الكائن الذي تم استلامه حديثًا من المستلم.
-- استكشاف وثائق واجهة برمجة التطبيقات المتاحة ([بنية SuiClient](https://pvega62.github.io/software/ar/docs/typescript-tutorial/sui-client-concept.md)) للاطلاع على تفاصيل تأثيرات المعاملات وهياكل البيانات.
-- استكشف [مرجع واجهة برمجة التطبيقات `getObject`](https://pvega62.github.io/software/ar/docs/typescript-tutorial/api-reference/api-get-object.md) للاستعلام عن تأثيرات المعاملات وهياكل الكائنات بالتفصيل.
+- مراجعة [هندسة SuiClient](https://pvega62.github.io/software/ar/docs/typescript-tutorial/sui-client-concept.md) للنموذج المفاهيمي لعقد Sui والكليركات.
+- استكشاف [`getObject` مرجع API](https://pvega62.github.io/software/ar/docs/typescript-tutorial/api-reference/api-get-object.md) للاستعلام عن تأثيرات المعاملات التفصيلية ومخططات الكائنات.

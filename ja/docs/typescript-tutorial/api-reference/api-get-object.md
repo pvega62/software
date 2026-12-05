@@ -4,7 +4,7 @@
 
 ## `getObject`
 
-32バイトの16進数オブジェクトIDを指定して、1つのSuiオブジェクトのオンチェーン詳細情報とメタデータを取得します。
+32バイトの16進数Object IDにより、1つのSuiオブジェクトのオンチェーン詳細およびメタデータを取得します。
 
 - クラス: `getObject`
 
@@ -13,9 +13,9 @@
 
 ---
 
-## シグネチャ
+## パラメータ
 
-```typescript title="Signature"
+```typescript title="シグネチャー"
 client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 ```
 
@@ -44,11 +44,11 @@ client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 
 ---
 
-## 戻り値
+## 返り値
 
 `Promise` を返し、それは `SuiObjectResponse` に解決されます。レスポンスには成功またはエラーデータが含まれます：
 
-```text title="SuiObjectResponse envelope"
+```text title="SuiObjectResponse エンベロープ"
 ┌─────────────────────────────────────────────────────────────┐
 │                     SuiObjectResponse                       │
 ├──────────────────────────────┬──────────────────────────────┤
@@ -59,10 +59,10 @@ client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 └──────────────────────────────┴──────────────────────────────┘
 ```
 
-### 成功時のレスポンス：`data`
+### 成功レスポンス: `data`
 オブジェクトが存在する場合、その `data` プロパティには `SuiObjectData` が格納されています。
 
-```json title="Response: success"
+```json title="リスポンス: 成功"
 {
   "data": {
     "objectId": "0x...",
@@ -80,10 +80,10 @@ client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 }
 ```
 
-### エラー応答: `error`
+### エラーレスポンス: `error`
 トランザクションによってオブジェクトが削除された場合や、別のオブジェクト内に格納された場合に `error` プロパティに詳細が返されます。ID が存在しない場合も同様に詳細が返されます。
 
-```json title="Response: error"
+```json title="リスポンス: エラー"
 {
   "error": {
     "code": "notExists",
@@ -96,8 +96,8 @@ client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 
 ## 使用例
 
-### オブジェクトが存在するかどうかを確認する
-この軽量なクエリはデータフィールドをリクエストしません。ディジットとバージョン番号のみを返します。
+### オブジェクトの存在を確認する
+この軽量なクエリはデータフィールドを要求しません。ディジットとバージョン番号のみを返します。
 
 ```javascript title="checkExists.js"
 const response = await client.getObject({
@@ -113,7 +113,7 @@ if (response.error) {
 }
 ```
 
-### 非代替性トークン（NFT）のメタデータと表示フィールドを取得する
+### ノンフンジブルトークンのメタデータを取得し、フィールドを表示する
 このリクエストでは `showContent` をチェーン上のフィールドに、`showDisplay` をUIアセットの取得に設定します。
 
 ```javascript title="fetchNFT.js"
@@ -152,13 +152,13 @@ if (owner && owner.AddressOwner === '0xMyAddress...') {
 
 ---
 
-## よくあるエラー
+## 一般的なエラー
 
 | エラーコード | 原因 | 解決策 |
 | :--- | :--- | :--- |
 | `notExists` | オブジェクトIDに有効な16進数が含まれているが、ネットワークでオブジェクトが見つからない。| ID を確認するか、以前のトランザクションでオブジェクトが削除されていないことを確認してください。|
 | `deleted` | トランザクションによってオブジェクトが削除されたり、アクティブ状態から除外されたりした。| 削除されたオブジェクトの履歴データは `getObject` では取得できません。|
-| `invalid_param` | オブジェクトIDの16進数形式が不正です。| ID が `0x` で始まり、長さが正しいことを確認してください。|
+| `invalid_param` | オブジェクトIDの16進数形式が不正です。| ID が `0x` で始まり、正しい長さであることを確認してください。|
 
 ---
 

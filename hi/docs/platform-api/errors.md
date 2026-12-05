@@ -44,7 +44,7 @@
 
 चौड़ाई (width) के लिए टेबल से प्रीफिक्स `https://api.bludhavenpets.com` हटा दिया गया है। पूरा URI बनाने के लिए इसे किसी भी मान (value) के सामने जोड़ें।
 
-“429” कोड, डेटा-संबंधी खराबी के बजाय, इन हेडर्स (headers) को प्रदर्शित करता है। “[रेट-लिमिट गाइड]” (Rate Limit Guide) इन हेडर्स के उपयोग संबंधी नियमों को व्याख्या करता है। यह गाइड, प्रति प्रमाणपत्र (credential) दी जाने वाली अनुमति (allowance) एवं “बैकऑफ” (backoff) प्रक्रियाओं के बारे में भी जानकारी देता है।
+एक 429 डेटा दोष के बजाय ये हेडर ले जाता है। [दर सीमाएँ](https://pvega62.github.io/software/hi/docs/platform-api/rate-limits.md) `Retry-After`, प्रत्येक क्रेडेंशियल की अनुमति, और बैकऑफ को कवर करता है।
 
 ## 401 एवं 403 का अंतर
 
@@ -64,7 +64,7 @@
 
 क्लाइंट को 400 अंक मिले, जिसने अनुरोध (request) बनाया; एवं उस व्यावसायिक नियम (business rule) को 422 अंक मिले, जिसे उपयोगकर्ता देखना चाहता है।
 
-```json title="422 Unprocessable Content"
+```json title="422 अप्रसंस्करणीय सामग्री"
 {
   "type": "https://api.bludhavenpets.com/errors/business-rule-rejected",
   "title": "Business Rule Rejected",
@@ -95,7 +95,7 @@
 
 ग्राहक समस्या/लक्षण की जानकारी देते हैं, एवं एक पहचानकर्ता (identifier) उस जानकारी को एक रिकॉर्ड में परिवर्तित कर देता है। `Animal is stuck as reserved` लॉग (log) में एक पंक्ति के रूप में दर्ज होता है, जिसमें कारण भी शामिल होता है।
 
-## संबंधित मार्गदर्शिकाएँ
+## संबंधित गाइड
 
 - [प्रमाणीकरण एवं दायरे](https://pvega62.github.io/software/hi/docs/platform-api/authentication.md) – कोड “401” के पीछे के क्रेडेंशियल-संबंधी नियम।
 - [दर-सीमाएँ](https://pvega62.github.io/software/hi/docs/platform-api/rate-limits.md) – कोड “429” में प्रयोग होने वाले हेडर एवं अन्य नियम।

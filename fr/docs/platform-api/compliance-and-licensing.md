@@ -14,7 +14,7 @@ L’article 14-802 du code municipal de Blüdhaven exige que chaque animal libé
 | Validation | Les trois premiers chiffres doivent correspondre à un code de pays reconnu par la norme ISO 3166 ou à un préfixe de fabricant attribué par ICAR. |
 | Transfert | Lorsqu’un animal se déplace vers `ADOPTED`, la plateforme envoie des notifications (webhooks) de régistration à la base de données nationale de récupération d’animaux de compagnie. |
 
-```json title="Microchip registration payload"
+```json title="Charge utile d'enregistrement de Microchip"
 {
   "microchip_id": "985141002348123",
   "implant_date": "2026-10-15",

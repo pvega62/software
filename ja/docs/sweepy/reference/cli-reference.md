@@ -4,10 +4,11 @@
 
 Sweepyは`sweepy`という1つのコマンドでインストールできます。このコマンドを入力して**Enter**キーを押します。コマンドにデフォルト設定以上のオプションが必要な場合はフラグを追加してください。すべてのプロファイル、スウィープ処理、レポートはここから開始されます。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy
 ```
-アレックスは毎朝これらのコマンドを2つ使用します。まず`--run`を使って最後に保存したプロファイルでスウィープ処理を実行し、その後`--logs`を使って実行結果に問題があった場合の詳細を確認します。
+
+Alexは毎朝`--run`を実行し、実行結果がおかしそうなときには`--logs`を使います。
 
 :::note
 すべてのコマンドは`sweepy`フォルダ内から実行してください。前回の操作以降にターミナルを閉じた場合は、ターミナルを再起動してから`cd sweepy`を実行してください。
@@ -21,7 +22,7 @@ sweepy
 `sweepy`フォルダ内で`pip install -e .`を実行してください。このコマンドは自動的に必要な情報を表示します。もしシェルで`sweepy`が見つからない場合は、ターミナルを再起動するか`python swee.py`を代わりに実行してください。
 :::
 
-### スイープとプロファイル
+### スウィープ処理とプロファイル
 
 | フラグ | 機能 |
 |:-----|:-------------|
@@ -30,22 +31,31 @@ sweepy
 | `--setup` | 検索やプロファイル設定のための検索ラウンチパッドを開きます。|
 | `--non-interactive` | プロンプトではなくフラグに基づいてプロファイルを作成または更新します。`--setup` と組み合わせて使用してください。|
 
-### 1回の実行による上書き
+### 一回限りのオーバーライド設定
 
 | フラグ | 機能 |
 |:-----|:-------------|
 | `--no-dedupe` | 同じボード内の重複する投稿を一回のスウィープ処理で区別します。|
 | `--include-seen` | 以前のスウィープ処理で報告された投稿も含めて表示します。|
+| `--include-dead` | 過去1日間で死亡が確認された投稿を再確認します。 |
+| `--no-backfill` | 投稿テキストが存在しない状態で届いたトップロールについては、投稿テキストの取得をスキップします。 |
 | `--reset-history` | プロファイルに既に報告された投稿を忘れます。|
 
-### ドキュメント
+### キー付きサービス
+
+| フラグ | 機能 |
+|:-----|:-------------|
+| `--check-keys` | 環境変数が設定されているキー付きサービスを出力します。 |
+| `--live` | `--check-keys`と共に、各準備完了済みサービスに対して3件の実データ行を要求する。|
+
+### ドキュメント関連
 
 | フラグ | 機能 |
 |:-----|:-------------|
 | `--docx <path>` | DOCX ファイルを PDF に変換した後、終了します。|
 | `--convert <path>` | サポートされているドキュメントをソースファイルと共に PDF に変換した後、終了します。|
 
-### 求人検索エンジン
+### 求人サイト
 
 | フラグ | 機能 |
 |:-----|:-------------|
@@ -53,7 +63,7 @@ sweepy
 | `--install-engines [names]` | オプションで指定した求人サイトのデータをダウンロードする。 |
 | `--allow-engine-conflicts` | 既にインストールされている求人サイトと競合するデータがある場合はそのサイトのインストールを中止し、`--install-engines`と組み合わせて処理する。 |
 
-### 更新情報とバージョン
+### アップデートとバージョン管理
 
 | フラグ | 機能 |
 |:-----|:-------------|
@@ -69,18 +79,17 @@ sweepy
 | `--log-dir <dir>` | デバッグログフォルダーの場所を変更する。|
 | `--logs` | 最新のデバッグログエントリを表示する。|
 
-### ヘッドレスセットアップの値
+### ヘッドレス設定値
 
-`--setup` を追加すると、これらのフラグがプロファイルに記載される。各値には対応するフラグが必要であり、プロファイルで指定されていない限り `--name`、`--titles`、`--location`、`--resume` も必須となる。
+これらのフラグは、`--setup --non-interactive`を追加するときにプロファイルを埋めます。新しいプロファイルには`--name`、`--titles`または`--sector`、`--location`、および`--resume`が必要です。既存の`--profile`は、それらのいずれかを提供できます。
 
 | フラグ | 機能 |
 |:-----|:-------------|
 | `--sources <names>` | これらのエンジンを有効にする（カンマで区切る）。|
-| `--jobspy-sites <sites>` | JobSpy のボードを設定する（カンマで区切る）。|
+| `--jobspy-sites <sites>` | JobSpyボードをカンマ区切りで設定します。 |
 | `--hirehunt-sources <sources>` | HireHunt のソースを設定する（カンマで区切る）。|
 | `--jobdrop-sites <sites>` | JobDrop のボードを設定する（カンマで区切る）。|
 | `--openroles-companies <slugs>` | OpenRoles の会社名を設定する（カンマで区切る）。|
-| `--apify-actor <actor>` | Apify のアクターIDを設定する。|
 | `--timeout <seconds>` | 各ソースのタイムアウトを設定します。|
 | `--cache-ttl <seconds>` | ディスカバリーキャッシュの有効期間を設定します。|
 | `--no-cache` | ディスカバリーキャッシュを無効にします。|
@@ -89,18 +98,24 @@ sweepy
 | `--job-tracking` / `--no-job-tracking` | CSVジョブ追跡用の列をオン/オフに切り替えます。|
 | `--name <name>` | プロフィールの名前を設定します。|
 | `--titles <titles>` | 目標となるタイトルをカンマで区切って設定します。|
+| `--sector <codes>` | セクターコードをカンマ区切りで設定するか、カタログ全体に対して`all`を設定します。 |
 | `--location <location>` | 目標となる場所を設定します。|
+| `--locations <places>` | 複数の場所をカンマ区切りで保持する。フィルタリングにおいては`--location`を上書きする。 |
+| `--zip <code>` | 半径検索の郵便番号を設定します。チェックアウトには米国テーブルが含まれます。`tools/fetch_geo_data.py`上の`--postal <CC>`で別の国を作成してください。 |
+| `--radius <distance>` | `--zip`または`--location`の周囲半径を設定します。米国ではマイル、その他の地域ではキロメートルです。 |
+| `--radius-unit {mi,km}` | `--radius`の単位を設定します。 |
+| `--nationwide` / `--no-nationwide` | 場所フィルターを無視し、すべての投稿を保持します。 |
 | `--resume <path>` | レザーブレットのパスを設定します。|
 | `--portfolio <value>` | スウェープ処理で使用するポートフォリオを追加します。URL、ローカルのPDFファイル、Markdownファイル、またはテキストファイルを指定できます。複数のソースに対してはこの処理を繰り返し、値の前に`TRACK=`を付けて特定のレザーブレットトラックに関連付けます。|
-| `--portfolio-track <track>` | `TRACK=` プレフィックスのない `--portfolio` 値に対して、履歴書のトラックを設定します。|
+| `--portfolio-track <track>` | `TRACK=`プレフィックスがない`--portfolio`値の履歴トラックを設定します。 |
 
-Sweepyはまず`--logs`、`--version`、`--update`、`--check-update`、`--list-engines`、`--install-engines`を処理し、その後でドキュメントを変換します。`--setup`が次に実行され、最後にスウィープ処理（sweep）が実行されます。各コマンドごとに1つのジョブが実行されます。
+Sweepyは`--logs`、`--version`、`--update`、`--check-update`、`--check-keys`、`--list-engines`、`--install-engines`を先に処理し、その後ドキュメントを変換します。`--setup`が続き、最後にスイープが実行されます。コマンドごとに1つのジョブを実行してください。
 
-## `--run` オプションで、最後に保存したプロファイルを実行します。
+## 最後に`--run`を使用してプロファイルを実行してください。
 
 プロファイルを1回保存したら、1つの短いコマンドでスウィープ処理を実行します。Sweepyは最後に保存したプロファイルを`profiles/.last_profile`に保存し、それを再利用します。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy --run
 ```
 
@@ -112,11 +127,11 @@ sweepy --run
 
 これらのいずれも存在しない場合、Sweepyはエラーを報告し、`--setup`を参照するように指示します。
 
-## `--setup` オプションを使用してプロファイルを作成する
+## `--setup`を使用してプロファイルを作成してください。
 
 ウィザードが検索ランチパッドを開き、YAMLプロファイルを自動的に作成します。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy --setup
 ```
 
@@ -129,7 +144,7 @@ sweepy --setup
 | スウィープ設定 | キーワードの重み、カードの制限、レポートのスタイル、履歴の表示方法、およびCSV内のジョブ追跡用の列を変更できます。|
 | スウィーピーの終了 | 変更内容を保存し、シェルに戻ります。|
 
-**Sweepy's Toolbox**には以下の機能が含まれます：
+**Sweepyのツールボックス**には10件の項目が含まれています：
 
 | ツールボックスの項目 | 各機能の詳細|
 |:--------------|:-------------|
@@ -159,80 +174,114 @@ sweepy --setup
 
 誤ったパスが指定された場合、Sweepyは警告を表示してプロンプトを再開します。入力ミスがあるとウィザード画面に戻ります。
 
-### プロファイルに直接移動する
+### 直接プロフィールにジャンプする
 
 `--profile` を追加すると、ランチパッドを使わずにプロフィールを開いて編集できます。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy --setup --profile profiles/paralegal_nyc.yaml
 ```
 
 ウィザードはそのファイルの現在の設定値をレビュー画面に表示します。
 
-### プロンプトを表示せずにプロファイルを作成する
+### プロンプトなしでプロフィールを作成する
 
 すべてのマシンで同じ設定が必要な場合は、スクリプトを使用してプロフィールを作成します。`--setup --non-interactive` を追加し、各設定値をフラグとして渡します。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy --setup --non-interactive `
   --name "Alex Rivera" `
-  --titles "Technical Writer,UX Writer" `
+  --titles "Paralegal,Legal Assistant" `
   --location "New York, NY" `
-  --resume C:\Users\Alex\sweepy\resume.pdf `
+  --resume C:\Users\Alex\sweepy\Alex_Rivera_Resume.pdf `
   --sources jobspy,openroles `
   --openroles-companies figma,stripe,notion `
   --timeout 120 --no-cache
 ```
 
-Sweepyは書き込み前に有効なエンジンをすべてチェックします。OpenRolesの会社名などの設定値が欠落している場合、`Error:` を表示して`1`コードで終了します。`--profile` を指定しない場合、Sweepyはユーザーの名前と最初のタイトルからファイル名を自動生成するため、Alexのプロフィールは`profiles/alex_rivera_technical_writer.yaml`に保存されます。既存のファイルを更新するには`--profile <path>`を追加してください。
+Sweepyはファイルを書き込む前に有効化された各エンジンを確認します。OpenRolesの企業スラッグなどの欠落値がある場合、`Error:`を出力し、コード`1`で終了します。
 
-## Sweepyの更新
+`--profile`がない場合、Sweepyはお客様の名前と最初の役職からファイル名を作成するため、Alexのプロフィールは`profiles/alex_rivera_paralegal.yaml`に保存されます。既存のファイルを更新するには代わりに`--profile <path>`を追加してください。
+
+### 別の国のプロフィールを作成する
+
+米国外で検索するには、セクター、国、半径、タイムゾーンがあれば十分です：
+
+```powershell title="ターミナル"
+sweepy --setup --non-interactive `
+  --name "London Sales" `
+  --sector 41 `
+  --location "London, UK" `
+  --radius 40 --radius-unit km `
+  --sources jobspy,ats,keyed_api `
+  --profile profiles/london.yaml
+```
+
+`--sector`がタイトルリストを埋め、国ゲートは場所から`GB`を読み取り、`--radius-unit km`がキロメートルを設定します。[ロケールに関する注意事項](https://pvega62.github.io/software/ja/docs/sweepy/locale-caveats.md)ページには、海外プロフィールに依然として必要な設定が一覧表示されており、[セクター](https://pvega62.github.io/software/ja/docs/sweepy/reference/sectors.md)では各コードが何をカバーするかが説明されています。
+
+## `--check-keys`を使用してキーを確認してください
+
+Adzuna、Jooble、USAJobs、Findworkは環境変数から自身のキーを読み取ります。それぞれの状態を出力してください：
+
+```powershell title="ターミナル"
+sweepy --check-keys
+```
+
+`--live`を追加し、各準備完了済みサービスに対して実際の行を3件要求してください：
+
+```powershell title="ターミナル"
+sweepy --check-keys --live
+```
+
+`--live`はキーがライブAPIで動作することを検証します。準備完了済みサービスごとに1回のリクエストを消費し、キーを持たないプロバイダーはコマンド失敗ではなくスキップとして報告されます。[ソースとプラットフォーム](https://pvega62.github.io/software/ja/docs/sweepy/reference/sources-and-platforms.md#keyed-aggregators)に変数が一覧表示されています。
+
+## Sweepyのアップデート
 
 最新のコードを取得し、依存関係を再インストールします。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy --update
 ```
 
 Sweepyは遠隔リポジトリから`origin`を取得し、現在のブランチをファストフォワードして`python -m pip install -r requirements.txt`を実行します。追跡中のファイルに未コミットの変更がある場合は実行を拒否するため、ローカルでの編集内容は破棄されません。アップデートがあるかどうかを確認するには読み取り専用モードを使用してください。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy --check-update
 ```
 
 **Sweepyのツールボックス**内の「**Sweepyを更新**」を実行すると、同じアップデートが行われます。
 
-## エンジンの一覧表示とインストール
+## エンジンの一覧とインストール
 
 オプションのエンジンをダウンロードする：
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy --list-engines
 ```
 
-オプションのエンジンをダウンロードします：
+オプションのエンジンをダウンロードしてください：
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy --install-engines all
 ```
 
-`all` の設定では、JobSpy が競合するピンを保持している間は JobDrop をスキップします。JobDrop は `--allow-engine-conflicts` を使用して別途インストールします：
+`all`セットはJobSpyが競合するピンを保持している間、JobDropをスキップします。`--allow-engine-conflicts`を使用してJobDropを単独でインストールしてください：
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy --install-engines jobdrop --allow-engine-conflicts
 ```
 
-エンジンをインストールすると、その機能はオフのままになります。プロファイル内で `sources.enabled` に追加するか、ヘッドレスセットアップ時に `--sources` を指定してください。インストールに失敗すると、コマンドは `1` のコードで終了します。[オプションのエンジン](https://pvega62.github.io/software/ja/docs/sweepy/reference/sources-and-platforms.md#任意のエンジン) では各エンジンについて説明しています。
+エンジンをインストールすると無効な状態のまま残ります。プロファイル内で`sources.enabled`に追加するか、ヘッドレス設定中に`--sources`を渡してください。インストールに失敗すると、コマンドはコード`1`で終了します。[オプションのエンジン](https://pvega62.github.io/software/ja/docs/sweepy/reference/sources-and-platforms.md#optional-engines)が各エンジンについて説明しています。
 
-## `--profile` オプションを使用してスイープを実行する
+## `--profile`を使用してスイープを実行してください
 
-各都市や役割タイプごとにプロファイルを1つずつ保持し、`--profile` を目的のプロファイルに向けます。残りの処理は Sweepy が行います。
+都市または役職タイプごとに1つのプロファイルを保持し、その後`--profile`を目的のプロファイルに向けてください。残りはSweepyが処理します。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy --profile profiles/paralegal_nyc.yaml
 ```
 
-ファイル名を適宜変更してください。Sweepyに最後に保存したプロファイルを再利用させたい場合は、`--run` オプションを使用することをお勧めします。
+自分のファイル名に置き換えてください。Sweepyに最後に保存したプロファイルを再利用させたい場合は`--run`を使用してください。
 
 :::tip
 各都市または役割タイプごとに1つのプロフィールを保存する。検索を切り替えるにはファイル名を変更する。
@@ -240,41 +289,58 @@ sweepy --profile profiles/paralegal_nyc.yaml
 
 ## 1回の実行をオーバーライドする
 
-`--run`および`--profile`は3つのオーバーライド設定を受け付けます。各オーバーライド設定は該当するコマンドにのみ適用され、プロファイル自体には影響しません。
+`--run`および`--profile`は5つのオーバーライドを受け付けます。それぞれは該当するコマンドに適用され、プロファイルには影響しません。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy --run --no-dedupe
 sweepy --run --include-seen
+sweepy --run --include-dead
+sweepy --run --no-backfill
 sweepy --run --reset-history
 ```
 
-`--no-dedupe`は、2つのボードが同じロールを投稿した場合でも、それぞれのボードのリストを保持します。sweepコマンドは新しい投稿のみを報告し、プロフィール設定の`history.retention_days`ではデフォルトで表示期間が4日間に設定されています。`--include-seen`は非表示の投稿も含めて報告します。`--reset-history`コマンドを単独で実行すると、その履歴をクリアしてsweepを実施せずにページを閉じることができます。
+- **`--no-dedupe`**は、2つのボードが同じ役職を投稿した場合でも、各ボードのリスティングをすべて保持します。
+- **`--include-seen`**は、以前のスイープで既にカバー済みの投稿を報告します。スイープは新規投稿のみを報告し、`history.retention_days`はその期間をデフォルトで4日間に設定します。
+- **`--include-dead`**は、過去1日間に死亡が確認された投稿を再確認します。
+- **`--no-backfill`**は、本文なしで届いたトップ職種について、投稿テキストの取得をスキップします。
+- **`--reset-history`**は保存済み履歴をクリアした後、スイープを実行します。履歴のみをクリアしてスイープなしで終了するには、単独で実行してください。
 
-## スウィープの実行中に何が起こるか
+## スウィーピー（Sweepy）の実行中に何が起こるか
 
 すべての実行は同じ5つのステージを同じ順序で進む。
 
 | ステージ | 起こること |
 |:------|:-------------|
-| 1. プロファイルの読み込み | YAMLファイルを読み取り、設定を確認する。 |
-| 2. ディスカバリー | 有効に設定されたプラットフォームでスクレイパーを実行し、投稿内容を収集する。 |
+| 1. プロファイル読み込み | あなたのYAMLファイルを読み取り、設定を確認します。また、国とロケールを解決し、その後セクタータイトルを計画します。 |
+| 2. ディスカバリー | 有効化されたエンジンを実行し、投稿を収集します。国ゲートとエリアフィルターはすべての結果に適用されます。 |
 | 3. 検証 | 無効なリンクや404エラーを除去する。検証できなかった投稿はそのまま処理を続ける。 |
 | 4. スコアリング | 経歴書のPDFまたはDOCXファイルを解析し、求人内容との重複を確認した後、各職務に対して「応募ヒント」を作成する。 |
-| 5. 生成 | 日付が記載されたPDF、CSV、JSONファイルを作成する。`png`ファイルもエクスポートフォーマットに追加する。 |
+| 5. 生成 | 日付付きPDF、CSV、およびJSONファイル、さらにハンドオフリンクを作成します。ページ画像用にエクスポート形式に`png`を追加してください。 |
 
 実行中、ターミナルには各ステージの進捗状況（`[1/5]`から`[5/5]`まで）が表示される。[初回のスウィーピー実行](https://pvega62.github.io/software/ja/docs/sweepy/first-sweep.md)では全出力が確認できる。
 
-## `--docx` オプションを使用して DOCX を PDF に変換する
+### ステージ2が決定する内容
+
+ディスカバリーは、スコアリングが開始される前に4つのチェックを実行します：
+
+1. **国ゲート**は、別の国名が記載された投稿を除外するため、ニューヨークのプロファイルは`Toronto, Canada (Remote)`の受信を停止します。
+2. **エリアフィルター**は、あなたが設定した場所、半径、および州を保持します。郵便番号はその国のテーブルから拡張され、`radius_km`は郵便テーブルを持たない国の場所を一覧にする地名辞書を通じて拡張されます。
+3. **ロケールプランナー**は、`max_locale_queries`の予算内で、プロファイルの国に対してローカルタイトルを差し替えます。
+4. **シフトおよび資格フィルター**は、プロファイルが条件を設定した場合にのみ投稿を除外し、フィルターによってスイープが空になる場合は除外を解除します。
+
+ログは各決定ごとに1行出力されるため、新しい市場での初回実行では読み取るのに1分かかります。
+
+## DOCXファイルを`--docx`ファイルからPDFに変換する方法
 
 `--docx`ファイルをWord形式に変換し、SweepyがそれをPDFに変換して保存した後、終了する。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy --docx path/to/resume.docx
 ```
 
 その後、SweepyはPDFの保存先をユーザーに尋ねる。
 
-```text title="Terminal output"
+```text title="ターミナル出力"
 Where should the PDF go? (leave blank to save next to the DOCX):
 ```
 
@@ -284,19 +350,19 @@ Where should the PDF go? (leave blank to save next to the DOCX):
 SweepyはまずDOCXのテキストからPDFを再生成します。マシンにMicrosoft Wordがインストールされている場合は、より見た目が一致するように`docx2pdf`を使用します。
 :::
 
-## `--convert` オプションであらゆるドキュメントを変換できます
+## `--convert`を含むすべてのドキュメントを変換します \{#convert-any-document-with---convert\}
 
 `--convert`はプロンプトなしで実行され、PDFファイルを元のファイルの横に保存します。`.docx`、`.doc`、`.txt`、`.md`、`.pdf`のいずれかのファイルを指定してください。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy --convert path/to/resume.docx
 ```
 
-```text title="Terminal output"
+```text title="ターミナル出力"
 PDF saved: C:\Users\Alex\sweepy\resume.pdf
 ```
 
-出力結果では元のファイル名はそのまま保持され、拡張子が交換される。例えば、`notes.md`は同じフォルダ内で`notes.pdf`になる。`.pdf`というファイルはそのまま残されるため、Sweepyは`This file is already a PDF:`という新しいファイルを生成し、元のファイルはそのまま残される。
+出力はソース名を保持し拡張子を入れ替えるため、`notes.md`は同じフォルダ内で`notes.pdf`になります。`.pdf`のソースはすでにその場所に存在するため、Sweepyは`This file is already a PDF:`を報告しファイルはそのまま残します。
 
 | 入力 | Sweepyが実行する処理内容です。|
 |:------|:-----------------|
@@ -305,27 +371,27 @@ PDF saved: C:\Users\Alex\sweepy\resume.pdf
 | `.txt`, `.md` |見出しや箇条書きを含めてテキストをレンダリングします。|
 | `.pdf` | ファイルをそのままにして、そのパスを報告する。 |
 
-ファイルが存在しない場合やサポートされていない場合、`Error:` が出力され、コマンドは `1` のコードで終了します。これにより、スクリプトやスケジュールジョブ内での安全な実行が可能になります。
+存在しないファイルまたはサポートされていないファイルは`Error:`を出力し、コード`1`で終了します。これにより、このコマンドはスクリプトやスケジュールジョブ内でも安全に使用できます。
 
-PDFファイルが準備できたら、プロフィール内の`resume.path`をそのファイルに向けて設定し、[sweep](https://pvega62.github.io/software/ja/docs/sweepy/first-sweep.md)コマンドを実行してください。
+PDFファイルが準備できたら、プロフィール内の`resume.path`をそのファイルに向けて設定し、[初回スウィープ](https://pvega62.github.io/software/ja/docs/sweepy/first-sweep.md)コマンドを実行してください。
 
-## `--version` オプションでバージョンを確認してください。
+## バージョンを確認するには`--version`を使用してください。
 
-このコマンドを使用して、エンジンおよびそのライブラリが正しくインストールされているかを確認してください。
+エンジンおよびそのライブラリがインストールされていることを確認するには、このコマンドを使用してください。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy --version
 ```
 
-```text title="Terminal output"
-Sweepy v3.1.0
-Python 3.13.1 | pymupdf 1.28.2 | reportlab 5.0.1
+```text title="ターミナル出力"
+Sweepy v4.0.0
+Python 3.13.5 | pymupdf 1.28.2 | reportlab 5.0.1
 Ready to sweep.
 ```
 
 もし`pymupdf`または`reportlab`の出力が`MISSING`であれば、依存関係を再インストールしてください。[インストール方法](https://pvega62.github.io/software/ja/docs/sweepy/installation.md)にその手順が記載されています。
 
-## デバッグログを有効にする
+## デバッグログの有効化
 
 デバッグログにはエンジンの動作内容がステップごとに記録されます。フラグ、プロファイル設定、または環境変数を使ってデバッグログを有効にできます。
 
@@ -337,7 +403,7 @@ Ready to sweep.
 
 任意の処理にこのフラグを適用してください。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy --debug --profile profiles/paralegal_nyc.yaml
 ```
 
@@ -350,7 +416,7 @@ debug: true
 
 あるいは環境変数を設定する方法もあります。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 $env:SWEEPY_DEBUG = "1"
 sweepy --profile profiles/paralegal_nyc.yaml
 ```
@@ -359,13 +425,13 @@ macOSやLinuxでは、最初の行を`export SWEEPY_DEBUG=1`に置き換えて�
 
 Sweepyはログをアプリケーションフォルダ内の`logs/`に書き込みます。別の場所に送信するには`--log-dir`を使用してください。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy --debug --log-dir C:\Users\Alex\sweepy-logs --profile profiles/paralegal_nyc.yaml
 ```
 
 ファイルを開かずに最新のエントリを読むには、以下のコマンドを実行してください：
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy --logs
 ```
 
@@ -373,19 +439,21 @@ sweepy --logs
 `--logs`コマンドは、デバッグログが存在するまで`No debug logs found. Run Sweepy with --debug to enable logging.`を出力します。
 :::
 
-## 毎日の実行をスケジュールする
+## 日次実行のスケジュール設定 \{#schedule-daily-runs\}
 
 採用チームは週中を通じて新しい求人情報を公開します。毎朝同じコマンドを実行すると、これらの情報を早期に把握できます。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy --profile profiles/paralegal_nyc.yaml
 ```
 
-新しい投稿が見つかると、Sweepyはレポートファイルを作成します。Sweepyは各レポートファイル名にプロフィール情報、日付、時間を含めます（例：`paralegal_nyc_2026-10-08-081500.pdf`、`paralegal_nyc_2026-10-08-081500.csv`）。MCPを走行させると、ファイル名に`mcp`が追加されます（例：`paralegal_nyc_mcp_2026-10-08-081500.pdf`）。これにより、2つのファイルを区別できます。日付と時間は`export.timezone`内の時計から取得され、デフォルト値は`local`です。必要に応じて`UTC`や`America/New_York`のような名前、または`-05:00`のようなオフセット値を設定して、ファイルに別のタイムゾーン情報を記録できます。この仕組みにより、同じ検索の結果が重複して書き込まれるのを防ぎます。そのため、`results`には検索の全履歴が保存されます。
+実行時に新しい投稿が見つかると、Sweepyはレポートファイルを作成します。Sweepyはプロフィール、日付、時刻を各レポートファイル名に含めます。例は`paralegal_nyc_2026-10-08-081500.pdf`および`paralegal_nyc_2026-10-08-081500.csv`です。MCPを通じて実行されるスイープでは、`paralegal_nyc_mcp_2026-10-08-081500.pdf`のように名前に`mcp`が追加されるため、2つのパスを区別できます。
+
+日付と時刻は`export.timezone`内の時計から取得され、デフォルトは`local`です。別のタイムゾーンでファイルにスタンプを付けるには、`UTC`、`America/New_York`のようなIANA形式の名前、または`-05:00`のようなオフセットに設定してください。このスタンプにより、1回の実行が別の実行を上書きするのを防ぎ、`results`に検索履歴全体が保持されます。
 
 Sweepyは新しい求人情報のみをレポートし、デフォルトでは各求人情報を4日間記憶します。新しい情報が見つからない場合、`No new postings since your last sweep`が出力され、レポートファイルは作成されません。また、すべてのリンクが有効期限を過ぎた場合も同様です。
 
-### Windows でのスケジュール設定
+### Windowsでのスケジュール設定
 
 1. スタートメニューから**タスクスケジューラー**を開きます。
 2. **基本タスクの作成**を選択し、例えば`Sweepy morning sweep`といった名前を付けます。
@@ -395,12 +463,12 @@ Sweepyは新しい求人情報のみをレポートし、デフォルトでは�
 6. **引数の追加**には、`swee.py`の完全なパスに`"C:\Users\Alex\sweepy\swee.py" --profile profiles\paralegal_nyc.yaml`を加えたものを指定してください。
 7. **実行場所**には、`sweepy`があるフォルダーを指定してください。エンジンはそのフォルダーから`profiles`を見つけて`results`を書き出します。
 
-### macOS および Linux でのスケジュール設定
+### macOSおよびLinuxでのスケジュール設定
 
 1. `crontab -e`を使ってcrontabを開いてください。
 2. 毎日午前8時にスキャン処理を実行する行を追加してください（マシンが使用しているタイムゾーンに合わせて）。
 
-```bash title="Terminal"
+```bash title="ターミナル"
 0 8 * * * cd /path/to/sweepy && python3 swee.py --profile profiles/paralegal_nyc.yaml
 ```
 

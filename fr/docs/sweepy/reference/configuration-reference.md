@@ -10,14 +10,14 @@ Commencez par le fichier `profiles/` ou par un modèle préétabli. Copiez un mo
 
 Un profil contient toute votre configuration. Créez autant de profils que vous le souhaitez (un pour chaque ville ou famille de rôles). Sweepy conserve l’état de vos recherches en dehors du profil, dans la mémoire cache, la base de données d’historique, ainsi que dans les dossiers `config.sample.yaml` et `profiles/paralegal_nyc.yaml`.
 
-```powershell title="Terminal"
+```powershell title="Terminal - terminal"
 copy config.sample.yaml profiles\my_search.yaml
 notepad profiles\my_search.yaml
 ```
 
 Utilisez des espaces pour l’indentation ; les tabulations ne sont pas acceptées. Une seule tabulation peut rendre tout le profil illisible.
 
-```powershell title="Terminal"
+```powershell title="Terminal - terminal"
 sweepy --profile profiles/my_search.yaml
 ```
 
@@ -53,11 +53,19 @@ search:
     - "Litigation Support Specialist"
     - "Legal Secretary"
 
+  # Optional. A SOC sector adds its own titles and recognition list.
+  # sectors: ["23"]
+
   # Your target market.
   location: "New York, NY"
+  country: "US"             # optional, resolved from the place when omitted
+  zip: "10029"              # postal code for the radius filter
+  radius_miles: 20          # radius_km outside the United States
+  # nationwide: false       # true ignores the location filter
 
   # true keeps remote roles only. false keeps remote, hybrid, and on-site roles.
   remote_only: false
+  include_remote: true
 
   # false removes hybrid roles from every report.
   include_hybrid: true
@@ -67,6 +75,27 @@ search:
 
   # true reads pay from the posting text when a board omits structured pay.
   salary_from_description: true
+
+  # Request budgets. Titles beyond the cap still recognize board postings.
+  max_queries: 12
+  max_query_pairs: 12
+
+  # Optional filters. English terms only, and a filter that would empty the
+  # sweep backs out and says so.
+  # shifts: [first, second]
+  # schedules: [full-time]
+  # credentials_required: [paralegal certificate]
+  # credentials_excluded: [JD]
+
+  # Titles that look close and are a different job.
+  # exclude_titles: ["attorney", "counsel"]
+
+  # Unreadable locations: keep drops nothing, drop removes the posting.
+  unknown_location: keep
+
+  # Text backfill for the top roles that arrive without a body.
+  backfill: true
+  backfill_limit: 40
 
 # ─── Resume ───────────────────────────────────────
 resume:
@@ -104,17 +133,24 @@ resume:
       route_keywords: ["legal assistant", "legal secretary", "scheduling"]
 
 # ─── Platforms ────────────────────────────────────
+# Legacy switches. Both `platforms.<reader>` and `sources.<reader>.enabled`
+# must be true, so either one turns the reader off.
 platforms:
   greenhouse: true
   ashby: true
   lever: true
   workable: true
+  smartrecruiters: true
+  workday: true
+  personio: true
+  recruitee: true
+  rippling: true
   aggregators: false
 
   # Extra ATS domains. Sweepy labels matching postings with this name.
   custom:
-    - name: "SmartRecruiters"
-      domain: "smartrecruiters.com"
+    - name: "Dice"
+      domain: "dice.com"
       enabled: true
     - name: "Breezy HR"
       domain: "breezy.hr"
@@ -122,6 +158,9 @@ platforms:
 
 # ─── Sources ──────────────────────────────────────
 sources:
+  # Optional. Omit it and Sweepy runs JobSpy plus the native ATS readers.
+  enabled: [jobspy, ats, keyed_api]
+
   jobspy:
     linkedin: true
     indeed: true
@@ -146,6 +185,12 @@ sources:
       - "jobs/legal"
       - "jobs/legal/search/paralegal"
 
+  # Keyed aggregators read their keys from the environment, never this file.
+  keyed_api:
+    enabled: true
+    providers: [adzuna, usajobs]
+    results_per_title: 25
+
 # ─── Cache and history ────────────────────────────
 cache:
   enabled: true
@@ -167,9 +212,11 @@ orchestrator:
 report:
   style: "cards"          # "cards" (default) or "legacy"
   cards_per_page: 6       # cards on each PDF page
-  max_cards: 24           # 0 or less shows every match
+  max_cards: 24           # 0 or less shows every match; the smaller cap wins
+  max_postings: 300       # ceiling on the scored list before the PDF cap
   destinations: []        # extra folders for a copy of the PDF
   assessment: "agent"     # "keyword" accepts reports without agent judgments
+  handoff: true           # one search link per blocked channel
 
 # ─── Exports ──────────────────────────────────────
 export:
@@ -182,53 +229,117 @@ export:
 
 ## Chaque paramètre de configuration
 
-Sweepy utilise les valeurs par défaut pour les paramètres que vous n’avez pas spécifiés. Sweepy a néanmoins besoin des valeurs `search.titles`, `search.location` et `resume.path` pour retourner des résultats utiles.
+Sweepy recourt aux valeurs par défaut ci-dessous pour tout paramètre que vous omettez. Un balayage utile nécessite une source de titre et un lieu : `search.titles` ou `search.sectors`, ainsi que `search.location`, `search.locations` ou `search.nationwide`. `resume.path` est facultatif lorsque `must_have_skills` fournit les termes d'évaluation.
 
 | Section | Clé | Obligatoire | Par défaut | Description |
 |:--------|:----|:--------:|:-------:|:------------|
 | Niveau supérieur | `name` | Non | `"Job Seeker"` | Votre nom. Apparaît dans le en-tête du rapport PDF. |
 | Niveau supérieur | `debug` | Non | `false` | Sélectionnez `true` pour enregistrer des journaux de débogage rotatifs dans `logs/`. |
-| `search` | `titles` | Oui | `[]` | Les titres de poste ciblés. Sweepy recherche tous ces titres en même temps. |
-| `search` | `location` | Oui | `""` | Votre marché cible, écrit sous la forme de `"City, State"`. |
+| `search` | `titles` | Oui* | `[]` | Intitulés de postes ciblés. Sweepy recherche tous les intitulés en même temps. Nécessaire sauf si `sectors` remplit la liste. |
+| `search` | `sectors` | Non | `[]` | Codes de secteur de la Classification standard des professions (SOC). Voir [Secteurs professionnels](https://pvega62.github.io/software/fr/docs/sweepy/reference/sectors.md). |
+| `search` | `sector` | Non | `""` | Abréviation à un seul secteur pour `sectors`. |
+| `search` | `title_aliases` | Non | `{}` | Une carte d'un intitulé vers les mots qui lui correspondent également. Les alias deviennent aussi des requêtes. |
+| `search` | `exclude_titles` | Non | `[]` | Intitulés proches mais correspondant à un poste différent. Une exclusion s'applique uniquement lorsqu'aucun secteur sélectionné ne souhaite cet intitulé. |
+| `search` | `location` | Oui* | `""` | Votre marché, rédigé sous la forme de `"City, State"` ou `"City, Country"`. Nécessaire sauf si `locations` ou `nationwide` couvre la recherche. |
+| `search` | `locations` | Non | `[]` | Plus d'un lieu où conserver. Remplace `location` pour le filtrage. |
+| `search` | `primary_location` | Non | `""` | Le seul lieu où les moteurs de requête effectuent la recherche. Recourt à `location`, puis à la première entrée de `locations`, puis à `zip`. |
+| `search` | `country` | Non | `""` | Code à deux lettres ou nom de pays. Définit l'index Indeed et Adzuna, les lignes de départ, la langue des intitulés et le filtre par pays. |
+| `search` | `zip` | Non | `""` | Code postal pour le filtre de rayon. Le relevé inclut le tableau des États-Unis. Créez un autre pays avec `python tools/fetch_geo_data.py --postal <CC>`. Un code manquant dans le tableau fait recours à la ville. |
+| `search` | `radius_miles` | Non | `0` | Rayon en miles. `0` passe outre l'expansion. |
+| `search` | `radius_km` | Non | `0` | Rayon en kilomètres. |
+| `search` | `radius_unit` | Non | pays | `mi` ou `km`. Remplace l'unité implicite par la clé. |
+| `search` | `nationwide` | Non | pas de lieu | `true` ignore le filtre de localisation. Par défaut, `true` uniquement lorsque le profil laisse le champ vide. |
 | `search` | `remote_only` | Non | `false` | Sélectionnez `true` pour ne conserver que les postes à distance. |
+| `search` | `include_remote` | Non | `true` | Définir `false` pour exclure les rôles distants. |
 | `search` | `include_hybrid` | Non | `true` | Sélectionnez `false` pour exclure les postes hybrides. |
-| `search` | `min_salary` | Non | `0` | Plafond salarial annuel. La valeur `0` désactive ce filtre. |
-| `search` | `salary_from_description` | Non | `true` | Lisez les fourchettes de salaires à partir du texte de l’annonce si celle-ci n’est pas structurée. Sélectionnez `false` pour utiliser uniquement les champs structurés. |
-| `resume` | `path` | Oui | `""` | Chemin vers votre fichier de CV en PDF ou Word (DOCX). Sweepy lit le contenu pour l’évaluation, et l’outil MCP`get_jobs` transmet ce texte à votre assistant. |
+| `search` | `min_salary` | Non | `0` | Plancher du salaire annuel, lu dans la devise du pays du profil. `0` désactive le filtre. |
+| `search` | `salary_from_description` | Non | `true` | Lire les fourchettes salariales depuis le texte de l'offre lorsqu'une plateforme ne publie pas de salaires structurés. |
+| `search` | `shifts` | Non | `[]` | Conserver ces postes. Termes anglais tels que `first`, `second`, `third`, `night`, `rotating`. |
+| `search` | `schedules` | Non | `[]` | Conserver ces plannings. `full-time`, `part-time`, `weekend`, `seasonal`. |
+| `search` | `credentials_required` | Non | `[]` | Conserver les offres mentionnant l'un de ces termes. |
+| `search` | `credentials_excluded` | Non | `[]` | Exclure les offres mentionnant l'un de ces termes. |
+| `search` | `max_queries` | Non | `12` | Titres envoyés par localisation. Les titres au-delà du plafond reconnaissent tout de même les offres de la plateforme. |
+| `search` | `max_query_pairs` | Non | `12` | Plafond sur les titres multipliés par les localisations. |
+| `search` | `max_locale_queries` | Non | `4` | Titres en langue locale envoyés par balayage. `0` envoie chacun d'eux. |
+| `search` | `unknown_location` | Non | `"keep"` | `keep` conserve une publication comportant un emplacement illisible. `drop` la supprime. |
+| `search` | `locale` | Non | pays | Langue du titre. Remplace la correspondance par pays. |
+| `search` | `backfill` | Non | `true` | Récupérer le texte de la publication pour les meilleurs postes arrivés sans corps. |
+| `search` | `backfill_limit` | Non | `40` | Postes récupérés par balayage lors du remplissage différé. |
+| `resume` | `path` | Non | `""` | Chemin vers votre fichier PDF ou Word de CV (DOCX). Laissez-le vide pour évaluer avec `must_have_skills`. |
 | `resume` | `must_have_skills` | Non | `[]` | Les termes qui reçoivent le poids de notation le plus élevé. |
 | `resume` | `keywords_weight` | Non | `1.0` | Facteur multiplicateur pour les correspondances de compétences ; des valeurs plus élevées récompensent les chevauchements. |
-| `resume` | `synonyms` | Non | `[]` | Groupes de termes interchangeables. Voir [Synonymes de CV](#synonymes-pour-résumé). |
-| `resume` | `tracks` | Non | `[]` | Un CV par famille de postes. Voir [Traces de CV](#traces-de-résumés). |
+| `resume` | `synonyms` | Non | `[]` | Groupes de termes interchangeables. Voir [Synonymes de CV](#resume-synonyms). |
+| `resume` | `tracks` | Non | `[]` | Un CV par famille de postes. Voir [Traces de CV](#resume-tracks). |
 | `resume.tracks[]` | `name` | Oui | n/a | Étiquette affichée sur le rapport et dans l’icône de la trace. |
 | `resume.tracks[]` | `path` | Oui | n/a | Chemin vers le PDF du CV de cette trace ou le fichier DOCX. |
-| `resume.tracks[]` | `color` | Non | `#1D4ED8` | La couleur de l’insigne est indiquée sous forme de code hexadécimal ou de nom de couleur, par exemple `navy`. |
+| `resume.tracks[]` | `color` | Non | `#1D4ED8` | Couleur du badge sous forme de code hexadécimal ou de nom de couleur tel que `navy`. |
 | `resume.tracks[]` | `route_keywords` | Non | `[]` | Mots-clés qui associent un poste à cette trace. |
-| `platforms` | `greenhouse` | Non | `true` | Effectuer des recherches avec Greenhouse. |
-| `platforms` | `ashby` | Non | `true` | Effectuer des recherches avec Ashby. |
+| `platforms` | `greenhouse` | Non | `true` | Exécuter des recherches Greenhouse. |
+| `platforms` | `ashby` | Non | `true` | Exécuter des recherches Ashby. |
 | `platforms` | `lever` | Non | `true` | Effectuer des recherches avec Lever. |
 | `platforms` | `workable` | Non | `true` | Effectuer des recherches avec Workable. |
+| `platforms` | `smartrecruiters` | Non | `true` | Exécuter des recherches SmartRecruiters. |
+| `platforms` | `workday` | Non | `true` | Exécuter des recherches Workday. |
+| `platforms` | `personio` | Non | `true` | Exécuter des recherches Personio. |
+| `platforms` | `recruitee` | Non | `true` | Exécuter les recherches Recruitee. |
+| `platforms` | `rippling` | Non | `true` | Exécuter les recherches Rippling. |
 | `platforms` | `aggregators` | Non | `false` | Exécutez des agrégateurs de données gratuits tels que Remotive et Adzuna. |
 | `platforms` | `custom` | Non | `[]` | Domaines pour les systèmes de suivi des candidats (ATS). Chaque entrée nécessite les informations `name`, `domain` et `enabled`. |
-| `sources` | `jobspy.linkedin` | Non | `true` | Effectuez des recherches sur LinkedIn via `python-jobspy`. |
-| `sources` | `jobspy.indeed` | Non | `true` | Effectuez des recherches sur Indeed via `python-jobspy`. |
-| `sources` | `jobspy.glassdoor` | Non | `true` | Effectuez des recherches sur Glassdoor via `python-jobspy`. |
-| `sources` | `jobspy.zip_recruiter` | Non | `true` | Effectuez des recherches sur ZipRecruiter via `python-jobspy`. |
-| `sources` | `greenhouse.enabled` | Non | `true` | Activez ou désactivez la source Greenhouse. |
-| `sources` | `greenhouse.boards` | Non | `[]` | Tokens de gestion du système Greenhouse. En l’absence de tokens, utilisez la valeur par défaut `data/sources/greenhouse_boards.txt`. |
-| `sources` | `ashby.enabled` | Non | `true` | Activez ou désactivez la source Ashby. |
-| `sources` | `ashby.orgs` | Non | `[]` | Identifiants organisationnels liés à Ashby. En l’absence d’identifiants, utilisez la valeur par défaut `data/sources/ashby_orgs.txt`. |
+| `sources` | `enabled` | Non | `["jobspy", "ats"]` | Moteurs à exécuter. Ajoutez `hirehunt`, `openroles`, `jobdrop`, `free_api` ou `keyed_api` après avoir installé ou configuré chacun d'eux. Voir [Sources et plateformes](https://pvega62.github.io/software/fr/docs/sweepy/reference/sources-and-platforms.md). |
+| `sources` | `jobspy.linkedin` | Non | `true` | Interroger LinkedIn via `python-jobspy`. |
+| `sources` | `jobspy.indeed` | Non | `true` | Interroger Indeed via `python-jobspy`. |
+| `sources` | `jobspy.glassdoor` | Non | `true` | Interroger Glassdoor via `python-jobspy`. |
+| `sources` | `jobspy.zip_recruiter` | Non | `true` | Interroger ZipRecruiter via `python-jobspy`. |
+| `sources` | `jobspy.sites` | Non | `["linkedin", "indeed", "glassdoor", "zip_recruiter"]` | Les tableaux JobSpy sous forme de liste. Prévaut sur les booléens au style `jobspy.linkedin`. |
+| `sources` | `jobspy.fetch_descriptions` | Non | `true` | Récupérer le texte complet de la publication pour l’évaluation. Définir `false` pour des analyses plus rapides avec des scores plus faibles. |
+| `sources` | `jobspy.proxies` | Non | `[]` | Cibles proxy définies selon la syntaxe de `user:pass@host:port`. Les informations de connexion au proxy restent sur votre ordinateur. |
+| `sources` | `jobspy.user_agent` | Non | `null` | Agent utilisateur pour les demandes JobSpy. Omettez-le pour utiliser la valeur Chrome intégrée. |
+| `sources` | `greenhouse.enabled` | Non | `true` | Activer ou désactiver le point de terminaison Greenhouse. |
+| `sources` | `greenhouse.boards` | Non | `[]` | Jetons du tableau Greenhouse. La valeur vide utilise par défaut `data/sources/greenhouse_boards.txt`. |
+| `sources` | `greenhouse.discovery` | Non | `"standard"` | `broad` ajoute les 619 slug inclus dans n'importe quels noms `boards`. |
+| `sources` | `greenhouse.concurrency` | Non | `1` | Les tableaux sont lus en une seule fois. Le mode Large utilise par défaut `20`. |
+| `sources` | `ashby.enabled` | Non | `true` | Activez ou désactivez le point de terminaison de la source Ashby. |
+| `sources` | `ashby.orgs` | Non | `[]` | Identifiants courts des organisations Ashby. À vide, retour à `data/sources/ashby_orgs.txt`. |
 | `sources` | `lever.enabled` | Non | `true` | Activez ou désactivez la source Lever. |
 | `sources` | `lever.companies` | Non | `[]` | Tokens de gestion de la société Lever. En l’absence de tokens, utilisez la valeur par défaut `data/sources/lever_companies.txt`. |
 | `sources` | `workable.enabled` | Non | `true` | Activer ou désactiver la source utilisable. |
 | `sources` | `workable.slugs` | Non | `[]` | Identifiants d’utilisateur pour les comptes. En l’absence de valeur, utiliser automatiquement `data/sources/workable_slugs.txt`. |
+| `sources` | `smartrecruiters.enabled` | Non | `true` | Activez ou désactivez le point de terminaison de la source SmartRecruiters. |
+| `sources` | `smartrecruiters.slugs` | Non | `[]` | Identifiants d'entreprise. À vide, retour à `data/sources/smartrecruiters_slugs.txt`. |
+| `sources` | `smartrecruiters.country` | Non | `""` | Filtre par code pays ISO à deux lettres appliqué avant que le lecteur ne récupère le corps d'une publication. |
+| `sources` | `smartrecruiters.max_details` | Non | `40` | Récupération du corps pour chaque employeur après la correspondance du titre. |
+| `sources` | `workday.enabled` | Non | `true` | Activez ou désactivez le point de terminaison de la source Workday. |
+| `sources` | `workday.boards` | Non | `[]` | Entrées `{tenant}.{host}/{site}`. À vide, retour aux 36 semences vérifiées. |
+| `sources` | `workday.pages` | Non | `3` | 20 publications par page sont lues pour chaque tableau. |
+| `sources` | `workday.search` | Non | `true` | Demandez à chaque tableau un titre, ce qui permet d'accéder à une publication située loin dans la liste. |
+| `sources` | `workday.max_searches` | Non | `6` | Titres demandés par tableau. |
+| `sources` | `workday.max_details` | Non | `15` | Corps des publications récupérés par balayage. |
+| `sources` | `workday.max_boards` | Non | `40` | Tableaux lus en mode semence, du plus grand au plus petit. |
+| `sources` | `workday.states` | Non | `[]` | Filtre d'état. La valeur vide est dérivée de `search.location`. |
+| `sources` | `personio.enabled` | Non | `true` | Activer ou désactiver le point de terminaison Personio. Ne lit que les pays nommés dans ses semences. |
+| `sources` | `personio.tenants` | Non | `[]` | Sous-domaines de `{tenant}.jobs.personio.de`. |
+| `sources` | `recruitee.enabled` | Non | `true` | Activer ou désactiver le point de terminaison Recruitee. |
+| `sources` | `recruitee.tenants` | Non | `[]` | Sous-domaines de `{tenant}.recruitee.com`. |
+| `sources` | `rippling.enabled` | Non | `true` | Activer ou désactiver le point de terminaison Rippling. |
+| `sources` | `rippling.boards` | Non | `[]` | Identifiants uniques des tableaux à `api.rippling.com/platform/api/ats/v1/board/{board}/jobs`. |
 | `sources` | `builtinnyc.enabled` | Non | `true` | Activer ou désactiver la source “Built In NYC”. |
-| `sources` | `builtinnyc.categories` | Non | `[]` | Les chemins de catégorie intégrés à NYC, tels que `jobs/legal`. En l’absence de chemin spécifié, la valeur par défaut est `data/sources/builtin_categories.txt`. |
-| `sources` | `builtinnyc.detail_pages` | Non | `false` | Lire le texte complet de chaque publication depuis sa page détaillée. “Built In” effectue plusieurs demandes successives pour ces pages ; “Sweepy” en récupère une seule à la fois et s’arrête dès la première réponse. Les informations sur l’entreprise, l’emplacement et le salaire sont toujours affichées. |
-| `sources` | `enabled` | Non | `["jobspy", "ats"]` | Logiciels à utiliser. Ajoutez `hirehunt`, `openroles`, `jobdrop` ou `apify` après avoir installé chacun d’eux. Voir [Sources et plateformes](https://pvega62.github.io/software/fr/docs/sweepy/reference/sources-and-platforms.md). |
-| `sources` | `jobspy.sites` | Non | `["linkedin", "indeed", "glassdoor", "zip_recruiter"]` | Afficher les annonces sous forme de liste. Cette option a priorité par rapport aux valeurs booléennes définies dans `jobspy.linkedin`. |
-| `sources` | `jobspy.fetch_descriptions` | Non | `true` | Récupérer le texte complet de la publication pour l’évaluation. Définir `false` pour des analyses plus rapides avec des scores plus faibles. |
-| `sources` | `jobspy.proxies` | Non | `[]` | Cibles proxy définies selon la syntaxe de `user:pass@host:port`. Les informations de connexion au proxy restent sur votre ordinateur. |
-| `sources` | `jobspy.user_agent` | Non | `null` | Agent utilisateur pour les demandes à “JobSpy”. Laissez cette valeur par défaut. |
+| `sources` | `builtinnyc.categories` | Non | `[]` | Chemins de catégorie Built In NYC tels que `jobs/legal`. La valeur vide bascule sur `data/sources/builtin_categories.txt`. |
+| `sources` | `builtinnyc.detail_pages` | Non | `false` | Lire le texte intégral de chaque publication depuis sa page de détail. Built In bloque ces pages après quelques demandes. |
+| `sources` | `computrabajo.enabled` | Non | `true` | Activer ou désactiver le point de terminaison Computrabajo. Il ne lit que les 18 pays disposant d'un site. |
+| `sources` | `computrabajo.queries` | Non | `[]` | Titres demandés au conseil. La valeur vide utilise les titres espagnols du secteur. |
+| `sources` | `computrabajo.max_searches` | Non | `6` | Titres demandés par balayage. |
+| `sources` | `computrabajo.max_details` | Non | `16` | Pages de publication lues par balayage. |
+| `sources` | `locale_boards.enabled` | Non | `false` | Activer les 21 conseils nationaux. La porte du pays sélectionne le conseil qui correspond à votre recherche. |
+| `sources` | `locale_boards.sites` | Non | `[]` | Restreindre aux conseils que vous nommez. La valeur vide utilise tous les conseils pour le pays du profil. |
+| `sources` | `locale_boards.queries` | Non | `[]` | Titres demandés à chaque conseil. La valeur vide utilise les titres locaux du secteur. |
+| `sources` | `locale_boards.max_searches` | Non | `6` | Titres demandés à chaque conseil par balayage. |
+| `sources` | `locale_boards.max_details` | Non | `8` | Pages de publication lues par balayage. |
+| `sources` | `free_api.enabled` | Non | `false` | Activer les six flux sans clé. |
+| `sources` | `free_api.providers` | Non | `[]` | Flux à lire : `remotive`, `remoteok`, `arbeitnow`, `jobicy`, `himalayas`, `working_nomads`. Sweepy n'en lit aucun tant que vous n'en nommez pas un. |
+| `sources` | `free_api.max_age_days` | Non | `0` | Éliminer les publications plus anciennes que celle-ci. `0` conserve toutes les publications. |
+| `sources` | `keyed_api.enabled` | Non | `false` | Activer les quatre agrégateurs avec clé. |
+| `sources` | `keyed_api.providers` | Non | `[]` | Agrégateurs à lire : `adzuna`, `jooble`, `usajobs`, `findwork`. Aucun ne s'exécute tant que vous ne le nommez pas. |
+| `sources` | `keyed_api.results_per_title` | Non | `25` | Lignes demandées par titre. |
 | `cache` | `enabled` | Non | `true` | Réutiliser les résultats des recherches entre plusieurs analyses. |
 | `cache` | `ttl_seconds` | Non | `3600` | “Sweepy” réutilise les résultats mis en cache lors des nouvelles requêtes. |
 | `cache` | `path` | Non | `null` | Emplacement de la base de données de cache. `null` utilise `~/.sweepy/cache.db`, et `SWEEPY_CACHE_PATH` surclasse les deux. |
@@ -241,22 +352,39 @@ Sweepy utilise les valeurs par défaut pour les paramètres que vous n’avez pa
 | `orchestrator` | `circuit_breaker.cooldown_seconds` | Non | `30` | Le nombre de secondes pendant lesquelles Sweepy attend avant de réessayer avec cette source. |
 | `report` | `style` | Non | `"cards"` | Format de la rapportation : `cards` ou `legacy`. |
 | `report` | `cards_per_page` | Non | `6` | Nombre de cartes affichées sur chaque page PDF. |
-| `report` | `max_cards` | Non | `24` | Le nombre maximal de cartes ; moins de `0` montre toutes les correspondances. |
+| `report` | `max_cards` | Non | `24` | Nombre maximal de cartes. `0` ou moins affiche chaque correspondance. La plus petite valeur entre `max_cards` et `max_postings` détermine le nombre de pages. |
+| `report` | `max_postings` | Non | `300` | Plafond de la liste notée qui aboutit au PDF. Le CSV et JSON conservent chaque ligne. |
 | `report` | `destinations` | Non | `[]` | Dossiers supplémentaires qui reçoivent une copie des fichiers PDF et PNG. |
-| `report` | `assessment` | Non | `"agent"` | `agent` bloquent la création d’un rapport tant qu’au moins une des cartes contient une même expression-clé. Le bloc `keyword` permet la création de rapports sans aucune évaluation par un agent. |
-| `export` | `format` | Non | `"pdf,csv"` | Une combinaison de `pdf`, `csv`, `json` et `png`, séparées par des virgules. |
-| `export` | `output_dir` | Non | `"results"` | Un dossier pour vos fichiers de rapport est créé automatiquement par Sweepy en cas d’absence. |
-| `export` | `tracking` | Non | `true` | Ajoutez les colonnes nécessaires au suivi des tâches au fichier CSV (`date_applied`, `status`, `interview_stage`, `offer_amount`, `offer_date`, `follow_up_date`, `contact`, `notes`). Sweepy conserve les valeurs que vous saisissez pour les futures analyses du même profil. La case `false` est réservée aux données brutes uniquement. |
-| `export` | `description_chars` | Non | `1000` | Les caractères du texte publié sont sauvegardés dans le fichier CSV et dans le dossier JSON. Sweepy coupe le texte à la fin de chaque phrase ; le fichier `0` conserve l’intégralité du contenu publié. |
-| `export` | `timezone` | Non | `"local"` | L’heure affichée dans chaque fichier de rapport est en retard par rapport à l’heure réelle. `local` suit les paramètres de l’appareil ; `UTC` utilise l’heure universelle coordonnée (Coordinated Universal Time). Un nom de zone comme `America/New_York` est associé à cette heure, ainsi qu’un décalage horaire spécifié par `-05:00`, qui fonctionne sans recourir à une base de données horaires. Sur Windows, les noms des fichiers nécessitent l’utilisation du paquet `tzdata`, qui est installé par Sweepy avec ses dépendances. |
+Les blocs | `report` | `assessment` | No | `"agent"` | `agent` bloquent la création d’un rapport tant qu’au moins une des cartes contient une même expression-clé. Le bloc | `keyword` permet la création de rapports sans aucune évaluation par un agent.
+| `report` | `handoff` | Non | `true` | Ajouter un lien de recherche prérempli par canal bloqué au PDF. |
+| `report` | `handoff_titles` | Non | `2` | Titres inscrits dans chaque lien de transfert. |
+| `export` | `format` | Non | `"pdf,csv"` | N'importe quelle combinaison de `pdf`, `csv`, `json` et `png`, séparés par des virgules. |
+| `export` | `output_dir` | Non | `"results"` | Dossier pour vos fichiers de rapport. Sweepy le crée s'il manque. |
+| `export` | `tracking` | Non | `true` | Ajouter les colonnes de suivi des offres au CSV : `date_applied`, `status`, `interview_stage`, `offer_amount`, `offer_date`, `follow_up_date`, `contact` et `notes`. Sweepy conserve les valeurs que vous saisissez pour les balayages ultérieurs du même profil. Définissez `false` uniquement pour les données brutes. |
+| `export` | `description_chars` | Non | `0` | Caractères du texte de publication enregistrés dans le CSV et JSON. `0` enregistre toute la publication. Un nombre positif coupe à une frontière de phrase. |
+| `export` | `timezone` | Non | `"local"` | Horloge située après la date et l'heure dans chaque nom de fichier de rapport. `local` suit l'horloge de la machine, `UTC` fixe l'heure universelle coordonnée, un nom d'IANA tel que `America/New_York` suit cette zone, et un décalage tel que `-05:00` fonctionne sans base de données de fuseaux horaires. Sous Windows, les noms d'IANA nécessitent le paquet d'`tzdata`, que Sweepy installe avec ses exigences. |
 
 :::tip
-Les détails sur les sources et le support des plateformes sont disponibles à [Sources et plateformes](https://pvega62.github.io/software/fr/docs/sweepy/reference/sources-and-platforms.md). Les règles d’accès expliquent comment `platforms.*` et `sources.*` fonctionnent ensemble. Les blocs optionnels `hirehunt`, `openroles`, `jobdrop` et `apify` se trouvent également sous la section `sources`, et la [référence des commandes](https://pvega62.github.io/software/fr/docs/sweepy/reference/cli-reference.md) énumère les paramètres (« flags ») qui les configurent.
+Les détails sur les sources et la prise en charge des plateformes figurent dans [Sources et plateformes](https://pvega62.github.io/software/fr/docs/sweepy/reference/sources-and-platforms.md). Les règles de contrôle présentes là expliquent comment `platforms.*` et `sources.*` fonctionnent ensemble. Les blocs optionnels `hirehunt`, `openroles` et `jobdrop` relèvent également de `sources`, et la [référence des commandes](https://pvega62.github.io/software/fr/docs/sweepy/reference/cli-reference.md) énumère les options qui définissent leurs clés.
 :::
 
 ## Traces de résumés
 
-Une trace est un résumé nommé. Utilisez les traces lorsque vous visez deux rôles ou titres différents et souhaitez que chaque offre soit évaluée par rapport au bon document.
+Ces paramètres déterminent si un balayage lit un marché local ou celui des États-Unis. [Précautions relatives à la localisation](https://pvega62.github.io/software/fr/docs/sweepy/locale-caveats.md) couvrent les modifications en dehors des États-Unis, et ce tableau couvre les mécanismes.
+
+| Paramètre | Ce qu'il décide | Remarques |
+|:--------|:----------------|:------|
+| `country` | Itinéraire, portail, semences et langue du titre | Accepte `GB` ou `United Kingdom`. Résolu à partir de `location` lorsqu'il est omis. |
+| `locations` | Chaque lieu retenu par le filtre de zone | Remplace `location` pour le filtrage. Les moteurs de requête ont toujours besoin d'une réponse, fournie par `primary_location`. |
+| `radius_km` / `radius_miles` | Rayon autour d'une ville ou d'un code postal | Un code postal nécessite sa table de pays. Une ville avec `radius_km` utilise la liste de villes intégrée. |
+| `radius_unit` | `mi` ou `km` | Remplace l'unité implicite par le nom de la clé. |
+| `nationwide` | Si le filtre de zone s'exécute ou non | `true` l'ignore. La valeur par défaut est `true` uniquement lorsque le profil laisse ce champ vide. |
+| `sectors` | Liste des titres et liste de reconnaissance | [Secteurs professionnels](https://pvega62.github.io/software/fr/docs/sweepy/reference/sectors.md) énumère les 23 secteurs. |
+| `locale` | Langue du titre | Un code sans bloc de secteur, comme `it`, conserve les formes canoniques en anglais. |
+
+Les mêmes limites s'appliquent dans chaque marché. Le parseur de rémunération reconnaît trois symboles et cinq codes, et tout le reste bascule sur `USD`. Les filtres de décalage, d'horaire et de crédentiel correspondent uniquement aux termes anglais. Ces deux limites figurent dans [Précautions relatives à la localisation](https://pvega62.github.io/software/fr/docs/sweepy/locale-caveats.md).
+
+## Les “traces” (tracks) sont des résumés de performance nommés ; utilisez-les lorsque vous souhaitez évaluer deux rôles ou titres différents \{#resume-tracks\}
 
 Chaque entrée dans un fichier de rapport contient quatre champs :
 
@@ -288,9 +416,9 @@ Les valeurs de `route_keywords` ne sont pas modifiables ; elles définissent les
 
 Si vous omettez `tracks`, Sweppy utilisera automatiquement `resume.path` comme catégorie par défaut.
 
-## Synonymes pour “Résumé”
+## Synonymes pour “Résumé” \{#resume-synonyms\}
 
-`resume.synonyms` contient des groupes de mots ayant le même sens. Sweepy traite tous les mots d’un groupe de manière égale lors de la recherche de correspondances. Pour plus de détails sur la syntaxe, consultez [Ajout de termes spécifiques à un secteur](https://pvega62.github.io/software/fr/docs/sweepy/guides/resume-tips.md#ajout-de-termes-spécifiques-au-secteur).
+`resume.synonyms` contient des groupes de mots ayant le même sens. Sweepy traite tous les mots d’un groupe de manière égale lors de la recherche de correspondances. Pour plus de détails sur la syntaxe, consultez [Ajout de termes spécifiques à un secteur](https://pvega62.github.io/software/fr/docs/sweepy/guides/resume-tips.md#adding-industry-specific-terms).
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 resume:

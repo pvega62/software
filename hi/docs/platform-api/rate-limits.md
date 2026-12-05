@@ -6,7 +6,7 @@
 
 ## 429 कोड का परिणाम
 
-```http title="429 Too Many Requests"
+```http title="429 बहुत अधिक अनुरोध"
 HTTP/1.1 429 Too Many Requests
 content-type: application/problem+json
 retry-after: 12
@@ -97,7 +97,7 @@ def call_with_retry(request, attempts=4):
 
 ऐसा सैंडबॉक्स जो अपने स्वयं के पुनरावलोकन प्रक्रम पर नियंत्रण रखता है, “बैकऑफ” (backoff) संबंधी कोई जानकारी नहीं देता; इसलिए दोनों गेटवे जानबूझकर अलग-अलग कार्य करते हैं।
 
-## संबंधित मार्गदर्शिकाएँ
+## संबंधित गाइड
 
 - [त्रुटियाँ एवं समस्याओं का विवरण](https://pvega62.github.io/software/hi/docs/platform-api/errors.md) – ये पुनरावृत्तियाँ (retries) इन त्रुटियों के कारण होती हैं।
 - [पेजिनेशन](https://pvega62.github.io/software/hi/docs/platform-api/pagination.md) – पहली प्रतिक्रिया में “429” कोड प्राप्त होने का सामान्य कारण पेजिनेशन संबंधी समस्याएँ होती हैं।

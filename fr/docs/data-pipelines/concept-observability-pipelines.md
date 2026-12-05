@@ -35,54 +35,54 @@ Ces couches fonctionnent ensemble. Datadog signale *qu'*un incident a eu lieu. G
 
 ## Architecture générale du pipeline
 
-**Diagram**
+**Diagramme**
 
 ```mermaid
 flowchart TD
     A["Sources d'événements<br/>• Applications cloud<br/>• Conteneurs<br/>• Services LLM"] --> B["Couche d'ingestion"]
-    B --> B1["Datadog<br/>API d'ingestion de logs"]
-    B --> B2["Galileo SDK"]
-    B1 --> C["Couche de traitement<br/>• Analyser<br/>• Enrichir<br/>• Masquer"]
-    C --> D["Moteur de routage<br/>• Filtres<br/>• Échantillonnage<br/>• Règles"]
+    B --> B1["API d'ingestion de logs Datadog<br/>"]
+    B --> B2["SDK Galileo"]
+    B1 --> C["Couche de traitement<br/>• Analyse<br/>• Enrichissement<br/>• Masquage"]
+    C --> D["Moteur d'acheminement<br/>• Filtres<br/>• Échantillonnage<br/>• Règles"]
     D --> E{{"Destinations opérationnelles"}}
-    E --> E1["Archive S3"]
+    E --> E1["Archivage S3"]
     E --> E2["SIEM"]
     E --> E3["Alertes et tableaux de bord"]
-    B2 --> F["Flux de logs Galileo<br/>• Traces<br/>• Spans<br/>• Sessions"]
-    F --> G{{"Évaluation IA"}}
+    B2 --> F["Flux de logs Galileo<br/>• Traçages<br/>• Intervalle<br/>• Sessions"]
+    F --> G{{"Évaluation de l'IA"}}
     G --> G1["Métriques et notation"]
     G --> G2["Expériences"]
 ```
 
 **ASCII**
 
-```text title="ASCII diagram"
-             [Sources d'événements]
-    (App. cloud, conteneurs, services LLM)
+```text title="ASCII diagramme"
+                [Event Sources]
+    (Cloud Apps, Containers, LLM Services)
                        |
                        v
-              [Couche d'ingestion]
+               [Ingestion Layer]
              /                       \
              v                       v
-      [API Datadog]            [Galileo SDK]
+      [Datadog API]            [Galileo SDK]
              |                       |
              v                       v
-       [Traitement]            [Flux de logs]
+       [Processing]            [Log Stream]
              |                       |
              v                       v
-  (Analyse, Enrichir, Masq.) (Traces et spans)
+  (Parse, Enrich, Mask)      (Traces & Spans)
              |                       |
              v                       v
-   [Moteur de routage]        [Évaluation IA]
+     [Routing Engine]         [AI Evaluation]
              |                       |
              v                       v
-     (Filtres, Règles)        (Luna scorers)
+     (Filters, Rules)         (Luna scorers)
              |                       |
              v                       v
-[Destinations opérationnelles] [Expériences]
+[Operational Destinations]     [Experiments]
              |                       |
              v                       v
-    (S3, SIEM, Alertes)   [Notation et métriques]
+    (S3, SIEM, Alerts)      [Metrics & Scoring]
 ```
 
 ## Concepts des flux d'événements
@@ -152,7 +152,7 @@ Les pipelines d'observabilité livrent les événements traités à des destinat
 
 Un routage plus précis réduit les coûts et le temps de requête. Les logs bruts poussés dans un SIEM consomment une large part du budget d'observabilité.
 
-## Cas d'usage courants
+## Cas d'utilisation courants
 
 ### Télémétrie opérationnelle avec Datadog
 - **Alertes d'erreur** : acheminez en temps réel les logs `status:error` de `payment-gateway` vers PagerDuty ou Slack.
@@ -175,9 +175,9 @@ Un routage plus précis réduit les coûts et le temps de requête. Les logs bru
 - Le traitement nettoie et enrichit les données. Le routage envoie chaque enregistrement à la destination qui en a besoin.
 - Un pipeline bien conçu réduit les coûts et garde les données fiables. Il présente les signaux de qualité de l'infrastructure et de l'IA à côté des signaux de qualité des modèles, dans une seule stratégie d'observabilité.
 
-## Étapes suivantes
+## Prochaines étapes
 
-- [API d'ingestion de logs](https://pvega62.github.io/software/fr/docs/data-pipelines/api-ingest-stream.md)
+- [Flux d’événements et pipelines d’observabilité](https://pvega62.github.io/software/fr/docs/data-pipelines/api-ingest-stream.md)
 - [Acheminer les logs des applications cloud](https://pvega62.github.io/software/fr/docs/data-pipelines/route-cloud-app-logs-guide.md)
 - [Notions de base sur l'instrumentation Galileo](https://docs.galileo.ai/sdk-api/logging/logging-basics)
 - [Gestion des logs Datadog](https://docs.datadoghq.com/logs/)

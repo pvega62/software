@@ -13,7 +13,7 @@ Les deux types de données d’identification fonctionnent sur le portail de tes
 
 Cinq routes restent accessibles à tous : `GET /animals`, `GET /animals/{animalId}`, `POST /applicants`, `POST /sessions` et `POST /webhooks/test-dispatch` n’ont aucune exigence de sécurité. Un futur utilisateur peut consulter le catalogue avant de créer un compte, et un destinataire n’a pas besoin de données d’identification pour effectuer un test.
 
-## Se connecter à partir de la référence
+## Se connecter depuis la référence
 
 Le portail de sandbox exécute le serveur d’autorisation ; par conséquent, le bouton “Connect” effectue une véritable connexion.
 
@@ -38,7 +38,7 @@ PKCE est important ici car l’intégration avec un partenaire se déroule sur u
 
 L’ID du client est `bludhaven-staff-portal`. Une démo publique ne peut pas conserver de secrets ; donc ce client s’authentifie uniquement avec PKCE, et il n’existe aucun secret à divulguer.
 
-## Générer un jeton avec curl
+## Créer un jeton à l’aide de curl
 
 Un script ne dispose pas de navigateur pour valider l’écran de consentement. Les informations d’authentification du client permettent de créer un jeton en une seule opération.
 
@@ -70,7 +70,7 @@ curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/health-re
 
 Cette route nécessite l’ID du client (`read:animals`) ; un jeton contenant uniquement `write:animals` renvoie alors la réponse `403`.
 
-## Actualiser un jeton
+## Rafraîchir un jeton
 
 Envoyer le jeton de rafraîchissement avant qu’il n’expire. Le passerelle fournit une nouvelle paire de jetons, et l’ancien jeton d’accès devient obsolète.
 
@@ -84,7 +84,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 
 Un jeton d’authentification client ne contient pas de jeton de rafraîchissement, car le client peut en créer un nouveau à tout moment.
 
-## Authentification à l'aide d'une clé API
+## S’authentifier avec une clé API
 
 Un terminal de gestion et une tâche nocturne n’utilisent pas de navigateur ni de session ; chacun d’eux possède sa propre clé, qui couvre uniquement les routes nécessaires à ses fonctions.
 
@@ -137,7 +137,7 @@ La rotation des clés se fait en trois étapes :
 
 Une clé qui est remplacée un vendredi soir rend le registre inutilisable pour les ventes le samedi.
 
-## Lorsqu'un appel échoue
+## Lorsqu’une appel échoue…
 
 Le passerelle détecte deux types d’échecs, et l’en-tête permet de les distinguer.
 
@@ -150,7 +150,7 @@ Le corps de la ligne `403` indique l’élément manquant dans la ligne `detail`
 
 Le corps du message `401` explique le problème de manière claire, afin que l’utilisateur sache quel credentiel est nécessaire. Une route qui ne nécessite que un jeton refuse tout autre type de clé (indiqué par `That route takes an OAuth bearer token, not an API key.`).
 
-## Le catalogue des périmètres
+## Le catalogue des portées…
 
 Chaque portée autorise l’accès à des fonctionnalités spécifiques. Il faut demander uniquement les informations nécessaires au flux de travail, car un jeton provenant d’un partenaire (indiqué par `admin:adoptions`) peut annuler une restriction temporaire („hold“).
 
@@ -167,7 +167,7 @@ Chaque portée autorise l’accès à des fonctionnalités spécifiques. Il faut
 | `write:retail` | Place et annule les commandes d’approvisionnement. |
 | `admin:adoptions` | Surmonte les conflits liés aux restrictions d’accès et effectue les remboursements pour toute ligne de coût. |
 
-## Sessions des utilisateurs
+## Séances d’adoption
 
 Le candidat ne voit jamais les détails précis de l’adoption ; le portail public échange son e-mail et son mot de passe contre un jeton temporaire.
 
@@ -189,7 +189,7 @@ Le système génère un nouveau jeton à chaque demande ; copiez donc la valeur 
 
 Le portail conserve le jeton en mémoire et ne l'enregistre jamais sur le support de stockage. Il permet uniquement au demandeur d'accéder aux informations de lecture, rien de plus ; ainsi, une session piratée ne peut pas affecter les services d'accueil ni la vente au détail. La commande `DELETE /sessions/current` désactive le jeton, et tout appel ultérieur utilisant ce jeton renvoie le code d'erreur `401`.
 
-## Quelle cible valide quoi ?
+## Quel cible valide quoi ?
 
 | Cible | Vérification des identifiants |
 |---|---|
@@ -199,7 +199,7 @@ Le portail conserve le jeton en mémoire et ne l'enregistre jamais sur le suppor
 
 La production n’ajoute rien de nouveau par rapport à ce que le lecteur peut tester dans l’environnement de sandbox, car la démo utilise un serveur d’autorisation réel.
 
-## Schémas pris en charge par la plateforme
+## Les schémas d’authentification supportés par la plateforme
 
 Quatre types d’identifiants sont acceptés par l’API : trois sont considérés comme des schémas de sécurité, et le quatrième est utilisé sous forme de jeton.
 
@@ -212,7 +212,7 @@ Quatre types d’identifiants sont acceptés par l’API : trois sont considér�
 
 OAuth couvre les intégrations qui nécessitent des informations d’identification fournies par une personne, tandis qu’un token couvre les informations stockées sur un appareil.
 
-### Ce qu'apporte la version de production
+### Ce que la version de production ajoute…
 
 Deux fonctionnalités sont disponibles derrière le portail de production, car une démo publique ne peut pas les présenter.
 
@@ -223,6 +223,6 @@ Les webhooks sortants signent chaque requête avec HMAC (`X-Bludhaven-Signature`
 
 La version « Basic » de ce système n’est pas mentionnée ici. Une paire de données codées en Base64 est transmise sous forme de texte brut avec chaque demande, tandis qu’un token porteur gère les communications entre serveurs, avec des paramètres d’accès spécifiques.
 
-## Demander des identifiants d'accès
+## Informations d’authentification requises
 
 Envoyez un e-mail à **budbaker@bludhavenpets.com** pour obtenir un identifiant de client partenaire ou une clé API attribuée. Indiquez les paramètres d’accès requis par l’intégration ainsi que la branche logicielle concernée. Incluez également le contenu du champ `X-Request-Id` présent dans toute réponse erronée.

@@ -22,6 +22,8 @@ Il est interdit de placer une clé secrète ou restreinte dans le code client, u
 
 ## Envoyer la clé
 
+Stocker la clé
+
 ```bash
 curl https://api.stripe.com/v1/balance \
   -u "$STRIPE_SECRET_KEY:"
@@ -42,7 +44,9 @@ response = requests.get(
 )
 ```
 
-## Stocker la clé
+Vérifier la connexion
+
+## Limiter les droits d’une clé restreinte
 
 Exemples de permissions suggérées pour certaines intégrations :
 
@@ -68,7 +72,7 @@ curl -s https://api.stripe.com/v1/balance -u "$STRIPE_SECRET_KEY:" | jq '.object
 
 Les valeurs « `"balance"` » et « `false` » correspondent à des clés de test. La valeur « `401` » indique que la clé est incorrecte pour cet compte, a été révoquée ou est manquante. La valeur « `403` » signifie qu’une clé restreinte ne dispose pas des autorisations nécessaires pour accéder à la ressource.
 
-## Limiter les droits d’une clé restreinte
+## Champs de valeur restreints
 
 Une clé restreinte définit les autorisations pour chaque ressource. Accordez uniquement l’ensemble d’autorisations le plus restreint nécessaire à l’intégration.
 
@@ -118,6 +122,6 @@ La révocation prend effet immédiatement ; une clé révoquée échouera à tou
 
 ## Prochaines étapes
 
-- [Demandes idempotentes](./idempotency.mdUtiliser le symbole « ( » pour indiquer une tentative de réexécution. `POST` safe.
+- [Demandes idempotentes](https://pvega62.github.io/software/fr/docs/stripe-api/concepts/idempotency.md) pour rendre une `POST` réessayée sûre.
 - [Erreurs et réessais](https://pvega62.github.io/software/fr/docs/stripe-api/concepts/errors.md) pour associer chaque échec à une action de récupération.
 - [Versionnement et mises à jour de l’API](https://pvega62.github.io/software/fr/docs/stripe-api/concepts/versioning.md) pour stabiliser la structure des réponses.

@@ -8,7 +8,7 @@ GET `https://api.stripe.com/v1/payment_intents/search`
 
 :::warning[संगति विलंबता]
 
-रीयल-टाइम ऑर्डर पूर्ति या लिखने के तुरंत बाद पुष्टि करने वाले फ़्लो के लिए Search API का उपयोग न करें। सर्च इंडेक्सिंग एसिंक्रोनस रूप से चलती है। सामान्य परिचालन में नए रिकॉर्ड एक मिनट के भीतर दिखाई देते हैं। प्लेटफ़ॉर्म पर समस्या आने पर इंडेक्सिंग में एक घंटे तक का विलंब हो सकता है। जब तत्काल सुसंगतता आवश्यक हो, तो [List PaymentIntents](https://pvega62.github.io/software/hi/docs/stripe-api/payment-intent/list-payment-intents.md) एंडपॉइंट या वेबहुक इवेंट का उपयोग करें।
+रीयल-टाइम ऑर्डर पूर्ति या लिखने के तुरंत बाद पुष्टि करने वाले फ़्लो के लिए Search API का उपयोग न करें। सर्च इंडेक्सिंग एसिंक्रोनस रूप से चलती है। सामान्य परिचालन में नए रिकॉर्ड एक मिनट के भीतर दिखाई देते हैं। प्लेटफ़ॉर्म पर समस्या आने पर इंडेक्सिंग में एक घंटे तक का विलंब हो सकता है। जब तत्काल सुसंगतता आवश्यक हो, तो [सभी पेमेंट इंटेंट्स की सूची](https://pvega62.github.io/software/hi/docs/stripe-api/payment-intent/list-payment-intents.md) एंडपॉइंट या वेबहुक इवेंट का उपयोग करें।
 
 :::
 
@@ -57,7 +57,7 @@ print(f"Matched {len(results.data)} payment intents")
 
 ### क्वेरी पैरामीटर
 
-| पैरामीटर | प्रकार | आवश्यक | विवरण |
+| पैरामीटर | प्रकार (Type) | आवश्यक है या नहीं | विवरण (Description) |
 |-----------|------|----------|-------------|
 | `query` | स्ट्रिंग | आवश्यक | स्ट्राइप (Stripe) की खोज सिंटैक्स का उपयोग करके खोज क्वेरी स्ट्रिंग दर्ज करें, जैसे `status:'succeeded' AND amount>2000`। |
 | `limit` | पूर्णांक | वैकल्पिक | प्रति पृष्ठ लौटाए जाने वाले रिकॉर्डों की संख्या (1 से 100 के बीच); डिफ़ॉल्ट 10 है। |
@@ -66,17 +66,17 @@ print(f"Matched {len(results.data)} payment intents")
 
 ## प्रतिक्रियाएँ
 
-| कोड | स्थिति (Status) | विवरण (Description) |
+| कोड (Code) | स्थिति (Status) | विवरण (Description) |
 |------|--------|-------------|
 | `200` | OK | मेल खाने वाले खोज रिकॉर्ड एवं पेजिनेशन टोकन लौटाता है। |
 | `400` | Bad Request | खोज क्वेरी में सिंटैक्स त्रुटि या असमर्थित फ़ील्ड फ़िल्टर है। |
-| `401` | Unauthorized | गुप्त कुंजी (secret key) अनुपस्थित या समाप्त हो गई है। |
+| `401` | अनधिकृत (Unauthorized) | गुप्त कुंजी (Secret Key) लुप्त या समाप्त हो गई है। |
 
-### प्रतिक्रिया उदाहरण
+### प्रतिक्रिया का उदाहरण
 
-`200: OK`
+`200: OK` एंडपॉइंट
 
-```json title="Response"
+```json title="प्रतिक्रिया"
 {
   "object": "search_result",
   "data": [
@@ -118,9 +118,9 @@ print(f"Matched {len(results.data)} payment intents")
 |-------------|------------|------|------------|
 | `400` | `invalid_request_error` | `search_query_syntax_error` | उद्धरणों की जोड़ी (quote pairing), बूलियन ऑपरेटर (`AND`, `OR`, `NOT`), एवं फील्ड नामों की जाँच खोज संदर्भ (search reference) के अनुसार की जाती है। |
 
-`400: Bad Request`
+`400: Bad Request` एंडपॉइंट
 
-```json title="Response"
+```json title="प्रतिक्रिया"
 {
   "error": {
     "type": "invalid_request_error",
@@ -131,14 +131,14 @@ print(f"Matched {len(results.data)} payment intents")
 }
 ```
 
-## खोज पेजिनेशन नियम
+## खोज पृष्ठ-निर्देश
 
 खोज पृष्ठ-निर्देश, स्टैंडर्ड Stripe सूची एंडपॉइंट्स (standard Stripe list endpoints) से भिन्न हैं:
 - कभी भी सर्च एंडपॉइंट्स (search endpoints) के साथ `starting_after` या `ending_before` का उपयोग न करें।
 - प्रतिक्रिया (response) से `next_page` फील्ड को पढ़ें; यदि यह गैर-नल (non-null) है, तो इसे सीधे `page=<next_page>` के रूप में प्रदान करें।
 - सर्च कर्सर टोकन (search cursor tokens) 30 मिनट के बाद समाप्त हो जाते हैं।
 
-## संबंधित एंडपॉइंट और अवधारणाएँ
+## संबंधित एंडपॉइंट्स एवं अवधारणाएँ
 
 - [ListPaymentIntents](https://pvega62.github.io/software/hi/docs/stripe-api/payment-intent/list-payment-intents.md) - मानक कर्सर सूची एंडपॉइंट, जिसमें डेटा की तत्काल सुसंगतता होती है।
 - [पेजिएशन (Pagination) की अवधारणा](https://pvega62.github.io/software/hi/docs/stripe-api/concepts/pagination.md) – कर्सर की गति की तुलना खोज टोकन (search token) के आधार पर होने वाली पेजिएशन प्रक्रिया से की जाती है।

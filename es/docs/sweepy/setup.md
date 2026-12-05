@@ -8,9 +8,9 @@ Un perfil de configuración define la ubicación objetivo, los títulos de emple
 
 Un perfil es un pequeño archivo de texto en formato YAML; organiza los datos mediante indentaciones, puntos y saltos de línea. No necesita escribir código: si puede leer una lista de la compra, puede entender cómo usar este archivo.
 
-## Opción A: Ejecuta el asistente de configuración interactivo
+## Opción A: Ejecute el asistente de configuración interactivo. El asistente crea un perfil funcional a partir de sus respuestas y abre la plataforma de búsqueda
 
-El asistente de configuración crea un perfil operativo a partir de respuestas sencillas. Abre la pantalla de inicio de búsqueda antes del cuestionario y genera el archivo de configuración por ti.
+Ejecute el siguiente comando para iniciar el proceso de configuración.
 
 El asistente muestra información sobre el perfil cargado; si aún no hay datos cargados, se mostrará un mensaje indicándolo.
 
@@ -20,7 +20,7 @@ sweepy --setup
 
 El asistente muestra su banner y, a continuación, la pantalla de inicio (launchpad). La línea de estado que se encuentra debajo de las opciones muestra el perfil cargado; en este caso, aparece “`Current profile: Alex Rivera  /  4 titles  /  Ready`”. Dado que aún no se ha cargado ningún perfil, se muestra “`Current profile: none loaded  /  build one to start`”.
 
-La pantalla de inicio muestra seis iconos. **Start Sweep** ejecuta el perfil cargado. **Load Profile** abre una búsqueda guardada. **Build Profile** inicia una nueva búsqueda y te hace preguntas en lenguaje sencillo. **Sweep Settings** controla la clasificación, las tarjetas y el historial. **Sweepy's Toolbox** incluye la edición de perfiles, la gestión del motor, la gestión del agregador, el botón de depuración, la ayuda, los registros recientes, la conversión de documentos y las actualizaciones. **Exit Sweepy** guarda tus cambios y cierra el asistente.
+La plataforma muestra seis paneles. “Start Sweep” ejecuta el perfil cargado. “Load Profile” abre una búsqueda guardada. “Build Profile” inicia una nueva búsqueda y formula preguntas en lenguaje sencillo. “Sweep Settings” controla el ranking, las tarjetas de información y el historial de las búsquedas. “Sweepy’s Toolbox” incluye herramientas para editar perfiles, administrar motores de búsqueda, gestionar datos recopilados, activar o desactivar funciones de depuración, obtener ayuda, ver registros recientes, convertir documentos y recibir actualizaciones. “Exit Sweepy” guarda los cambios realizados y cierra el asistente de configuración.
 
 La [referencia de comandos](https://pvega62.github.io/software/es/docs/sweepy/reference/cli-reference.md) enumera las opciones («flags») disponibles para cada comando.
 
@@ -47,7 +47,7 @@ Aquí está la salida del terminal de la primera sesión del asistente de Alex, 
 │  ↑ ↓ ← → navigate   Enter select   Esc exit                                │
 ╰────────────────────────────────────────────────────────────────────────────╯
 ```
-```powershell title="Profile questions"
+```powershell title="Preguntas del perfil"
 Selected: 04  BUILD PROFILE
 
 What is your name? Alex Rivera
@@ -55,7 +55,11 @@ What job titles are you looking for?
   (Separate multiple titles with a comma)
   > Paralegal, Legal Assistant, Litigation Support Specialist, Legal Secretary
 
-Where do you want to work? (City, State): New York, NY
+Where do you want to work? (City, Country, or City, State): New York, NY
+
+ZIP or postal code for your search area? (Leave blank to skip): 10032
+
+How far from 10032 should the search reach, in miles? (Leave blank to search the city alone): 25
 
 Do you want to see remote-only roles? (yes/no): no
 
@@ -67,19 +71,41 @@ What is the path to your resume PDF?
 
 What is your minimum target salary? (Leave blank to skip): 65000
 
-Which boards do you want to search? Pick from any engine; downloaded engines are labeled.
+Which boards do you want to search? Employer boards, national boards, and downloaded engines are grouped.
   ── jobspy · built in ──
-  [ ] LinkedIn  [jobspy · built in]
-  [ ] Indeed  [jobspy · built in]
-  [ ] Glassdoor  [jobspy · built in]
-  [ ] ZipRecruiter  [jobspy · built in]
+  ● LinkedIn  [jobspy · built in]
+  ● Indeed  [jobspy · built in]
+  ● Glassdoor  [jobspy · built in]
+  ● ZipRecruiter  [jobspy · built in]
+  ○ Google Jobs  [jobspy · built in]
+  ○ Bayt  [jobspy · built in]
+  ○ Naukri  [jobspy · built in]
+  ○ BDJobs  [jobspy · built in]
   ── ats · built in ──
-  [x] Greenhouse  [ats · built in]
-  [x] Ashby  [ats · built in]
-  [x] Lever  [ats · built in]
-  [x] Workable  [ats · built in]
-  [x] Built In NYC  [ats · built in]
-  ── hirehunt · needs download ──
+  ● Greenhouse  [ats · built in]
+  ● Ashby  [ats · built in]
+  ● Lever  [ats · built in]
+  ● Workable  [ats · built in]
+  ● Workday  [ats · built in]
+  ● SmartRecruiters  [ats · built in]
+  ● Personio  [ats · built in]
+  ● Recruitee  [ats · built in]
+  ● Rippling  [ats · built in]
+  ● Built In NYC  [ats · built in]
+  ● Computrabajo  [ats · built in]
+  ○ Locale boards  [ats · built in]
+  ── free_api · built in ──
+  ○ Remotive  [free_api · built in]
+  ○ RemoteOK  [free_api · built in]
+  ○ Arbeitnow  [free_api · built in]
+  ○ Jobicy  [free_api · built in]
+  ○ Himalayas  [free_api · built in]
+  ○ Working Nomads  [free_api · built in]
+  ── keyed_api · built in ──
+  ○ Adzuna  [keyed_api · built in]
+  ○ Jooble  [keyed_api · built in]
+  ○ USAJobs  [keyed_api · built in]
+  ○ Findwork  [keyed_api · built in]
 
 Do you want to add custom platforms or ATS domains? (yes/no): yes
 
@@ -115,6 +141,10 @@ What would you like to do?
   10. Start over
 ```
 
+El selector enumera los tableros que Sweepy puede buscar, agrupados bajo el motor que lee cada uno. Un grupo por motor opcional sigue a los cuatro integrados.
+
+![Asistente de selección de tableros que muestra los grupos jobspy, ats, free_api y keyed_api, con los feeds de jobspy y los lectores de ats marcados por defecto](./screenshots/sweepy-12-board-picker.png)
+
 :::tip
 Puede ejecutar de nuevo `sweepy --setup` en cualquier momento para crear un nuevo perfil o editar uno existente. El asistente de configuración guarda los cambios en el archivo que se genera y no afecta a los demás perfiles.
 
@@ -128,7 +158,7 @@ sweepy --setup --profile profiles/paralegal_nyc.yaml
 
 ## Opción B: Edite el archivo de configuración manualmente
 
-Para introducir tus ajustes directamente, copia la plantilla de ejemplo y ábrela en un editor de texto sin formato, como el Bloc de notas o VS Code. Evita los procesadores de texto, ya que sustituyen las comillas rectas por comillas curvas y hacen que el YAML deje de funcionar.
+En Windows: Use dobles barras invertidas o barras normales en las rutas de archivos.
 
 **Windows**
 
@@ -145,7 +175,7 @@ open profiles/alex_rivera_paralegal.yaml    # macOS
 # or: nano profiles/alex_rivera_paralegal.yaml   # Linux
 ```
 
-### El perfil de Alex
+### ✅ Correcto: Ejemplo de configuración válida
 
 El asistente de configuración escribe este archivo en la ubicación indicada por `profiles/alex_rivera_paralegal.yaml`. Las líneas que comienzan con `#` son comentarios; explican cada opción de configuración y Sweepy las ignora. Sweepy asigna un valor predeterminado para cualquier sección o opción que se omita.
 
@@ -200,19 +230,41 @@ resume:
   # exact skill matches to dominate the score.
   keywords_weight: 1.5
 
-# ─── Platform Settings ────────────────────────────
-# Set each platform to true or false to enable or disable it.
-platforms:
-  greenhouse: true
-  ashby: true
-  lever: true
-  workable: true
-  aggregators: false   # Free feeds like Remotive, Adzuna
+# ─── Source Settings ──────────────────────────────
+# The wizard writes `sources`, which names the engines and the boards.
+sources:
+  enabled: [jobspy, ats]
 
-  # Optional: custom ATS endpoints or company career domains
+  jobspy:
+    linkedin: true
+    indeed: true
+    glassdoor: true
+    zip_recruiter: true
+
+  greenhouse:
+    enabled: true
+    boards: []           # empty reads data/sources/greenhouse_boards.txt
+  ashby:
+    enabled: true
+    orgs: []
+  lever:
+    enabled: true
+    companies: []
+  workable:
+    enabled: true
+    slugs: []
+  smartrecruiters:
+    enabled: true
+    slugs: []
+  workday:
+    enabled: true
+    boards: []           # empty reads the 36 verified seeds
+
+# Optional: extra domains Sweepy has no reader for.
+platforms:
   custom:
-    - name: "SmartRecruiters"
-      domain: "smartrecruiters.com"
+    - name: "Dice"
+      domain: "dice.com"
       enabled: true
     - name: "Breezy HR"
       domain: "breezy.hr"
@@ -241,11 +293,16 @@ export:
 
 Sweepy incluye preconfiguraciones de perfiles listas para usar en la carpeta `profiles/`. Estas cuatro cubren búsquedas comunes:
 
-| Archivo | Trayectoria profesional | Títulos buscados |
-|:-----|:------------|:----------------|
+| Archivo | Trayectoria profesional | Qué busca |
+|:-----|:------------|:-----------------|
 | `paralegal_nyc.yaml` | Área legal | Asistente legal, Especialista en apoyo a litigios, Secretario legal |
 | `frontend_developer.yaml` | Ingeniería de software | Desarrollador front end, Desarrollador React, Ingeniero de interfaz de usuario |
-| `tech_writer.yaml` | Redacción técnica | Redactor técnico, Redactor de experiencia de usuario, Diseñador de contenido |
+| `tech_writer.yaml` | Redacción técnica | 23 titulaciones, desde Técnico en Redacción hasta Gerente de Localización |
+| `healthcare.yaml` | Salud | Sector 29: nueve titulaciones y 52 nombres de roles reconocidos |
+| `retail.yaml` | Comercio minorista | Sector 41: ocho titulaciones y 45 nombres de roles reconocidos |
+| `warehouse_ops.yaml` | Logística | Sector 53: siete titulaciones y 37 nombres de roles reconocidos |
+| `london.yaml` | Ventas en Gran Bretaña | Sector 41, `London, UK`, con las titulaciones locales británicas |
+| `k_jenkins_teacher.yaml` | Educación | Profesor |
 | `template_custom.yaml` | Cualquier carrera | Ejemplos de títulos profesionales; cada opción incluye una nota explicativa. |
 
 Para usar un preajuste, introduce el nombre del archivo cuando ejecutes un barrido:
@@ -258,15 +315,15 @@ sweepy --profile profiles/frontend_developer.yaml
 Puedes crear tantos perfiles como quieras. Almacena uno diferente para cada variación de título de trabajo o ciudad a la que te diriges. Cambia entre ellos al instante utilizando el indicador `--profile`.
 :::
 
-## Opción C: Automatizar con la aplicación de escritorio Antigravity
+## Google Antigravity es una aplicación gratuita para agentes de IA que se conecta a Sweepy mediante el Protocolo de Contexto del Modelo. Esta opción le permite buscar empleos directamente desde la ventana de chat, sin necesidad de abrir un terminal
 
-Google Antigravity es una aplicación de escritorio gratuita para agentes de IA. Se conecta a Sweepy mediante el Protocolo de Contexto de Modelo (MCP). Esta configuración te permite buscar tareas en el chat sin tener que abrir un terminal.
+¿Por qué utilizar Sweepy a través de MCP?
 
-### ¿Por qué utilizar Sweepy a través de MCP?
+### * Análisis de cualificaciones: Gemini lee las descripciones completas de los empleos y detecta las habilidades requeridas; mientras que las búsquedas desde el terminal solo comparan palabras clave
 
 * **Uso de la cuota de Google:** Los resultados se obtienen con la cuota de su cuenta de Google, evitando así costos adicionales por suscripciones a API de terceros.
 * **Búsquedas desde el chat:** Describa los puestos de trabajo deseados y Antigravity generará el perfil y el informe final en formato PDF.
-* **Realiza búsquedas desde el chat.** Describe los puestos que buscas en un mensaje coloquial y Antigravity se encarga de crear el perfil y el informe final en PDF.
+* Comparación de métodos
 
 ### Comparación de métodos
 
@@ -275,7 +332,7 @@ Google Antigravity es una aplicación de escritorio gratuita para agentes de IA.
 | **Interfaz** | Terminal CLI (Línea de comandos) | Editor de texto | Panel de chat de interfaz gráfica de escritorio |
 | **Configuración del perfil** | Cuestionario guiado | Edición manual de archivos | Comando “prompt” o `/sweepy` |
 | **Método de puntuación** | Superposición de palabras clave | Superposición de palabras clave | Coincidencia en la calificación semántica |
-| **Costo del LLM externo** | Ninguno | Ninguno | Ninguno (usa la cuota de tu cuenta de Google) |
+| **Costo del LLM externo** | Ninguno | Ninguno | Ninguno |
 | **Requisitos previos** | Entorno de ejecución de Python | Entorno de ejecución de Python | Entorno de ejecución de Python + Interfaz gráfica Antigravity |
 
 ### Configuración rápida
@@ -286,7 +343,9 @@ Para configurar Sweepy en Antigravity se necesitan dos componentes: el servidor 
 Descarga la última versión desde la [página oficial de Antigravity](https://antigravity.google).
 :::
 
-#### Método 1: preguntar al agente
+#### Abra la aplicación Antigravity, inicie una conversación y envíe este mensaje
+
+> “Configura Sweepy para mí: registra el servidor MCP local y instala la herramienta correspondiente.”
 
 > > “Configúrame Sweepy: registra su servidor MCP local que está ejecutando `python <PATH_TO_SWEEPY>/server.py` e instala la habilidad desde `<PATH_TO_SWEEPY>/skills/sweepy`.”
 
@@ -305,7 +364,7 @@ Siga estos pasos para configurar la aplicación por su cuenta:
 
 2. **Instale la habilidad.** El archivo de la habilidad habilita la función de acceso rápido del menú `/sweepy`.
    - Abre la carpeta «Habilidades» de tu ordenador:
-     - **Windows**. Pulsa <kbd>Win</kbd>+<kbd>R</kbd> y, a continuación, escribe `%USERPROFILE%\.gemini\config\skills`.
+     - **Motores adicionales**: Las opciones incluyen HireHunt, OpenRoles, JobDrop y Apify. OpenRoles requiere una lista de empresas antes de funcionar; Apify necesita una conexión a `%USERPROFILE%\.gemini\config\skills`. La opción **Descargar motores de búsqueda** del asistente de configuración los instala.
      - **macOS**: En el Finder, presione <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> y luego introduzca `~/.gemini/config/skills`.
    - Copie la carpeta `sweepy` directamente desde la carpeta `sweepy/skills/sweepy` al directorio `skills`.
    - Reinicie la aplicación de escritorio Antigravity.
@@ -317,12 +376,12 @@ Para configurar otros clientes como VS Code, consulte la [referencia de integrac
 
 ## Comprobar dónde busca empleos Sweepy
 
-Por defecto, se realizan consultas en cuatro sistemas de seguimiento de candidatos públicos: Greenhouse, Ashby, Lever y Workable. También se consulta en Built In NYC, una plataforma de empleos de Nueva York. El agregador recopila datos de LinkedIn, Indeed y Glassdoor; además, ZipRecruiter se integra a través de `python-jobspy` si tu perfil lo permite.
+Sweepy lee diez tableros de empleadores por defecto. Los lectores abarcan Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Workday, Personio, Recruitee, Rippling y Built In NYC. Cada lector recurre a una lista inicial curada. Un perfil nuevo realiza solicitudes en su primera ejecución. Los feeds agregadores de LinkedIn, Indeed, Glassdoor y ZipRecruiter pasan por `python-jobspy` cuando tu perfil los activa.
 
-Los motores opcionales añaden bolsas de empleo. Las opciones son HireHunt, OpenRoles, JobDrop y Apify. OpenRoles necesita una lista de empresas antes de funcionar. Apify necesita un `APIFY_TOKEN`. JobDrop entra en conflicto con la fijación de dependencias de JobSpy. La opción **Descargar motores de empleo** del asistente de configuración los instala.
+Los motores opcionales añaden tableros. HireHunt, OpenRoles y JobDrop requieren cada uno una descarga. OpenRoles necesita una lista de empresas antes de ejecutarse, y JobDrop entra en conflicto con el anclaje de dependencia de JobSpy. La opción **Descargar motores de empleo** del asistente de configuración los instala.
+
+Un perfil fuera de los Estados Unidos obtiene 21 tableros nacionales, 18 sitios Computrabajo y el índice Adzuna para 19 países. Los tableros nacionales están desactivados por defecto, y la puerta de país selecciona el que atiende tu búsqueda.
 
 La página de [fuentes y plataformas](https://pvega62.github.io/software/es/docs/sweepy/reference/sources-and-platforms.md) trata sobre motores opcionales, archivos de inicio (seed files), entradas para plataformas personalizadas y advertencias relativas a la compatibilidad.
 
 Tu perfil está listo. Es hora de [ejecutar tu primera limpieza](https://pvega62.github.io/software/es/docs/sweepy/first-sweep.md).
-
-Abre la app de escritorio Antigravity, inicia un chat y envía este mensaje:

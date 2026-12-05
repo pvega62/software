@@ -6,13 +6,13 @@
 समस्या का वर्णन, पैच (patch), पुनरुत्पादन (reproducer) एवं परीक्षण परिणाम (test output) मुझे दिए गए अभ्यास (take-home exercise) से लिए गए हैं। कमिट संदेश (commit message) एवं पुल रिक्वेस्ट (pull request) का विवरण मेरा है।
 :::
 
-## समस्या विवरण
+## समस्या का वर्णन
 
 > > यह समस्या `main` ब्रांच (branch) पर दर्ज की गई है।
 >
 > > यह रिपोर्ट #2591 का अनुसरण करती है; एक सरल सेटअप के साथ। ‘ak.mean’ का अवकलन होना चाहिए, लेकिन JAX जब ग्रेडिएंट (gradient) का पता लेता है तो `ak.mean` में समस्या उत्पन्न हो जाती है।
 
-Reproducer:
+पुनरुत्पादक:
 ```python title="reproducer.py"
 import awkward as ak
 import jax
@@ -35,8 +35,8 @@ with uproot.open(ttbar_file) as f:
 jax.value_and_grad(mean_jet_pt, argnums=0)(jets)
 ```
 
-Result:
-```text title="Error output"
+परिणाम:
+```text title="त्रुटि आउटपुट"
 RuntimeError: Cannot differentiate through count_zero
 
 This error occurred while calling
@@ -58,7 +58,7 @@ data = jnp.array([1, 7, 3, 5], dtype=float)
 jax.value_and_grad(mean, argnums=0)(data)
 ```
 
-### कोड अंतर
+### कोड में परिवर्तन
 
 नीचे दिया गया कोड परिवर्तन एक प्रतिनिधित्वकारी फ़ाइल (representative file) को दर्शाता है; पुल रिक्वेस्ट (pull request) उसी परिवर्तन को पाँच फ़ाइलों पर लागू करता है।
 
@@ -123,12 +123,12 @@ Fixes #2595.
 
 `ak.mean` का उपयोग करके JAX के माध्यम से अंतर करने में विफलता हो रही है।
 
-```text title="Error"
+```text title="त्रुटि"
 RuntimeError: Cannot differentiate through count_zero
 ```
 
-यह त्रुटि तब दिखाई देती है जब आप कॉल करते हैं:
-```text title="Traceback snippet"
+यह त्रुटि तब आती है जब…
+```text title="ट्रेसबैक अंश"
     ak.mean(
         <Array [[...], [...], ..., [...], [...]] type='140 * var * float32'>
     )
@@ -155,7 +155,7 @@ RuntimeError: Cannot differentiate through count_zero
 
 अब पुनरुत्पादक पैटर्न प्रति तत्व `1/N` का सही मान और अपेक्षित ढलान लौटाता है:
 
-```python title="Verification"
+```python title="सत्यापन"
 import awkward as ak
 import jax
 
@@ -166,12 +166,12 @@ jax.value_and_grad(lambda x: ak.mean(x))(arr)
 
 मौजूदा NumPy-बैकएंड परीक्षण `ak.mean`, `ak.var`, `ak.std`, `ak.corr`, `ak.covar`, `ak.linear_fit`, एवं `ak.moment` के लिए बिना किसी परिवर्तन के पास होते हैं। इन परीक्षणों में `axis=None`, `axis=-1`, एवं अनियमित/असंपूर्ण इनपुट्स (ragged inputs) भी शामिल हैं।
 
-### टिप्पणियाँ
+### नोट्स
 
 - सार्वजनिक API कॉल अपने मौजूदा हस्ताक्षर (signatures) को बनाए रखते हैं।
 - यह पैच केवल मौजूदा निर्भरताओं (dependencies) पर ही आधारित है।
 - प्रतिस्थापन `x * 0 + 1` के लिए `x` पर एक तत्व-दर-तत्व (elementwise) पास (pass) की आवश्यकता होती है, एवं इस प्रक्रिया में ग्राफ से “गैर-अवकलनीय” (non-differentiable) कर्नेल (kernel) हट जाता है।
 
-### परीक्षण कैसे करें
+### परीक्षण कैसे करें?
 1. पूर्वोक्त प्रोग्राम को चलाएँ; `jax.value_and_grad(lambda x: ak.mean(x))(arr)` को कोई मान एवं ग्रेडिएंट (gradient) लौटाना चाहिए, बिना `RuntimeError` को प्रभावित किए।
 2. पूरा परीक्षण सेट (`pytest tests/`) चलाएँ ताकि यह सुनिश्चित हो सके कि `ak.mean`, `ak.var`, `ak.std`, `ak.covar`, `ak.corr`, `ak.moment`, एवं `ak.linear_fit` NumPy बैकएंड पर एक जैसा व्यवहार करते हैं।

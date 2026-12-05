@@ -4,11 +4,11 @@
 
 La referencia “Scalar” envía solicitudes en tiempo real. El **portal de entorno de pruebas** lidera la lista de servidores, y las solicitudes enviadas allí atraviesan una red real. También se pueden ejecutar las mismas llamadas desde una shell. Si se selecciona la opción **Demostración en navegador**, la respuesta se muestra directamente dentro de la página, sin necesidad de cuenta ni proceso local.
 
-## Cómo funciona la demostración del navegador
+## Cómo funciona la demostración en navegador
 
 El contrato publicado enumera tres destinos. Uno de ellos, `/software/api-mock`, corresponde a la página en la que te encuentras actualmente. Un gestor de solicitudes en la página de referencia responde a las solicitudes dirigidas a ese camino, generadas a partir de los ejemplos del propio esquema del contrato.
 
-Ese diseño resuelve tres problemas a la vez:
+Envíe su primera solicitud…
 
 - **Bloque de contenido mixto no permitido.** Una página cargada mediante HTTPS no puede acceder a `http://localhost`. Respetar las reglas de origen evita que los navegadores rechacen la solicitud.
 - **No se realiza ninguna comprobación previa („preflight“) para el número CORS.** La respuesta nunca atraviesa la frontera de origen, por lo que no hay nada que necesite ser permitido.
@@ -23,12 +23,12 @@ Cada cuerpo de texto se genera a partir de los ejemplos del esquema. Los nombres
 ## Envía tu primera solicitud
 
 1. Abra la [referencia interactiva de la API](https://pvega62.github.io/software/es/docs/platform-api/reference.md).
-2. Comprueba que en el menú desplegable del servidor ponga **Sandbox gateway**. Esa ruta no necesita credenciales.
-3. Despliega `GET /animals/{animalId}`, introduce `pet_krypto_210` como valor de la ruta y selecciona **Enviar**.
+2. Confirme que el menú desplegable del servidor muestra “Sandbox gateway”. Esa ruta no requiere credenciales.
+3. Despliegue el contenido de `GET /animals/{animalId}`, ingrese `pet_krypto_210` como valor de la ruta y haga clic en “Enviar”.
 
 La respuesta devolverá los datos del animal (microchip `985141002348123`, etiqueta contra la rabia `RB-2026-9921`) así como su estado `AVAILABLE`.
 
-## ¿Qué rutas necesitan credenciales?
+## ¿Qué rutas requieren credenciales?
 
 El catálogo de adopciones y la ruta que acepta envíos de webhooks de prueba son de acceso público. Un posible adoptante puede navegar por el catálogo antes de crear una cuenta, y las pruebas realizadas por los receptores tampoco requieren credenciales. Las demás rutas sí imponen requisitos de seguridad:
 
@@ -50,7 +50,7 @@ El contrato especifica un servidor de autorización real, así que la entrada `b
 | Entrada en la consola | Acción | Encabezado |
 |---|---|---|
 | `bludhaven_oauth` | Conecta, aprueba y luego envía | `Authorization: Bearer <token>` |
-| `api_key` | Paste `bpk_sandbox_pos_7f3a91c4` | `X-API-Key: <key>` |
+| `api_key` | Pegar `bpk_sandbox_pos_7f3a91c4` | `X-API-Key: <key>` |
 
 La clave de registro se aplica a las rutas relacionadas con el comercio minorista; para casos relacionados con animales, se debe utilizar `bpk_sandbox_ops_2d8be05f` en su lugar. La [guía de autenticación](https://pvega62.github.io/software/es/docs/platform-api/authentication.md) indica qué funciones corresponde a cada clave publicada.
 
@@ -63,13 +63,13 @@ curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
 
 Una ruta segura que carece de su cabecera devuelve `401 Unauthorized`, junto con un cuerpo de datos representado por `ProblemDetails` y un desafío (challenge) indicado por `WWW-Authenticate`. Un clave ficticia (made-up key) también fallará de la misma manera, ya que el sistema de seguridad busca ese valor en su registro interno.
 
-## Flujos que vale la pena ejecutar
+## Flujos que merecen ser ejecutados
 
-### Lee un registro de animal
+### Leer un registro de un animal
 
 Envía `GET /animals/pet_krypto_210`. La respuesta devuelve el esquema `Animal` junto con un registro de estado del animal y la tarifa de alojamiento de $150. Reemplaza el valor de la ruta por `pet_krypto_999`; el gestor de solicitudes responderá de todos modos, ya que coincide con el patrón de ruta y no con un registro almacenado en la base de datos.
 
-### Intenta una reserva conflictiva
+### Intenta realizar una acción de retención que genere un conflicto
 
 Envía `POST /adoptions/holds` con `animal_id` establecido en `pet_krypto_210` y cualquier `applicant_id`. La primera llamada devuelve `201 Created` con un identificador de hold nuevo, una 30-minuto `expires_at` y un `seconds_remaining` de cuenta regresiva. Envíalo de nuevo con el mismo `animal_id` y el handler devuelve `409 Conflict` con un `ProblemDetails` que nombra el hold que te bloqueó.
 
@@ -81,11 +81,11 @@ Este flujo muestra al cliente cómo leer los datos `type`, `title` y `detail` en
 
 Envía `POST /refunds` con `application_id` configurado en `app_2026_1188`, `amount_cents` en `10000` y `reason` en `CANCELLATION_AFTER_48H`. El procesador devuelve la tarifa de colocación y la lista de suministros, desglosada en `breakdown`; además, indica el monto del depósito y la tarifa de licencia que se ha retenido. Un proceso de conciliación lee los datos exactamente en ese formato.
 
-### Solicita una operación que el contrato no declare
+### Solicita una operación que no esté especificada en el contrato
 
 Envía `GET /animals/pet_krypto_210/notes`. Ninguna operación corresponde a ese camino, por lo que el procesador devuelve `404` junto con un cuerpo de respuesta (body) que contiene el código `ProblemDetails`. Esa respuesta activa la ruta de error que el cliente necesita.
 
-## Llama a la puerta de enlace del entorno de pruebas
+## Llama al puente de conexión al entorno de pruebas
 
 El **puente de conexión al entorno de pruebas** proporciona los mismos datos que se enviarían mediante HTTP en un entorno real, pero sin necesidad de utilizar un navegador.
 
@@ -125,9 +125,9 @@ La [guía de autenticación](https://pvega62.github.io/software/es/docs/platform
 
 Los “hold” se comportan tal y como lo hacen en la consola. Envíe `POST /adoptions/holds` dos veces junto con `animal_id`; la segunda llamada devolverá `409`, que indica el estado de retención del animal. Copie el identificador correspondiente y luego lea el conteo regresivo con `GET /adoptions/holds/{holdId}` o libere al animal con `DELETE /adoptions/holds/{holdId}`.
 
-`GET /health` informa sobre el contrato cargado por el gateway, el número de operaciones realizadas, el número de “holds” activos, los puntos finales (endpoints) de OAuth y cuántas claves se han publicado. Ejecute esta acción después de realizar una implementación para confirmar que el gateway se ha conectado a la red.
+`GET /health` informa sobre el contrato cargado por el gateway, el número de operaciones realizadas, el número de “holds” activos, los puntos de conexión (endpoints) de OAuth y cuántas claves se han publicado. Ejecute esta acción después de realizar una implementación para confirmar que el gateway se ha conectado a la red.
 
-### Prueba la subida prefirmada directamente al almacenamiento
+### Prueba de carga directa al almacenamiento: Genere una URL de carga firmada y envíe los datos binarios directamente al almacenamiento, sin pasarlos por la API de la aplicación
 
 Genera una URL de subida firmada y, a continuación, envía los bytes binarios directamente al almacenamiento sin pasar los archivos por la API de la aplicación:
 
@@ -150,7 +150,7 @@ curl -X PUT "<UPLOAD_URL>" \
 
 Una firma que ha sido manipulada o ha expirado devuelve el valor `403`. Un carga exitosa devuelve el valor `200` junto con el chequeo de suma SHA-256 verificado y la dirección URL del CDN público.
 
-### Prueba el envío simulado de un webhook
+### Prueba de envío simulado de webhook
 
 Envía un evento de webhook firmado para verificar tu receptor HMAC de forma local.
 
@@ -170,7 +170,7 @@ El gateway funciona en entornos aislados de corta duración; un entorno aislado 
 
 :::
 
-## Lo que puede hacer cada destino
+## ¿Qué puede hacer cada destino?
 
 | Capacidad | Demostración del navegador | Gateway de sandbox | Producción |
 |---|---|---|---|

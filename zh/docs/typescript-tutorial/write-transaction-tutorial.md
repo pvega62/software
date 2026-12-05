@@ -27,7 +27,7 @@
 
 如有需要，请安装相关包。
 
-```bash title="Terminal"
+```bash title="终端"
 npm install @mysten/sui
 ```
 
@@ -86,27 +86,21 @@ tx.transferObjects([coinToSend], RECIPIENT);
 
 在执行链上交易之前，此步骤会先计算并支付所需的“gas”费用。
 
-**Diagram**
+**图示**
 
 ```mermaid
 flowchart LR
-    Build["1. 构建交易<br/>(splitCoins, transfer)"] --> Sign["2. 使用密钥对签名<br/>(密码学证明)"]
-    Sign --> Submit["3. 通过 SuiClient 提交<br/>(广播到 Devnet)"]
+    Build["1. 构建交易<br/>(splitCoins, transfer)"] --> Sign["2. 使用密钥对签名<br/>(加密证明)"]
+    Sign --> Submit["3. 通过SuiClient提交<br/>(广播至Devnet)"]
 ```
 
 **ASCII**
 
 ```text
-  1. 构建交易
-     splitCoins, transfer
-        │
-        ▼
-  2. 使用密钥对签名
-     密码学证明
-        │
-        ▼
-  3. 通过 SuiClient 提交
-     广播到 Devnet
+  ┌─────────────────────────┐      ┌───────────────────────┐      ┌──────────────────────────┐
+  │  1. Build Transaction   │ ───► │  2. Sign with Keypair │ ───► │  3. Submit via SuiClient │
+  │  splitCoins, transfer   │      │  Cryptographic proof  │      │  Broadcast to Devnet     │
+  └─────────────────────────┘      └───────────────────────┘      └──────────────────────────┘
   ```
 
 当您调用`signAndExecuteTransaction`时，`SuiClient`会执行以下操作：
@@ -146,7 +140,7 @@ sendTransaction();
 
 成功执行后，脚本会打印出一份**交易摘要**（Transaction Digest）。请使用该摘要来追踪相关交易信息。
 
-```text title="Terminal output"
+```text title="终端输出"
 📦 Sender Address: 0x123...
 📝 Signing and submitting transaction...
 ✅ Transaction Submitted!

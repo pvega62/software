@@ -19,18 +19,18 @@ sequenceDiagram
     autonumber
     participant C as Client
     participant S as Votre serveur
-    participant A as Stripe API
-    participant W as Gestionnaire de webhooks
-    C->>S: Envoie le formulaire de paiement
+    participant A as API Stripe
+    participant W as gestionnaire de webhook
+    C->>S: Submit checkout form
     S->>A: POST /v1/payment_intents
-    A-->>S: PaymentIntent et client_secret
+    A-->>S: PaymentIntent and client_secret
     S-->>C: client_secret
-    C->>A: Confirme avec le moyen de paiement
-    A-->>C: Statut requires_action ou succeeded
+    C->>A: Confirm with payment method
+    A-->>C: Status requires_action or succeeded
     A->>W: payment_intent.succeeded
-    W->>W: Vérifie la signature
+    W->>W: Verify signature
     W->>A: 200 OK
-    W->>S: Exécute la commande
+    W->>S: Fulfill the order
 ```
 
 Les étapes numérotées suivent un ordre précis. L’étape 7 montre que l’événement se produit après que le client a déjà vu le résultat, donc le client ne peut pas servir de déclencheur pour l’exécution des actions nécessaires.
@@ -116,8 +116,8 @@ Stripe attend environ 20 secondes une réponse. Si le traitement d’une command
 
 Divisez le traitement des commandes en deux étapes :
 
-1. **Accuser réception.** Vérifier la signature et renvoyer le code d'état `200`.
-2. **Traitement.** Transmettre l'événement à un processeur capable de relancer l'opération lente.
+1. Dans l’exemple fourni, l’appel à `200` est effectué directement après la réception de la réponse ; déplacez cet appel dans une file d’attente si le traitement prend plus de temps que prévu.
+2. Un type d’événement inconnu n’est pas considéré comme une erreur. Stripe ajoute de nouveaux types d’événements au fil du temps, et un gestionnaire qui ne gère pas correctement ces nouveaux types peut entraîner des erreurs.
 
 L’exemple ci-dessous appelle `dispatch` en interne après la réponse. Déplacez cette appel dans une file d’attente lorsque le traitement prend plus de temps que prévu.
 
@@ -184,11 +184,12 @@ async function handlePaymentFailed(intent) {
 }
 ```
 
+Tester l’extrémité de connexion localement : L’outil en ligne de commande de Stripe transmet des événements de test à un serveur local, vous permettant de suivre le processus de livraison sans avoir à déployer le système.
+
 ## Tester le point de terminaison en local
 
 L'outil en ligne de commande Stripe transfère les événements de test en temps réel vers un serveur local, ce qui vous permet de suivre une livraison sans avoir à effectuer de déploiement.
 
-N'essayez pas de refaire une transaction qui a été refusée de manière définitive selon votre propre calendrier. L'émetteur a bloqué la carte, et une deuxième tentative ne fera qu'ajouter un nouveau refus à l'historique du compte.
 ```bash
 stripe login
 stripe listen --forward-to localhost:4242/webhooks/stripe

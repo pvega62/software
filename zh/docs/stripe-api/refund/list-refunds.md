@@ -2,13 +2,13 @@
 
 > 按收费类型或支付意图筛选的历史退款记录（分页显示）
 
-请在服务器端执行此请求；切勿在客户端代码中暴露API密钥。
+返回账户下所有退款的列表，采用游标分页，按创建日期降序排列。
 
 GET `https://api.stripe.com/v1/refunds`
 
 :::note[安全性]
-
 请在服务器端执行此调用。请勿在客户端代码中暴露机密 API 密钥。
+
 :::
 
 ## 示例
@@ -52,9 +52,9 @@ print(f"Fetched {len(refunds.data)} refund records")
 
 ## 参数
 
-### 参数 | 类型 | 是否必填 | 说明
+### 查询参数
 
-| 参数 | 类型 | 必填 | 说明 |
+| 参数 | 类型 | 是否必填 | 描述 |
 |-----------|------|----------|-------------|
 | `limit` | 整数 | 可选 | 需要返回的对象数量，范围为 1 至 100。默认值为 10。 |
 | `starting_after` | 字符串 | 可选 | 光标位置。传递一个对象ID（`re_123`）以获取后续的记录片段。 |
@@ -66,17 +66,17 @@ print(f"Fetched {len(refunds.data)} refund records")
 
 ## 响应结果
 
-| 代码 | 状态码 | 描述 |
+| 代码 | 状态 | 描述 |
 |------|--------|-------------|
 | `200` | OK | 返回分页的退款对象集合。 |
-| `400` | Bad Request | 参数验证失败（例如指定了无效的限制值）。 |
-| `401` | Unauthorized | 未授权或密钥已过期。 |
+| `400` | 错误请求（Bad Request） | 参数验证失败（例如指定了无效的限制值）。 |
+| `401` | 权限未获授权 | 密钥缺失或已过期。 |
 
 ### 响应示例
 
 `200: OK`
 
-```json title="Response"
+```json title="响应"
 {
   "object": "list",
   "data": [
@@ -98,24 +98,24 @@ print(f"Fetched {len(refunds.data)} refund records")
 }
 ```
 
-### 响应属性（Response Attributes）
+### 响应属性
 
-| 属性（Attribute） | 类型（Type） | 描述（Description） |
+| 属性 | 类型 | 描述 |
 |-----------|------|-------------|
 | `object` | 字符串（string） | 常量标识符（Constant identifier），始终返回 `list`。 |
 | `data` | 对象数组（array of objects） | 包含符合查询条件的退款记录（Refund objects）。 |
 | `has_more` | 布尔值（boolean） | 如果存在超出当前显示范围的记录，则设置为 `true`。 |
 | `url` | 字符串（string） | 数据集合的相对资源地址（Relative resource address）。 |
 
-## 错误响应（Error Responses）
+## 错误响应
 
-| HTTP 状态 | 错误类型 | 代码 | 解决方案 |
+| HTTP | 状态 | 错误类型 | 代码 | 解决方案
 |-------------|------------|------|------------|
 | `400` | `invalid_request_error` | `parameter_invalid_integer` | 将 `limit` 作为 1 到 100 之间的整数值传递。 |
 
 `400: Bad Request`
 
-```json title="Response"
+```json title="响应"
 {
   "error": {
     "type": "invalid_request_error",
@@ -125,7 +125,7 @@ print(f"Fetched {len(refunds.data)} refund records")
 }
 ```
 
-## 相关端点与概念（Related Endpoints and Concepts）
+## 相关端点和概念
 
 - [创建退款](https://pvega62.github.io/software/zh/docs/stripe-api/refund/create-refund.md)：为顾客办理全额或部分退款。
 - [查询退款信息](https://pvega62.github.io/software/zh/docs/stripe-api/refund/retrieve-refund.md)：查看特定退款的处理进度及参考编号。

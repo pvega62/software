@@ -42,7 +42,7 @@
 
 चार `type` मान प्लेटफॉर्म को कवर करते हैं।
 
-| `type` | Meaning | Retry |
+| `type` | अर्थ | पुनःप्रयास |
 |---|---|---|
 | `invalid_request_error` | कोई पैरामीटर लुप्त है या अवैध है; ऑब्जेक्ट मौजूद नहीं है, या कुंजी को पहुँच नहीं है। | नहीं। रिक्वेस्ट को ठीक करें। |
 | `card_error` | कार्ड जारीकर्ता ने चार्ज को अस्वीकार कर दिया; या कार्ड की प्रमाणीकरण आवश्यक है। | `decline_code` पर निर्भर है। |
@@ -144,6 +144,6 @@ async function requestWithRetry(url, options, attempts = 4) {
 
 ## अगले कदम
 
-- [अपरिवर्तनीय अनुरोध (Idempotent Requests)]0) लेखन (Writes) पर सुरक्षित पुनरावृत्तियों (Safe Retries) के लिए.
+- [आइडेम्पोटेंट अनुरोध](https://pvega62.github.io/software/hi/docs/stripe-api/concepts/idempotency.md) लेखन पर सुरक्षित पुनःप्रयासों के लिए।
 - [पेजिनेशन एवं सूची अंतिम बिंदु](https://pvega62.github.io/software/hi/docs/stripe-api/concepts/pagination.md), `429`-मुफ्त थोक पठन के लिए।
 - [API संस्करण निर्धारण एवं अपग्रेड](https://pvega62.github.io/software/hi/docs/stripe-api/concepts/versioning.md): जब किसी स्कीमा (schema) में परिवर्तन के कारण कोई API कॉल विफल हो जाती है।

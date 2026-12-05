@@ -8,7 +8,7 @@ L’API Blüdhaven Pets (`api.bludhavenpets.com`) gère l’accueil des animaux 
 
 Blüdhaven Pets relie trois refuges physiques et des installations de vente au détail à un catalogue en ligne pour les adoptions et les fournitures :
 - **Harbor Branch** (`loc_harbor_04`) s’occupe du traitement des demandes d’admission, de l’observation en quarantaine, des procédures chirurgicales et de la récupération post-opératoire.
-- **Le service « Commerce de détail du centre-ville »** (`loc_downtown_01`) gère l'espace d'adoption, le comptoir de fournitures, le centre de nutrition et les rendez-vous de toilettage.
+- **Référence interactive de l’API** (`loc_downtown_01`)
 - Le **West End Shelter** (`loc_westend_08`) assure un accueil temporaire à long terme ainsi que l’intégration des animaux sauvés par des organisations partenaires.
 
 ## Modules disponibles
@@ -23,11 +23,13 @@ Examinez les modèles d’entité principaux, les dossiers vétérinaires, les c
 Découvrez comment la plateforme gère les verrous de réservation d’une durée de 30 minutes et résout les situations de concurrence (« race conditions ») entre les caisses en magasin et les points de règlement en ligne (HTTP `409 Conflict`).
 
 ### [Frais et remboursements](https://pvega62.github.io/software/fr/docs/platform-api/fees-and-refunds.md)
+Authentification et autorisations
 
 ### [Conformité et licences](https://pvega62.github.io/software/fr/docs/platform-api/compliance-and-licensing.md)
+Utilisation de Markdown
 
 ### [Demandes de test](https://pvega62.github.io/software/fr/docs/platform-api/test-requests.md)
-Envoyez des appels en direct à partir de la documentation interactive de ce site, vers la passerelle de test ou la démo du navigateur.
+Principes de rédaction
 
 ### [Authentification et champs d’application](https://pvega62.github.io/software/fr/docs/platform-api/authentication.md)
 Acceptez l'écran de consentement ou générez un jeton à l'aide de curl, puis consultez les dix champs d'application qu'un jeton peut comporter.
@@ -53,8 +55,6 @@ Vérifiez les signatures des événements envoyés par la plateforme, et testez 
 ## Accès à l’API et environnements
 
 | Environnement | URL de base | But |
-Vérifiez les différents postes de frais figurant sur le dossier de demande d'adoption, le montant de l'acompte de réservation non remboursable, ainsi que les délais d'éligibilité régissant les remboursements.
-Examiner les normes réglementaires relatives aux puces électroniques (ISO 11784/11785), les périodes d'observation obligatoires en matière de rage, ainsi que les barèmes tarifaires applicables à l'enregistrement municipal des animaux de compagnie.
 |---|---|---|
 | Portail de sandbox | `https://sandbox.bludhaven-pets.workers.dev` | Répond à toutes les opérations avec des enregistrements représentatifs et gère le serveur d’autorisation OAuth 2.0. Les autorisations et les paiements sont simulés ; la réserve temporaire est annulée lorsque le système est réinitialisé. |
 | Démo pour navigateur | `/software/api-mock` | Permet d’explorer les fonctionnalités du service sans avoir de compte. |

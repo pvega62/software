@@ -39,7 +39,7 @@ La fila con la enumeración es la que los equipos suelen olvidar. Un cliente que
 ## Cuatro reglas para un cliente fiable y duradero
 
 1. **Gestiona los códigos de estado desconocidos**: Registra el error, muestra un mensaje genérico de fallo y continúa funcionando.
-2. Se debe tomar la decisión de bifurcación en `type`, no en `detail`. El URI del error es un identificador estable ([errors](https://pvega62.github.io/software/es/docs/platform-api/errors.md)).
+2. Se debe tomar la decisión de bifurcación en `type`, no en `detail`. El URI del error es un identificador estable ([Detalles de errores y problemas](https://pvega62.github.io/software/es/docs/platform-api/errors.md)).
 3. **Gestionar un código de estado desconocido.** Registrarlo, mostrar un mensaje de error genérico y continuar ejecutando el proceso.
 4. **Incluya la versión del contrato en su conjunto de pruebas.** De esta manera, las diferencias entre las versiones se mostrarán como fallos de prueba en lugar de como informes de los clientes.
 

@@ -22,7 +22,7 @@ Seguir estos tres pasos generalmente resuelve la mayoría de los problemas.
 | La consola envía un mensaje de error y el shell falla | 401 | El shell omite un encabezado que la consola había añadido | Copie el encabezado del fragmento de código de la consola |
 | Las solicitudes fallan en ráfagas | 429 | La credencial ha superado su plazo de validez | Sigue las instrucciones de `Retry-After` ([límites de frecuencia](https://pvega62.github.io/software/es/docs/platform-api/rate-limits.md)) |
 
-## Una llamada segura devuelve un 401
+## Una llamada segura (secured call) también devuelve el error “401”
 
 Los nombres de los encabezados indicados en `WWW-Authenticate` corresponden al esquema (scheme) requerido por la ruta.
 
@@ -34,13 +34,13 @@ Hay cinco posibles razones para que se produzca esta respuesta:
 
 - El encabezado falta. Un navegador o un proxy puede eliminarlo.
 - La palabra “scheme” está incorrecta. `Authorization: Basic` no funciona correctamente con una ruta de tipo “bearer”.
-- El token podría estar falsificado o modificado; el sistema solo aceptará tokens generados por él mismo.
+- El token está falsificado o editado. La pasarela verifica una firma HMAC, por lo que solo pasa un token que ella haya acuñado.
 - El token pasado fue `exp`. Se debe generar uno nuevo ([autenticación](https://pvega62.github.io/software/es/docs/platform-api/authentication.md)).
 - La clave introducida está mal escrita, ya no se utiliza, o se ha enviado a una ruta que solo acepta un token. En ese caso, la respuesta es `ApiKey` y no `Bearer`.
 
 No se produce un error 401 en las rutas abiertas (sin requisitos de autenticación); las rutas `GET /animals`, `GET /animals/{animalId}`, `POST /applicants`, `POST /sessions` y `POST /webhooks/test-dispatch` responden sin necesidad de credenciales.
 
-## Una llamada segura devuelve un 403
+## Una llamada segura devuelve un error 403
 
 El gateway reconoció el token, pero la ruta requiere un alcance (scope) que el token no posee; la respuesta indica qué alcance falta.
 
@@ -53,17 +53,17 @@ La entrada `type` indica que se necesita el alcance `https://api.bludhavenpets.c
 Hay dos posibles causas de este problema:
 
 - Un token de credenciales de cliente ha solicitado un conjunto demasiado limitado. Vuelve a enviar la solicitud del token con el ámbito que indica el desafío.
-- Una pantalla de consentimiento ha aprobado un subconjunto. Vuelve a ejecutar Connect y aprueba el alcance que necesita la ruta.
+- Cuando se trata de un “animal”, se devuelve un error 404.
 
 La solución se aplica en el momento de la autorización. Reintentar con el mismo token devuelve el mismo resultado (`403`).
 
-## Un animal devuelve un 404
+## Un animal devuelve el código de error 404
 
-El parámetro `GET /animals/{animalId}` recibe un identificador que comienza por `pet_`. Un número de microchip también devuelve el resultado `404`, al igual que un nombre o su variante en mayúsculas.
+`GET /animals/{animalId}` recibe el identificador de entrada, que comienza con `pet_`. Un número de microchip devuelve `404`, al igual que un nombre y su variante en mayúsculas.
 
 Envía primero el elemento `GET /animals?status=AVAILABLE` y copia el elemento `id` de la página. Esa acción confirma tanto la forma del identificador como la rama que alberga al animal.
 
-## Un ID de retención que antes funcionaba ahora devuelve un 404
+## Un identificador de retención que funcionaba antes ahora devuelve un error 404
 
 Dos objetivos pierden sus estados de retención por diseño.
 
@@ -76,7 +76,7 @@ Ninguno de los dos sistemas liberó al animal a través de la API; realiza una n
 
 Un estado de retención en modo de producción sobrevive en ambos casos, ya que se almacena en un medio duradero.
 
-## Una retención falla con el código 422
+## Una solicitud de retención falla con el código de error 422
 
 La plataforma rechaza a un animal que no cumple los requisitos, incluso cuando no existe ninguna solicitud de retención activa.
 
@@ -86,13 +86,13 @@ La plataforma rechaza a un animal que no cumple los requisitos, incluso cuando n
 
 Lea el registro del animal y muestre el valor `status` al asesor. Una entrada en la lista de espera es preferible a un intento de reenvío, ya que nada en la solicitud puede cambiar el resultado final.
 
-## La demo funciona, pero el entorno de pruebas la rechaza
+## La demostración funciona correctamente, pero el entorno de pruebas (sandbox) rechaza la solicitud
 
-La puerta de enlace del entorno aislado aplica los requisitos de seguridad que la **demostración del navegador** omite, y esa diferencia explica casi todas las diferencias entre los dos objetivos.
+El portal del entorno de pruebas aplica los requisitos de seguridad que la demostración realizada en el navegador ignora; esta discrepancia explica casi todas las diferencias entre ambos entornos.
 
 Envíe un token generado por el portal a través de cualquier ruta que no esté entre las cinco disponibles. Puede generar el token utilizando las credenciales del cliente, o haga clic en “Conectar” para obtenerlo. Un string inventado devolverá el valor `401`, mientras que un token real devolverá el valor `403`.
 
-## La pasarela devuelve un error 404 para una operación documentada
+## El portal responde con un código de error 404 para operaciones que están documentadas
 
 Una implementación obsoleta es la causa del problema; confirme qué contrato fue cargado por el portal.
 
@@ -102,7 +102,7 @@ curl https://sandbox.bludhaven-pets.workers.dev/health
 
 Una implementación actual devolverá los valores `operations: 24` y `secured: 19`. Cualquier valor inferior indica que el sistema está utilizando una versión antigua de los datos de respuesta; una nueva implementación resolverá este problema ([versióning](https://pvega62.github.io/software/es/docs/platform-api/versioning.md)).
 
-## Escalación
+## En caso de necesidad de escalada, envíe un correo electrónico a budbaker@bludhavenpets.com junto con cuatro valores clave
 
 Escribe a **budbaker@bludhavenpets.com** indicando cuatro valores.
 
@@ -111,7 +111,7 @@ Escribe a **budbaker@bludhavenpets.com** indicando cuatro valores.
 - El estado y la URI `type`.
 - Una marca de tiempo con la zona horaria correspondiente.
 
-Soporte para rastros (traces) que identifiquen las llamadas sin necesidad de que las reproduzcas; un informe sin estos datos implica un costo adicional.
+Soporte para rastros (traces) que identifican las llamadas sin que tengas que reproducirlas; un informe sin estos datos implica un costo adicional.
 
 ## Guías relacionadas
 

@@ -12,15 +12,15 @@ Blüdhaven Petsプラットフォームは、3つの実店舗およびオンラ�
 
 ## コアエンティティ
 
-**Diagram**
+**図**
 
 ```mermaid
 flowchart TD
-    Branch["Retail Branch"] --> Animal["Animal"]
-    Animal <--> Health["Health Record"]
-    Animal <--> Hold["Adoption Hold"]
-    Animal --> Inventory["Inventory"]
-    Hold --> Applicant["Applicant"]
+    Branch["小売支店"] --> Animal["動物"]
+    Animal <--> Health["健康記録"]
+    Animal <--> Hold["調達保留"]
+    Animal --> Inventory["在庫"]
+    Hold --> Applicant["申請者"]
 ```
 
 **ASCII**
@@ -41,13 +41,13 @@ flowchart TD
                          +-------------------+     +--------------------+
 ```
 
-### ブランチ
+### ブランチ \{#branch\}
 
 Blüdhavenをサポートする施設は3つあり、これらの施設の識別子は`BranchId`というエンム（enum）で表されています。すべての受け入れ記録、里親候補者の情報、供給注文にはこの識別子が使用されます。
 
 | フィールド | 型 | 制約 | 説明 |
 |---|---|---|---|
-| `id` | string | `BranchId` enum | `loc_harbor_04`, `loc_downtown_01`, or `loc_westend_08`. |
+| `id` | 文字列 | `BranchId` 枚举 | `loc_harbor_04`, `loc_downtown_01`, または `loc_westend_08`. |
 | `name` | 文字列 | - | 施設の商号 |
 | `kind` | 文字列 | エンム | `intake`、`retail`、または`transitional` |
 | `city` | 文字列 | - | その施設がサービスを提供する自治体。|
@@ -70,7 +70,7 @@ Blüdhavenをサポートする施設は3つあり、これらの施設の識別
 | `weight_kg` | 数値 | 浮動小数点数 | 最後の健康診断時の体重（キログラム）。|
 | `microchip_id` | 文字列 | 正確に15桁 | ISO 11784および11785規格に準拠したマイクロチップ識別子。|
 | `status` | 文字列 | 列挙型 | ステートマシンの状態。|
-| `intake_branch_id` | 文字列 | `BranchId` 列挙型 | [Branch](#ブランチ)に記載されている3つの施設のうちの出身施設。|
+| `intake_branch_id` | 文字列 | `BranchId` 列挙型 | [Branch](#branch)に記載されている3つの施設のうちの出身施設。|
 | `intake_date` | 文字列（日付） | ISO 8601 | 公式な引き渡しまたは救出のタイムスタンプ。|
 | `adoption_fee_cents` | 整数 | セント | 配置料。Harbor支店では犬1匹につき15,000セント（150ドル）が請求されます。|
 | `temperament_tags` | 文字列の配列 | フリーテキスト | 養子募集時のフィルター条件となる特徴（例：`good-with-cats`）。|
@@ -92,7 +92,7 @@ Blüdhavenをサポートする施設は3つあり、これらの施設の識別
 
 ### 引き取り保留
 
-対面面接および身元調査の期間中、対象者を確保するための独占的な予約。
+フィールド | タイプ | 制約 | 説明
 
 | フィールド | 型 | 制約 | 説明 |
 |---|---|---|---|
@@ -110,17 +110,17 @@ Blüdhavenをサポートする施設は3つあり、これらの施設の識別
 
 すべての動物は厳格な状態機械を通過する。未登録または未認証の状態では `422 Unprocessable Content` に戻る。
 
-**Diagram**
+**図**
 
 ```mermaid
 flowchart TD
     Intake["INTAKE"] --> Vet["VET_CLEARANCE"]
-    Vet -->|Passes exam and rabies log| Available["AVAILABLE"]
-    Vet -->|Fails quarantine or illness| Quarantine["MEDICAL_QUARANTINE"]
-    Quarantine -->|Cured and certified| Available
+    Vet -->|試験合格および狂犬病記録| Available["AVAILABLE"]
+    Vet -->|検疫不合格または疾病| Quarantine["MEDICAL_QUARANTINE"]
+    Quarantine -->|治癒および認定| Available
     Available --> Reserved["RESERVED_HOLD"]
-    Reserved -->|Adoption fee paid and license filed| Adopted["ADOPTED"]
-    Reserved -->|30-min TTL expires or cancelled| Available
+    Reserved -->|複雑費用支払済みかつライセンス申請済み| Adopted["ADOPTED"]
+    Reserved -->|30分TTLが期限切れ、またはキャンセル| Available
 ```
 
 **ASCII**
@@ -154,7 +154,9 @@ flowchart TD
 
 ---
 
-## 規制および自治体の遵守事項
+## 同時処理のルールと30分間の予約保持
+
+規制および自治体の遵守事項
 
 1. **Atomic hold placement**とは、ターゲットとなるアニマルが`POST /adoptions/holds`をロックレコードに書き込む前に`status: "AVAILABLE"`を保持しているかをチェックする処理です。
 2. **競合への対応**：その動物に対してすでにアクティブな保留が存在する場合、RFC 9457 の `ProblemDetails` を使用して HTTP `409 Conflict` を返します。
@@ -167,7 +169,5 @@ flowchart TD
 ブリュードヘイブン市の動物に関する条例では、3つの変更不可能な制約が定められている：
 
 1. **完全な制限**により、`spay_neuter_certified: true`の検証を受けていない動物は`AVAILABLE`または`ADOPTED`の状態に入ることができません。
-2. **法定マイクロチップのフォーマット**では、`microchip_id`はISO規格に準拠し、正確に15桁の数字で構成されている必要があります。
+2. **法定マイクロチップ形式**では、`microchip_id`が正確に15桁の数値を持つISO規格に準拠することが求められます。
 3. **狂犬病予防タグの有効化**により、12週齢を超えた犬および猫は`VET_CLEARANCE`を出発する前に有効な`rabies_tag_number`を記録する必要があります。
-
-実店舗の顧客とオンラインの申込者が、同時に同じ動物を予約しようとしてしまうという競合状態を防ぐために：

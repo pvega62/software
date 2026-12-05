@@ -6,7 +6,7 @@ Los límites se aplican a cada credencial individualmente, no a la conexión en 
 
 ## ¿Qué devuelve un código de error 429?
 
-```http title="429 Too Many Requests"
+```http title="429 Demasiadas solicitudes"
 HTTP/1.1 429 Too Many Requests
 content-type: application/problem+json
 retry-after: 12
@@ -21,7 +21,7 @@ x-ratelimit-remaining: 0
 }
 ```
 
-| Header | Meaning |
+| Cabeza de respuesta | Significado |
 |---|---|
 | `Retry-After` | Segundos que se deben esperar antes del siguiente intento |
 | `X-RateLimit-Remaining` | Solicitudes pendientes en la ventana actual; se indica el número total de solicitudes con `0`. |

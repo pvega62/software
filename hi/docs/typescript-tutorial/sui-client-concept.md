@@ -23,26 +23,26 @@ Sui का आर्किटेक्चर डाकघर की प्रक
 
 ऐप, क्लर्क को अनुरोध भेजता है; क्लर्क, नेटवर्क को अनुरोध भेजता है एवं ऐप को प्रतिक्रिया वापस करता है।
 
-**Diagram**
+**आरेख**
 
 ```mermaid
 sequenceDiagram
     participant A as आपका ऐप (ग्राहक)
     participant B as SuiClient (क्लर्क)
     participant C as Sui नेटवर्क नोड (डाक प्रणाली)
-    A->>B: सेवा का अनुरोध करता है
-    B->>C: अनुरोध संसाधित करता है
-    C-->>B: परिणाम देता है
-    B-->>A: आइटम सौंपता है
+    A->>B: Requests Service
+    B->>C: Processes Request
+    C-->>B: Delivers Result
+    B-->>A: Hands Over Item
 ```
 
 **ASCII**
 
 ```text
-  आपका ऐप (ग्राहक) ──[ सेवा का अनुरोध करता है ]──► SuiClient (क्लर्क)
-  SuiClient (क्लर्क) ──[ अनुरोध संसाधित करता है ]──► Sui नेटवर्क नोड (डाक प्रणाली)
-  Sui नेटवर्क नोड (डाक प्रणाली) ──[ परिणाम देता है ]──► SuiClient (क्लर्क)
-  SuiClient (क्लर्क) ──[ आइटम सौंपता है ]──► आपका ऐप (ग्राहक)
+  ┌──────────────┐ Requests Service  ┌──────────────┐ Processes Request ┌──────────────────┐
+  │   Your App   │─────────────────► │  SuiClient   │─────────────────► │ Sui Network Node │
+  │  (Customer)  │◄───────────────── │   (Clerk)    │◄───────────────── │ (Postal System)  │
+  └──────────────┘  Hands Over Item  └──────────────┘  Delivers Result  └──────────────────┘
   ```
 
 ## नेटवर्क से जुड़ना
@@ -64,7 +64,7 @@ sequenceDiagram
 
 ### 1. पढ़ने की प्रक्रियाएँ (क्वेरीज़)
 
-### 2. लिखने की प्रक्रियाएँ (ट्रांजैक्शन)
+2. लिखने की प्रक्रियाएँ (ट्रांजैक्शन)
 
 - **अगला कदम:**
 - **सुरक्षा:** आपको वॉलेट हस्ताक्षर (wallet signature) की आवश्यकता नहीं है।
@@ -72,6 +72,8 @@ sequenceDiagram
 - **उदाहरण:**
     - `getObject()`: गैर-प्रतिस्थापनीय टोकन (NFT) का मेटाडेटा प्राप्त करें।
     - `getBalance()`: एक वॉलेट की राशि जाँचें।
+
+### 2. Write operations (transactions)
 
 ये लेजर (ledger) की स्थिति (state) को **बदलने** के अनुरोध हैं।
 
@@ -85,6 +87,6 @@ sequenceDiagram
 
 ---
 
-## अगले चरण
+## अगले कदम
 
-अब जब आप आर्किटेक्चर (संरचना) को समझ गए हैं, तो अगला कदम **“पढ़ने की प्रक्रिया” (Read Operation) को निष्पादित करना है। अगला मार्गदर्शिका-दस्तावेज़, “[How to fetch object data](https://pvega62.github.io/software/hi/docs/typescript-tutorial/sui-data-fetcher.md)”, Sui `devnet` से लाइव डेटा प्राप्त करने हेतु एक स्क्रिप्ट प्रदान करता है।
+अब जब आप आर्किटेक्चर (संरचना) को समझ गए हैं, तो अगला कदम **“पढ़ने की प्रक्रिया” (Read Operation) को निष्पादित करना है। अगला मार्गदर्शिका-दस्तावेज़, “[ऑब्जेक्ट डेटा कैसे प्राप्त करें](https://pvega62.github.io/software/hi/docs/typescript-tutorial/sui-data-fetcher.md)”, Sui `devnet` से लाइव डेटा प्राप्त करने हेतु एक स्क्रिप्ट प्रदान करता है।

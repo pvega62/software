@@ -2,13 +2,13 @@
 
 > Recupera los fondos disponibles para pago y las transacciones pendientes en todas las monedas soportadas.
 
-Nota importante: Llama siempre a este punto final desde tu servidor seguro. Nunca expongas claves secretas en aplicaciones cliente.
+Recupera el saldo actual de la cuenta, dividido entre fondos disponibles y liquidaciones pendientes en todas las monedas compatibles.
 
 GET `https://api.stripe.com/v1/balance`
 
 :::note[Seguridad]
 
-Ejemplos: …
+Llama siempre a este punto final desde tu servidor seguro. Nunca expongas claves secretas en aplicaciones cliente.
 
 :::
 
@@ -63,7 +63,7 @@ print(f"Available USD: {balance.available[0].amount}")
 
 `200: OK`
 
-```json title="Response"
+```json title="Respuesta"
 {
   "object": "balance",
   "available": [
@@ -120,7 +120,7 @@ print(f"Available USD: {balance.available[0].amount}")
 | `pending` | array de objetos | Fondos aún no liquidados de pagos recientes por moneda; los fondos se vuelven disponibles una vez completada la compensación bancaria. |
 | `instant_available` | Array de objetos | Fondos aptos para el pago inmediato con tarjeta de débito al registrarse en “Instant Payouts”. |
 | `refund_and_dispute_prefunding` | Objeto | Reservas prepagas mantenidas para cubrir disputas y reembolsos de clientes. |
-| `livemode` | Valor booleano | Tiene el valor `true` para transacciones en producción y `false` en modo de prueba. |
+| `livemode` | booleano | El valor es `true` para transacciones en producción en tiempo real y `false` en modo de prueba. |
 
 ## Respuestas de error
 
@@ -131,7 +131,7 @@ print(f"Available USD: {balance.available[0].amount}")
 
 `401: Unauthorized`
 
-```json title="Response"
+```json title="Respuesta"
 {
   "error": {
     "type": "invalid_request_error",
@@ -145,7 +145,7 @@ print(f"Available USD: {balance.available[0].amount}")
 - **Idempotencia:** `GET /v1/balance` lee datos, por lo que Stripe ignora las claves relacionadas con la idempotencia.
 - **Cacheo:** Stripe calcula las cifras del saldo en tiempo real. No consulte este punto final de conexión (endpoint) en bucles muy frecuentes. En su lugar, monitoree los webhooks de `balance.available`.
 
-## Puntos finales relacionados
+## Puntos de acceso relacionados
 
 - [Recuperar una transacción de saldo](https://pvega62.github.io/software/es/docs/stripe-api/balance/retrieve-balance-transaction.md). Inspeccionar el libro de transacciones subyacente que corresponde a las cantidades ya liquidadas.
 - [Concepto de flujo de dinero](https://pvega62.github.io/software/es/docs/stripe-api/concepts/money-flow.md). Revisar el ciclo de vida de liquidación de cinco etapas.

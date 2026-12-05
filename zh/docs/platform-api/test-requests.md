@@ -11,7 +11,7 @@
 这种设计同时解决了三个问题：
 
 - **禁止混合内容**：通过 HTTPS 加载的页面无法调用 `http://localhost`。使用同源策略可以避免浏览器拒绝该请求。
-- ## 发送您的第一个请求
+- 发送您的第一个请求
 - **无需维护任何服务器。** GitHub Pages 用于提供静态文件，而静态网站托管服务本身无法运行模拟服务器；相关处理逻辑是在访问者的浏览器中执行的。
 
 :::note[响应来自契约]
@@ -50,7 +50,7 @@
 | 控制台操作 | 执行动作 | 设置请求头（Header） |
 |---|---|---|
 | `bludhaven_oauth` | 连接目标设备，完成审批流程后发送数据 | `Authorization: Bearer <token>` |
-| `api_key` | Paste `bpk_sandbox_pos_7f3a91c4` | `X-API-Key: <key>` |
+| `api_key` | 粘贴 `bpk_sandbox_pos_7f3a91c4` | `X-API-Key: <key>` |
 
 这些规则适用于常规路由；如果需要处理动物相关的数据，请直接粘贴 `bpk_sandbox_ops_2d8be05f`。[认证指南](https://pvega62.github.io/software/zh/docs/platform-api/authentication.md) 中列出了每个密钥的具体用途。
 
@@ -71,7 +71,7 @@ curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
 
 ### 尝试执行冲突性的“暂留”操作。
 
-将 `animal_id` 设置为 `pet_krypto_210` 并包含任何 `applicant_id`，然后发送 `POST /adoptions/holds`。第一次调用会返回 `201 Created`，附带新的等待编号、30分钟的 `expires_at` 以及 `seconds_remaining` 倒计时。再次发送相同的 `animal_id`，处理程序会返回 `409 Conflict`，并包含指出阻碍您等待的 `ProblemDetails` 信息。
+使用设置为 `pet_krypto_210` 的 `animal_id` 发送 `POST /adoptions/holds`，并附加任意 `applicant_id`。首次调用返回带有新保留 ID、30 分钟 `expires_at` 和 `seconds_remaining` 计时的 `201 Created`。使用相同的 `animal_id` 再次发送，处理程序返回带有命名导致您被阻塞的保留项的 `ProblemDetails` 正文的 `409 Conflict`。
 
 从第一次响应中复制暂留 ID，然后发送 `GET /adoptions/holds/{holdId}` 以查看倒计时信息，或发送 `DELETE /adoptions/holds/{holdId}` 以释放动物。释放操作会解除锁定状态，从而允许下一次暂留请求成功；锁定状态仅在当前页面会话期间有效，重新加载页面后会被重置。
 

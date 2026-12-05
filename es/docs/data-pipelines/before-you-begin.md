@@ -91,22 +91,22 @@ La guía práctica explica las solicitudes de POST paso a paso.
 
 Los flujos de trabajo utilizan dos vías principales:
 
-**Diagram**
+**Diagrama**
 
 ```mermaid
 flowchart LR
-    A["App en la nube"] -->|HTTP POST| B["Datadog<br/>API de ingesta de registros"]
-    B --> C["Canalización<br/> • Análisis<br/> • Enriquecimiento<br/> • Enrutamiento"]
-    C --> D{{"Destinos<br/> • S3<br/> • SIEM<br/> • Alertas"}}
+    A["Aplicación en la nube"] -->|HTTP POST| B["Datadog<br/>API de ingestión de registros"]
+    B --> C["Pipeline<br/> • Analizar<br/> • Enriquecer<br/> • Enrutar"]
+    C --> D{{"Destinos<br/> • S3<br/> • ⟦3⟦<br/> • Alertas"}}
 
-    A -->|Galileo SDK| E["Galileo<br/>Flujo de registros"]
-    E --> F["Motor de<br/>evaluación"]
-    F --> G{{"Métricas y<br/>evaluación"}}
+    A -->|SDK de Galileo| E["Galileo<br/>Flujo de registros"]
+    E --> F["Motor de evaluación<br/>"]
+    F --> G{{"Métricas y<br/>Evaluación"}}
 ```
 
 **ASCII**
 
-```text title="ASCII diagram"
+```text title="ASCII diagrama"
        [Cloud App]
       /           \
 |HTTP POST|   |Galileo SDK|

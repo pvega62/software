@@ -1,6 +1,6 @@
-# getOwnedObjects
+# 获取已拥有对象
 
-> Sui TypeScript SDK 中 `SuiClient` 的 `getOwnedObjects` 方法详细 API 参考。了解参数架构、基于光标的分页、Move 结构体过滤器，以及查询所拥有对象的代码示例。
+> 这是 Sui TypeScript SDK 中 SuiClient getOwnedObjects 方法的详细 API 参考。可了解参数模式、基于游标的分页、Move 结构体过滤器以及查询已拥有对象的代码示例。
 
 ## `getOwnedObjects`
 
@@ -25,53 +25,53 @@ Fullnodes 通过分页方式显示查询结果，以避免高延迟和网络超�
 
 ### 可视化分页循环
 
-**Diagram**
+**图**
 
 ```mermaid
 flowchart TD
-    Start([开始分页]) --> Init["初始化 cursor = null<br/>allObjects = []"]
+    Start([启动分页]) --> Init["初始化 cursor = null<br/>allObjects = []"]
     Init --> Query["调用 getOwnedObjects<br/>(cursor, limit: 50)"]
-    Query --> Resp["接收响应：<br/>data[], hasNextPage, nextCursor"]
-    Resp --> Append["将条目追加到<br/>allObjects 数组"]
-    Append --> Check{"hasNextPage == true？"}
+    Query --> Resp["接收响应:<br/>data[], hasNextPage, nextCursor"]
+    Resp --> Append["将项目追加到<br/>allObjects 数组"]
+    Append --> Check{"hasNextPage == true?"}
     Check -->|是| Update["更新 cursor = nextCursor"]
-    Check -->|否| Done([返回全部已累积对象])
+    Check -->|否| Done([返回所有累积的对象])
     Update -.->|下一页| Query
 ```
 
 **ASCII**
 
 ```text
-  分页流程（游标循环）：
+  Pagination Flow (Cursor Loop):
 
-  开始分页
+  Start Pagination
         │
         ▼
-  初始化 cursor = null
+  Initialize cursor = null
   allObjects = []
         │
         ▼
-  调用 getOwnedObjects(cursor, limit: 50)
+  Call getOwnedObjects(cursor, limit: 50)
         │
         ▼
-  接收响应：
+  Receive response:
   data[], hasNextPage, nextCursor
         │
         ▼
-  将条目追加到 allObjects
+  Append items to allObjects
         │
         ▼
   hasNextPage == true?
         │
-        ├── 是 ─► 更新 cursor = nextCursor
-        │        └──► 返回“调用 getOwnedObjects”
+        ├── Yes ─► Update cursor = nextCursor
+        │          └──► go back to "Call getOwnedObjects"
         │
-        └── 否 ──► 返回全部已累积对象
+        └── No ──► Return all accumulated objects
   ```
 
 ## 签名
 
-```typescript title="Signature"
+```typescript title="签名"
 client.getOwnedObjects(input: GetOwnedObjectsParams): Promise<PaginatedObjectsResponse>
 ```
 
@@ -79,7 +79,7 @@ client.getOwnedObjects(input: GetOwnedObjectsParams): Promise<PaginatedObjectsRe
 
 该方法接受一个配置对象，该对象包含以下属性：
 
-| 参数名 | 类型 | 是否必填 | 说明 |
+| 参数 | 类型 | 是否必填 | 描述 |
 | :--- | :--- | :--- | :--- |
 | `owner` | `string` | **是** | 目标钱包的32字节十六进制地址。 |
 | `filter` | `SuiObjectDataFilter` | 否 | 无法根据类型、包或模块来筛选结果。 |
@@ -105,7 +105,7 @@ client.getOwnedObjects(input: GetOwnedObjectsParams): Promise<PaginatedObjectsRe
 
 返回一个`Promise`对象，该对象可解析为`PaginatedObjectsResponse`对象：
 
-```json title="Response"
+```json title="响应"
 {
   "data": [
     { "data": { "objectId": "0xA...", "version": "1", "type": "0x2::coin::Coin<0x2::sui::SUI>" } },

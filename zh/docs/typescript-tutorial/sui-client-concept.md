@@ -8,11 +8,11 @@
 
 ---
 
-## 简介
+## 引言
 
 您的应用无法直接连接到 Sui 区块链。Sui TypeScript SDK 提供了一个用于网络请求的客户端。
 
-**`SuiClient`** 是 Sui TypeScript SDK 中用于此目的的主要接口。
+**`SuiClient`** 是 Sui TypeScript SDK 中用于此目的的主接口。
 
 ### 邮局类比
 
@@ -23,26 +23,26 @@ Sui 架构遵循与邮局相同的请求流程：
 
 应用程序将请求交给柜员。柜员将请求发送至网络，并将响应返回给应用程序。
 
-**Diagram**
+**图表**
 
 ```mermaid
 sequenceDiagram
-    participant A as 您的应用 (客户)
-    participant B as SuiClient (柜员)
-    participant C as Sui网络节点 (邮政系统)
-    A->>B: 请求服务
-    B->>C: 处理请求
-    C-->>B: 交付结果
-    B-->>A: 移交物品
+    participant A as 您的应用（客户）
+    participant B as SuiClient（店员）
+    participant C as Sui 网络节点（邮政系统）
+    A->>B: Requests Service
+    B->>C: Processes Request
+    C-->>B: Delivers Result
+    B-->>A: Hands Over Item
 ```
 
 **ASCII**
 
 ```text
-  +----------+ 请求服务 +-----------+ 处理请求 +-------------+
-  | 您的应用 |--------->| SuiClient |--------->| Sui网络节点 |
-  |  (客户)  |<---------|  (柜员)   |<---------| (邮政系统)  |
-  +----------+ 移交物品 +-----------+ 交付结果 +-------------+
+  ┌──────────────┐ Requests Service  ┌──────────────┐ Processes Request ┌──────────────────┐
+  │   Your App   │─────────────────► │  SuiClient   │─────────────────► │ Sui Network Node │
+  │  (Customer)  │◄───────────────── │   (Clerk)    │◄───────────────── │ (Postal System)  │
+  └──────────────┘  Hands Over Item  └──────────────┘  Delivers Result  └──────────────────┘
   ```
 
 ## 连接网络
@@ -87,6 +87,6 @@ sequenceDiagram
 
 ---
 
-## 后续步骤
+## 下一步操作
 
 现在您已经了解了该架构，下一步是执行 **读取操作**。下一份指南 [如何获取对象数据](https://pvega62.github.io/software/zh/docs/typescript-tutorial/sui-data-fetcher.md) 提供了一个脚本，用于从 Sui `devnet` 查询实时数据。

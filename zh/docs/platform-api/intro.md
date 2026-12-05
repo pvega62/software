@@ -19,8 +19,11 @@ Blüdhaven Pets将三个实体收容所及零售设施与一个在线领养平�
 ### [领域模型](https://pvega62.github.io/software/zh/docs/platform-api/domain-model.md)
 检查核心实体模型、兽医记录、状态机生命周期（`INTAKE` 至 `ADOPTED`）以及不变量规则。
 
+### [持有与并发](https://pvega62.github.io/software/zh/docs/platform-api/holds-and-concurrency.md)
+合规性与许可（`409 Conflict`）
+
 ### [锁与并发](https://pvega62.github.io/software/zh/docs/platform-api/holds-and-concurrency.md)
-### [费用与退款](https://pvega62.github.io/software/zh/docs/platform-api/fees-and-refunds.md)
+审核采用申请中的费用项、不可退还的预订押金，以及管控退款的资格窗口。
 
 ### [合规性与许可](https://pvega62.github.io/software/zh/docs/platform-api/compliance-and-licensing.md)
 阅读 ISO 11784/11785 标准中关于宠物微芯片的要求，了解强制性的狂犬病观察期规定，以及各城市宠物许可证发放的相关费用标准。
@@ -34,10 +37,10 @@ Blüdhaven Pets将三个实体收容所及零售设施与一个在线领养平�
 ### [错误与问题详情](https://pvega62.github.io/software/zh/docs/platform-api/errors.md)
 阅读 RFC 9457 的相关规范，接着分析平台返回的九种错误类型。
 
-### [分页](https://pvega62.github.io/software/zh/docs/platform-api/pagination.md)
+### [速率限制](https://pvega62.github.io/software/zh/docs/platform-api/pagination.md)
 逐页遍历 `GET /animals`，并在遇到 `has_more` 时停止，而不是在遇到空数组时停止。
 
-### [速率限制](https://pvega62.github.io/software/zh/docs/platform-api/rate-limits.md)
+### [故障排除](https://pvega62.github.io/software/zh/docs/platform-api/rate-limits.md)
 从文件`429`中读取内容（即`Retry-After`），并在读取过程中确保不会导致任何错误或异常（例如程序崩溃）。
 
 ### [版本管理](https://pvega62.github.io/software/zh/docs/platform-api/versioning.md)
@@ -52,8 +55,6 @@ Blüdhaven Pets将三个实体收容所及零售设施与一个在线领养平�
 ## API访问与环境
 
 | 环境 | 基本URL | 用途 |
-了解该平台如何管理30分钟的预订锁定，以及如何解决各门店收银系统和在线结账过程中出现的HTTP `409 Conflict` 竞争条件问题。
-请仔细核对收养申请表中的费用明细、不可退还的预订押金，以及关于退款的资格期限。
 |---|---|---|
 | 沙箱网关 | `https://sandbox.bludhaven-pets.workers.dev` | 用示例数据响应所有请求，并运行OAuth 2.0授权服务器；模拟清算和支付流程；当边缘节点重启时，相关功能会重置。 |
 | 浏览器演示 | `/software/api-mock` | 在参考页面内使用，无需账号即可查看系统功能。 |

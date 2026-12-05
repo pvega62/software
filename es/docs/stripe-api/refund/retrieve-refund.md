@@ -12,7 +12,7 @@ Al reembolsar pagos con tarjeta, verifica el valor de `destination_details.card.
 
 :::
 
-## Parámetros: …
+## Ejemplos
 
 **cURL**
 
@@ -71,7 +71,7 @@ print(f"Refund status: {refund.status}")
 
 `200: OK`
 
-```json title="Response"
+```json title="Respuesta"
 {
   "id": "re_1Nispe2eZvKYlo2Cd31jOCgZ",
   "object": "refund",
@@ -111,13 +111,13 @@ print(f"Refund status: {refund.status}")
 
 ## Respuestas de error
 
-| HTTP Estado | Tipo de Error | Código | Solución |
+| HTTP Estado | Tipo de error | Código | Solución |
 |-------------|------------|------|------------|
 | `404` | `invalid_request_error` | `resource_missing` | Comprobar si el identificador del reembolso existe en el entorno actual. |
 
 `404: Not Found`
 
-```json title="Response"
+```json title="Respuesta"
 {
   "error": {
     "type": "invalid_request_error",

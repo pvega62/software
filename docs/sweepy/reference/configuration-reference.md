@@ -22,7 +22,7 @@ sweepy --profile profiles/my_search.yaml
 ```
 
 :::note
-A profile holds your entire configuration. Create as many profiles as you want: one per city or role family. Sweepy keeps sweep state outside the profile, in the discovery cache, the history database, and the `logs/` and `results/` folders.
+A profile holds your entire configuration. Create one profile per city or role family. Sweepy keeps sweep state outside the profile, in the discovery cache, the history database, and the `logs/` and `results/` folders.
 :::
 
 :::caution
@@ -53,11 +53,19 @@ search:
     - "Litigation Support Specialist"
     - "Legal Secretary"
 
+  # Optional. A SOC sector adds its own titles and recognition list.
+  # sectors: ["23"]
+
   # Your target market.
   location: "New York, NY"
+  country: "US"             # optional, resolved from the place when omitted
+  zip: "10029"              # postal code for the radius filter
+  radius_miles: 20          # radius_km outside the United States
+  # nationwide: false       # true ignores the location filter
 
   # true keeps remote roles only. false keeps remote, hybrid, and on-site roles.
   remote_only: false
+  include_remote: true
 
   # false removes hybrid roles from every report.
   include_hybrid: true
@@ -67,6 +75,27 @@ search:
 
   # true reads pay from the posting text when a board omits structured pay.
   salary_from_description: true
+
+  # Request budgets. Titles beyond the cap still recognize board postings.
+  max_queries: 12
+  max_query_pairs: 12
+
+  # Optional filters. English terms only, and a filter that would empty the
+  # sweep backs out and says so.
+  # shifts: [first, second]
+  # schedules: [full-time]
+  # credentials_required: [paralegal certificate]
+  # credentials_excluded: [JD]
+
+  # Titles that look close and are a different job.
+  # exclude_titles: ["attorney", "counsel"]
+
+  # Unreadable locations: keep drops nothing, drop removes the posting.
+  unknown_location: keep
+
+  # Text backfill for the top roles that arrive without a body.
+  backfill: true
+  backfill_limit: 40
 
 # ─── Resume ───────────────────────────────────────
 resume:
@@ -104,17 +133,24 @@ resume:
       route_keywords: ["legal assistant", "legal secretary", "scheduling"]
 
 # ─── Platforms ────────────────────────────────────
+# Legacy switches. Both `platforms.<reader>` and `sources.<reader>.enabled`
+# must be true, so either one turns the reader off.
 platforms:
   greenhouse: true
   ashby: true
   lever: true
   workable: true
+  smartrecruiters: true
+  workday: true
+  personio: true
+  recruitee: true
+  rippling: true
   aggregators: false
 
   # Extra ATS domains. Sweepy labels matching postings with this name.
   custom:
-    - name: "SmartRecruiters"
-      domain: "smartrecruiters.com"
+    - name: "Dice"
+      domain: "dice.com"
       enabled: true
     - name: "Breezy HR"
       domain: "breezy.hr"
@@ -122,6 +158,9 @@ platforms:
 
 # ─── Sources ──────────────────────────────────────
 sources:
+  # Optional. Omit it and Sweepy runs JobSpy plus the native ATS readers.
+  enabled: [jobspy, ats, keyed_api]
+
   jobspy:
     linkedin: true
     indeed: true
@@ -146,6 +185,12 @@ sources:
       - "jobs/legal"
       - "jobs/legal/search/paralegal"
 
+  # Keyed aggregators read their keys from the environment, never this file.
+  keyed_api:
+    enabled: true
+    providers: [adzuna, usajobs]
+    results_per_title: 25
+
 # ─── Cache and history ────────────────────────────
 cache:
   enabled: true
@@ -167,9 +212,11 @@ orchestrator:
 report:
   style: "cards"          # "cards" (default) or "legacy"
   cards_per_page: 6       # cards on each PDF page
-  max_cards: 24           # 0 or less shows every match
+  max_cards: 24           # 0 or less shows every match; the smaller cap wins
+  max_postings: 300       # ceiling on the scored list before the PDF cap
   destinations: []        # extra folders for a copy of the PDF
   assessment: "agent"     # "keyword" accepts reports without agent judgments
+  handoff: true           # one search link per blocked channel
 
 # ─── Exports ──────────────────────────────────────
 export:
@@ -182,19 +229,43 @@ export:
 
 ## Every setting
 
-Sweepy falls back to the defaults below for any setting you leave out. Sweepy still needs `search.titles`, `search.location`, and `resume.path` to return useful matches.
+Sweepy falls back to the defaults below for any setting you leave out. A useful sweep needs a title source and a place: `search.titles` or `search.sectors`, plus `search.location`, `search.locations`, or `search.nationwide`. `resume.path` is optional when `must_have_skills` supplies the scoring terms.
 
 | Section | Key | Required | Default | Description |
 |:--------|:----|:--------:|:-------:|:------------|
 | Top level | `name` | No | `"Job Seeker"` | Your name. Appears in the PDF report header. |
 | Top level | `debug` | No | `false` | Set `true` to write rotating debug logs in `logs/`. |
-| `search` | `titles` | Yes | `[]` | Job titles you target. Sweepy searches every title at once. |
-| `search` | `location` | Yes | `""` | Your market, written as `"City, State"`. |
+| `search` | `titles` | Yes* | `[]` | Job titles you target. Sweepy searches every title at once. Needed unless `sectors` fills the list. |
+| `search` | `sectors` | No | `[]` | Standard Occupational Classification (SOC) sector codes. See [Job sectors](https://pvega62.github.io/software/docs/sweepy/reference/sectors.md). |
+| `search` | `sector` | No | `""` | Single-sector shorthand for `sectors`. |
+| `search` | `title_aliases` | No | `{}` | A map from one title to the words that also match it. Aliases become queries too. |
+| `search` | `exclude_titles` | No | `[]` | Titles that look close and are a different job. An exclusion applies only when no selected sector wants that title. |
+| `search` | `location` | Yes* | `""` | Your market, written as `"City, State"` or `"City, Country"`. Needed unless `locations` or `nationwide` covers the search. |
+| `search` | `locations` | No | `[]` | More than one place to keep. Overrides `location` for filtering. |
+| `search` | `primary_location` | No | `""` | The one place the query engines search. Falls back to `location`, then the first entry in `locations`, then `zip`. |
+| `search` | `country` | No | `""` | Two-letter code or country name. Sets the Indeed and Adzuna index, the seed lines, the title language, and the country gate. |
+| `search` | `zip` | No | `""` | Postal code for the radius filter. The checkout includes the United States table. Build another country with `python tools/fetch_geo_data.py --postal <CC>`. A code the table misses falls back to the city. |
+| `search` | `radius_miles` | No | `0` | Radius in miles. `0` skips the expansion. |
+| `search` | `radius_km` | No | `0` | Radius in kilometres. |
+| `search` | `radius_unit` | No | country | `mi` or `km`. Overrides the unit implied by the key. |
+| `search` | `nationwide` | No | no place | `true` ignores the location filter. Defaults to `true` only when the profile leaves the place empty. |
 | `search` | `remote_only` | No | `false` | Set `true` to keep remote roles only. |
+| `search` | `include_remote` | No | `true` | Set `false` to drop remote roles. |
 | `search` | `include_hybrid` | No | `true` | Set `false` to drop hybrid roles. |
-| `search` | `min_salary` | No | `0` | Annual salary floor. `0` disables the filter. |
-| `search` | `salary_from_description` | No | `true` | Read pay ranges from the posting text when a board doesn't publish structured pay. Set `false` to use structured fields only. |
-| `resume` | `path` | Yes | `""` | Path to your resume PDF or Word (DOCX) file. Sweepy reads the text for scoring, and the MCP `get_jobs` tool passes that text to your assistant. |
+| `search` | `min_salary` | No | `0` | Annual salary floor, read in the currency of the profile country. `0` disables the filter. |
+| `search` | `salary_from_description` | No | `true` | Read pay ranges from the posting text when a board doesn't publish structured pay. |
+| `search` | `shifts` | No | `[]` | Keep these shifts. English terms such as `first`, `second`, `third`, `night`, `rotating`. |
+| `search` | `schedules` | No | `[]` | Keep these schedules. `full-time`, `part-time`, `weekend`, `seasonal`. |
+| `search` | `credentials_required` | No | `[]` | Keep postings that name one of these terms. |
+| `search` | `credentials_excluded` | No | `[]` | Drop postings that name one of these terms. |
+| `search` | `max_queries` | No | `12` | Titles sent per location. Titles beyond the cap still recognize board postings. |
+| `search` | `max_query_pairs` | No | `12` | Ceiling on titles times locations. |
+| `search` | `max_locale_queries` | No | `4` | Local-language titles sent per sweep. `0` sends every one. |
+| `search` | `unknown_location` | No | `"keep"` | `keep` retains a posting with an unreadable place. `drop` removes it. |
+| `search` | `locale` | No | country | Title language. Overrides the country mapping. |
+| `search` | `backfill` | No | `true` | Fetch posting text for top roles that arrived without a body. |
+| `search` | `backfill_limit` | No | `40` | Roles fetched per sweep during backfill. |
+| `resume` | `path` | No | `""` | Path to your resume PDF or Word (DOCX) file. Leave it empty to score on `must_have_skills`. |
 | `resume` | `must_have_skills` | No | `[]` | Terms that receive the highest scoring weight. |
 | `resume` | `keywords_weight` | No | `1.0` | Multiplier for skill matches. Higher values reward overlap. |
 | `resume` | `synonyms` | No | `[]` | Groups of interchangeable terms. See [Resume synonyms](#resume-synonyms). |
@@ -207,28 +278,68 @@ Sweepy falls back to the defaults below for any setting you leave out. Sweepy st
 | `platforms` | `ashby` | No | `true` | Run Ashby searches. |
 | `platforms` | `lever` | No | `true` | Run Lever searches. |
 | `platforms` | `workable` | No | `true` | Run Workable searches. |
+| `platforms` | `smartrecruiters` | No | `true` | Run SmartRecruiters searches. |
+| `platforms` | `workday` | No | `true` | Run Workday searches. |
+| `platforms` | `personio` | No | `true` | Run Personio searches. |
+| `platforms` | `recruitee` | No | `true` | Run Recruitee searches. |
+| `platforms` | `rippling` | No | `true` | Run Rippling searches. |
 | `platforms` | `aggregators` | No | `false` | Run free aggregator feeds such as Remotive and Adzuna. |
 | `platforms` | `custom` | No | `[]` | Extra applicant tracking system (ATS) domains. Each entry takes `name`, `domain`, and `enabled`. |
+| `sources` | `enabled` | No | `["jobspy", "ats"]` | Engines to run. Add `hirehunt`, `openroles`, `jobdrop`, `free_api`, or `keyed_api` after you install or configure each one. See [Sources and platforms](https://pvega62.github.io/software/docs/sweepy/reference/sources-and-platforms.md). |
 | `sources` | `jobspy.linkedin` | No | `true` | Query LinkedIn through `python-jobspy`. |
 | `sources` | `jobspy.indeed` | No | `true` | Query Indeed through `python-jobspy`. |
 | `sources` | `jobspy.glassdoor` | No | `true` | Query Glassdoor through `python-jobspy`. |
 | `sources` | `jobspy.zip_recruiter` | No | `true` | Query ZipRecruiter through `python-jobspy`. |
+| `sources` | `jobspy.sites` | No | `["linkedin", "indeed", "glassdoor", "zip_recruiter"]` | JobSpy boards as a list. Takes precedence over the `jobspy.linkedin` style booleans. |
+| `sources` | `jobspy.fetch_descriptions` | No | `true` | Fetch full posting text for scoring. Set `false` for faster sweeps with weaker scores. |
+| `sources` | `jobspy.proxies` | No | `[]` | Proxy targets written as `user:pass@host:port`. Proxy credentials stay on your machine. |
+| `sources` | `jobspy.user_agent` | No | `null` | User agent for JobSpy requests. Leave it out to use the built-in Chrome value. |
 | `sources` | `greenhouse.enabled` | No | `true` | Gate the Greenhouse source on or off. |
 | `sources` | `greenhouse.boards` | No | `[]` | Greenhouse board tokens. Empty falls back to `data/sources/greenhouse_boards.txt`. |
+| `sources` | `greenhouse.discovery` | No | `"standard"` | `broad` adds the 619 bundled slugs to whatever `boards` names. |
+| `sources` | `greenhouse.concurrency` | No | `1` | Boards read at once. Broad mode defaults to `20`. |
 | `sources` | `ashby.enabled` | No | `true` | Gate the Ashby source on or off. |
 | `sources` | `ashby.orgs` | No | `[]` | Ashby organization slugs. Empty falls back to `data/sources/ashby_orgs.txt`. |
 | `sources` | `lever.enabled` | No | `true` | Gate the Lever source on or off. |
 | `sources` | `lever.companies` | No | `[]` | Lever company tokens. Empty falls back to `data/sources/lever_companies.txt`. |
 | `sources` | `workable.enabled` | No | `true` | Gate the Workable source on or off. |
 | `sources` | `workable.slugs` | No | `[]` | Workable account slugs. Empty falls back to `data/sources/workable_slugs.txt`. |
+| `sources` | `smartrecruiters.enabled` | No | `true` | Gate the SmartRecruiters source on or off. |
+| `sources` | `smartrecruiters.slugs` | No | `[]` | Company identifiers. Empty falls back to `data/sources/smartrecruiters_slugs.txt`. |
+| `sources` | `smartrecruiters.country` | No | `""` | Two-letter ISO country code filter applied before the reader fetches a posting body. |
+| `sources` | `smartrecruiters.max_details` | No | `40` | Body fetches per employer after title matching. |
+| `sources` | `workday.enabled` | No | `true` | Gate the Workday source on or off. |
+| `sources` | `workday.boards` | No | `[]` | `{tenant}.{host}/{site}` entries. Empty falls back to the 36 verified seeds. |
+| `sources` | `workday.pages` | No | `3` | Pages of 20 postings read per board. |
+| `sources` | `workday.search` | No | `true` | Ask each board for a title, which reaches a posting far down the list. |
+| `sources` | `workday.max_searches` | No | `6` | Titles asked per board. |
+| `sources` | `workday.max_details` | No | `15` | Posting bodies fetched per sweep. |
+| `sources` | `workday.max_boards` | No | `40` | Boards read in seed mode, biggest first. |
+| `sources` | `workday.states` | No | `[]` | State filter. Empty derives it from `search.location`. |
+| `sources` | `personio.enabled` | No | `true` | Gate the Personio source on or off. Reads only the countries its seeds name. |
+| `sources` | `personio.tenants` | No | `[]` | Subdomains of `{tenant}.jobs.personio.de`. |
+| `sources` | `recruitee.enabled` | No | `true` | Gate the Recruitee source on or off. |
+| `sources` | `recruitee.tenants` | No | `[]` | Subdomains of `{tenant}.recruitee.com`. |
+| `sources` | `rippling.enabled` | No | `true` | Gate the Rippling source on or off. |
+| `sources` | `rippling.boards` | No | `[]` | Board slugs at `api.rippling.com/platform/api/ats/v1/board/{board}/jobs`. |
 | `sources` | `builtinnyc.enabled` | No | `true` | Gate the Built In NYC source on or off. |
 | `sources` | `builtinnyc.categories` | No | `[]` | Built In NYC category paths such as `jobs/legal`. Empty falls back to `data/sources/builtin_categories.txt`. |
-| `sources` | `builtinnyc.detail_pages` | No | `false` | Read each posting's full text from its detail page. Built In challenges those pages after a few requests, so Sweepy fetches one at a time and stops at the first challenge. The listing still supplies company, location, and pay. |
-| `sources` | `enabled` | No | `["jobspy", "ats"]` | Engines to run. Add `hirehunt`, `openroles`, `jobdrop`, or `apify` after you install each one. See [Sources and platforms](https://pvega62.github.io/software/docs/sweepy/reference/sources-and-platforms.md). |
-| `sources` | `jobspy.sites` | No | `["linkedin", "indeed", "glassdoor", "zip_recruiter"]` | JobSpy boards as a list. Takes precedence over the `jobspy.linkedin` style booleans. |
-| `sources` | `jobspy.fetch_descriptions` | No | `true` | Fetch full posting text for scoring. Set `false` for faster sweeps with weaker scores. |
-| `sources` | `jobspy.proxies` | No | `[]` | Proxy targets written as `user:pass@host:port`. Proxy credentials stay on your machine. |
-| `sources` | `jobspy.user_agent` | No | `null` | User agent for JobSpy requests. Leave it out to use the built-in Chrome value. |
+| `sources` | `builtinnyc.detail_pages` | No | `false` | Read each posting's full text from its detail page. Built In challenges those pages after a few requests. |
+| `sources` | `computrabajo.enabled` | No | `true` | Gate the Computrabajo source on or off. It reads only the 18 countries with a site. |
+| `sources` | `computrabajo.queries` | No | `[]` | Titles asked of the board. Empty uses the sector's Spanish titles. |
+| `sources` | `computrabajo.max_searches` | No | `6` | Titles asked per sweep. |
+| `sources` | `computrabajo.max_details` | No | `16` | Posting pages read per sweep. |
+| `sources` | `locale_boards.enabled` | No | `false` | Turn on the 21 national boards. The country gate picks the board that serves your search. |
+| `sources` | `locale_boards.sites` | No | `[]` | Narrow to the boards you name. Empty uses every board for the profile country. |
+| `sources` | `locale_boards.queries` | No | `[]` | Titles asked of each board. Empty uses the sector's local titles. |
+| `sources` | `locale_boards.max_searches` | No | `6` | Titles asked of each board per sweep. |
+| `sources` | `locale_boards.max_details` | No | `8` | Posting pages read per sweep. |
+| `sources` | `free_api.enabled` | No | `false` | Turn on the six keyless feeds. |
+| `sources` | `free_api.providers` | No | `[]` | Feeds to read: `remotive`, `remoteok`, `arbeitnow`, `jobicy`, `himalayas`, `working_nomads`. Sweepy reads none of them until you name one. |
+| `sources` | `free_api.max_age_days` | No | `0` | Drop postings older than this. `0` keeps every posting. |
+| `sources` | `keyed_api.enabled` | No | `false` | Turn on the four keyed aggregators. |
+| `sources` | `keyed_api.providers` | No | `[]` | Aggregators to read: `adzuna`, `jooble`, `usajobs`, `findwork`. None runs until you name it. |
+| `sources` | `keyed_api.results_per_title` | No | `25` | Rows requested per title. |
 | `cache` | `enabled` | No | `true` | Reuse discovery results between sweeps. |
 | `cache` | `ttl_seconds` | No | `3600` | Seconds Sweepy reuses a cached result. |
 | `cache` | `path` | No | `null` | Cache database location. `null` uses `~/.sweepy/cache.db`, and `SWEEPY_CACHE_PATH` overrides both. |
@@ -241,18 +352,37 @@ Sweepy falls back to the defaults below for any setting you leave out. Sweepy st
 | `orchestrator` | `circuit_breaker.cooldown_seconds` | No | `30` | Seconds Sweepy waits before it retries a skipped source. |
 | `report` | `style` | No | `"cards"` | Report layout: `cards` or `legacy`. |
 | `report` | `cards_per_page` | No | `6` | Cards placed on each PDF page. |
-| `report` | `max_cards` | No | `24` | Highest number of cards. `0` or less shows every match. |
+| `report` | `max_cards` | No | `24` | Highest number of cards. `0` or less shows every match. The smaller of `max_cards` and `max_postings` decides the page count. |
+| `report` | `max_postings` | No | `300` | Ceiling on the scored list that reaches the PDF. The CSV and JSON carry every row. |
 | `report` | `destinations` | No | `[]` | Extra folders that receive a copy of the PDF and PNG files. |
 | `report` | `assessment` | No | `"agent"` | `agent` blocks a report while any card has keyword overlap alone. `keyword` permits reports without agent judgments. |
+| `report` | `handoff` | No | `true` | Add one pre-filled search link per blocked channel to the PDF. |
+| `report` | `handoff_titles` | No | `2` | Titles written into each handoff link. |
 | `export` | `format` | No | `"pdf,csv"` | Any mix of `pdf`, `csv`, `json`, and `png`, separated by commas. |
 | `export` | `output_dir` | No | `"results"` | Folder for your report files. Sweepy creates it when missing. |
 | `export` | `tracking` | No | `true` | Add the job-tracking columns to the CSV: `date_applied`, `status`, `interview_stage`, `offer_amount`, `offer_date`, `follow_up_date`, `contact`, and `notes`. Sweepy keeps the values you enter for later sweeps of the same profile. Set `false` for raw data only. |
-| `export` | `description_chars` | No | `1000` | Characters of posting text saved in the CSV and JSON. Sweepy cuts on a sentence boundary. `0` saves the whole posting. |
+| `export` | `description_chars` | No | `0` | Characters of posting text saved in the CSV and JSON. `0` saves the whole posting. A positive number cuts on a sentence boundary. |
 | `export` | `timezone` | No | `"local"` | Clock behind the date and time in each report filename. `local` follows the machine, `UTC` pins Coordinated Universal Time, an IANA name such as `America/New_York` follows that zone, and an offset such as `-05:00` works without a timezone database. On Windows, IANA names need the `tzdata` package, which Sweepy installs with its requirements. |
 
 :::tip
-Detail on sources and platform support appears in [Sources and platforms](https://pvega62.github.io/software/docs/sweepy/reference/sources-and-platforms.md). The gating rules there explain how `platforms.*` and `sources.*` work together. The optional `hirehunt`, `openroles`, `jobdrop`, and `apify` blocks live under `sources` as well, and the [command reference](https://pvega62.github.io/software/docs/sweepy/reference/cli-reference.md) lists the flags that set their keys.
+Detail on sources and platform support appears in [Sources and platforms](https://pvega62.github.io/software/docs/sweepy/reference/sources-and-platforms.md). The gating rules there explain how `platforms.*` and `sources.*` work together. The optional `hirehunt`, `openroles`, and `jobdrop` blocks live under `sources` as well, and the [command reference](https://pvega62.github.io/software/docs/sweepy/reference/cli-reference.md) lists the flags that set their keys.
 :::
+
+## International settings
+
+These settings set whether a sweep reads a local market or the United States one. [Locale caveats](https://pvega62.github.io/software/docs/sweepy/locale-caveats.md) covers what changes outside the United States, and this table covers the mechanics.
+
+| Setting | What it decides | Notes |
+|:--------|:----------------|:------|
+| `country` | Route, gate, seeds, and title language | Accepts `GB` or `United Kingdom`. Resolved from `location` when omitted. |
+| `locations` | Every place the area filter keeps | Overrides `location` for filtering. The query engines still need one answer, which `primary_location` supplies. |
+| `radius_km` / `radius_miles` | Distance around a city or postal code | A postal code needs its country table. A city with `radius_km` uses the bundled city list. |
+| `radius_unit` | `mi` or `km` | Overrides the unit implied by the key name. |
+| `nationwide` | Whether the area filter runs at all | `true` ignores it. Defaults to `true` only when the profile leaves the place empty. |
+| `sectors` | Title list and recognition list | [Job sectors](https://pvega62.github.io/software/docs/sweepy/reference/sectors.md) lists all 23. |
+| `locale` | Title language | A code with no sector block, such as `it`, keeps the English canonicals. |
+
+The same limits apply in every market. The pay parser recognizes three symbols and five codes, and anything else falls back to `USD`. The shift, schedule, and credential filters match English terms only. Both limits appear in [Locale caveats](https://pvega62.github.io/software/docs/sweepy/locale-caveats.md).
 
 ## Resume tracks
 

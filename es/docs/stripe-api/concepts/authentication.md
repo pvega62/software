@@ -84,9 +84,7 @@ Una clave restringida especifica los permisos necesarios para cada recurso; conc
 
 Dale a cada clave el nombre del servicio que la utiliza: Un nombre como `checkout-api-prod` facilita la revisión de incidentes, ya que el registro de auditoría indica qué clave fue utilizada.
 
-## Rotar una clave
-
-Realiza la rotación según un horario establecido y después de cualquier sospecha de exposición de datos. Una clave antigua seguirá funcionando hasta que se elimine; por lo tanto, la rotación no requiere interrupciones en el servicio
+## Realiza la rotación según un horario establecido y después de cualquier sospecha de exposición de datos. Una clave antigua seguirá funcionando hasta que se elimine; por lo tanto, la rotación no requiere interrupciones en el servicio
 
 Procedimientos para rotar una clave:
 

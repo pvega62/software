@@ -16,10 +16,10 @@ Sui टोकनों को स्थानांतरित करने क
 
 अब, Sui टोकनों को स्थानांतरित करने के लिए एक **लेखन (write) ऑपरेशन** करें। चूँकि यह परिवर्तन “ऑन-चेन” (on-chain) स्थिति को अपडेट करता है, आपको दो आवश्यकताओं को पूरा करना होगा:
 
-1. ## पूर्व-आवश्यकताएँ
+1. पूर्व-आवश्यकताएँ
 2. आवश्यकतानुसार आवश्यक पैकेज इंस्टॉल करें।
 
-## पूर्व आवश्यकताएँ
+## पूर्व-आवश्यकताएँ
 
 डेमो में रिकवरी फ्रेज मेमोरी में ही संग्रहीत की जाती है; कभी भी इसे गिटहब पर सहेजें नहीं।
 - एक वित्तपोषित वॉलेट (funded wallet) का उपयोग करें। आपके वॉलेट को 12-शब्दीय रिकवरी फ्रेज (recovery phrase) एवं Sui `devnet` टोकन की आवश्यकता होती है। मुफ्त टोकन प्राप्त करने हेतु [Sui फॉकेट](https://faucet.sui.io), [Sui डिस्कॉर्ड फॉकेट](https://discord.gg/sui) या किसी संगत वॉलेट का उपयोग करें।
@@ -27,7 +27,7 @@ Sui टोकनों को स्थानांतरित करने क
 
 यदि आवश्यक हो, तो आवश्यक पैकेज इंस्टॉल करें:
 
-```bash title="Terminal"
+```bash title="टर्मिनल"
 npm install @mysten/sui
 ```
 
@@ -86,33 +86,27 @@ tx.transferObjects([coinToSend], RECIPIENT);
 
 यह चरण, ट्रांजैक्शन को ऑन-चेन निष्पादित करने से पहले गैस (gas) की गणना करता है एवं उसका भुगतान करता है।
 
-**Diagram**
+**आरेख**
 
 ```mermaid
 flowchart LR
-    Build["1. लेन-देन बनाएँ<br/>(splitCoins, transfer)"] --> Sign["2. कुंजी-युग्म से हस्ताक्षर करें<br/>(क्रिप्टोग्राफ़िक प्रमाण)"]
-    Sign --> Submit["3. SuiClient से सबमिट करें<br/>(Devnet पर प्रसारित करें)"]
+    Build["1. ट्रांजैक्शन बिल्ड<br/>(splitCoins, transfer)"] --> Sign["2. Keypair<br/> के साथ हस्ताक्षर करें (क्रिप्टोग्राफिक प्रमाण)"]
+    Sign --> Submit["3. SuiClient<br/> के माध्यम से जमा करें (Devnet पर ब्रॉडकास्ट)"]
 ```
 
 **ASCII**
 
 ```text
-  1. लेन-देन बनाएँ
-     splitCoins, transfer
-        │
-        ▼
-  2. कुंजी-युग्म से हस्ताक्षर
-     क्रिप्टोग्राफ़िक प्रमाण
-        │
-        ▼
-  3. SuiClient से सबमिट करें
-     Devnet पर प्रसारित करें
+  ┌─────────────────────────┐      ┌───────────────────────┐      ┌──────────────────────────┐
+  │  1. Build Transaction   │ ───► │  2. Sign with Keypair │ ───► │  3. Submit via SuiClient │
+  │  splitCoins, transfer   │      │  Cryptographic proof  │      │  Broadcast to Devnet     │
+  └─────────────────────────┘      └───────────────────────┘      └──────────────────────────┘
   ```
 
 जब आप `signAndExecuteTransaction` को कॉल करते हैं, तो `SuiClient` निम्नलिखित कार्य करता है:
-1. ## इस ट्रांजैक्शन में “गैस” (Gas) का महत्व:
+1. इस ट्रांजैक्शन में “गैस” (Gas) का महत्व:
 2. यह विधि (method) लेन-देन पर हस्ताक्षर करती है; आपका `keypair` इस लेन-देन की पुष्टि करता है।
-3. ## अगले चरण:
+3. अगले चरण:
 
 ```javascript title="transfer.js"
 async function sendTransaction() {
@@ -146,7 +140,7 @@ sendTransaction();
 
 सफलता के बाद, स्क्रिप्ट एक **ट्रांजैक्शन डाइजेस्ट (Transaction Digest)** प्रिंट करती है। ट्रांजैक्शन को ट्रैक करने के लिए इस डाइजेस्ट का उपयोग करें:
 
-```text title="Terminal output"
+```text title="टर्मिनल आउटपुट"
 📦 Sender Address: 0x123...
 📝 Signing and submitting transaction...
 ✅ Transaction Submitted!
@@ -159,10 +153,10 @@ Digest (Tracking ID): 5T7x...9B2a
 
 ---
 
-## अगले चरण
+## अगले कदम
 
 अब जब आपने अपना पहला “ऑन-चेन” (on-chain) लेखन लेन-देन पूरा कर लिया है:
 
-- “[How to fetch object data](https://pvega62.github.io/software/hi/docs/typescript-tutorial/sui-data-fetcher.md)” पढ़ें ताकि प्राप्तकर्ता द्वारा नए से प्राप्त ऑब्जेक्ट की जाँच की जा सके।
-- [SuiClient आर्किटेक्चर](https://pvega62.github.io/software/hi/docs/typescript-tutorial/sui-client-concept.md) की समीक्षा करें, जो Sui नोड्स (Sui nodes) एवं क्लर्क्स (clerks) का संकल्पनात्मक मॉडल (conceptual model) प्रदान करता है।
+- “[ऑब्जेक्ट डेटा कैसे प्राप्त करें](https://pvega62.github.io/software/hi/docs/typescript-tutorial/sui-data-fetcher.md)” पढ़ें ताकि प्राप्तकर्ता द्वारा नए से प्राप्त ऑब्जेक्ट की जाँच की जा सके।
+- [The SuiClient आर्किटेक्चर](https://pvega62.github.io/software/hi/docs/typescript-tutorial/sui-client-concept.md) की समीक्षा करें; जो Sui नोड्स (Sui Nodes) एवं क्लर्क्स (Clerks) के संबंधी अवधारणात्मक मॉडल (conceptual model) को प्रस्तुत करता है।
 - [`getObject` API संदर्भ](https://pvega62.github.io/software/hi/docs/typescript-tutorial/api-reference/api-get-object.md) को देखें ताकि विस्तृत लेन-देन प्रभावों एवं ऑब्जेक्ट स्कीमाओं के बारे में जानकारी प्राप्त की जा सके।

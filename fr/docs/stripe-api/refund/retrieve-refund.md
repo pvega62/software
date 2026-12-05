@@ -12,7 +12,7 @@ Lors du remboursement de paiements par carte, vérifiez la valeur de `destinatio
 
 :::
 
-## Paramètres
+## Exemples
 
 **cURL**
 
@@ -45,7 +45,7 @@ refund = stripe.Refund.retrieve("re_1Nispe2eZvKYlo2Cd31jOCgZ")
 print(f"Refund status: {refund.status}")
 ```
 
-## Réponses possibles
+## Paramètres
 
 ### Variables de chemin
 
@@ -61,17 +61,17 @@ print(f"Refund status: {refund.status}")
 
 ## Réponses
 
-| Code          | État        | Description            |
+| Code | Statut | Description |
 |------|--------|-------------|
 | `200` | OK | Retourne l’objet de remboursement demandé. |
-| `401` | Accès non autorisé | Clé secrète manquante ou expirée. |
+| `401` | Unauthorized | Clé secrète manquante ou expirée. |
 | `404` | Introuvable | Stripe ne trouve aucune information de remboursement correspondante. |
 
 ### Exemple de réponse
 
 `200: OK`
 
-```json title="Response"
+```json title="Réponse"
 {
   "id": "re_1Nispe2eZvKYlo2Cd31jOCgZ",
   "object": "refund",
@@ -98,18 +98,18 @@ print(f"Refund status: {refund.status}")
 
 ### Attributs de réponse
 
-| Attribut          | Type            | Description                                                                                                 |
+| Attribut | Type | Description |
 |-----------|------|-------------|
-| `id` | Chaîne de caractères | Identifiant unique pour le remboursement, préfixé par `re_`. |
-| `object` | Chaîne de caractères | Identifiant constant. Retourne toujours `refund`. |
-| `amount` | Entier | Montant total remboursé, exprimé dans la plus petite unité monétaire. |
+| `id` | string | Identifiant unique du remboursement, préfixé par `re_`. |
+| `object` | string | Identifiant constant ; retourne toujours `refund`. |
+| `amount` | integer | Montant total remboursé, exprimé dans la plus petite unité monétaire. |
 | `balance_transaction` | Chaîne de caractères | ID du enregistrement de transaction créé dans votre compte. Pouvant être étendu. |
 | `charge` | Chaîne de caractères | ID de la charge qui a été remboursée. |
 | `destination_details` | Objet | Détails sur la manière dont Stripe a acheminé les fonds. Pour les remboursements par carte, contient l’état de référence, le type de réseau et l’ARN. |
 | `payment_intent` | Chaîne de caractères | ID de l’intention de paiement associée. |
 | `status` | Chaîne de caractères | État de règlement. Les valeurs possibles sont `pending`, `requires_action`, `succeeded`, `failed` ou `canceled`. |
 
-## Réponses d’erreur
+## Réponses aux erreurs
 
 | HTTP État | Type d’erreur | Code | Solution |
 |-------------|------------|------|------------|
@@ -117,7 +117,7 @@ print(f"Refund status: {refund.status}")
 
 `404: Not Found`
 
-```json title="Response"
+```json title="Réponse"
 {
   "error": {
     "type": "invalid_request_error",
@@ -128,7 +128,7 @@ print(f"Refund status: {refund.status}")
 }
 ```
 
-## Points de terminaison et concepts connexes
+## Endpoints et concepts connexes
 
 - [Créer un remboursement](https://pvega62.github.io/software/fr/docs/stripe-api/refund/create-refund.md). Initier des remboursements complets ou partiels.
 - [Mettre à jour un remboursement](https://pvega62.github.io/software/fr/docs/stripe-api/refund/update-refund.md). Modifier les métadonnées des enregistrements de remboursement existants.

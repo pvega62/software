@@ -8,19 +8,19 @@
 
 1. 打开包含`sweepy`克隆文件的文件夹中的终端。如果您在上一步之后关闭了终端，请重新打开它，然后回到`sweepy`步骤。
 
-    ```powershell title="Terminal"
+    ```powershell title="终端"
     cd sweepy
     ```
 
 2. 使用您的配置文件来运行Sweepy：
 
-    ```powershell title="Terminal"
+    ```powershell title="终端"
     sweepy --profile profiles/paralegal_nyc.yaml
     ```
 
 Sweepy会将`paralegal_nyc.yaml`文件放在`profiles`文件夹中；使用该文件的简称也可以。
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --run
 ```
 
@@ -36,9 +36,9 @@ Sweepy在运行过程中会实时显示进度信息。您无需进行任何交�
 
 下面的终端输出来自 Alex 的法律辅助工具（paralegal tool）的扫描结果。请注意：具体数量、文件名和评分结果每次运行时都可能发生变化。
 
-```text title="Terminal output"
+```text title="终端输出"
 ================================================================================
-Sweepy v3.1.0
+Sweepy v4.0.0
 Profile: Alex Rivera — Paralegal, Legal Assistant, Litigation Support Specialist, Legal Secretary (New York, NY)
 Execution method: cli
 ================================================================================
@@ -55,12 +55,15 @@ Execution method: cli
   -> Searching Lever.................... Found 0 postings
   -> Searching Workable................. Found 1 postings
   -> Searching SmartRecruiters.......... Found 0 postings
-  -> Searching Breezy HR................ Found 0 postings
+  -> Searching Workday.................. Found 12 postings
   -> Searching Glassdoor................ Found 30 postings
   -> Searching Indeed................... Found 20 postings
   -> Searching LinkedIn................. Found 66 postings
   -> Searching Built In NYC............. Found 19 postings
   * Total discovered: 137 postings
+  Coverage gaps (excluded from the counts above):
+    [x] zip_recruiter: bot check, so the board answered nothing
+  -> Dropped 8 postings outside the area filter
 
 [3/5] Validating URLs...
   -> Checking all 137 links for active status...
@@ -92,6 +95,12 @@ Sweep Complete!
 
 扫描过程需要几分钟时间，具体取决于您的网络速度、缓存状态以及所使用的平台数量。
 
+日志打印出三条会改变结果的行：
+
+- **`Country: US`** 指定 Sweepy 选择的路由。国家为空时读作 `undetermined`，Sweepy 会向 Indeed 查询美国。
+- **`Location filter`** 打印半径、邮政编码以及地名词典新增的附近场所数量。
+- **`Coverage gaps`** 列出所有未返回任何信息的来源。机器人检查后的看板会显示在此处，而不会消失在总计中。
+
 ### 扫描流程阶段：
 
 | 阶段 | 执行操作 | 需要关注的内容 |
@@ -113,13 +122,13 @@ Sweepy会持续监控新发布的职位信息，并将这些职位标记为`unve
 
 扫描完成后，请打开您安装的 Sweepy 程序中的 `results` 文件夹。
 
-```powershell title="Terminal"
+```powershell title="终端"
 Get-ChildItem results
 ```
 
 该文件夹中会显示带有当前日期和时间戳的文件；文件名会记录扫描的完成时间（采用 24 小时制计时方式），时间依据 `export.timezone` 设置的区域标准进行显示，默认为系统时钟的时间。
 
-```text title="Terminal output"
+```text title="终端输出"
     Directory: C:\Users\Alex\sweepy\results
 
 Mode                 LastWriteTime         Length Name
@@ -129,25 +138,25 @@ Mode                 LastWriteTime         Length Name
 ```
 
 :::tip[在 Windows 上快速打开]
-
 在“文件资源管理器”中双击该 PDF 文件，或在终端中运行以下命令以立即打开它：
 ```powershell title="Terminal"
 start results\paralegal_nyc_2026-10-21-010656.pdf
 ```
+
 :::
 
-## 每日自动扫描
+## Sweepy支持每日自动扫描功能：每天早上运行相同的命令即可获取最新职位信息。
 
 Sweepy 支持每日抓取。每天早上运行同一条命令即可获取新发布的帖子：
 
-```powershell title="Terminal"
+```powershell title="终端"
 sweepy --run
 ```
 
 每次扫描到新职位信息时，文件名都会被更新为新的日期和时间戳；因此新的扫描结果不会覆盖之前的数据。如果未发现新职位，程序会输出 `No new postings since your last sweep` 并保持 `results` 文件不变。随着时间的推移，`results` 文件夹会逐渐积累您的求职历史记录。
 
 :::tip[自动执行每日搜索]
-在 Windows 上，您可以创建一个定时任务，让程序每天早上 8:00 自动执行扫描；在 macOS/Linux 上，则可以使用 `cron` 工作调度工具。相关命令行操作指南请参考 [此处](https://pvega62.github.io/software/zh/docs/sweepy/reference/cli-reference.md#安排每日运行任务)。
+在 Windows 上，您可以创建一个定时任务，让程序每天早上 8:00 自动执行扫描；在 macOS/Linux 上，则可以使用 `cron` 工作调度工具。相关命令行操作指南请参考 [此处](https://pvega62.github.io/software/zh/docs/sweepy/reference/cli-reference.md#schedule-daily-runs)。
 :::
 
 您已经完成了第一次自动化扫描。接下来，请打开生成的 PDF 文件，查看匹配结果及对应的颜色标识（用于区分职位的优先级）。

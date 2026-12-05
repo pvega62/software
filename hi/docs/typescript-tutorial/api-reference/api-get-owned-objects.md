@@ -8,8 +8,8 @@
 
 इस विधि का उपयोग वॉलेट डैशबोर्डों को भरने एवं उपयोगकर्ता संपत्तियों (ऑब्जेक्ट्स) का प्रबंधन करने हेतु किया जाता है। एक खाते में हजारों ऑब्जेक्ट हो सकते हैं। Sui API, मालिकाना हुए ऑब्जेक्ट्स को अलग-अलग पृष्ठों पर प्रदर्शित करता है, एवं पृष्ठों को कर्सर-आधारित पेजिनेशन (cursor-based pagination) के माध्यम से नियंत्रित किया जाता है। JSON RPC (JavaScript Object Notation Remote Procedure Call) का उपयोग इस अनुरोध को Sui Fullnode तक भेजने हेतु किया जाता है। `getOwnedObjects`, Fullnode की स्थिति (state) से डेटा पढ़ता है एवं बिना किसी लेन-देन (transaction) या गैस (gas) के तुरंत कार्य करता है। कॉलर्स (callers) को वॉलेट हस्ताक्षर (wallet signature) की आवश्यकता नहीं होती।
 
-- **वर्ग:** `SuiClient`
-- `@mysten/sui/client` – फुलनोड, बिना किसी लेन-देन या गैस के तुरंत परिणाम लौटाता है; कॉलर को वॉलेट हस्ताक्षर की आवश्यकता नहीं होती।
+- **पैकेज:** `SuiClient`
+- **पैकेज:** `@mysten/sui/client`
 - **वर्ग:** SuiClient
 - **पैकेज:** SuiSDK
 - **ऑपरेशन प्रकार:** पढ़ने का ऑपरेशन
@@ -21,63 +21,65 @@
 
 `getOwnedObjects` को कॉल करने पर टारगेट एड्रेस को सौंपे गए ऑब्जेक्ट्स के लिए fullnode इंडेक्स से क्वेरी होती है। स्वामित्व का प्रकार `AddressOwner` है।
 
-फुलनोड्स उच्च विलंबता और नेटवर्क टाइमआउट से बचने के लिए परिणामों को पेजिनेट करते हैं। वे एक ही प्रतिक्रिया में पूरी इन्वेंटरी वापस नहीं करते।
-### पृष्ठानुक्रम लूप का दृश्यीकरण
+पेजिनेशन कैसे काम करता है?
 
-**Diagram**
+### पेजिनेशन लूप का विज़ुअलाइज़ेशन
+
+**आरेख**
 
 ```mermaid
 flowchart TD
-    Start([पेजिनेशन प्रारंभ करें]) --> Init["कर्सर = null प्रारंभ करें<br/>allObjects = []"]
-    Init --> Query["getOwnedObjects कॉल करें<br/>(cursor, limit: 50)"]
+    Start([पेजिनेशन शुरू करें]) --> Init["cursor = null<br/>allObjects = [] इनिशियलाइज़ करें"]
+    Init --> Query["getOwnedObjects<br/>(cursor, limit: 50) कॉल करें"]
     Query --> Resp["प्रतिक्रिया प्राप्त करें:<br/>data[], hasNextPage, nextCursor"]
-    Resp --> Append["allObjects सरणी में<br/>आइटम जोड़ें"]
+    Resp --> Append["आइटम<br/>allObjects सरणी में जोड़ें"]
     Append --> Check{"hasNextPage == true?"}
-    Check -->|हाँ| Update["कर्सर = nextCursor अपडेट करें"]
-    Check -->|नहीं| Done([सभी संचित ऑब्जेक्ट लौटाएँ])
-    Update -.->|अगला पेज| Query
+    Check -->|हाँ| Update["cursor = nextCursor अपडेट करें"]
+    Check -->|नहीं| Done([सभी संचित ऑब्जेक्ट्स लौटाएँ])
+    Update -.->|अगला पृष्ठ| Query
 ```
 
 **ASCII**
 
 ```text
-  पेजिनेशन प्रवाह (कर्सर लूप):
+  Pagination Flow (Cursor Loop):
 
-  पेजिनेशन प्रारंभ करें
+  Start Pagination
         │
         ▼
-  कर्सर = null प्रारंभ करें
+  Initialize cursor = null
   allObjects = []
         │
         ▼
-  getOwnedObjects(cursor, limit: 50) कॉल करें
+  Call getOwnedObjects(cursor, limit: 50)
         │
         ▼
-  प्रतिक्रिया प्राप्त करें:
+  Receive response:
   data[], hasNextPage, nextCursor
         │
         ▼
-  allObjects में आइटम जोड़ें
+  Append items to allObjects
         │
         ▼
   hasNextPage == true?
         │
-        ├── हाँ ─► कर्सर = nextCursor अपडेट करें
-        │          └──► "getOwnedObjects कॉल करें" पर लौटें
+        ├── Yes ─► Update cursor = nextCursor
+        │          └──► go back to "Call getOwnedObjects"
         │
-        └── नहीं ──► सभी संचित ऑब्जेक्ट लौटाएँ
+        └── No ──► Return all accumulated objects
   ```
 
-## हस्ताक्षर
+## पैरामीटर
 
-```typescript title="Signature"
+```typescript title="हस्ताक्षर"
 client.getOwnedObjects(input: GetOwnedObjectsParams): Promise<PaginatedObjectsResponse>
 ```
 
 ## पैरामीटर
 
-| पैरामीटर | प्रकार | आवश्यक | विवरण |
-यह विधि निम्नलिखित गुणों वाला एक कॉन्फ़िगरेशन ऑब्जेक्ट स्वीकार करती है:
+यह विधि एक कॉन्फ़िगरेशन ऑब्जेक्ट (configuration object) स्वीकार करती है, जिसमें निम्नलिखित गुण (properties) होते हैं:
+
+| पैरामीटर | प्रकार (Type) | आवश्यक है या नहीं | विवरण (Description) |
 | :--- | :--- | :--- | :--- |
 | `owner` | `string` | **हाँ** | लक्षित वॉलेट का 32-बाइट हेक्साडेसिमल पता। |
 | `filter` | `SuiObjectDataFilter` | नहीं | परिणामों को प्रकार, पैकेज या मॉड्यूल के आधार पर फ़िल्टर करने के कोई मापदंड नहीं हैं। |
@@ -99,11 +101,11 @@ client.getOwnedObjects(input: GetOwnedObjectsParams): Promise<PaginatedObjectsRe
 
 ---
 
-## वापसी मान
+## लौटाया गया मान
 
 एक `Promise` को वापस करता है, जो एक `PaginatedObjectsResponse` ऑब्जेक्ट में परिवर्तित होता है:
 
-```json title="Response"
+```json title="प्रतिसाद"
 {
   "data": [
     { "data": { "objectId": "0xA...", "version": "1", "type": "0x2::coin::Coin<0x2::sui::SUI>" } },
@@ -198,4 +200,4 @@ console.log(`Total objects fetched: ${allObjects.length}`);
 - [`getObject`](https://pvega62.github.io/software/hi/docs/typescript-tutorial/api-reference/api-get-object.md) किसी एक ऑब्जेक्ट के विवरण प्राप्त करता है।
 - [`multiGetObjects`](https://pvega62.github.io/software/hi/docs/typescript-tutorial/api-reference/api-get-multi-objects.md) एक ही बैच अनुरोध में कई ऑब्जेक्टों के विवरण प्राप्त करता है।
 - [ऑब्जेक्ट डेटा कैसे प्राप्त करें](https://pvega62.github.io/software/hi/docs/typescript-tutorial/sui-data-fetcher.md) Node.js में पढ़ने की प्रक्रिया का चरण-दर-चरण ट्यूटोरियल है।
-- [SuiClient आर्किटेक्चर](https://pvega62.github.io/software/hi/docs/typescript-tutorial/sui-client-concept.md) `SuiClient` एवं पढ़ने की प्रक्रियाओं का व्यावहारिक डिज़ाइन समझाता है।
+- [SuiClient आर्किटेक्चर](https://pvega62.github.io/software/hi/docs/typescript-tutorial/sui-client-concept.md) `SuiClient` एवं पढ़ने संबंधी प्रक्रियाओं की व्याख्या करता है।

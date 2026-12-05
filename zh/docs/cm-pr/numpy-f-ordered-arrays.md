@@ -38,7 +38,7 @@ numpy.testing.assert_array_equal(
 )
 ```
 
-### 代码差异（Code Diff）
+### 代码差异
 
 #### `protobufs/npproto/ndarray.proto`
 
@@ -162,7 +162,7 @@ Closes #63
 
 当使用 Fortran 排序的 NumPy 数组进行 Protobuf 数据交换时，数据会被破坏：原本按 Fortran 排序的数组在解码后其元素位置会发生变化。解码器不会报错，但调用者会接收到一个顺序混乱的数组。
 
-```python title="Round-trip test"
+```python title="往返测试"
 arrF = numpy.array([[1, 2, 3], [4, 5, 6]], order="F")
 numpy.testing.assert_array_equal(
     arrF,
@@ -200,7 +200,7 @@ numpy.testing.assert_array_equal(
 
 ### 测试方法
 
-```bash title="Verify the fix"
+```bash title="验证修复"
 pytest mcbackend/test_npproto.py
 ```
 

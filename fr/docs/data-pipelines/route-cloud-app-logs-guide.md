@@ -14,40 +14,40 @@ Ce workflow confirme trois points :
 
 ## Avant de commencer
 
-Vérifiez que vous disposez de :
+Assurez-vous d’avoir :
 - **Une clé API Datadog** avec les autorisations d'ingestion de logs. Trouvez-la dans **Paramètres de l'organisation** → **Clés API**.
 - **L'adresse de votre site Datadog**, par exemple `datadoghq.com` ou `ap2.datadoghq.com`.
 - **Un accès au terminal** pour exécuter `curl`, ou **Postman**.
 
-## Présentation du pipeline
+## Aperçu du pipeline
 
-**Diagram**
+**Diagramme**
 
 ```mermaid
 flowchart LR
-    A["App cloud"] -->|Log JSON| B["API d'ingestion de logs"]
-    B --> C{"Pipeline de logs"}
-    C -->|status:ERROR| D["Log Explorer"]
+    A["Application cloud"] -->|JSON Journal| B["API d'ingestion de journaux"]
+    B --> C{"Pipeline de journaux"}
+    C -->|statut:ERROR| D["Explorateur de journaux"]
     C -->|Aucune correspondance| E["Index par défaut"]
 ```
 
 **ASCII**
 
-```text title="ASCII diagram"
-  [App cloud]
+```text title="ASCII diagramme"
+  [Cloud App]
        |
-       | Log JSON
+       | JSON Log
        v
-  [API d'ingestion]
+  [Log Ingestion API]
        |
        v
-{ Pipeline }
+{ Log Pipeline }
        |
        +-----------------------+
        |                       |
-       v status:ERROR         v Aucune correspondance
+       v status:ERROR          v No Match
 +-----------------------+    +-----------------------+
-|     Log Explorer      |    |    Index par défaut   |
+|     Log Explorer      |    |    Default Index      |
 +-----------------------+    +-----------------------+
 ```
 
@@ -98,7 +98,7 @@ curl -X POST "https://http-intake.logs.$DD_SITE/api/v2/logs" \
 
 ### Réponse attendue
 
-```json title="Response"
+```json title="Réponse"
 {}
 ```
 
@@ -112,7 +112,7 @@ Une réponse `202 Accepted` avec un corps JSON vide signifie que l'API d'ingesti
 
 L'événement apparaît en quelques secondes :
 
-```text title="Live tail output"
+```text title="Sortie en temps réel de la queue"
 [ERROR] 2025-11-15T08:30:00Z service=payment-gateway msg="Transaction failed..."
 ```
 
@@ -150,10 +150,10 @@ Ajoutez des processeurs au pipeline une fois le flux fonctionnel :
 | `Log absent de Log Explorer` | Vérifiez qu'aucun filtre de pipeline n'exclut l'événement, puis contrôlez le filtre de l'index. |
 | `Horodatage dans le désordre` | Envoyez des horodatages ISO 8601 UTC, comme `2025-11-15T08:30:00Z`, dans les 18 heures suivant l'événement. |
 
-## Étapes suivantes
+## Prochaines étapes
 
-- [API d'ingestion de logs](https://pvega62.github.io/software/fr/docs/data-pipelines/api-ingest-stream.md)
-- [Flux d'événements et pipelines d'observabilité](https://pvega62.github.io/software/fr/docs/data-pipelines/concept-observability-pipelines.md)
-- [Présentation de l'observabilité parallèle](https://pvega62.github.io/software/fr/docs/data-pipelines/before-you-begin.md)
-- [Créer un serveur mock Postman](https://pvega62.github.io/software/fr/docs/data-pipelines/creating-postman-mock-server.md)
+- [Flux d’événements et pipelines d’observabilité](https://pvega62.github.io/software/fr/docs/data-pipelines/api-ingest-stream.md)
+- [Flux d’événements et pipelines d’observabilité](https://pvega62.github.io/software/fr/docs/data-pipelines/concept-observability-pipelines.md)
+- [Aperçu de l’observabilité parallèle](https://pvega62.github.io/software/fr/docs/data-pipelines/before-you-begin.md)
+- [Créez un serveur d’ simulation Postman](https://pvega62.github.io/software/fr/docs/data-pipelines/creating-postman-mock-server.md).
 - Essayez d'envoyer différents types de logs, comme les logs de machines virtuelles, les logs de conteneurs et les événements API.

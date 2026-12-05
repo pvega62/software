@@ -9,7 +9,7 @@
 3. **pip**：エンジンが必要とする追加ライブラリをインストールするためのツールです。WindowsおよびmacOS向けの公式インストーラーにはpipが含まれています。Linuxディストリビューションでは、システムパッケージマネージャーを通じてpipがインストールされます。
 
 :::note
-このガイドは、端末を使ったことがない人でも分かりやすいように、各ステップを順を追って説明しています。Python 3.10以上およびGitが既にインストールされている場合は、[ステップ3](#ステップ3sweepyをダウンロードする)に進んでください。
+このガイドは、端末を使ったことがない人でも分かりやすいように、各ステップを順を追って説明しています。Python 3.10以上およびGitが既にインストールされている場合は、[ステップ3](#step-3-download-sweepy)に進んでください。
 :::
 
 ## ステップ1：端末を開く
@@ -20,7 +20,7 @@
 
 **Windowsキー**を押し、「PowerShell」と入力してから「Windows PowerShell」を選択します。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 Windows PowerShell
 Copyright (C) Microsoft Corporation. All rights reserved.
 
@@ -31,7 +31,7 @@ PS C:\Users\YourName>
 
 **Command + Space**を押し、「Terminal」と入力してから「Enter」を押します。
 
-```bash title="Terminal"
+```bash title="ターミナル"
 Last login: Mon Oct 19 14:40:23 on ttys000
 yourname@MacBook-Pro ~ %
 ```
@@ -40,7 +40,7 @@ yourname@MacBook-Pro ~ %
 
 ほとんどのLinuxディストリビューションでは、**Ctrl + Alt + T**を押してターミナルウィンドウを開きます。
 
-```bash title="Terminal"
+```bash title="ターミナル"
 yourname@ubuntu:~$
 ```
 
@@ -52,13 +52,13 @@ Sweepyでは**Python 3.10以降**が必要です。すでにインストール�
 
 ターミナルに以下のコマンドを入力し、**Enter**を押してください：
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 python --version
 ```
 
 macOSおよびLinuxでは、このコマンドは`python3 --version`です。
 
-`Python 3.10.x`以上のバージョンが表示されれば、Pythonはすでにインストールされています。[ステップ3](#ステップ3sweepyをダウンロードする)に進んでください。
+`Python 3.10.x`以上のバージョンが表示されれば、Pythonはすでにインストールされています。[ステップ3](#step-3-download-sweepy)に進んでください。
 
 `'python' is not recognized`のようなエラーメッセージや3.10未満のバージョンが表示された場合は、以下のインストール手順に従ってください。
 
@@ -72,7 +72,7 @@ macOSおよびLinuxでは、このコマンドは`python3 --version`です。
 
 その後、新しいターミナルウィンドウでインストールが正しく行われたかを確認します。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 PS C:\Users\YourName> python --version
 Python 3.13.1
 ```
@@ -89,7 +89,7 @@ Python 3.13.1
 
 その後、新しいターミナルウィンドウでインストールが正しく行われたかを確認します。
 
-```bash title="Terminal"
+```bash title="ターミナル"
 yourname@MacBook-Pro ~ % python3 --version
 Python 3.13.1
 ```
@@ -98,7 +98,7 @@ Python 3.13.1
 
 ターミナルで以下の2つのコマンドを実行します。
 
-```bash title="Terminal"
+```bash title="ターミナル"
 sudo apt update
 sudo apt install python3 python3-pip python3-venv
 ```
@@ -109,14 +109,14 @@ FedoraやRed Hat Enterprise Linuxの場合は、`apt`の代わりに`dnf`を使�
 
 その後、新しいターミナルウィンドウでインストールが正しく行われたかを確認します。
 
-```bash title="Terminal"
+```bash title="ターミナル"
 yourname@ubuntu:~$ python3 --version
 Python 3.12.3
 ```
 
 Windows、macOS、Linuxのいずれの場合も、インストール完了後にターミナルを閉じてから再度開き、「version」というコマンドを実行します。バージョン番号が3.10以上であればPythonのインストールが完了しています。
 
-## ステップ3：Sweepyをダウンロードする
+## ステップ3：Sweepyをダウンロードする \{#step-3-download-sweepy\}
 
 :::note[Sweepy のソースファイルをダウンロードする]
 いずれかの方法を選択してください。以下に説明する**Git**を使用するか、[Sweepyのリリースページ](https://github.com/pvega62/sweepy/releases)からZIPファイルをダウンロードしてください。
@@ -134,7 +134,7 @@ Gitはプロジェクトファイルをコンピューターにコピーし、�
 
 まず、Gitが既にインストールされているかを確認してください：
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 git --version
 ```
 
@@ -149,7 +149,7 @@ git --version
 3. すべてのデフォルト設定を受け入れて、「**インストール**」を選択します。
 4. ターミナルを閉じてから再度開き、確認を行います。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 PS C:\Users\YourName> git --version
 git version 2.45.1
 ```
@@ -158,7 +158,7 @@ git version 2.45.1
 
 このコマンドを実行すると、macOSからXcodeコマンドラインツールのインストールが求められます。このツールにはGitも含まれています。
 
-```bash title="Terminal"
+```bash title="ターミナル"
 yourname@MacBook-Pro ~ % git --version
 xcode-select: note: install requested for command line developer tools
 ```
@@ -167,26 +167,26 @@ xcode-select: note: install requested for command line developer tools
 
 **Linux**
 
-```bash title="Terminal"
+```bash title="ターミナル"
 yourname@ubuntu:~$ sudo apt install git
 ```
 
 その後、確認を行います。
 
-```bash title="Terminal"
+```bash title="ターミナル"
 yourname@ubuntu:~$ git --version
 git version 2.45.1
 ```
 
 次に、以下のコマンドを実行してSweepyをダウンロードします。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 git clone https://github.com/pvega62/sweepy.git
 ```
 
 これにより、コンピューター上に「`sweepy`」という名前の新しいフォルダが作成されます。そのフォルダに移動してください。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 cd sweepy
 ```
 
@@ -199,48 +199,51 @@ Gitは、コマンドを実行した時にターミナルが指していたデ�
 Sweepyが正常に動作するためにはいくつかの追加ライブラリが必要です。
 
 - **pymupdf**: レジュメのPDFファイルからテキストを読み取り、抽出します。
-- **python-docx:** `.docx`形式の履歴書を読み取り、変換します。
+- **python-docx:** `.docx`の履歴書を読み取り、変換します。
 - **python-jobspy:** APIキーなしで求人サイトの情報を安全にスクレイピングする。
-- **beautifulsoup4:** Greenhouse、Lever、Workable、Built In NYCのソースからHTMLデータを解析する。
+- **beautifulsoup4:** 雇用主および全国委員会リーダーからのHTMLを解析します。
 - **reportlab:** クリック可能なリンク付きのスタイル付けされたPDFレポートを生成する。
 - **requests:** URLがまだ有効かどうかを確認するためのWebリクエストを送信する。
 - **pyyaml** & **questionary:** インタラクティブな設定ウィザードを処理する。**prompt-toolkit**がキーボード操作を提供する。
 - **pandas:** スクレイプした求人情報を整理し、CSVスプレッドシートとして出力する。
+- **tzdata:** Windows上でIANAタイムゾーンデータベースを提供するため、`export.timezone`は`Europe/London`のような名前を受け付けます。
 - **mcp** & **anyio:** SweepyをAIアシスタントに接続するオプションのModel Context Protocolサーバーを実行する。
 
+チェックアウトには地理バンドルとセクターファイルもパッケージではなくデータとして含まれます。`data/geo/`には34,255都市、252カ国、および米国ZIP表のための4つのファイルがあり、`data/sectors/`には23のセクターファイルがあります。チェックアウトサイズは地理データで約6MB、`cities.csv`単体で約3.2MBです。他国の郵便表はオプションです。`python tools/fetch_geo_data.py --postal <CC>`で1つをビルドし、それは`data/geo/postal/<CC>.csv`をgit外に書き出します。
+
 :::caution[Python 3.13]
-**Python 3.13**を使用する場合は、まず[Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)をインストールし、「Desktop development with C++」ワークロードを選択してください。Python 3.13は新しいバージョンなので、`pymupdf`のような一部のパッケージはソースからコンパイルする必要があり、これらのツールが必要になることがあります。Python 3.12以前のバージョンではこの手順をスキップしてください。
+**Python 3.13**を使用する場合は、まず[Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)をインストールし、「Desktop development with C++」ワークロードを選択してください。Python 3.13は新しいバージョンなので、`pymupdf`のようなパッケージの中にはソースからコンパイルする必要があるものもあります。Python 3.12以下ではこの手順を省略してください。
 
 Sweepyの自動テストはPython 3.10から3.12までを対象としています。これらのバージョンが最も安定しています。
 :::
 
 すべてのパッケージは1つのコマンドでインストールできます。
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 pip install -e .
 ```
 
-そのコマンドにより、すべての依存関係がインストールされ、Python Scriptsフォルダに`sweepy`コマンドが登録されます。ターミナルを一度再起動して、PATHが新しいフォルダを認識できるようにしてください。その後は、`python swee.py --run`の代わりに`sweepy --run`を実行してください。どちらのコマンドも`sweepy`フォルダから実行できます。
+そのコマンドはすべての依存関係をインストールし、Python Scriptsフォルダ内に`sweepy`コマンドを登録します。一度ターミナルを再開して、PATHが新しいフォルダを認識するようにしてください。以降は`python swee.py --run`の代わりに`sweepy --run`を実行してください。`sweepy`フォルダからどちらかの形式を実行してください。
 
 Pythonが各パッケージをダウンロード・インストールするにつれてテキストがスクロールします。カーソルが元の位置に戻ると、インストールが完了です。
 
 :::tip
-`pip`に対して「コマンドが見つかりません」というエラーが発生しましたか？その場合は`pip3 install -e .`を試してください。一部のシステムでは、Python 3では`pip3`がコマンド名として使用されています。
+`pip`で「command not found」エラーが発生しましたか？代わりに`pip3 install -e .`を試してください。一部のシステムでは、Python 3が`pip3`をコマンド名として使用します。
 :::
 
 ## インストール状況を確認してください。
 
 以下の簡単なチェックを実行して、すべてが正しくインストールされているかを確認してください：
 
-```powershell title="Terminal"
+```powershell title="ターミナル"
 sweepy --version
 ```
 
 シェルで`sweepy`が見つからない場合は、ターミナルを再起動するか`python swee.py --version`を実行してください。その後、以下のようなメッセージが表示されます：
 
-```text title="Terminal output"
-Sweepy v3.1.0
-Python 3.13.1 | pymupdf 1.28.2 | reportlab 5.0.1
+```text title="ターミナル出力"
+Sweepy v4.0.0
+Python 3.13.5 | pymupdf 1.28.2 | reportlab 5.0.1
 Ready to sweep.
 ```
 

@@ -114,7 +114,7 @@ Webhook事件会记录创建该事件的API版本，该版本信息存储在`api
 
 在记录事件数据时，请查看事件的`api_version`字段，并验证处理程序所需的字段内容，而无需验证整个对象的所有字段。
 
-## 下一步操作：
+## 下一步操作
 
 - 当版本更新导致生产环境中的调用失败时，系统会触发[错误处理与重试机制](https://pvega62.github.io/software/zh/docs/stripe-api/concepts/errors.md)。
 - 在升级过程中，用于实现重试功能的[幂等请求](https://pvega62.github.io/software/zh/docs/stripe-api/concepts/idempotency.md)。

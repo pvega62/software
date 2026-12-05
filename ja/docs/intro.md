@@ -20,7 +20,7 @@
 - [トランザクションの送信方法](/docs/typescript-tutorial/write-transaction-tutorial)。プログラマブルなトランザクションの署名および送信に関する開発者向けガイドです。
 
 ### Sweepyのジョブ検索機能に関するドキュメント
-[Sweepy](https://github.com/pvega62/sweepy)は応募者追跡システムや求人情報サイトをクロールし、各求人情報を履歴書と照合してランキングを付けます。このPythonツールはオープンソースで、14ページ分のドキュメントセットが用意されています。インストール方法、プロフィール設定、PDFまたはCSV形式でのデータ出力方法についても説明しています。また、AIアシスタントからスキャン処理を実行するModel Context Protocol (MCP)サーバーについても記載されています。
+[Sweepy](https://github.com/pvega62/sweepy)は応募者追跡システムや求人情報サイトをクロールし、各求人情報を履歴書と照合してランキングを付けます。このPythonツールはオープンソースで、16ページ分のドキュメントセットが用意されています。インストール方法、プロフィール設定、PDFまたはCSV形式でのデータ出力方法についても説明しています。また、AIアシスタントからスキャン処理を実行するModel Context Protocol (MCP)サーバーについても記載されています。
 
 #### はじめに
 - [Sweepyについて](/docs/sweepy/intro)。Sweepyの機能、パイプラインの各ステージ、および履歴書の評価方法について説明します。
@@ -78,10 +78,10 @@
 - [JAX環境下でak.meanを微分可能にする](/docs/cm-pr/ak-mean-jax)：宿題での実践例からのコミットメッセージとプルリクエストの説明。関連するパッチも再現されている。
 
 ### ケーススタディ
-- [AIドキュメントアシスタント「Artie」の設計](/docs/artie-case-study)：プロンプトエンジニアリング、LLMのセキュリティ、RAG（Retrieval As You Go）検索アーキテクチャについて分析したエンジニアリングケーススタディ。
+- [AIドキュメントアシスタントArtieの設計](/docs/artie-case-study)。プロンプトエンジニアリング、OWASPLLMセキュリティ、およびRAG検索アーキテクチャを分析したエンジニアリングケーススタディ。
 - [「92%」が異なる意味を持つとき](/docs/sweepy/case-study)：Sweepyのターミナルインターフェースにおけるスコアラベル、ステータス表示、プロンプトヒントに関するUXライティングケーススタディ。
 
-これらのドキュメントの原始Markdownソースを確認するには、**[GitHubリポジトリ](https://github.com/pvega62/software/tree/01ff338290542a442ffaf6b5daa4d8790a7a880d/docs/raw-md-files)**を閲覧してください。
+これらのドキュメントの原始Markdownソースを確認するには、**[GitHubリポジトリ](https://github.com/pvega62/software/tree/main/docs/raw-md-files)**を閲覧してください。
 
 ## 「Docs-as-Code」ワークフロー
 - VS CodeおよびAntigravityを使用したMarkdownおよびMDXの執筆

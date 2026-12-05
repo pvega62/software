@@ -8,14 +8,14 @@
 
 使用此方法可检查 Move 包和对象所有权，也可查看结构体字段。读取操作不会更改对象。`getObject` 从全节点状态中读取数据，运行时无需交易、Gas 或钱包签名。
 
-- **类：** `SuiClient`
-- **包：** `@mysten/sui/client`
+- **类别：** `SuiClient`
+- **软件包：** `@mysten/sui/client`
 
 ---
 
 ## 签名
 
-```typescript title="Signature"
+```typescript title="签名"
 client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 ```
 
@@ -23,7 +23,7 @@ client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 
 该方法接受一个对象，包含以下属性。
 
-| 参数 | 类型 | 必填 | 描述 |
+| 参数 | 类型 | 是否必填 | 描述 |
 | :--- | :--- | :--- | :--- |
 | `id` | `string` | **是** | 32 字节的十六进制对象 ID，例如 `0x123...`。 |
 | `options` | `SuiObjectDataOptions` | 否 | 用于控制响应数据字段的标志。每个标志默认值为 `false`。 |
@@ -46,9 +46,9 @@ client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 
 ## 返回值
 
-返回一个 `Promise`，该 `Promise` 解析后返回 `SuiObjectResponse`。响应包含成功或错误数据：
+返回一个 `Promise`，其解析结果为 `SuiObjectResponse`。响应包含成功或错误数据：
 
-```text title="SuiObjectResponse envelope"
+```text title="SuiObjectResponse 封装"
 ┌─────────────────────────────────────────────────────────────┐
 │                     SuiObjectResponse                       │
 ├──────────────────────────────┬──────────────────────────────┤
@@ -62,7 +62,7 @@ client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 ### 成功响应：`data`
 当对象存在时，其 `data` 属性包含 `SuiObjectData`。
 
-```json title="Response: success"
+```json title="响应：成功"
 {
   "data": {
     "objectId": "0x...",
@@ -83,7 +83,7 @@ client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 ### 错误响应：`error`
 当事务删除了该对象或将其封装到另一个对象中时，`error` 属性会返回详细信息。当 ID 不存在时，该属性也会返回详细信息。
 
-```json title="Response: error"
+```json title="响应：错误"
 {
   "error": {
     "code": "notExists",
@@ -97,7 +97,7 @@ client.getObject(input: GetObjectParams): Promise<SuiObjectResponse>
 ## 使用示例
 
 ### 检查对象是否存在
-此轻量级查询不请求数据字段，仅返回摘要和版本号。
+此轻量级查询不请求数据字段。它仅返回摘要和版本号。
 
 ```javascript title="checkExists.js"
 const response = await client.getObject({
@@ -154,7 +154,7 @@ if (owner && owner.AddressOwner === '0xMyAddress...') {
 
 ## 常见错误
 
-| 错误代码 | 原因 | 解决方法 |
+| 错误代码 | 原因 | 解决方案 |
 | :--- | :--- | :--- |
 | `notExists` | 对象 ID 包含有效的十六进制字符串，但网络无法定位该对象。 | 请验证 ID，或确认该对象未被之前的交易删除。 |
 | `deleted` | 某笔交易已将该对象从活动状态中删除、销毁或清理。 | 无法通过 `getObject` 检索已删除对象的历史数据。 |
@@ -167,4 +167,4 @@ if (owner && owner.AddressOwner === '0xMyAddress...') {
 - [`multiGetObjects`](https://pvega62.github.io/software/zh/docs/typescript-tutorial/api-reference/api-get-multi-objects.md) 可通过单次批量请求获取四个对象的详细信息。
 - [`getOwnedObjects`](https://pvega62.github.io/software/zh/docs/typescript-tutorial/api-reference/api-get-owned-objects.md) 列出特定地址拥有的所有对象。
 - [如何获取对象数据](https://pvega62.github.io/software/zh/docs/typescript-tutorial/sui-data-fetcher.md) 提供了一个在 Node.js 脚本中使用 `getObject` 的教程。
-- [SuiClient 架构](https://pvega62.github.io/software/zh/docs/typescript-tutorial/sui-client-concept.md) 解释了 `SuiClient` 及读取操作的概念设计。
+- [SuiClient 架构](https://pvega62.github.io/software/zh/docs/typescript-tutorial/sui-client-concept.md) 解释了 `SuiClient` 和读取操作的概念设计。
