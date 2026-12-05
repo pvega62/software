@@ -1,0 +1,9 @@
+{
+  "label": "Automated job search with Sweepy",
+  "position": 2,
+  "collapsible": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Automate your job search across 79 boards, 21 national job sites, and 42 countries with Sweepy. It reads public boards directly, so you pay for no API key. Follow along with Alex, a recent grad looking for Paralegal roles in NYC."
+  }
+}

@@ -1,0 +1,8 @@
+{
+    "label": "Stripe API",
+    "position": 4,
+    "link": {
+        "type": "generated-index",
+        "description": "Financial API documentation modeled on Stripe: one endpoint per page, secret-key authentication, parameter tables, and JSON payloads."
+    }
+}
