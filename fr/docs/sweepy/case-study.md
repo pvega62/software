@@ -49,7 +49,7 @@ L’outil enregistre le résultat de chaque étape de traitement sur chaque cart
 
 La ligne concernant le rang PDF répète l’étiquette entre parenthèses : `#1 // COMPANY | [92% MATCH]` ou `[92% KEYWORD OVERLAP]`. Le fichier CSV affiche `match_value` à côté de `match_kind`, ce qui fournit au lecteur la même information sous une forme lisible par les machines. Un troisième score peut également apparaître à côté du score de la rencontre. `[88% PORTFOLIO FIT]` affiche son propre étiquette pour la même raison : vos échantillons répondent à une question différente de celle de votre CV.
 
-L’icône de l’application est d’abord affichée sous forme de texte, puis en couleur. “`[STANDARD / QUICK APPLY]`” indique une soumission standard, tandis que “`[EXTENDED RESPONSES REQUIRED]`” indique un poste nécessitant des exemples d’écriture. La troisième carte affiche “`[EXTENDED RESPONSES REQUIRED]`” ainsi que le parcours professionnel du candidat. Les deux étiquettes sont visibles même sans couleur, ce qui est important pour l’accessibilité et pour les appareils qui ne peuvent pas afficher les couleurs.
+Le badge de l’annonce d’emploi est d’abord affiché sous forme de texte, puis en couleur. “`[STANDARD / QUICK APPLY]`” indique une soumission standard, tandis que “`[EXTENDED RESPONSES REQUIRED]`” indique un poste nécessitant des exemples d’écriture. La troisième carte affiche “`[EXTENDED RESPONSES REQUIRED]`” ainsi que le parcours professionnel du candidat. Les deux étiquettes sont visibles même sans couleur, ce qui est important pour l’accessibilité et pour les appareils qui ne peuvent pas afficher les couleurs.
 
 ### Identité, champ d’application et niveau de préparation en une seule ligne
 

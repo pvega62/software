@@ -1,37 +1,37 @@
-# 配置文件参考
+# 个人资料配置参考
 
-> 查看Sweepy配置文件支持的所有设置，包括搜索过滤器、简历跟踪方式、职位来源、报告格式以及导出格式。
+> 查看Sweepy个人资料支持的所有设置，包括搜索过滤器、简历跟踪方式、求职来源、报告格式以及导出格式。
 
-本页面列出了Sweepy配置文件支持的所有设置。在编辑个人资料时请保持此页面打开状态；如需详细操作指南，请参阅[设置Sweepy](https://pvega62.github.io/software/zh/docs/sweepy/setup.md)。
+本页面列出了Sweepy个人资料支持的所有设置。在编辑个人资料时，请保持此页面打开。如需详细操作指南，请参阅[设置Sweepy](https://pvega62.github.io/software/zh/docs/sweepy/setup.md)。
 
-## 配置文件的存储位置
+## 个人资料的存储位置
 
-Sweepy从您Sweepy目录下的`profiles/`文件夹中读取配置文件。每个配置文件采用YAML格式编写（纯文本，通过缩进和冒号进行组织）。您可以使用记事本、VS Code或任何现有的文本编辑器来打开这些文件。
+Sweepy从您Sweepy目录下的`profiles/`文件夹中读取个人资料文件。每个个人资料文件采用YAML格式编写，该格式通过缩进和冒号来组织内容。您可以使用记事本、VS Code或任何现有的文本编辑器打开这些文件。
 
-从`config.sample.yaml`文件或预设模板（如`profiles/paralegal_nyc.yaml`）开始，复制模板并修改其中的数值即可。
+请从`config.sample.yaml`文件开始编辑，或者使用预设的模板（如`profiles/paralegal_nyc.yaml`）。复制模板后重命名并修改其中的配置信息。
 
 ```powershell title="终端"
 copy config.sample.yaml profiles\my_search.yaml
 notepad profiles\my_search.yaml
 ```
 
-然后使用Sweepy工具来应用这些配置文件。
+编辑完成后，需要将修改后的文件指定为Sweepy的搜索源文件。
 
 ```powershell title="终端"
 sweepy --profile profiles/my_search.yaml
 ```
 
 :::note
-您可以创建任意数量的配置文件（例如：按城市或职位类型分类）。Sweepy会将配置信息存储在缓存文件、历史记录数据库以及`logs/`和`results/`文件夹中。
+一个个人资料文件包含了您的所有配置信息。请为每个城市或职位类别创建单独的个人资料文件。Sweepy会将搜索状态保存在缓存文件、历史数据库以及`logs/`和`results/`文件夹中。
 :::
 
 :::caution
-使用空格进行缩进，切勿使用制表符；YAML文件不支持制表符，一个错误的制表符可能会导致整个配置文件无法正常读取。
+使用空格进行缩进，切勿使用制表符；YAML文件不支持制表符，一个错误的制表符可能会导致整个个人资料文件无法正常读取。
 :::
 
-## 完整的配置文件示例
+## 完整的个人资料示例
 
-下面的示例展示了Alex的完整配置文件。以`#`开头的行属于注释内容，Sweepy会忽略这些注释。
+下面的示例展示了Alex的个人资料内容。以`#`开头的行属于注释内容，Sweepy会忽略这些注释。
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 # ─────────────────────────────────────────────────
@@ -158,8 +158,12 @@ platforms:
 
 # ─── Sources ──────────────────────────────────────
 sources:
-  # Optional. Omit it and Sweepy runs JobSpy plus the native ATS readers.
+  # Optional. Without this list, Sweepy enables JobSpy and supported national
+  # boards for the profile country. Employer ATS readers need named boards or
+  # the optional seed lists below.
   enabled: [jobspy, ats, keyed_api]
+  seed_lists:
+    enabled: false
 
   jobspy:
     linkedin: true
@@ -167,7 +171,7 @@ sources:
     glassdoor: true
     zip_recruiter: true
 
-  # Leave a list empty to fall back to the seed lists in data/sources/.
+  # Name employer boards directly. Empty lists stay empty unless seed_lists.enabled is true.
   ashby:
     orgs:
       - "crosby"
@@ -227,166 +231,167 @@ export:
   timezone: "local"       # clock behind the report filename stamp
 ```
 
-## 各项配置设置
+## 各项设置的说明
 
-Sweepy 对于您未指定的任何设置，都会回退至以下默认值。一次有效的扫描需要标题来源和一个地点：`search.titles` 或 `search.sectors`，以及 `search.location`、`search.locations` 或 `search.nationwide`。当 `must_have_skills` 提供评分项时，`resume.path` 是可选的。
+如果用户未指定任何设置，Sweepy会自动使用默认值。一个有效的“数据清理”（sweep）操作需要包含以下要素：标题来源（title source）、执行位置（execution location，用`search.titles`或`search.sectors`表示），以及可选的`search.location`、`search.locations`或`search.nationwide`参数。当`must_have_skills`提供了评分标准（scoring terms）时，`resume.path`参数是可选的。
 
-| 分类 | 字段名 | 是否必填 | 默认值 | 说明 |
+| 设置项 | 关键字 | 是否必填 | 默认值 | 说明 |
 |:--------|:----|:--------:|:-------:|:------------|
-| 顶层信息 | `name` | 否 | `"Job Seeker"` | 您的名字。会显示在 PDF 报告的标题栏中。 |
-| 顶层设置 | `debug` | 否 | `false` | 将 `true` 设置为在 `logs/` 中生成循环迭代的调试日志。 |
-| `search` | `titles` | 是* | `[]` | 您要针对的职位标题。Sweepy 会同时搜索所有标题。除非 `sectors` 填充该列表，否则此项为必需。 |
-| `search` | `sectors` | 否 | `[]` | 标准职业分类（SOC）行业代码。请参阅 [职位行业](https://pvega62.github.io/software/zh/docs/sweepy/reference/sectors.md)。 |
-| `search` | `sector` | 否 | `""` | `sectors` 的单行业简写。 |
-| `search` | `title_aliases` | 否 | `{}` | 从某一职位到同样匹配它的词语的映射。别名也会成为查询。 |
-| `search` | `exclude_titles` | 否 | `[]` | 外观相近但属于不同工作的职位。仅当没有选定的行业想要该职位时，才会应用排除规则。 |
-| `search` | `location` | 是* | `""` | 您的市场，以 `"City, State"` 或 `"City, Country"` 表示。除非 `locations` 或 `nationwide` 覆盖搜索，否则此项为必需。 |
-| `search` | `locations` | 否 | `[]` | 多个存放地点。它会覆盖用于过滤的 `location`。 |
-| `search` | `primary_location` | 否 | `""` | 查询引擎进行搜索的那个唯一地点。会回退至 `location`，然后是 `locations` 中的第一条条目，接着是 `zip`。 |
-| `search` | `country` | 否 | `""` | 两位字母代码或国家名称。它会设置 Indeed 和 Adzuna 索引、种子行、职位语言以及国家门禁。 |
-| `search` | `zip` | 否 | `""` | 用于半径筛选的邮政编码。结账时会包含美国表。使用 `python tools/fetch_geo_data.py --postal <CC>` 构建另一个国家。若表中未收录某代码，则回退至城市。 |
-| `search` | `radius_miles` | 否 | `0` | 以英里为单位的半径。`0` 会跳过扩展。 |
-| `search` | `radius_km` | 否 | `0` | 半径，单位为公里。 |
-| `search` | `radius_unit` | 否 | 国家 | `mi` 或 `km`。会覆盖该键所暗示的单位。 |
-| `search` | `nationwide` | 否 | 无地点 | `true` 会忽略位置筛选器。仅当配置文件将此字段留空时，默认为 `true`。 |
-| `search` | `remote_only` | 否 | `false` | 将 `true` 设置为仅保留远程角色。 |
-| `search` | `include_remote` | 否 | `true` | 将 `false` 设为排除远程职位。 |
-| `search` | `include_hybrid` | 否 | `true` | 将 `false` 设置为禁用混合角色（hybrid roles）。 |
-| `search` | `min_salary` | 否 | `0` | 年薪下限，以配置文件所在国家的货币读取。`0` 会禁用该筛选器。 |
-| `search` | `salary_from_description` | 否 | `true` | 当招聘板块未发布结构化薪资时，从招聘文案中读取薪资范围。 |
-| `search` | `shifts` | 否 | `[]` | 保留这些班次。英文术语如 `first`、`second`、`third`、`night`、`rotating`。 |
-| `search` | `schedules` | 否 | `[]` | 保留这些排班表。`full-time`、`part-time`、`weekend`、`seasonal`。 |
-| `search` | `credentials_required` | 否 | `[]` | 保留提及以下任一术语的招聘信息。 |
-| `search` | `credentials_excluded` | 否 | `[]` | 排除提及以下任一术语的招聘信息。 |
-| `search` | `max_queries` | 否 | `12` | 每个位置发送的职位头衔数量。超过上限的头衔仍会识别招聘板块的招聘信息。 |
-| `search` | `max_query_pairs` | 否 | `12` | 职位头衔与位置数量的上限。 |
-| `search` | `max_locale_queries` | 否 | `4` | 每次扫描发送的本地语言标题。`0`发送全部。 |
-| `search` | `unknown_location` | 否 | `"keep"` | `keep`保留包含无法读取位置的帖子。`drop`将其移除。 |
-| `search` | `locale` | 否 | 国家 | 标题语言。覆盖国家映射。 |
-| `search` | `backfill` | 否 | `true` | 获取未附带正文即到达的顶部职位的帖子文本。 |
-| `search` | `backfill_limit` | 否 | `40` | 回填期间每次扫描获取的职位数量。 |
-| `resume` | `path` | 否 | `""` | 您的简历PDF或Word（DOCX）文件的路径。留空则依据`must_have_skills`评分。 |
+| 最顶层 | `name` | 否 | `"Job Seeker"` | 您的名字（会显示在PDF报告标题中） |
+| 最高级别 | `debug` | 否 | `false` | 将 `true` 设置为在 `logs/` 中生成轮询式的调试日志。 |
+| `search` | `titles` | 是* | `[]` | 您目标的工作职位。Sweepy会同时搜索所有这些职位；除非`sectors`已经列出了所需的工作职位，否则此步骤是必需的。 |
+| `search` | `sectors` | 否 | `[]` | 标准职业分类（Standard Occupational Classification, SOC）行业代码。详见[职业领域](https://pvega62.github.io/software/zh/docs/sweepy/reference/sectors.md)。 |
+| `search` | `sector` | 否 | `""` | 表示 `sectors` 的简写形式。 |
+| `search` | `title_aliases` | 否 | `{}` | 这是一种将标题与与之匹配的词语建立关联的映射关系；别名（aliases）同样也可以作为查询条件使用。 |
+| `search` | `exclude_titles` | 否 | `[]` | 名称相似但实际上属于不同职位的招聘信息。只有在没有选定任何行业类别的情况下，才会排除这类职位。 |
+| `search` | `location` | 是* | `""` | 您的市场（应写作 `"City, State"` 或 `"City, Country"`）。除非 `locations` 或 `nationwide` 已涵盖相关搜索内容，否则此字段为必填项。 |
+| `search` | `locations` | 否 | `[]` | 可以存储在多个位置。用于过滤时，会覆盖 `location` 的设置。 |
+| `search` | `primary_location` | 否 | `""` | 查询引擎进行搜索的唯一地方。如果找不到结果，会依次使用 `location`、`locations` 和 `zip` 中的内容作为替代。 |
+| `search` | `country` | 否 | `""` | 由两个字母组成的代码或国家名称。用于设置 Indeed 和 Adzuna 的索引、可选的种子数据行、页面标题的语言以及显示的国家信息。 |
+| `search` | `zip` | 否 | `""` | 用于半径过滤的邮政编码；结账功能包含美国地区的表格数据。若需要添加其他国家的数据，请使用 `python tools/fetch_geo_data.py --postal <CC>`。如果表格中未包含某个国家的邮政编码，系统会默认使用该国家的城市名称作为替代。 |
+| `search` | `radius_miles` | 否 | `0` | 半径（单位：英里）。`0` 表示跳过该部分的扩展内容。 |
+| `search` | `radius_km` | 否 | `0` | 半径（单位：公里）。 |
+| `search` | `radius_unit` | 否 | country | `mi` 或 `km`。会覆盖该键所表示的默认单位。 |
+| `search` | `nationwide` | 否 | 该地点不存在（即该地点未被记录在系统中）。 | `true`：忽略位置过滤条件；只有当用户资料中未填写任何关于该地点的信息时，才会默认选择 `true`。 |
+| `search` | `remote_only` | 否 | `false` | 将集合 `true` 设置为仅包含远程角色。 |
+| `search` | `include_remote` | 否 | `true` | 将 `false` 设置为“禁用远程工作模式”。 |
+| `search` | `include_hybrid` | 否 | `true` | 将 `false` 设置为取消混合角色（hybrid roles）的选项。 |
+| `search` | `min_salary` | 否 | `0` | 年薪下限，以个人资料所在国家的货币显示。`0` 禁用该筛选功能。 |
+| `search` | `salary_from_description` | 否 | `true` | 当招聘信息未提供结构化的薪资信息时，需从招聘文本中读取薪资范围。 |
+| `search` | `shifts` | 否 | `[]` | 请保留这些班次安排。英文术语如 `first`、`second`、`third`、`night`、`rotating` 等应保持原样。 |
+| `search` | `schedules` | 否 | `[]` | 请遵守这些时间安排。 | `full-time`、`part-time`、`weekend`、`seasonal`。
+| `search` | `credentials_required` | 否 | `[]` | 请保留包含以下术语的帖子：端点（endpoint）、处理程序（handler）、请求（request）。 |
+| `search` | `credentials_excluded` | 否 | `[]` | 删除包含以下术语的招聘信息。 |
+| `search` | `max_queries` | 否 | `12` | 按地区发送的职位名称；超出限制的职位名称仍会被系统识别并显示在招聘板上。 |
+| `search` | `max_query_pairs` | 否 | `12` | 标题的使用次数与位置存在限制。 |
+| `search` | `max_locale_queries` | 否 | `4` | 每次扫描会发送本地化后的标题。 | `0` 会发送所有内容。
+| `search` | `unknown_location` | No | `"keep"` | `keep` 保留了一篇内容无法被正常阅读的帖子；`drop` 则删除了该帖子。 |
+| `search` | `locale` | 否 | 国家 | 标题语言。会覆盖国家设置。 |
+| `search` | `backfill` | 否 | `true` | 获取那些没有附带正文（即没有实际内容）的顶级职位的发布信息。 |
+| `search` | `backfill_limit` | 否 | `40` | 在数据补全过程中每次扫描所获取的角色数量。 |
+| `resume` | `path` | No | `""` | 这是通往您的简历 PDF 或 Word 文件的路径（DOCX）。如果该路径为空，请将评分设置为 `must_have_skills`。 |
 | `resume` | `must_have_skills` | 否 | `[]` | 获得最高评分的术语。 |
-| `resume` | `keywords_weight` | 否 | `1.0` | 用于技能匹配的权重系数；数值越高，表示重叠部分的权重越大。|
-| `resume` | `synonyms` | 否 | `[]` | 可互换的术语组；详见[简历同义词列表](#resume-synonyms)。|
-| `resume` | `tracks` | 否 | `[]` | 每个职位类别对应一份简历；详见[简历分类体系](#resume-tracks)。|
-| `resume.tracks[]` | `name` | 是 | 无 | 该标签会显示在成绩单和对应的职位分类徽章上。|
-| `resume.tracks[]` | `path` | 是 | 无 | 该链接指向该职位分类对应的简历PDF文件或DOCX格式的文件。|
-| `resume.tracks[]` | `color` | 否 | `#1D4ED8` | 徽章的颜色以十六进制代码或颜色名称（如`navy`）表示。|
-| `resume.tracks[]` | `route_keywords` | 否 | `[]` | 用于将求职者分配到特定职位分类的关键词。|
-| `platforms` | `greenhouse` | 否 | `true` | 运行Greenhouse搜索。 |
-| `platforms` | `ashby` | 否 | `true` | 运行Ashby搜索。 |
-| `platforms` | `lever` | 否 | `true` | 运行Lever搜索功能。|
-| `platforms` | `workable` | 否 | `true` | 运行Workable搜索功能。|
-| `platforms` | `smartrecruiters` | 否 | `true` | 运行SmartRecruiters搜索。 |
-| `platforms` | `workday` | 否 | `true` | 运行Workday搜索。 |
-| `platforms` | `personio` | 否 | `true` | 运行Personio搜索。 |
-| `platforms` | `recruitee` | 否 | `true` | 运行Recruitee搜索。 |
+| `resume` | `keywords_weight` | 否 | `1.0` | 用于衡量技能匹配程度的系数；数值越高，表示重叠程度越大（即技能越相似）。 |
+| `resume` | `synonyms` | 否 | `[]` | 这些术语是可以互换使用的。请参阅[简历同义词列表](#resume-synonyms)。 |
+| `resume` | `tracks` | 否 | `[]` | 每个职位类别只能提交一份简历。详情请参阅[简历提交规则](#resume-tracks)。 |
+| `resume.tracks[]` | `name` | 是 | 无数据 | 该标签会显示在成绩单和跟踪徽章上。 |
+| `resume.tracks[]` | `path` | 是 | 无 | 该职位的简历PDF文件路径，或DOCX文件路径。 |
+| `resume.tracks[]` | `color` | 否 | `#1D4ED8` | 标签的颜色应使用十六进制代码或颜色名称（例如 `navy`）来表示。 |
+| `resume.tracks[]` | `route_keywords` | 否 | `[]` | 用于将职位信息归类到该类别的关键词。 |
+| `platforms` | `greenhouse` | 否 | `true` | 运行 Greenhouse 搜索。 |
+| `platforms` | `ashby` | 否 | `true` | 运行 Ashby 搜索。 |
+| `platforms` | `lever` | 否 | `true` | 运行Lever搜索。 |
+| `platforms` | `workable` | 否 | `true` | 运行可用的搜索。 |
+| `platforms` | `smartrecruiters` | 否 | `true` | 运行 SmartRecruiters 搜索功能。 |
+| `platforms` | `workday` | 否 | `true` | 运行 Workday 搜索。 |
+| `platforms` | `personio` | 否 | `true` | 运行 Personio 搜索。 |
+| `platforms` | `recruitee` | 否 | `true` | 运行招聘人员搜索功能。 |
 | `platforms` | `rippling` | 否 | `true` | 运行 Rippling 搜索。 |
-| `platforms` | `aggregators` | 否 | `false` | 使用Remotive、Adzuna等免费招聘信息聚合工具进行搜索。|
-| `platforms` | `custom` | 否 | `[]` | 额外的求职者跟踪系统（ATS）相关域名；每个条目需要填写`name`、`domain`和`enabled`信息。|
-| `sources` | `enabled` | 否 | `["jobspy", "ats"]` | 要运行的引擎。在安装或配置每个引擎后，添加 `hirehunt`、`openroles`、`jobdrop`、`free_api` 或 `keyed_api`。请参阅 [源与平台](https://pvega62.github.io/software/zh/docs/sweepy/reference/sources-and-platforms.md)。 |
+| `platforms` | `aggregators` | 否 | `false` | 运行免费的聚合器服务（如 Remotive 和 Adzuna）。 |
+| `platforms` | `custom` | 否 | `[]` | 额外的申请者跟踪系统（ATS）域名。每个条目需要包含`name`、`domain`和`enabled`信息。 |
+| `sources` | `enabled` | 否 | `["jobspy", "ats"]` | 需要运行的引擎。在安装或配置每个引擎后，添加 `hirehunt`、`openroles`、`jobdrop`、`free_api` 或 `keyed_api`。详情请参阅 [来源与平台](https://pvega62.github.io/software/zh/docs/sweepy/reference/sources-and-platforms.md)。 |
 | `sources` | `jobspy.linkedin` | 否 | `true` | 通过 `python-jobspy` 查询 LinkedIn。 |
-| `sources` | `jobspy.indeed` | 否 | `true` | 通过 `python-jobspy` 查询 Indeed。 |
-| `sources` | `jobspy.glassdoor` | 否 | `true` | 通过 `python-jobspy` 查询 Glassdoor。 |
+| `sources` | `jobspy.indeed` | 否 | `true` | 确实需要通过 `python-jobspy` 来执行查询。 |
+| `sources` | `jobspy.glassdoor` | 否 | `true` | 通过 `python-jobspy` 访问 Glassdoor 网站。 |
 | `sources` | `jobspy.zip_recruiter` | 否 | `true` | 通过 `python-jobspy` 查询 ZipRecruiter。 |
-| `sources` | `jobspy.sites` | 否 | `["linkedin", "indeed", "glassdoor", "zip_recruiter"]` | JobSpy 布局以列表形式呈现。其优先级高于 `jobspy.linkedin` 风格的布尔值。 |
-| `sources` | `jobspy.fetch_descriptions` | 否 | `true` | 为评分目的需要获取完整的职位发布内容；将 `false` 设置为 “较弱”的评分标准可加快扫描速度。 |
+| `sources` | `jobspy.sites` | 否 | `["linkedin", "indeed", "glassdoor", "zip_recruiter"]` | JobSpy 以列表形式显示数据；其优先级高于使用 `jobspy.linkedin` 格式的布尔值。 |
+| `sources` | `jobspy.fetch_descriptions` | 否 | `true` | 获取完整的招聘信息文本以进行评分。设置 `false` 可以加快评分速度（但评分结果可能较低）。 |
 | `sources` | `jobspy.proxies` | 否 | `[]` | 代理目标被写为 `user:pass@host:port` 的形式。代理凭据会保存在您的机器上。 |
-| `sources` | `jobspy.user_agent` | 否 | `null` | JobSpy 请求的用户代理。省略该值则使用内置的 Chrome 值。 |
-| `sources` | `greenhouse.enabled` | 否 | `true` | 开启或关闭 Greenhouse 来源的访问控制。 |
-| `sources` | `greenhouse.boards` | 否 | `[]` | Greenhouse 布局令牌。留空则回退至 `data/sources/greenhouse_boards.txt`。 |
-| `sources` | `greenhouse.discovery` | 否 | `"standard"` | `broad` 会将 619 个捆绑的 slug 添加到任意 `boards` 名称中。 |
-| `sources` | `greenhouse.concurrency` | 否 | `1` | 布局一次性读取。广域模式默认为 `20`。 |
-| `sources` | `ashby.enabled` | 否 | `true` | 开启或关闭 Ashby 源端点。 |
-| `sources` | `ashby.orgs` | 否 | `[]` | Ashby 组织短链接。为空时回退至 `data/sources/ashby_orgs.txt`。 |
-| `sources` | `lever.enabled` | 否 | `true` | 用于控制“Lever”组件的开关状态。 |
-| `sources` | `lever.companies` | 否 | `[]` | 公司代币。若未提供，则使用默认值 `data/sources/lever_companies.txt`。 |
+| `sources` | `jobspy.user_agent` | 否 | `null` | JobSpy 请求的用户代理（User Agent）。如果使用内置的 Chrome 值，可以忽略此字段。 |
+| `sources` | `greenhouse.enabled` | 否 | `true` | 控制 Greenhouse 源代码的开启或关闭状态。 |
+| `sources` | `seed_lists.enabled` | 否 | `false` | 当读者没有明确的目标时，系统会提供经过筛选的雇主列表以及与纽约市相关的分类信息。 |
+| `sources` | `greenhouse.boards` | 否 | `[]` | Greenhouse 的管理令牌（board tokens）。如果未启用种子列表（seed lists），则读取操作将不会显示任何管理信息。 |
+| `sources` | `greenhouse.discovery` | 否 | `"standard"` | `broad` | 将这 619 个捆绑在一起的“slugs”（产品/资源）添加到由 `boards` 指定的任何名称对应的对象中。
+| `sources` | `greenhouse.concurrency` | 否 | `1` | 所有信息会同时显示在页面上。默认情况下，宽屏模式（Broad mode）会使用 `20` 的设置。 |
+| `sources` | `ashby.enabled` | 否 | `true` | 控制 Ashby 源代码的启用/禁用状态。 |
+| `sources` | `ashby.orgs` | 否 | `[]` | Ashby 组织的标识符。若未启用种子列表（seed lists），则该标识符对应的页面内容为空。 |
+| `sources` | `lever.enabled` | 否 | `true` | 控制“Gate the Lever”功能的开启或关闭状态。 |
+| `sources` | `lever.companies` | 否 | `[]` | 需使用公司的代币（tokens）才能访问相关内容。若未启用种子列表（seed lists），则无法读取任何信息。 |
 | `sources` | `workable.enabled` | 否 | `true` | 控制是否启用可用的源代码。 |
-| `sources` | `workable.slugs` | 否 | `[]` | 可用的账户名称（account slugs）。如果未指定，则使用默认值 `data/sources/workable_slugs.txt`。 |
-| `sources` | `smartrecruiters.enabled` | 否 | `true` | 开启或关闭 SmartRecruiters 源端点。 |
-| `sources` | `smartrecruiters.slugs` | 否 | `[]` | 公司标识符。为空时回退至 `data/sources/smartrecruiters_slugs.txt`。 |
-| `sources` | `smartrecruiters.country` | 否 | `""` | 在读取器获取职位正文之前应用两字母 ISO 国家代码过滤器。 |
-| `sources` | `smartrecruiters.max_details` | 否 | `40` | 标题匹配后，按雇主获取正文。 |
-| `sources` | `workday.enabled` | 否 | `true` | 开启或关闭 Workday 源端点。 |
-| `sources` | `workday.boards` | 否 | `[]` | `{tenant}.{host}/{site}` 条目。为空时回退至 36 个已验证种子。 |
-| `sources` | `workday.pages` | 否 | `3` | 每个板块读取 20 条职位的分页内容。 |
-| `sources` | `workday.search` | 否 | `true` | 向每个板块索取标题，该标题会指向列表中较靠后的职位。 |
-| `sources` | `workday.max_searches` | 否 | `6` | 每个板块索取的标题数量。 |
-| `sources` | `workday.max_details` | 否 | `15` | 每次扫描获取的职位正文数量。 |
-| `sources` | `workday.max_boards` | 否 | `40` | 在种子模式下读取看板，按从大到小排序。 |
-| `sources` | `workday.states` | 否 | `[]` | 状态过滤器。为空时从 `search.location` 推导得出。 |
-| `sources` | `personio.enabled` | 否 | `true` | 开启或关闭 Personio 源的访问权限。仅读取其种子所指定的国家。 |
-| `sources` | `personio.tenants` | 否 | `[]` | `{tenant}.jobs.personio.de` 的子域名。 |
-| `sources` | `recruitee.enabled` | 否 | `true` | 开启或关闭 Recruitee 源的访问权限。 |
-| `sources` | `recruitee.tenants` | 否 | `[]` | `{tenant}.recruitee.com` 的子域名。 |
-| `sources` | `rippling.enabled` | 否 | `true` | 开启或关闭 Rippling 源的访问权限。 |
-| `sources` | `rippling.boards` | 否 | `[]` | 位于 `api.rippling.com/platform/api/ats/v1/board/{board}/jobs` 的看板短链接。 |
-| `sources` | `builtinnyc.enabled` | 否 | `true` | 可以控制是否显示 “Built In NYC” 来源的列表。 |
-| `sources` | `builtinnyc.categories` | 否 | `[]` | “Built In NYC” 类别的路径（例如 `jobs/legal`）；如果路径为空，则使用默认值 `data/sources/builtin_categories.txt`。 |
-| `sources` | `builtinnyc.detail_pages` | 否 | `false` | 从其详情页读取每条招聘信息的完整文本。Built In 在几次请求后会对这些页面发起挑战。 |
-| `sources` | `computrabajo.enabled` | 否 | `true` | 开启或关闭 Computrabajo 源的访问权限。它仅读取设有站点的 18 个国家。 |
-| `sources` | `computrabajo.queries` | 否 | `[]` | 要求看板填写的标题。为空时使用该行业的西班牙语标题。 |
-| `sources` | `computrabajo.max_searches` | 否 | `6` | 每次扫描要求的标题数量。 |
-| `sources` | `computrabajo.max_details` | 否 | `16` | 每次扫描读取的帖子页面数。 |
-| `sources` | `locale_boards.enabled` | 否 | `false` | 开启21个国家版块。国家网关会选取适配您搜索的版块。 |
-| `sources` | `locale_boards.sites` | 否 | `[]` | 仅限定为您指定的版块。留空则对个人资料所属国家使用所有版块。 |
-| `sources` | `locale_boards.queries` | 否 | `[]` | 向每个版块要求的标题。留空则使用该行业的本地标题。 |
-| `sources` | `locale_boards.max_searches` | 否 | `6` | 每次扫描向每个版块要求的标题。 |
-| `sources` | `locale_boards.max_details` | 否 | `8` | 每次扫描读取的帖子页面数。 |
-| `sources` | `free_api.enabled` | 否 | `false` | 开启六个无密钥源。 |
-| `sources` | `free_api.providers` | 否 | `[]` | 需要读取的源：`remotive`, `remoteok`, `arbeitnow`, `jobicy`, `himalayas`, `working_nomads`。在您指定其中一个之前，Sweepy不会读取其中任何一个。 |
-| `sources` | `free_api.max_age_days` | 否 | `0` | 过滤掉早于此时间的帖子。`0`保留所有帖子。 |
-| `sources` | `keyed_api.enabled` | 否 | `false` | 开启四个带密钥的聚合器。 |
-| `sources` | `keyed_api.providers` | 否 | `[]` | 需要读取的聚合器：`adzuna`, `jooble`, `usajobs`, `findwork`。在您指定它之前，没有任何一个会运行。 |
-| `sources` | `keyed_api.results_per_title` | 否 | `25` | 每个标题请求的行数。 |
-| `cache` | `enabled` | 否 | `true` | 可以在多次扫描之间重复使用之前的搜索结果。 |
-| `cache` | `ttl_seconds` | 否 | `3600` | Sweepy 会在几秒内重用已缓存的搜索结果。 |
-| `cache` | `path` | 否 | `null` | 缓存数据库的位置；`null` 使用的是 `~/.sweepy/cache.db` 的设置，`SWEEPY_CACHE_PATH` 会覆盖该设置。 |
-| `history` | `enabled` | 否 | `true` | 系统会隐藏之前已经扫描过的职位信息。 |
-| `history` | `retention_days` | 否 | `4` | Sweepy 会在指定天数后隐藏已报告的职位信息，直到该职位再次出现。 |
-| `history` | `match` | 否 | `"url+role"` | `url` 仅匹配完全相同的职位地址；`url+role` 还会匹配标题、公司和地点相同的其他职位信息。 |
-| `history` | `path` | 否 | `null` | 历史记录数据库的位置；`null` 使用的是 `~/.sweepy/history.db` 的设置，`SWEEPY_HISTORY_PATH` 会覆盖该设置。 |
-| `orchestrator` | `timeout_per_source_seconds` | 否 | `180` | Sweepy 停止之前，单个源可运行的秒数。 |
-| `orchestrator` | `circuit_breaker.failure_threshold` | 否 | `5` | 如果连续多次请求失败，Sweepy 会跳过该来源。 |
-| `orchestrator` | `circuit_breaker.cooldown_seconds` | 否 | `30` | Sweepy 在尝试重新扫描被跳过的来源前会等待指定的秒数。 |
-| `report` | `style` | 否 | `"cards"` | 报告的展示格式：可以选择 `cards` 或 `legacy`。 |
-| `report` | `cards_per_page` | 否 | `6` | 每页 PDF 文件中应包含多少张卡片。 |
-| `report` | `max_cards` | 否 | `24` | 卡片的最大数量。`0` 或更少会显示所有匹配项。`max_cards` 与 `max_postings` 中较小的值决定页数。 |
-| `report` | `max_postings` | 否 | `300` | 达到 PDF 的评分列表上限。CSV 和 JSON 包含每一行。 |
+| `sources` | `workable.slugs` | 否 | `[]` | 可用的账户名称。如果未启用种子列表（seed lists），则读取时不会显示任何内容。 |
+| `sources` | `smartrecruiters.enabled` | 否 | `true` | 控制 SmartRecruiters 源代码的启用/禁用状态。 |
+| `sources` | `smartrecruiters.slugs` | 否 | `[]` | 公司标识符。若未启用种子列表（seed lists），则该字段为空，表示不读取任何信息。 |
+| `sources` | `smartrecruiters.country` | 否 | `""` | 在读取帖子内容之前，系统会先应用“两字母ISO国家代码过滤规则”。 |
+| `sources` | `smartrecruiters.max_details` | 否 | `40` | 在标题匹配后，会为每个雇主获取对应的页面内容。 |
+| `sources` | `workday.enabled` | 否 | `true` | 控制是否启用/禁用 Workday 的源代码访问功能。 |
+| `sources` | `workday.boards` | 否 | `[]` | `{tenant}.{host}/{site}` | 无有效数据条目。除非启用了“种子列表”功能，否则读取操作将不会返回任何结果（即不会显示任何棋盘信息）。
+| `sources` | `workday.pages` | 否 | `3` | 每个板块显示20条招聘信息。 |
+| `sources` | `workday.search` | 否 | `true` | 请向每个委员会索取一个标题；该标题会出现在列表的较靠后的位置。 |
+| `sources` | `workday.max_searches` | 否 | `6` | 每个板块要求的职位名称数量。 |
+| `sources` | `workday.max_details` | 否 | `15` | 每次扫描获取的帖子内容。 |
+| `sources` | `workday.max_boards` | 否 | `40` | 板块以“种子模式”（seed mode）进行读取，按大小顺序显示最前面的板块。 |
+| `sources` | `workday.states` | 否 | `[]` | 状态过滤器。空值会从 `search.location` 中获取该状态。 |
+| `sources` | `personio.enabled` | 否 | `true` | 用于控制 Personio 数据源的启用或禁用状态；仅读取与该数据源相关的国家名称信息。 |
+| `sources` | `personio.tenants` | 否 | `[]` | `{tenant}.jobs.personio.de` 的子域名。除非启用了种子列表（seed lists），否则这些子域名不会显示任何内容。 |
+| `sources` | `recruitee.enabled` | 否 | `true` | 控制招聘人员的来源信息是否被显示（开启/关闭）。 |
+| `sources` | `recruitee.tenants` | 否 | `[]` | `{tenant}.recruitee.com` 的子域名。除非启用了种子列表（seed lists），否则这些子域名不会显示任何内容。 |
+| `sources` | `rippling.enabled` | 否 | `true` | 控制 Rippling 源代码的启用/禁用状态。 |
+| `sources` | `rippling.boards` | 否 | `[]` | 该工具会从`api.rippling.com/platform/api/ats/v1/board/{board}/jobs`中读取信息。除非启用了种子列表（seed lists），否则不会读取任何信息。 |
+| `sources` | `builtinnyc.enabled` | 否 | `false` | 启用仅限纽约地区的 Built In 源代码。 |
+| `sources` | `builtinnyc.categories` | 否 | `[]` | 类似 `jobs/legal` 的 “Built In NYC” 类别路径。只有在启用了种子列表（seed lists）的情况下，才会使用这些空路径（即不包含实际内容的路径）。 |
+| `sources` | `builtinnyc.detail_pages` | 否 | `false` | 从每个职位的详细页面中读取其全部内容。在发送几次请求后，系统会自动检测这些页面是否存在问题（即是否属于“内置功能”相关的问题）。 |
+| `sources` | `computrabajo.enabled` | 否 | `false` | 为Computrabajo服务的18个拉丁美洲国家启用相关功能。 |
+| `sources` | `computrabajo.queries` | 否 | `[]` | 董事会要求的职位名称；空值表示使用该行业的西班牙语职位名称。 |
+| `sources` | `computrabajo.max_searches` | 否 | `6` | 每次扫描请求时询问的标题数量。 |
+| `sources` | `computrabajo.max_details` | 否 | `16` | 每次扫描时读取的页面数量。 |
+| `sources` | `locale_boards.enabled` | 否 | `false` | 启用为您的国家服务的国家级平台。新的自动求职系统（ATS）配置会自动选择可用的平台。 |
+| `sources` | `locale_boards.sites` | 否 | `[]` | 仅显示您指定的板（boards）。如果未指定，则所有板都会用于显示个人资料的国家信息。 |
+| `sources` | `locale_boards.queries` | 否 | `[]` | 每个委员会被要求的名称；空值使用该行业的本地名称。 |
+| `sources` | `locale_boards.max_searches` | 否 | `6` | 每次扫描时每个董事会被询问的职位名称。 |
+| `sources` | `locale_boards.max_details` | 否 | `8` | 每次扫描时读取的页面数量。 |
+| `sources` | `free_api.enabled` | 否 | `false` | 启用这六个无钥匙输入设备。 |
+| `sources` | `free_api.providers` | 否 | `[]` | 数据源：`remotive`、`remoteok`、`arbeitnow`、`jobicy`、`himalayas`、`working_nomads`。在您指定数据源之前，Sweepy 会忽略所有这些数据源。 |
+| `sources` | `free_api.max_age_days` | 否 | `0` | 删除早于此时间的招聘信息。 | `0` 保留所有招聘信息。
+| `sources` | `keyed_api.enabled` | 否 | `false` | 打开这四个聚合器。 |
+| `sources` | `keyed_api.providers` | 否 | `[]` | 可用于读取数据的聚合器：`adzuna`、`jooble`、`usajobs`、`findwork`。在指定具体的聚合器名称之前，这些工具都不会被启动。 |
+| `sources` | `keyed_api.results_per_title` | 否 | `25` | 每个标题对应的行数。 |
+| `cache` | `enabled` | 否 | `true` | 可在多次扫描之间重用发现结果。 |
+| `cache` | `ttl_seconds` | 否 | `3600` | Sweepy 会重用缓存的结果。 |
+| `cache` | `path` | 否 | `null` | 缓存数据库的位置。`null` 使用 `~/.sweepy/cache.db`，而 `SWEEPY_CACHE_PATH` 会覆盖这两者的设置。 |
+| `history` | `enabled` | 否 | `true` | 隐藏那些已被先前扫描系统报告过的职位信息。 |
+| `history` | `retention_days` | 否 | `4` | Sweepy 会在报告的帖子重新出现之前将其隐藏。 |
+| `history` | `match` | No | `"url+role"` | `url` 仅匹配完全相同的发布地址。`url+role` 除了匹配相同的标题和公司信息外，还会匹配该帖子在另一个论坛上的位置信息。 |
+| `history` | `path` | 否 | `null` | 历史数据数据库的位置。`null` 使用 `~/.sweepy/history.db`，而 `SWEEPY_HISTORY_PATH` 会覆盖这两者的设置。 |
+| `orchestrator` | `timeout_per_source_seconds` | 否 | `180` | Sweepy 在停止之前，允许某个源代码运行最多几秒钟。 |
+| `orchestrator` | `circuit_breaker.failure_threshold` | 否 | `5` | 如果连续出现多次失败，Sweepy 将跳过该数据源。 |
+| `orchestrator` | `circuit_breaker.cooldown_seconds` | 否 | `30` | Sweepy在重试被跳过的源之前会等待的秒数。 |
+| `report` | `style` | 否 | `"cards"` | 报告布局：`cards` 或 `legacy`。 |
+| `report` | `cards_per_page` | 否 | `6` | 每个 PDF 页面上放置的卡片。 |
+| `report` | `max_cards` | 否 | `24` | 显示的卡片数量最多为`0`张或更少。页面上的卡片数量由`max_cards`和`max_postings`中的较小值决定。 |
+| `report` | `max_postings` | 否 | `300` | 这个评分列表的上限值（用于生成PDF文件）；CSV文件和JSON会包含所有数据行。 |
 | `report` | `destinations` | 否 | `[]` | 这些文件夹会接收 PDF 和 PNG 文件的副本。 |
-| `report` | `assessment` | 否 | `"agent"` | 仅当任何卡片存在关键词重叠时，`agent` 就会阻止生成报告。`keyword` 允许不经过智能体判断的报告。 |
-| `report` | `handoff` | 否 | `true` | 在 PDF 中为每个被阻止的渠道添加一个预填搜索链接。 |
-| `report` | `handoff_titles` | 否 | `2` | 写入每个交接链接的标题。 |
-| `export` | `format` | 否 | `"pdf,csv"` | 可以使用 `pdf`、`csv`、`json` 和 `png` 中的任意组合，各元素之间用逗号分隔。 |
-| `export` | `output_dir` | 否 | `"results"` | 用于存放报告文件的文件夹。Sweepy会在该文件夹缺失时自动创建它。 |
-| `export` | `tracking` | 否 | `true` | 将这些职位跟踪信息添加到 CSV 文件中（列号：`date_applied`、`status`、`interview_stage`、`offer_amount`、`offer_date`、`follow_up_date`、`contact`、`notes`）。Sweepy 会保留您输入的数据，以便后续对同一个人资料进行再次处理。请将 `false` 设置为仅用于存储原始数据。 |
-| `export` | `description_chars` | 否 | `0` | 发布文本的字符数保存在 CSV 和 JSON 中。`0` 保存整个发布内容。正数会在句子边界处截断。 |
-| `export` | `timezone` | 否 | `"local"` | 每个报告文件名中的日期和时间之后的时钟。`local` 随机器而定，`UTC` 固定协调世界时，一个如 `America/New_York` 的 IANA 名称跟随该时区，而如 `-05:00` 的偏移量无需时区数据库即可使用。在 Windows 上，IANA 名称需要 `tzdata` 包，Sweepy 会随其依赖项安装该包。 |
+| 当任何一张卡片中包含关键词重叠时，`report` | `assessment` | No | `"agent"` | `agent` 会阻止该报告的生成；`keyword` 则允许生成无需人工审核的报告。 |
+| `report` | `handoff` | 否 | `true` | 为每个被屏蔽的频道在 PDF 文件中添加一个预先填充好的搜索链接。 |
+| `report` | `handoff_titles` | 否 | `2` | 每个交接链接中都包含标题信息。 |
+| `export` | `format` | 否 | `"pdf,csv"` | 可以使用`pdf`、`csv`、`json`和`png`中的任意组合，各元素之间用逗号分隔。 |
+| `export` | `output_dir` | 否 | `"results"` | 这个文件夹用于存放您的报告文件。如果该文件夹不存在，Sweepy会自动为您创建它。 |
+| `export` | `tracking` | 否 | `true` | 将这些用于跟踪工作进度的列添加到 CSV 文件中：`date_applied`、`status`、`interview_stage`、`offer_amount`、`offer_date`、`follow_up_date`、`contact` 和 `notes`。Sweepy 会保存您输入的数据，以便后续对同一用户资料进行再次处理。请将 `false` 设置为仅用于存储原始数据。 |
+| `export` | `description_chars` | 否 | `0` | CSV 文件中保存的帖子文本的字符数；`0` 保存整个帖子内容。如果该值为正数，则表示在句子边界处进行截断。 |
+| `export` | `timezone` | 否 | `"local"` | 每个报告文件的名称中都包含日期和时间信息；不过这些日期和时间的显示方式与实际时间不一致（即“时钟显示的时间比实际时间晚”）。 `local`表示该地区的时间设置；`UTC`表示该地区使用协调世界时（Coordinated Universal Time, UTC）作为标准时间；随后会跟随一个表示该时区的名称（例如`America/New_York`）；最后是一个用于调整时间的偏移值（`-05:00`），该偏移值可以在不依赖任何时区数据库的情况下直接使用。 在 Windows 系统中，使用 IANA 功能需要相应的 `tzdata` 包；Sweepy 会在安装过程中自动下载并安装该包及其所有依赖项。 |
 
 :::tip
-关于来源和平台支持的详情见 [源与平台](https://pvega62.github.io/software/zh/docs/sweepy/reference/sources-and-platforms.md)。其中的门控规则说明了 `platforms.*` 和 `sources.*` 如何协同工作。可选的 `hirehunt`、`openroles` 和 `jobdrop` 阻块也归入 `sources` 管理，[命令行参考](https://pvega62.github.io/software/zh/docs/sweepy/reference/cli-reference.md) 列出了设置其键的标志。
+关于来源和平台支持的详细信息，请参阅[来源与平台](https://pvega62.github.io/software/zh/docs/sweepy/reference/sources-and-platforms.md)部分。其中的规则解释了`platforms.*`和`sources.*`是如何协同工作的。可选的`hirehunt`、`openroles`和`jobdrop`内容也属于`sources`的范畴；[命令参考](https://pvega62.github.io/software/zh/docs/sweepy/reference/cli-reference.md)列出了用于设置这些功能的参数（即键值对）。
 :::
 
-## 简历跟踪（Resume Tracking）
+## 国际化设置
 
-这些设置决定扫描读取本地市场还是美国市场。[区域注意事项](https://pvega62.github.io/software/zh/docs/sweepy/locale-caveats.md) 涵盖美国以外发生的变化，本表则涵盖相关机制。
+这些设置用于指定数据扫描是针对本地市场还是美国市场进行的。[区域相关注意事项](https://pvega62.github.io/software/zh/docs/sweepy/locale-caveats.md)说明了在美国以外地区可能发生的变化，而本表格则详细说明了具体的操作流程。
 
-| 设置 | 所决定的内容 | 备注 |
+| 设置 | 它决定了什么 | 备注 |
 |:--------|:----------------|:------|
-| `country` | 路由、门控、种子以及标题语言 | 接受 `GB` 或 `United Kingdom`。省略时从 `location` 解析得出。 |
-| `locations` | 区域过滤器生效的每个位置 | 在过滤时覆盖 `location`。查询引擎仍需一个答案，该答案由 `primary_location` 提供。 |
-| `radius_km` / `radius_miles` | 城市或邮政编码周围的距离 | 邮政编码需要其国家表。带有 `radius_km` 的城市使用内置城市列表。 |
-| `radius_unit` | `mi` 或 `km` | 覆盖由键名所暗示的单位。 |
-| `nationwide` | 区域过滤器是否运行 | `true` 忽略它。仅当配置文件将该字段留空时，默认为 `true`。 |
-| `sectors` | 标题列表和识别列表 | [职业领域](https://pvega62.github.io/software/zh/docs/sweepy/reference/sectors.md) 列出全部 23 个。 |
-| `locale` | 标题语言 | 没有领域块的代码，例如 `it`，保留英文规范形式。 |
+| `country` | 路由、网关设置、种子数据以及页面显示语言 | 可接受值：`GB` 或 `United Kingdom`；若未指定，则从 `location` 中自动获取默认值。 |
+| `locations` | 区域过滤器所保留的所有地方…… | 可以使用 `location` 来进行过滤操作。不过查询引擎仍然需要一个结果，这个结果由 `primary_location` 提供。 |
+| `radius_km` / `radius_miles` | 城市或邮政编码周围的距离 | 邮政编码需要对应的国家信息表；具有 `radius_km` 的城市则使用内置的城市列表。 |
+| `radius_unit` | `mi` or `km` | 会覆盖键名所表示的单位（即该键用于表示的数值单位）。 |
+| `nationwide` | 是否执行区域过滤功能 | `true` | 忽略该功能。仅当用户未填写任何地区信息时，才会默认使用 `true`（即不执行过滤）。
+| `sectors` | 标题列表与认可列表 | [行业分类](https://pvega62.github.io/software/zh/docs/sweepy/reference/sectors.md)列出了全部23个行业。 |
+| `locale` | 标题语言 | 这类代码没有特定的行业/领域分类（例如 `it`），因此应保留其英文原样。 |
 
-所有市场均适用相同的限制。薪资解析器识别三种符号和五种代码，其余情况则回退至 `USD`。班次、排班和凭证过滤器仅匹配英文术语。这两项限制均出现在 [区域设置注意事项](https://pvega62.github.io/software/zh/docs/sweepy/locale-caveats.md) 中。
+所有市场都遵循相同的限制规则。薪资解析器能够识别三种符号和五种代码；其他所有内容都会被视为“`USD`”。时间班次、排班表以及凭证过滤条件仅与英文术语相匹配。这些限制信息详见[区域设置说明](https://pvega62.github.io/software/zh/docs/sweepy/locale-caveats.md)。
 
-## 简历跟踪（Resume Tracking） \{#resume-tracks\}
+## 简历追踪（Resume Tracking） \{#resume-tracks\}
 
-每条记录包含四个字段：
+“Track”指的是一种带有名称的简历格式。当您针对两个不同的职位/头衔发布招聘信息时，可以使用这种格式的简历，以便为每个职位分别评估应聘者的材料是否符合要求。
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 resume:
@@ -401,24 +406,24 @@ resume:
       route_keywords: ["legal assistant", "legal secretary", "scheduling"]
 ```
 
-简历同义词（Resume Synonyms）
+每个条目包含四个字段：
 
-- **`name`** 用于标记该条目。报告卡上会显示这个标签，请写上一两个描述性的词语来说明它的含义。
+- **`name`** 用于标记该条目。报告卡上会显示这个标签，因此请写上一两个描述性的词语来说明它的含义。
 - **`path`** 指向该职位的简历 PDF 文件；**DOCX** 指向相应的文件。
-- **`color`** 用于设置徽章的颜色。可以使用十六进制代码（如 `#1D4ED8`）或颜色名称（如 `navy`）来指定颜色。
-- **`route_keywords`**：决定 Sweepy 应将哪些帖子分配到这个分类中。
+- **`color`** 用于设置徽章的颜色。可以使用十六进制代码（如 `#1D4ED8`），也可以使用颜色名称（如 `navy`）。
+- **`route_keywords`**：决定 Sweepy 应将哪些招聘信息分配到这个分类中。
 
-Sweepy 根据关键词的匹配程度来分配帖子到相应的曲目中。它会比较帖子的标题和描述与每首曲目的 `route_keywords`（关键词）之间的全词匹配情况，并将帖子分配给匹配次数最多的曲目。如果有多首曲目的匹配次数相同，Sweepy 会优先选择列表中的第一首曲目。
+Sweepy 根据关键词的匹配程度对每条帖子进行分类。它会比较帖子的标题和描述与每个分类（由 `route_keywords` 标识）中的完整单词是否一致，并将帖子分配给匹配度最高的分类。如果多个分类的匹配度相同，Sweepy 会优先选择列表中的第一个分类。
 
 :::tip
-使用 `route_keywords` 将求职信息发布到招聘平台上，但招聘平台永远不会更改职位匹配的百分比（即职位匹配的准确性）。请在发布信息时添加每个职位类别实际使用的具体表述。
+使用 `route_keywords` 将招聘信息发布到简历管理系统中；这些系统永远不会更改职位匹配的百分比。请在招聘信息中添加每个职位类别实际使用的表述方式。
 :::
 
-省略 `tracks`；Sweepy 将 `resume.path` 视为一个隐含的跟踪（track）选项。
+省略 `tracks`；Sweepy 将 `resume.path` 视为一个隐含的跟踪项（track）。
 
 ## 求职简历的同义词 \{#resume-synonyms\}
 
-`resume.synonyms` 用于表示意思相同的词语组。在 Sweepy 中，这些词语中的每一个都被视为等同的；因此匹配操作可以双向进行（即可以从任意一个词语开始进行匹配）。有关更详细的格式要求，请参阅 [添加行业特定术语](https://pvega62.github.io/software/zh/docs/sweepy/guides/resume-tips.md#adding-industry-specific-terms)。
+`resume.synonyms` 用于表示意思相同的词语组。在 Sweepy 中，组内的每个词语都被视为等同的；因此匹配操作可以双向进行。有关更详细的格式要求，请参阅 [添加行业特定术语](https://pvega62.github.io/software/zh/docs/sweepy/guides/resume-tips.md#adding-industry-specific-terms)。
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 resume:
@@ -430,19 +435,19 @@ resume:
     - ["contract review", "contract analysis", "agreement review"]
 ```
 
-一个组至少需要包含两个术语，否则 Sweepy 会忽略该组。匹配过程不区分大小写，并能处理单数和复数形式。该引擎仍能匹配完整的短语；因此，当您希望同时计算 `legal research` 和 `legal researcher` 时，请将它们作为独立的术语列出。
+一个“组”至少需要包含两个术语；否则，Sweepy 会忽略该组。匹配功能不区分大小写，并能正确处理单数和复数形式的词语。该工具仍然能够识别完整的短语；因此，当您希望同时计算列表 `legal research` 和 `legal researcher` 中的每个术语时，应将其视为独立的术语。
 
-亚历克斯在简历中写下了“`e-discovery`”这个关键词。现在有一则招聘信息也使用了“`electronic discovery`”这个关键词，因为这两个词属于同一类别（即都属于描述职位或技能的标签）。
+亚历克斯在简历中写下了“`e-discovery`”这个关键词。现在有一则招聘信息也使用了“`electronic discovery`”这个关键词，因为这两个词属于同一类别（即都与简历相关的内容）。
 
 :::tip
-每遇到重复出现的错误（即某个术语被错误地使用了两次），就创建一个新的分组，并将该错误内容（包括其原始表述）复制到新分组中。
+每当发现某个错误被重复出现两次时，就创建一个新的讨论组（group），并将该错误的原文复制到新组中，放在您自己的评论旁边。
 :::
 
 ## 常见的格式错误
 
-大多数出现问题的配置文件问题都可以归结为几个常见的错误。
+大多数出现问题的用户资料问题都可以追溯到几个常见的错误原因。
 
-**Windows路径必须使用正斜杠（/）或双反斜杠（\\）。** 反斜杠（\）在Windows系统中被视为转义字符，因此会导致文件路径解析错误。例如，路径 `C:\Users\Alex` 会导致程序无法正确识别文件位置。
+**Windows路径中必须使用正斜杠（/）或双反斜杠（\\）。** 反斜杠（\）在 Windows 系统中被视为转义字符，因此会导致文件读取错误。例如，路径 `C:\Users\Alex` 会导致文件无法正确解析。
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 resume:
@@ -452,9 +457,9 @@ resume:
 ```
 
 :::caution
-路径中如果包含一个反斜杠（\），Sweepy 就无法读取您的个人资料。设置向导会自动将路径中的反斜杠替换为正斜杠（/），因此您在手动编辑时也需要保持这种格式。
+路径中如果出现一个反斜杠，Sweepy 将无法读取您的个人资料信息。设置向导会自动将路径中的反斜杠替换为正斜杠，因此在手动编辑时请保持这种格式。
 :::
 
-**注释以 `#` 开头。** Sweepy 会忽略该行中 `#` 之后的所有内容。请使用注释来说明某个值的重要性（例如示例配置文件中所做的那样）。
+**注释以 `#` 开头。** Sweepy 会忽略该行中 `#` 之后的所有内容。您可以利用注释来说明某个值的含义或用途（如示例个人资料中所做的那样）。
 
-**缩进决定了代码的结构。** 每一层代码都需要向前缩进两个空格；在文件中的任何位置使用制表符（tab）都会导致YAML标记的失效（即该标记不再被识别）。
+**缩进决定了代码的结构。** 每一层代码都需要向前缩进两个空格；文件中的任何制表符（tab）都会导致注释标记失效（YAML 失效）。

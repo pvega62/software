@@ -20,7 +20,7 @@
 
 اضغط على مفتاح **Windows**، ثم اكتب **PowerShell**، ثم اختر **Windows PowerShell**.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 Windows PowerShell
 Copyright (C) Microsoft Corporation. All rights reserved.
 
@@ -31,7 +31,7 @@ PS C:\Users\YourName>
 
 اضغط على **Command + Space**، ثم اكتب **Terminal**، ثم اضغط على **Enter**.
 
-```bash title="طرفية"
+```bash title="ترمينال"
 Last login: Mon Oct 19 14:40:23 on ttys000
 yourname@MacBook-Pro ~ %
 ```
@@ -40,7 +40,7 @@ yourname@MacBook-Pro ~ %
 
 اضغط على **Ctrl + Alt + T** لفتح نافذة ترمينال في معظم توزيعات لينكس.
 
-```bash title="طرفية"
+```bash title="ترمينال"
 yourname@ubuntu:~$
 ```
 
@@ -52,7 +52,7 @@ yourname@ubuntu:~$
 
 أدخل الأمر التالي في الترمينال ثم اضغط على **Enter**:
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 python --version
 ```
 
@@ -72,7 +72,7 @@ python --version
 
 بعد ذلك، أكد على إتمام التثبيت من خلال نافذة ترمينال جديدة.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 PS C:\Users\YourName> python --version
 Python 3.13.1
 ```
@@ -89,7 +89,7 @@ Python 3.13.1
 
 بعد ذلك، أكد على إتمام التثبيت من خلال نافذة ترمينال جديدة.
 
-```bash title="طرفية"
+```bash title="ترمينال"
 yourname@MacBook-Pro ~ % python3 --version
 Python 3.13.1
 ```
@@ -98,7 +98,7 @@ Python 3.13.1
 
 قم بتنفيذ الأمرين التاليين في الترمينال الخاص بك:
 
-```bash title="طرفية"
+```bash title="ترمينال"
 sudo apt update
 sudo apt install python3 python3-pip python3-venv
 ```
@@ -109,7 +109,7 @@ sudo apt install python3 python3-pip python3-venv
 
 بعد ذلك، أكد على إتمام التثبيت من خلال نافذة ترمينال جديدة.
 
-```bash title="طرفية"
+```bash title="ترمينال"
 yourname@ubuntu:~$ python3 --version
 Python 3.12.3
 ```
@@ -118,7 +118,7 @@ Python 3.12.3
 
 ## الخطوة 3: قم بتنزيل برنامج Sweepy \{#step-3-download-sweepy\}
 
-:::note[تنزيل ملفات مصدر Sweepy]
+:::note[تنزيل ملفات المصدر الخاصة بـ Sweepy]
 اختر طريقة واحدة: استخدم **Git**، كما هو موضح أدناه، أو قم بتنزيل ملف ZIP من صفحة إصدار [Sweepy](https://github.com/pvega62/sweepy/releases).
 
 يقوم Git بنسخ ملفات المشروع إلى جهاز الكمبيوتر الخاص بك ويسجل تاريخ تغييراتها؛ هذا التاريخ يسمح لـ Sweepy بتحديث نفسه تلقائيًا. الخطوات التالية تستخدم Git.
@@ -134,7 +134,7 @@ Python 3.12.3
 
 أولاً، تحقق مما إذا كان Git مثبتًا بالفعل:
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 git --version
 ```
 
@@ -149,7 +149,7 @@ git --version
 3. قم بقبول جميع الإعدادات الافتراضية واختر خيار **Install** (تثبيت).
 4. أغلق تطبيق الترمينال ثم أعد فتحه، ثم أكد الخيارات مرة أخرى.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 PS C:\Users\YourName> git --version
 git version 2.45.1
 ```
@@ -158,7 +158,7 @@ git version 2.45.1
 
 أجرِ الأمر التالي؛ سيطلب منك نظام macOS تثبيت أدوات سطر الأوامر لـ Xcode، والتي تشمل أداة Git أيضًا.
 
-```bash title="طرفية"
+```bash title="ترمينال"
 yourname@MacBook-Pro ~ % git --version
 xcode-select: note: install requested for command line developer tools
 ```
@@ -167,26 +167,26 @@ xcode-select: note: install requested for command line developer tools
 
 **Linux**
 
-```bash title="طرفية"
+```bash title="ترمينال"
 yourname@ubuntu:~$ sudo apt install git
 ```
 
 بعد ذلك، أكد الخيارات مرة أخرى لإكمال عملية التثبيت.
 
-```bash title="طرفية"
+```bash title="ترمينال"
 yourname@ubuntu:~$ git --version
 git version 2.45.1
 ```
 
 الآن، قم بتنزيل برنامج Sweepy عن طريق تنفيذ الأمر المناسب.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 git clone https://github.com/pvega62/sweepy.git
 ```
 
 سيتم إنشاء مجلد جديد باسم `sweepy` على جهاز الكمبيوتر الخاص بك؛ قم بالتنقل إلى داخل هذا المجلد.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 cd sweepy
 ```
 
@@ -219,7 +219,7 @@ cd sweepy
 
 قم بتثبيت كل حزمة بأمر واحد:
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 pip install -e .
 ```
 
@@ -235,13 +235,13 @@ pip install -e .
 
 قم بتنفيذ هذا الفحص السريع للتأكد من أن كل شيء تم تثبيته بشكل صحيح:
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --version
 ```
 
 إذا لم يتمكن الواجهة الخاصة بك من العثور على `sweepy`، فقم بإعادة فتح التطبيق (الترمينال) أو تشغيل الأمر `python swee.py --version` بدلاً من ذلك. سترى النتيجة المطلوبة.
 
-```text title="ناتج الطرفية"
+```text title="ناتج الترمينال"
 Sweepy v4.0.0
 Python 3.13.5 | pymupdf 1.28.2 | reportlab 5.0.1
 Ready to sweep.

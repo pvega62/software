@@ -4,7 +4,7 @@
 
 يتم تثبيت Sweepy باستخدام أمر واحد فقط، وهو `sweepy`؛ اكتبه ثم اضغط على **Enter**. أضف خيارات إضافية عند الحاجة إلى تغيير الإعدادات الافتراضية. يبدأ كل ملف شخصي (profile)، وعملية تنظيف، وتقرير من هنا.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy
 ```
 
@@ -115,7 +115,7 @@ Sweepy يتعامل مع `--logs`، `--version`، `--update`، `--check-update`�
 
 قم بحفظ الملف الشخصي مرة واحدة، ثم استخدم أمرًا قصيرًا لتنظيف البيانات. يقوم برنامج Sweepy بتخزين آخر ملف شخصي تم حفظه في المكان المحدد بـ `profiles/.last_profile` وإعادة استخدامه.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --run
 ```
 
@@ -131,7 +131,7 @@ sweepy --run
 
 يفتح المساعد واجهة البحث ويقوم بإنشاء ملف تعريفي (profile) باستخدام رمز YAML نيابة عنك.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --setup
 ```
 
@@ -178,7 +178,7 @@ sweepy --setup
 
 اختر `--profile` لفتح ملف تعريفي للتعديل دون الحاجة إلى استخدام أداة أخرى.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --setup --profile profiles/paralegal_nyc.yaml
 ```
 
@@ -188,7 +188,7 @@ sweepy --setup --profile profiles/paralegal_nyc.yaml
 
 اكتب سكريبتًا لإنشاء ملفات تكوين عند الحاجة إلى نفس إعدادات النظام على جميع الأجهزة؛ أضف الرمز `--setup --non-interactive` وقم بتمرير كل قيمة كعلامة (flag).
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --setup --non-interactive `
   --name "Alex Rivera" `
   --titles "Paralegal,Legal Assistant" `
@@ -207,7 +207,7 @@ Sweepy يتحقق من كل محرك مفعّل قبل أن يكتب الملف.
 
 قطاع، بلد، نصف قطر، ومنطقة زمنية كافية لعمل بحث خارج الولايات المتحدة:
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --setup --non-interactive `
   --name "London Sales" `
   --sector 41 `
@@ -223,13 +223,13 @@ sweepy --setup --non-interactive `
 
 Adzuna, Jooble, USAJobs, وFindwork تقرأ مفاتيحها من متغيرات البيئة. اطبع حالة كل منها:
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --check-keys
 ```
 
 أضف `--live` لطلب ثلاث صفوف حقيقية من كل خدمة جاهزة:
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --check-keys --live
 ```
 
@@ -239,13 +239,13 @@ sweepy --check-keys --live
 
 قائمة وتثبيت المحركات:
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --update
 ```
 
 يقوم برنامج “Sweepy” باسترجاع الملفات من المصدر البعيد (المشار إليه بـ `origin`)، ثم يتقدم مباشرة إلى الفرع الحالي في النظام (المشار إليه بـ `python -m pip install -r requirements.txt`) لتنفيذ الأوامر المطلوبة. كما أن البرنامج يرفض التنفيذ إذا كانت الملفات المتابعة تحتوي على تغييرات غير مؤكدة (uncommitted changes)، وبالتالي لا يتم حذف أي تعديلات محلية أبدًا. يُفضل استخدام وضع القراءة فقط لمعرفة ما إذا كانت هناك تحديثات متاحة.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --check-update
 ```
 
@@ -255,19 +255,19 @@ sweepy --check-update
 
 قم بسرد كل محرك (engine)، والأنظمة التي يقرأ بياناتها (boards)، بالإضافة إلى حالة تثبيته (install state):
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --list-engines
 ```
 
 قم بتنزيل المحركات الاختيارية:
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --install-engines all
 ```
 
 مجموعة `all` تتجاهل JobDrop بينما JobSpy يحتفظ بمؤشره المتعارض. ثبّت JobDrop بمفرده باستخدام `--allow-engine-conflicts`:
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --install-engines jobdrop --allow-engine-conflicts
 ```
 
@@ -277,7 +277,7 @@ sweepy --install-engines jobdrop --allow-engine-conflicts
 
 احتفظ بملف تعريفي واحد لكل مدينة أو نوع من أنواع الأدوار، ثم اشير إلى الملف الذي تريده باستخدام الرمز `--profile`؛ سيقوم برنامج Sweepy بالباقي.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --profile profiles/paralegal_nyc.yaml
 ```
 
@@ -291,7 +291,7 @@ sweepy --profile profiles/paralegal_nyc.yaml
 
 `--run` و`--profile` يقبلان خمسة استبدالات. كل واحد ينطبق على ذلك الأمر ولا يُغيّر الملف التعريفي.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --run --no-dedupe
 sweepy --run --include-seen
 sweepy --run --include-dead
@@ -334,13 +334,13 @@ sweepy --run --reset-history
 
 قم بتوفير ملف بصيغة Word لرمز `--docx`؛ يقوم التطبيق Sweepy بتحويله إلى PDF ثم يخرج من البرنامج.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --docx path/to/resume.docx
 ```
 
 بعد ذلك، يطلب التطبيق مسار تخزين الملف الناتج بصيغة PDF.
 
-```text title="إخراج الطرفية"
+```text title="ناتج الترمينال"
 Where should the PDF go? (leave blank to save next to the DOCX):
 ```
 
@@ -354,11 +354,11 @@ Where should the PDF go? (leave blank to save next to the DOCX):
 
 يعمل `--convert` دون أي إشعارات ويقوم بإنشاء ملف PDF بجانب الملف الأصلي. قم بتوجيهه نحو أي من الملفات `.docx`، `.doc`، `.txt`، `.md`، أو `.pdf`.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --convert path/to/resume.docx
 ```
 
-```text title="إخراج الطرفية"
+```text title="ناتج الترمينال"
 PDF saved: C:\Users\Alex\sweepy\resume.pdf
 ```
 
@@ -379,11 +379,11 @@ PDF saved: C:\Users\Alex\sweepy\resume.pdf
 
 استخدم هذا الأمر للتأكد من تثبيت المحرك ومكتباته.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --version
 ```
 
-```text title="إخراج الطرفية"
+```text title="ناتج الترمينال"
 Sweepy v4.0.0
 Python 3.13.5 | pymupdf 1.28.2 | reportlab 5.0.1
 Ready to sweep.
@@ -403,7 +403,7 @@ Ready to sweep.
 
 يمكنك أيضًا إضافة هذه العلامة إلى أي عملية بحث لتنفيذها تلقائيًا.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --debug --profile profiles/paralegal_nyc.yaml
 ```
 
@@ -416,7 +416,7 @@ debug: true
 
 أو يمكنك أيضًا تحديد هذا المتغير البيئي مباشرةً لتنفيذ العملية.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 $env:SWEEPY_DEBUG = "1"
 sweepy --profile profiles/paralegal_nyc.yaml
 ```
@@ -425,13 +425,13 @@ sweepy --profile profiles/paralegal_nyc.yaml
 
 يقوم برنامج Sweepy بكتابة سجلات العمليات في المجلد الخاص به (`logs/`) داخل ملفات التطبيق؛ يمكنك إرسال هذه السجلات إلى مكان آخر باستخدام الأمر `--log-dir`.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --debug --log-dir C:\Users\Alex\sweepy-logs --profile profiles/paralegal_nyc.yaml
 ```
 
 لقراءة أحدث السجلات دون فتح الملفات، قم بتشغيل الأمر المناسب.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --logs
 ```
 
@@ -443,7 +443,7 @@ sweepy --logs
 
 تقوم الفرق المسؤولة عن التوظيف بنشر وظائف جديدة طوال الأسبوع. قم بتنفيذ نفس الأمر كل صباح، وستتمكن من معرفة هذه الإعلانات في وقت مبكر.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --profile profiles/paralegal_nyc.yaml
 ```
 
@@ -468,7 +468,7 @@ sweepy --profile profiles/paralegal_nyc.yaml
 1. افتح crontab الخاص بك باستخدام `crontab -e`.
 2. أضف سطرًا يقوم بتنفيذ عملية التنظيف في تمام الساعة 8:00 صباحًا كل يوم، وفقًا للمنطقة الزمنية التي يستخدمها جهازك.
 
-```bash title="طرفية"
+```bash title="ترمينال"
 0 8 * * * cd /path/to/sweepy && python3 swee.py --profile profiles/paralegal_nyc.yaml
 ```
 

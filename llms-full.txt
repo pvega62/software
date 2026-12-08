@@ -1523,7 +1523,7 @@ Browse the samples by deliverable type and domain:
 - [Using Write Operation to Send a Transaction](/docs/typescript-tutorial/write-transaction-tutorial). A developer guide for signing and broadcasting programmable transactions.
 
 #### Sweepy job search documentation
-[Sweepy](https://github.com/pvega62/sweepy) queries applicant tracking systems and job boards, then ranks each posting against a resume. This Python tool is open source and includes a 16-page documentation set. It covers installation, profile setup, and PDF or CSV exports. It also documents a Model Context Protocol (MCP) server that runs sweeps from an AI assistant.
+[Sweepy](https://github.com/pvega62/sweepy) queries applicant tracking systems and job boards across 79 boards in 42 countries, then ranks each posting against a resume. This open source Python project includes a 16-page documentation set. The set covers installation, profile setup, 23 job sectors, and PDF or CSV exports. It also documents a Model Context Protocol (MCP) server that runs sweeps from an AI assistant.
 
 ##### Get started
 - [Meet Sweepy](/docs/sweepy/intro). Explains what a sweep does, the five pipeline stages, and how Sweepy scores a resume.
@@ -1532,19 +1532,21 @@ Browse the samples by deliverable type and domain:
 - [Running your first sweep](/docs/sweepy/first-sweep). Follows a first sweep from profile creation to the progress readout.
 
 ##### Read the results
-- [Understanding your results](/docs/sweepy/understanding-results). Breaks down PDF card anatomy, match percentages, application badges, and CSV tracking columns.
+- [Understanding your results](/docs/sweepy/understanding-results). Breaks down PDF card anatomy, match percentages, posting badges, and CSV tracking columns.
+- [Can you trust a Sweepy result outside the United States?](/docs/sweepy/locale-caveats). Explains the local-market settings and the coverage limits that bound a sweep abroad.
 - [Resumes and match scores](/docs/category/resumes-and-match-scores). Covers resume formatting for the parser and the scoring path from resume to match percentage.
 - [How Sweepy scores a resume](/docs/sweepy/guides/scoring-and-limits). Explains the vocabulary match behind each percentage and what the score can't measure.
 
 ##### Reference and integrations
 - [Sweepy command and configuration reference](/docs/category/command-and-configuration-reference). Lists every command, profile setting, and supported job source.
+- [Sweepy job sectors](/docs/sweepy/reference/sectors). Covers the 23 SOC-based sector files and the 190 queries and 1,005 role names they supply.
 - [Sweepy MCP integration](/docs/sweepy/reference/mcp-integration). Connects the built-in MCP server to Antigravity, Claude Desktop, or VS Code.
-- [Sweepy MCP tool reference](/docs/sweepy/reference/mcp-tool-reference). Documents all thirteen tools, their parameters, and their return payloads.
+- [Sweepy MCP tool reference](/docs/sweepy/reference/mcp-tool-reference). Documents all seventeen tools, their parameters, and their return payloads.
 
 The [Sweepy documentation index](/docs/category/automated-job-search-with-sweepy) collects every page, including installation, the first sweep, developer notes, and the UX writing case study.
 
 #### API references
-- [Stripe API](/docs/category/stripe-api). Hand-written reference for payment infrastructure: one page per endpoint, with separate concept and quickstart pages.
+- [Stripe API](/docs/category/stripe-api). Hand-written reference for payment infrastructure with one page per endpoint. Separate sections cover concepts and quickstarts.
   - [Balance APIs](/docs/category/balance-apis)
   - [Payment Intent APIs](/docs/category/payment-intent-apis)
   - [Refund APIs](/docs/category/refund-apis)
@@ -6395,7 +6397,7 @@ A sweep writes the count on each card it produces, whether it starts in the term
 
 The PDF rank line repeats the label in brackets: `#1 // COMPANY | [92% MATCH]` or `[92% KEYWORD OVERLAP]`. The CSV writes `match_value` next to `match_kind`, which gives the reader the same fact in machine-readable form. A third score can appear beside the match score. `[88% PORTFOLIO FIT]` prints its own label for the same reason, because your samples answer a different question than your resume does.
 
-The application badge reads in text first, color second. `[STANDARD / QUICK APPLY]` marks a standard submission, and `[EXTENDED RESPONSES REQUIRED]` marks a role that requires writing samples. The third card prints `[EXTENDED RESPONSES REQUIRED]` on a rank line that also lists the resume track. Both labels work without color, which matters for accessibility and for terminals that don't render it.
+The posting badge reads in text first, color second. `[STANDARD / QUICK APPLY]` marks a standard submission, and `[EXTENDED RESPONSES REQUIRED]` marks a role that requires writing samples. The third card prints `[EXTENDED RESPONSES REQUIRED]` on a rank line that also lists the resume track. Both labels work without color, which matters for accessibility and for terminals that don't render it.
 
 #### Identity, scope, and readiness in one line
 
@@ -7275,7 +7277,7 @@ Next, **[configure your personalized job search profile](https://pvega62.github.
 
 Sweepy automates your job search across many hiring platforms. One command gathers open roles and reads your resume. Sweepy then scores each posting against your skills and writes a daily match report.
 
-Sweepy adapts to your path through a config file. Pick titles like Paralegal, Analyst, or Coordinator.
+Sweepy accepts job titles across occupations or a sector from its 23-group catalogue. It searches the sources available for your country, and coverage varies by source and market. Sweepy does not promise complete job-market coverage.
 
 ### Meet Alex
 
@@ -7291,7 +7293,7 @@ You don't need any programming experience to use Sweepy. This guide explains eve
 
 Sweepy gives you everything needed to find your next role faster:
 
-- **Multi-platform search** scans four built-in engines. The employer readers open boards at Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Workday, Personio, Recruitee, Rippling, and Built In NYC. Keyless feeds return JSON, four aggregators take a free key, and JobSpy reads LinkedIn, Indeed, Glassdoor, ZipRecruiter, Google Jobs, Bayt, Naukri, and BDJobs. Grow the list with three optional engines.
+- **Multi-platform search** scans four built-in engines. JobSpy reads general job boards, and national readers cover supported markets. Employer ATS readers accept named boards or optional curated lists. Keyless feeds return JSON, four aggregators take a free key, and three optional engines add more sources.
 - **Sectors instead of a title list** picks one of 23 SOC major groups. A sector supplies 7 to 9 search titles and a wider recognition list of 32 to 53 role names. It also lists the titles to exclude and the credentials a field expects.
 - **A search outside the United States** covers 42 countries in nine locales, 21 national boards, 18 Computrabajo sites, and 19 Adzuna countries. Sweepy routes Indeed by country and swaps in local job titles. It filters out postings that name another country.
 - **Smart resume scoring** reads your resume PDF or Word file and extracts your skills. Sweepy routes each posting to one resume track, then scores it against that track's resume. The engine runs without API keys or paid services.
@@ -7444,7 +7446,7 @@ A posting that lists a country other than yours never matches, whatever its work
 | Adzuna | 19 countries under one free credential |
 | USAJobs | United States alone |
 | Jooble, Findwork | Any country |
-| Native ATS readers | 36 verified Workday seeds, plus country-tagged seeds on the other nine readers |
+| Native ATS readers | Named employer boards, or optional country-tagged seeds when `sources.seed_lists.enabled` is true |
 | Computrabajo | 18 Latin American countries |
 | National boards | 21 boards in 15 countries, including two Australian state boards |
 
@@ -7561,7 +7563,7 @@ Locale board Jobs WA covers Western Australia only; this search is in Sydney, Au
 Titles go to the boards in English: no local titles for Japan (JP) yet. Write the words you want with search.title_aliases.
 ```
 
-- The first line reports the board your market has while the block stays off.
+- The first line reports a board your market has. An implicit ATS setup enables supported national boards for its search country. A profile with an explicit `sources.enabled` list can enable `sources.locale_boards` and name `sites` to narrow the selection.
 - The second means the log never found a country. Write the country with the place.
 - The third means a state board covers a different state. Sweepy skips that board.
 - The fourth means the title language has no words yet. The sweep sends English titles.
@@ -8208,8 +8210,12 @@ platforms:
 
 # ─── Sources ──────────────────────────────────────
 sources:
-  # Optional. Omit it and Sweepy runs JobSpy plus the native ATS readers.
+  # Optional. Without this list, Sweepy enables JobSpy and supported national
+  # boards for the profile country. Employer ATS readers need named boards or
+  # the optional seed lists below.
   enabled: [jobspy, ats, keyed_api]
+  seed_lists:
+    enabled: false
 
   jobspy:
     linkedin: true
@@ -8217,7 +8223,7 @@ sources:
     glassdoor: true
     zip_recruiter: true
 
-  # Leave a list empty to fall back to the seed lists in data/sources/.
+  # Name employer boards directly. Empty lists stay empty unless seed_lists.enabled is true.
   ashby:
     orgs:
       - "crosby"
@@ -8293,7 +8299,7 @@ Sweepy falls back to the defaults below for any setting you leave out. A useful 
 | `search` | `location` | Yes* | `""` | Your market, written as `"City, State"` or `"City, Country"`. Needed unless `locations` or `nationwide` covers the search. |
 | `search` | `locations` | No | `[]` | More than one place to keep. Overrides `location` for filtering. |
 | `search` | `primary_location` | No | `""` | The one place the query engines search. Falls back to `location`, then the first entry in `locations`, then `zip`. |
-| `search` | `country` | No | `""` | Two-letter code or country name. Sets the Indeed and Adzuna index, the seed lines, the title language, and the country gate. |
+| `search` | `country` | No | `""` | Two-letter code or country name. Sets the Indeed and Adzuna index, optional seed lines, the title language, and the country gate. |
 | `search` | `zip` | No | `""` | Postal code for the radius filter. The checkout includes the United States table. Build another country with `python tools/fetch_geo_data.py --postal <CC>`. A code the table misses falls back to the city. |
 | `search` | `radius_miles` | No | `0` | Radius in miles. `0` skips the expansion. |
 | `search` | `radius_km` | No | `0` | Radius in kilometres. |
@@ -8345,21 +8351,22 @@ Sweepy falls back to the defaults below for any setting you leave out. A useful 
 | `sources` | `jobspy.proxies` | No | `[]` | Proxy targets written as `user:pass@host:port`. Proxy credentials stay on your machine. |
 | `sources` | `jobspy.user_agent` | No | `null` | User agent for JobSpy requests. Leave it out to use the built-in Chrome value. |
 | `sources` | `greenhouse.enabled` | No | `true` | Gate the Greenhouse source on or off. |
-| `sources` | `greenhouse.boards` | No | `[]` | Greenhouse board tokens. Empty falls back to `data/sources/greenhouse_boards.txt`. |
+| `sources` | `seed_lists.enabled` | No | `false` | Read curated employer lists and Built In NYC categories when a reader has no explicit targets. |
+| `sources` | `greenhouse.boards` | No | `[]` | Greenhouse board tokens. Empty reads no boards unless seed lists are enabled. |
 | `sources` | `greenhouse.discovery` | No | `"standard"` | `broad` adds the 619 bundled slugs to whatever `boards` names. |
 | `sources` | `greenhouse.concurrency` | No | `1` | Boards read at once. Broad mode defaults to `20`. |
 | `sources` | `ashby.enabled` | No | `true` | Gate the Ashby source on or off. |
-| `sources` | `ashby.orgs` | No | `[]` | Ashby organization slugs. Empty falls back to `data/sources/ashby_orgs.txt`. |
+| `sources` | `ashby.orgs` | No | `[]` | Ashby organization slugs. Empty reads no boards unless seed lists are enabled. |
 | `sources` | `lever.enabled` | No | `true` | Gate the Lever source on or off. |
-| `sources` | `lever.companies` | No | `[]` | Lever company tokens. Empty falls back to `data/sources/lever_companies.txt`. |
+| `sources` | `lever.companies` | No | `[]` | Lever company tokens. Empty reads no boards unless seed lists are enabled. |
 | `sources` | `workable.enabled` | No | `true` | Gate the Workable source on or off. |
-| `sources` | `workable.slugs` | No | `[]` | Workable account slugs. Empty falls back to `data/sources/workable_slugs.txt`. |
+| `sources` | `workable.slugs` | No | `[]` | Workable account slugs. Empty reads no boards unless seed lists are enabled. |
 | `sources` | `smartrecruiters.enabled` | No | `true` | Gate the SmartRecruiters source on or off. |
-| `sources` | `smartrecruiters.slugs` | No | `[]` | Company identifiers. Empty falls back to `data/sources/smartrecruiters_slugs.txt`. |
+| `sources` | `smartrecruiters.slugs` | No | `[]` | Company identifiers. Empty reads no boards unless seed lists are enabled. |
 | `sources` | `smartrecruiters.country` | No | `""` | Two-letter ISO country code filter applied before the reader fetches a posting body. |
 | `sources` | `smartrecruiters.max_details` | No | `40` | Body fetches per employer after title matching. |
 | `sources` | `workday.enabled` | No | `true` | Gate the Workday source on or off. |
-| `sources` | `workday.boards` | No | `[]` | `{tenant}.{host}/{site}` entries. Empty falls back to the 36 verified seeds. |
+| `sources` | `workday.boards` | No | `[]` | `{tenant}.{host}/{site}` entries. Empty reads no boards unless seed lists are enabled. |
 | `sources` | `workday.pages` | No | `3` | Pages of 20 postings read per board. |
 | `sources` | `workday.search` | No | `true` | Ask each board for a title, which reaches a posting far down the list. |
 | `sources` | `workday.max_searches` | No | `6` | Titles asked per board. |
@@ -8367,19 +8374,19 @@ Sweepy falls back to the defaults below for any setting you leave out. A useful 
 | `sources` | `workday.max_boards` | No | `40` | Boards read in seed mode, biggest first. |
 | `sources` | `workday.states` | No | `[]` | State filter. Empty derives it from `search.location`. |
 | `sources` | `personio.enabled` | No | `true` | Gate the Personio source on or off. Reads only the countries its seeds name. |
-| `sources` | `personio.tenants` | No | `[]` | Subdomains of `{tenant}.jobs.personio.de`. |
+| `sources` | `personio.tenants` | No | `[]` | Subdomains of `{tenant}.jobs.personio.de`. Empty reads no boards unless seed lists are enabled. |
 | `sources` | `recruitee.enabled` | No | `true` | Gate the Recruitee source on or off. |
-| `sources` | `recruitee.tenants` | No | `[]` | Subdomains of `{tenant}.recruitee.com`. |
+| `sources` | `recruitee.tenants` | No | `[]` | Subdomains of `{tenant}.recruitee.com`. Empty reads no boards unless seed lists are enabled. |
 | `sources` | `rippling.enabled` | No | `true` | Gate the Rippling source on or off. |
-| `sources` | `rippling.boards` | No | `[]` | Board slugs at `api.rippling.com/platform/api/ats/v1/board/{board}/jobs`. |
-| `sources` | `builtinnyc.enabled` | No | `true` | Gate the Built In NYC source on or off. |
-| `sources` | `builtinnyc.categories` | No | `[]` | Built In NYC category paths such as `jobs/legal`. Empty falls back to `data/sources/builtin_categories.txt`. |
+| `sources` | `rippling.boards` | No | `[]` | Board slugs at `api.rippling.com/platform/api/ats/v1/board/{board}/jobs`. Empty reads no boards unless seed lists are enabled. |
+| `sources` | `builtinnyc.enabled` | No | `false` | Enable the New York-only Built In source. |
+| `sources` | `builtinnyc.categories` | No | `[]` | Built In NYC category paths such as `jobs/legal`. Empty uses curated categories only when seed lists are enabled. |
 | `sources` | `builtinnyc.detail_pages` | No | `false` | Read each posting's full text from its detail page. Built In challenges those pages after a few requests. |
-| `sources` | `computrabajo.enabled` | No | `true` | Gate the Computrabajo source on or off. It reads only the 18 countries with a site. |
+| `sources` | `computrabajo.enabled` | No | `false` | Enable Computrabajo for the 18 Latin American countries it serves. |
 | `sources` | `computrabajo.queries` | No | `[]` | Titles asked of the board. Empty uses the sector's Spanish titles. |
 | `sources` | `computrabajo.max_searches` | No | `6` | Titles asked per sweep. |
 | `sources` | `computrabajo.max_details` | No | `16` | Posting pages read per sweep. |
-| `sources` | `locale_boards.enabled` | No | `false` | Turn on the 21 national boards. The country gate picks the board that serves your search. |
+| `sources` | `locale_boards.enabled` | No | `false` | Enable the national board that serves your country. New implicit ATS profiles select an available board automatically. |
 | `sources` | `locale_boards.sites` | No | `[]` | Narrow to the boards you name. Empty uses every board for the profile country. |
 | `sources` | `locale_boards.queries` | No | `[]` | Titles asked of each board. Empty uses the sector's local titles. |
 | `sources` | `locale_boards.max_searches` | No | `6` | Titles asked of each board per sweep. |
@@ -8533,8 +8540,8 @@ Skip this page if you want to run sweeps. Start with [Installation](https://pveg
 | 1. Resolving the place | `engine/countries.py`, `engine/locations.py` | Reads the country from `search.country` or the place name, then builds the area filter from the places you set, the radius, and the gazetteer. |
 | 1. Planning titles | `engine/sectors.py`, `engine/locales.py` | Turns `search.sectors` into queries and recognition titles, then adds the local titles for the profile country. |
 | 2. Discovering roles | `engine/discovery.py` | Runs the enabled engines and classifies each platform. |
-| 2. Reading employer boards | `engine/sources/` | Fetches the ten employer readers from their public endpoints and applies the country tags in the seed files. |
-| 2. Reading national boards | `engine/sources/locale_boards.py` | Reads the 21 national boards, one site per market. The block is off by default. |
+| 2. Reading employer boards | `engine/sources/` | Fetches named employer boards, or optional seed-list boards when `sources.seed_lists.enabled` is true. |
+| 2. Reading national boards | `engine/sources/locale_boards.py` | Reads the national boards that serve the selected country when the profile enables them. |
 | 2. Reading keyed services | `engine/adapters/keyed_api_adapter.py` | Queries Adzuna, Jooble, USAJobs, and Findwork from their environment-variable keys. |
 | 2. Deduplicating | `swee.py` | Merges results into one card per job link. |
 | 2. Filtering by place | `engine/locations.py` | Applies the country gate and the area filter. `unknown_location` decides the unreadable rows. |
@@ -8557,7 +8564,7 @@ Skip this page if you want to run sweeps. Start with [Installation](https://pveg
 
 | You want to change | Start in |
 |:-------------------|:---------|
-| A job source or its endpoint | `engine/sources/`, plus a seed list in `data/sources/` |
+| A job source or its endpoint | `engine/sources/`; seed lists in `data/sources/` are optional supplements |
 | A new national board | `engine/sources/locale_boards.py` and `LOCALE_SITES` |
 | Country routing or a place name | `engine/countries.py` and `engine/locations.py` |
 | A sector, alias, or exclusion | `data/sectors/` and `engine/sectors.py` |
@@ -8814,9 +8821,9 @@ The assistant starts with `engine_catalog`. That tool reports install state, cre
 
 `configure_engines` then writes the choice to a saved profile. It takes `engines`, `boards`, and `locale_sites`, and every adapter passes its preflight check before the file changes. A `dry_run` reports the plan without writing.
 
-When you omit `sources_config`, `create_profile` enables the built-in JobSpy and applicant tracking system (ATS) engines, plus optional engines that have a working install and valid defaults. The tool returns `enabled_engines` and `engines_not_enabled`, so you can see which engines run and which still need setup.
+When you omit `sources_config`, `create_profile` enables JobSpy and the ATS engine without enabling employer seed lists. Sweepy adds national boards that serve the profile's country. It also enables optional engines that have a working install and valid defaults. The tool returns `enabled_engines` and `engines_not_enabled`, so you can see which engines run and which still need setup.
 
-OpenRoles searches only the company boards you list. When you name none, `engine_catalog` reports the `seeded_boards` it would read. Sweepy doesn't install optional packages automatically. Choose engines explicitly only when one needs setup, a credential, or a search constraint.
+OpenRoles needs company slugs. Set `sources.seed_lists.enabled: true` to opt into the curated employer list; otherwise name the companies directly. `engine_catalog` reports optional `seeded_boards`, but Sweepy does not read them unless you opt in. Sweepy doesn't install optional packages automatically. Choose engines explicitly when one needs setup, a credential, or a search constraint.
 
 Pass `sources_config` when you choose engines explicitly. Sweepy keeps that selection instead of adding other engines. This JSON selects two engines:
 
@@ -9079,9 +9086,9 @@ Reports the evidence for choosing an engine and a board. It doesn't choose.
 | `location` | string | `null` | Place to judge before a profile exists, such as `"Sydney, Australia"`. Wins over a saved profile's location. |
 | `country` | string | `null` | ISO code or country name, such as `"GB"`. Wins over `search.country`. |
 
-Returns `engines` (boards, capabilities, install state, preflight errors), `locale_boards` (one row per national board with `serves_country` and `serves_place`), `native_readers` (seed counts for the country), `profile` when you pass a path, and `guidance`.
+Returns `engines` (boards, capabilities, install state, preflight errors), `locale_boards` (one row per national board with `serves_country` and `serves_place`), `native_readers` (available seed counts for the country), `profile` when you pass a path, and `guidance`.
 
-Call it before `configure_engines` or `create_profile`. OpenRoles reports `seeded_boards`, so an assistant never has to ask the user for employer slugs.
+Call it before `configure_engines` or `create_profile`. OpenRoles reports optional `seeded_boards`; the profile reads them only when `sources.seed_lists.enabled` is true. Otherwise, ask the user for company slugs.
 
 #### `configure_engines`
 
@@ -9557,7 +9564,7 @@ A company with no confirmed board goes on an unverified list and stays out of th
 
 ## Scraping sources and platform support
 
-Sweepy has four built-in engines, three optional engines, and 79 boards behind the picker. Employer readers open applicant tracking systems (ATS) and Built In NYC, while 21 readers cover national job boards. Keyless feeds publish JSON, and four aggregators take a free key. This page documents each source and the setting that enables it.
+Sweepy has four built-in engines, three optional engines, and 79 boards behind the picker. Employer readers open applicant tracking systems (ATS) and Built In NYC, while 21 readers cover national job boards. Keyless feeds publish JSON, and four aggregators take a free key. Sweepy does not need bundled employer lists to run: named board ids work directly, and `sources.seed_lists.enabled` opts into curated lists.
 
 ### Built-in engines
 
@@ -9568,18 +9575,20 @@ Sweepy has four built-in engines, three optional engines, and 79 boards behind t
 | `free_api` | Public feeds that return JSON | None | One per feed |
 | `keyed_api` | Adzuna, Jooble, USAJobs, Findwork | A free key per provider | One per title per provider |
 
-`sources.enabled` lists the engines to run. Omit the key and Sweepy runs `jobspy` plus the native ATS readers:
+`sources.enabled` lists the engines to run. When you omit it, Sweepy enables JobSpy and any national boards that serve the search country. Employer ATS readers run when you name boards or opt into curated lists:
 
 ```yaml title="profiles/london.yaml"
 sources:
   enabled: [jobspy, ats, keyed_api]
+  seed_lists:
+    enabled: false
 ```
 
 ### Employer boards
 
-The nine ATS readers open a careers system directly, and each one calls a public endpoint, so no account, browser, or proxy enters the request. Built In NYC reads a public job board instead.
+The nine ATS readers open a careers system directly, and each one calls a public endpoint, so no account, browser, or proxy enters the request. Built In NYC reads a public job board instead. Seed lists stay off by default; name employer boards in the profile or set `sources.seed_lists.enabled: true`.
 
-| Reader | Config key | Seed file | Endpoint | Country behavior |
+| Reader | Config key | Optional seed list | Endpoint | Country behavior |
 |:-------|:-----------|:----------|:---------|:-----------------|
 | Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true` | Untagged seeds answer every profile |
 | Ashby | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | Untagged seeds answer every profile |
@@ -9592,10 +9601,12 @@ The nine ATS readers open a careers system directly, and each one calls a public
 | Workday | `sources.workday` | `data/sources/workday_boards.txt` (36) | `{tenant}.{host}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs` | A seed ends with `US`, `CA`, or `ALL` |
 | Built In NYC | `sources.builtinnyc` | `data/sources/builtin_categories.txt` (5) | `builtinnyc.com/{category}` | New York only |
 
-Each reader takes its own `enabled` flag, a seed list, and a detail budget:
+Each reader takes its own `enabled` flag, optional board ids, and a detail budget:
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 sources:
+  seed_lists:
+    enabled: false
   greenhouse:
     enabled: true
     boards: ["databricks", "gitlab", "cloudflare"]
@@ -9612,7 +9623,9 @@ sources:
     detail_pages: false
 ```
 
-#### How seeds and country tags work
+#### Optional seed lists and country tags
+
+The files under `data/sources/` hold optional employer names and Built In NYC category paths. Empty target lists never load them unless the profile sets `sources.seed_lists.enabled: true`. Explicit board ids and Built In category paths run without that setting. Greenhouse broad discovery remains a separate explicit choice: `discovery: broad` reads its bundled broad list.
 
 Every seed line may end with a `#` note. Sweepy reads the note for the posting count that proved the line and for a trailing two-letter country, and ignores the rest.
 
@@ -9621,17 +9634,18 @@ bmo.wd3/External   # 918 postings, finance, BMO, CA
 chipotle.wd5/chipotecareers   # 202 postings, food, Chipotle
 ```
 
-- **An empty list falls back to the curated seed file.** `boards: []` reads the file. A named list replaces it.
+- **The seed-list switch controls fallbacks.** Set `sources.seed_lists.enabled: true` to read bundled and harvested employer lists, plus Built In NYC's bundled categories. Leave it false to use only named board ids and category paths.
+- **A named list takes precedence.** When a reader has board ids, it reads those ids instead of its regular curated list.
 - **The country gate picks the lines.** A `GB` profile reads the `GB` lines plus the `ALL` lines, so a London sweep never queries a Berlin board.
 - **An untagged Workday line reads as `US`.** An untagged line on the other nine readers applies to every profile.
-- **Harvested pools extend the curated list.** `merge_harvested` adds `{reader}_harvested.txt` entries for the profile country. It drops an untagged pool line when the profile sets a country, because an unknown board costs a request the area filter later throws away.
+- **Harvested pools extend the curated list only when enabled.** `merge_harvested` adds `{reader}_harvested.txt` entries for the profile country. It drops an untagged pool line when the profile sets a country.
 - **Workday needs a candidate list.** Because no public directory exists, `data/sources/workday_candidates.txt` holds 278 employers across 17 sectors. `python tools/probe_workday_seeds.py --merge` verifies each one live and writes the boards that answered.
 
 Workday trades requests for coverage:
 
 | Setting | Default | What it changes |
 |:--------|:--------|:----------------|
-| `boards` | `[]` | Empty reads the 36 verified seeds, biggest board first |
+| `boards` | `[]` | Empty reads no employer boards unless seed lists are enabled; enabled seed mode reads up to 36 verified boards, biggest first |
 | `pages` | 3 | 20 postings a page, so 60 rows per board |
 | `search` | `true` | Asks the board for a title, which finds postings hundreds of rows down |
 | `max_searches` | 6 | Titles asked per board |
@@ -9655,7 +9669,7 @@ sources:
 
 ### National boards
 
-21 readers cover 15 countries. Each board answers only for its own market, and the whole block is off by default. An American profile skips it.
+21 readers cover 15 countries. Each board answers only for its own market. An implicit ATS setup enables the available boards for its search country. If you set `sources.enabled` yourself, include `ats` and set `sources.locale_boards.enabled: true` to read national boards.
 
 | Key | Board | Market |
 |:----|:------|:-------|
@@ -9813,7 +9827,7 @@ A reader runs when both switches hold:
 1. `sources.enabled` names its engine, or the profile omits the key and Sweepy runs `jobspy` plus `ats`.
 2. `sources.<reader>.enabled` is true and `platforms.<reader>` is true, where both exist.
 
-Both default to true. The `platforms` block survives for profiles written before `sources` grew its seeds, and new profiles should write `sources`.
+Both reader gates default to true, but they do not choose employers. `sources.seed_lists.enabled` controls curated employer lists. The `platforms` block survives for profiles written before `sources` grew its seed lists, and new profiles should write `sources`.
 
 Built In NYC and Glassdoor break this pattern:
 
@@ -9856,7 +9870,7 @@ A 23-sector selection sends about 190 titles. The query budget sends 12 and the 
   * Query budget: 12 of 190 titles go to the search engines; the other 178 still recognize board postings.
 ```
 
-`SWEEPY_SOURCE_DELAY` sets the pause between requests and defaults to 0.2 seconds. Smaller seed lists finish faster, so trim those first when a sweep feels slow.
+`SWEEPY_SOURCE_DELAY` sets the pause between requests and defaults to 0.2 seconds. If you opt into seed lists, smaller lists finish faster.
 
 ### Platform compatibility
 
@@ -10171,9 +10185,9 @@ Sweepy includes ready-to-use profile presets in the `profiles/` folder. These ei
 | `paralegal_nyc.yaml` | Legal | Paralegal, Legal Assistant, Litigation Support Specialist, Legal Secretary |
 | `frontend_developer.yaml` | Software engineering | Front End Developer, React Developer, UI Engineer |
 | `tech_writer.yaml` | Technical writing | 23 titles, from Technical Writer to Localization Manager |
-| `healthcare.yaml` | Healthcare | Sector 29: nine titles and 52 recognized role names |
-| `retail.yaml` | Retail | Sector 41: eight titles and 45 recognized role names |
-| `warehouse_ops.yaml` | Logistics | Sector 53: seven titles and 37 recognized role names |
+| `healthcare.yaml` | Healthcare | Sector 29 with nine titles and 52 recognized role names |
+| `retail.yaml` | Retail | Sector 41 with eight titles and 45 recognized role names |
+| `warehouse_ops.yaml` | Logistics | Sector 53 with seven titles and 37 recognized role names |
 | `london.yaml` | Sales in Britain | Sector 41, `London, UK`, with the British local titles |
 | `k_jenkins_teacher.yaml` | Education | Teacher |
 | `template_custom.yaml` | Any career | Sample titles you swap out. Each setting has a comment. |
@@ -10249,11 +10263,11 @@ To configure other clients such as VS Code, read the [MCP integration reference]
 
 ### Check where Sweepy looks for jobs
 
-Sweepy reads ten employer boards by default. The readers cover Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Workday, Personio, Recruitee, Rippling, and Built In NYC. Each reader falls back to a curated seed list. A new profile makes requests on its first run. Aggregator feeds from LinkedIn, Indeed, Glassdoor, and ZipRecruiter run through `python-jobspy` when your profile enables them.
+Sweepy does not require employer seed files. A profile can name Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Workday, Personio, Recruitee, or Rippling board ids directly. Set `sources.seed_lists.enabled: true` to add the optional curated lists. New profiles use JobSpy and national boards available for the search country.
 
 Optional engines add boards. HireHunt, OpenRoles, and JobDrop each need a download. OpenRoles requires a company list before it runs, and JobDrop conflicts with JobSpy's dependency pin. The setup wizard's **Download job engines** option installs them.
 
-A profile outside the United States gains 21 national boards, 18 Computrabajo sites, and the Adzuna index for 19 countries. The national boards are off by default, and the country gate picks the one that serves your search.
+A profile outside the United States can use 21 national boards, 18 Computrabajo sites, and the Adzuna index for 19 countries. Sweepy routes each source only to markets it serves. You can enable Computrabajo or keyed feeds when they fit your search.
 
 The [sources and platforms](https://pvega62.github.io/software/docs/sweepy/reference/sources-and-platforms.md) page covers optional engines, seed files, custom platform entries, and compatibility caveats.
 
@@ -10352,7 +10366,7 @@ Through MCP, an assistant can replace that table with its own strategy note. Pas
 #### Clickable links
 Each card links to the posting itself. A native reader supplies the employer's careers page, while an aggregator supplies the source board. Selecting `[Apply on <platform> Job Board]` opens that page in your browser. Sweepy reads roles natively from ten employer readers, including Greenhouse, Lever, Ashby, Workable, SmartRecruiters, and Workday. The 21 national boards and 18 Computrabajo sites supply their own links. A posting the sweep couldn't read appears in the handoff block as a pre-filled search link for that channel.
 
-### Application badges and resume tracks
+### Posting badges and resume tracks
 
 Sweepy scans each posting for extended-response signals and adds a badge to every card. The badge shows how much effort the application requires *before* you open the link.
 

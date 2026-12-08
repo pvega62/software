@@ -52,7 +52,7 @@ flowchart TD
 
 La calidad depende del paso 2. Si la capa de recuperación devuelve documentos erróneos o los ordena mal, la capacidad del modelo no ayuda. El modelo redacta una respuesta plausible y bien estructurada a partir de material equivocado. Por eso la segmentación y la elección del modelo de incrustación importan más de lo que la mayoría de los equipos espera. El modelo de generación se lleva el mérito, pero la capa de recuperación determina la calidad.
 
-En el caso de Artie, la base de conocimiento es la documentación de este sitio. Algolia la indexa y la recupera. Artie solo cubre lo que está documentado aquí, lo que lo mantiene dentro del material del propio sitio. El [caso práctico](/docs/artie-case-study#fundamentos-y-recuperación-del-conocimiento) explica cómo se resuelve eso. RAG no hace que un modelo sea más inteligente. Hace que sea más *responsable*, porque cada respuesta se ata a una fuente verificable.
+En el caso de Artie, la base de conocimiento es la documentación de este sitio. Algolia la indexa y la recupera. Artie solo cubre lo que está documentado aquí, lo que lo mantiene dentro del material del propio sitio. El [caso práctico](/docs/artie-case-study#knowledge-grounding-and-retrieval) explica cómo se resuelve eso. RAG no hace que un modelo sea más inteligente. Hace que sea más *responsable*, porque cada respuesta se ata a una fuente verificable.
 
 ## La ingeniería de prompts es redacción técnica
 

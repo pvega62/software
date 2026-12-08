@@ -1,16 +1,16 @@
 # Ejecutar Sweepy desde un asistente de IA con MCP
 
-> Conecta el servidor MCP incorporado en Sweepy a herramientas como Antigravity, Claude Desktop o VS Code para ejecutar tareas desde una conversación. Un asistente de IA puede realizar estas tareas en tu lugar; tú describes el rol que quieres que desempeñe y el asistente llama a Sweepy en tu nombre, en vez de pedirte que escribas comandos en la terminal.
+> Conecte el servidor MCP integrado en Sweepy con Antigravity, Claude Desktop o VS Code y ejecute las operaciones de limpieza („sweeps“) directamente desde una conversación.
 
-Esta conexión utiliza el Model Context Protocol, un lenguaje compartido que permite que los asistentes de IA interactúen con las herramientas instaladas en su computadora. Sweepy incluye un servidor MCP integrado. La comunicación se realiza a través de un protocolo específico, sin necesidad de abrir puertos de red.
+Un asistente de IA puede ejecutar Sweepy por ti. Describe el puesto que buscas; el asistente activa Sweepy en tu nombre, sin pedirte que escribas comandos en la terminal.
 
-Esa conexión utiliza el **Model Context Protocol (MCP)**. El MCP es un lenguaje común que conecta a un asistente de inteligencia artificial con las herramientas instaladas en su ordenador. Sweepy incluye un servidor MCP integrado en `server.py`. Funciona a través del protocolo de transporte `stdio`, por lo que interactúa localmente con su dispositivo sin necesidad de abrir puertos de red.
+Esa conexión utiliza el **Model Context Protocol (MCP)**. El MCP es un lenguaje compartido que conecta a un asistente de IA con las herramientas instaladas en su ordenador. Sweepy incluye un servidor MCP integrado en `server.py`. Funciona a través del transporte `stdio`, por lo que comunica localmente con su dispositivo sin abrir puertos de red.
 
 :::note
-MCP es opcional. Sweepy funciona completamente desde comandos de terminal sin ningún asistente de IA. El servidor añade una capa conversacional sobre el mismo motor. También permite que tu asistente evalúe cada coincidencia y registre por qué el candidato encaja.
+El uso de MCP es opcional. Sweepy funciona completamente a través de comandos de terminal, sin la necesidad de ningún asistente de inteligencia artificial. El servidor añade una capa de interacción conversacional sobre el mismo motor; además, permite que tu asistente evalúe cada candidato y registre las razones por las que este es adecuado para el puesto.
 :::
 
-## Nota importante: Haga copia de la ruta absoluta al archivo del servidor MCP y pegue dicha ruta en la configuración de su herramienta de IA. Reinicie la herramienta después de modificar la configuración
+## Antes de conectarte
 
 - Complete la [instalación](https://pvega62.github.io/software/es/docs/sweepy/installation.md) para que Python y las dependencias de Sweepy estén listas. Los paquetes `mcp` y `anyio` llegan junto con `requirements.txt`.
 - Tenga en cuenta la ruta absoluta de `server.py`. Péguela en la configuración de su cliente.
@@ -18,41 +18,41 @@ MCP es opcional. Sweepy funciona completamente desde comandos de terminal sin ni
 
 ## Herramientas disponibles
 
-Sweepy expone diecisiete herramientas a tu asistente. Cada una devuelve un JSON payload. Cada una declara cuatro indicaciones: solo lectura, destructiva, idempotente y mundo abierto.
+Sweepy pone a disposición de tu asistente diecisiete herramientas. Cada una de ellas devuelve un contenido en formato JSON y especifica cuatro características: solo lectura (read-only), destructiva (destructive), idéntica si se ejecuta varias veces (idempotent) y compatible con entornos de tipo “mundo abierto” (open-world).
 
 | Herramienta | Para qué sirve |
 | :--- | :--- |
-| `engine_catalog` | Informa de cada motor, tablero y recuento de semillas para un lugar, además de qué tableros nacionales lo atienden. |
-| `configure_engines` | Aplica una elección de motor y tablero a un perfil guardado. |
+| `engine_catalog` | Informa el número de motores, tableros y semillas para cada lugar, así como los tableros nacionales que lo sirven. |
+| `configure_engines` | Aplica la selección de motor y plataforma a un perfil guardado. |
 | `create_profile` | Construye, valida y guarda un perfil (YAML) a partir de un PDF o un currículo (DOCX). |
-| `profile_interview_questions` | Devuelve las preguntas del asistente para que un asistente pueda realizar la misma entrevista. |
-| `create_profile_from_interview` | Construye un perfil a partir de las respuestas de la entrevista indexadas por ID de pregunta. |
+| `profile_interview_questions` | Devuelve las preguntas del asistente para que un otro pueda realizar la misma entrevista. |
+| `create_profile_from_interview` | Construye un perfil a partir de las respuestas a las preguntas, identificadas por su ID. |
 | `set_portfolio` | Permite adjuntar una URL de portafolio, un archivo o una lista de elementos a un perfil ya guardado. |
 | `run_sweep` | Ejecuta el proceso en cinco etapas en segundo plano y almacena los resultados obtenidos. |
 | `get_sweep_status` | Espera a que se realice una limpieza en curso y informa sobre su progreso. |
-| `get_jobs` | Devuelve las cartas que se encuentran en la sesión actual, ordenadas por puntuación. |
+| `get_jobs` | Muestra las cartas que se encuentran en la sesión actual, ordenadas por puntuación. |
 | `submit_judgments` | Reemplaza los campos determinísticos de una tarjeta con el juicio de tu asistente. |
-| `import_jobs` | Añade tareas que tu asistente ha verificado en otros lugares. |
-| `render_report` | Renderiza los archivos PDF de la sesión actual. |
+| `import_jobs` | Agrega los empleos que tu asistente ha verificado en otros lugares. |
+| `render_report` | Renderiza las tarjetas en formato PDF de la sesión actual. |
 | `get_results` | Lee el resultado más reciente del análisis de datos del disco. |
 | `export_report` | Reconstruye archivos PDF, PNG, CSV o JSON a partir de un análisis (sweep) existente. |
-| `clear_history` | Olvida los publicaciones reportadas para un perfil. |
+| `clear_history` | Olvida las publicaciones reportadas para un perfil. |
 | `convert_document` | Convierte un documento compatible en PDF. |
 | `convert_docx` | Convierte un currículo (DOCX) en un archivo PDF. |
 
-Consulta la [referencia de herramientas MCP](https://pvega62.github.io/software/es/docs/sweepy/reference/mcp-tool-reference.md). Enumera todos los parámetros, valores predeterminados, payloads e indicaciones.
+Consulte la [referencia del herramienta MCP](https://pvega62.github.io/software/es/docs/sweepy/reference/mcp-tool-reference.md). Allí se enumeran todos los parámetros, los valores por defecto, el contenido del payload y las sugerencias de uso.
 
-## Elija los motores de búsqueda de empleo
+## Elegir motores de búsqueda de empleo
 
-El asistente comienza con `engine_catalog`. Esa herramienta informa del estado de instalación, de la disponibilidad de credenciales, de la cobertura de países, de los recuentos de semillas para el país del perfil y de qué tableros nacionales atienden el lugar. No elige. El asistente pondera las pruebas.
+El asistente comienza con `engine_catalog`. Esa herramienta informa sobre el estado de instalación, la disponibilidad de las credenciales, la cobertura geográfica, el número de datos disponibles para el país del perfil, y qué organismos nacionales prestan servicio en esa región. El asistente analiza estos datos antes de tomar una decisión.
 
-`configure_engines` luego escribe la elección en un perfil guardado. Recibe `engines`, `boards` y `locale_sites`, y cada adaptador supera su comprobación previa antes de que se modifique el archivo. Un `dry_run` informa del plan sin escribir.
+`configure_engines` escribe la selección realizada en un perfil ya guardado. Recibe los valores de `engines`, `boards` y `locale_sites`; cada adaptador realiza su comprobación previa antes de que el archivo sea modificado. Un `dry_run` informa del plan seleccionado, pero no lo guarda en el archivo.
 
-Cuando omites `sources_config`, `create_profile` activa los motores integrados de JobSpy y del sistema de seguimiento de solicitantes (ATS), además de motores opcionales que tengan una instalación funcional y valores predeterminados válidos. La herramienta devuelve `enabled_engines` y `engines_not_enabled`, así que puedes ver qué motores se ejecutan y cuáles aún necesitan configuración.
+Cuando se omite `sources_config`, `create_profile` activa JobSpy y el motor ATS sin activar las listas de empleadores predefinidas. Sweepy añade tablas de empleos nacionales correspondientes al país del perfil. También activa motores opcionales que están instalados y configurados correctamente. La herramienta muestra `enabled_engines` y `engines_not_enabled` para indicar qué motores están funcionando y cuáles aún necesitan configuración.
 
-OpenRoles busca únicamente en los tableros de empresas que especifiques. Cuando no nombres ninguno, `engine_catalog` informa del `seeded_boards` que leería. Sweepy no instala paquetes opcionales automáticamente. Elige motores explícitamente solo cuando uno necesite configuración, credenciales o una restricción de búsqueda.
+OpenRoles requiere que indiques las empresas. Activa `sources.seed_lists.enabled: true` para usar la lista de empleadores seleccionados; también puedes indicar las empresas directamente. `engine_catalog` muestra los valores de `seeded_boards`, pero Sweepy no usa esa lista a menos que la actives. Sweepy no instala paquetes opcionales automáticamente. Elige explícitamente los motores que requieran configuración, credenciales o límites de búsqueda.
 
-Pasa `sources_config` cuando elijas motores explícitamente. Sweepy mantiene esa selección en lugar de añadir otros motores. Este JSON selecciona dos motores:
+Se debe introducir `sources_config` cuando se eligen motores de forma explícita; en ese caso, Sweepy mantendrá esa selección y no añadirá otros motores. El valor JSON selecciona dos motores.
 
 ```json
 {
@@ -61,9 +61,9 @@ Pasa `sources_config` cuando elijas motores explícitamente. Sweepy mantiene esa
 }
 ```
 
-## Ejecutar una búsqueda fuera de los Estados Unidos
+## Realizar una búsqueda fuera de los Estados Unidos
 
-El asistente pasa el lugar, y Sweepy resuelve el país a partir de él:
+El asistente proporciona la información sobre el lugar, y Sweepy determina el país correspondiente basándose en dicha información.
 
 ```json
 {
@@ -78,52 +78,52 @@ El asistente pasa el lugar, y Sweepy resuelve el país a partir de él:
 
 El lugar establece tres reglas:
 
-- **Un consejo nacional debe atenderlo.** `locale_sites` acepta `reed` para Gran Bretaña y rechaza `mcf` para una búsqueda en Londres, porque ese consejo atiende Singapur.
-- **`search.country` anula al lugar.** Un perfil que nombra `GB` mantiene esa ruta incluso cuando la cadena de ubicación es ambigua.
-- **El idioma del título sigue al país.** Una búsqueda en un sector en español envía los títulos en español dentro del presupuesto de `max_locale_queries`.
+- Una junta nacional debe encargarse de ello. `locale_sites` acepta la opción `reed` para el Reino Unido, pero rechaza la opción `mcf` para la búsqueda en Londres, ya que dicha junta presta servicios a Singapur.
+- La entrada `search.country` anula la configuración previa. Un perfil que incluya la entrada `GB` mantendrá esa ruta incluso cuando la cadena de ubicación sea ambigua.
+- El idioma del título sigue el país de origen de la búsqueda. Una búsqueda en el sector español envía los títulos en español dentro del rango de presupuesto indicado por `max_locale_queries`.
 
-El analizador de pagos y los filtros solo en inglés limitan las búsquedas en otros mercados. [Precauciones por región](https://pvega62.github.io/software/es/docs/sweepy/locale-caveats.md) enumera cada diferencia.
+El analizador de salarios y los filtros que solo funcionan en inglés restringen las búsquedas en otros mercados. Las [advertencias relativas al entorno local](https://pvega62.github.io/software/es/docs/sweepy/locale-caveats.md) detallan todas las diferencias.
 
 ## Flujos de herramientas de uso único e híbridos
 
-Sweepy funciona en dos modos. Elige el que se adecúe a cuán autónoma quieres que sea la decisión del asistente.
+Sweepy funciona en dos modos. Elige el que se adecúe a cuán autónoma quieres que sea la asistencia en tomar decisiones.
 
-**Flujo de una sola vez.** Tu asistente configura y ejecuta todo, y el motor evalúa cada rol basándose en la coincidencia de palabras clave del currículo.
+**Flujo de uso único.** Tu asistente configura y ejecuta todo el proceso, y el motor evalúa cada rol basándose en la coincidencia de palabras clave de los currículos.
 
 ```text
 create_profile -> run_sweep -> get_results -> export_report (optional)
 ```
 
-**Flujo híbrido y con estado persistente.** Tu asistente revisa cada elemento («tarjeta») y emite su propio juicio antes de que se genere el informe.
+**Flujo híbrido y con estado:** Tu asistente revisa cada elemento de la lista y emite su propio juicio antes de que se genere el informe.
 
 ```text
 run_sweep -> get_jobs -> submit_judgments -> render_report
 ```
 
-Una operación de limpieza en tiempo real (live sweep) puede continuar ejecutándose incluso después de que se produzca un tiempo de espera (timeout) por parte del cliente. Cuando `run_sweep` devuelva el valor `sweep_status: "running"`, llame a `get_sweep_status` con el valor `job_id` recibido, y espere hasta que esta función informe el resultado `completed`. Luego, continúe con la ejecución de `get_jobs`.
+Un proceso de limpieza en tiempo real (live sweep) puede continuar ejecutándose incluso después de que el cliente agote su tiempo de espera. Cuando `run_sweep` devuelva el valor `sweep_status: "running"`, llame a `get_sweep_status` con el valor `job_id` recibido, y espere hasta que este último informe el resultado `completed`. Luego, continúe con la ejecución de `get_jobs`.
 
 :::tip
-No necesitas un modelo de lenguaje grande (LLM) para un informe funcional. La herramienta `run_sweep` por sí sola genera el PDF completo de tarjetas a partir de campos deterministas, lo que coincide con lo que produce un barrido desde la terminal.
+No se necesita un modelo de lenguaje grande (LLM) para elaborar un informe funcional. El herramienta `run_sweep` por sí sola genera los PDF completos a partir de campos determinísticos, lo que corresponde exactamente a lo que produce una exploración en la terminal.
 :::
 
 Cada tarjeta muestra una de las dos etiquetas de puntuación:
 
-- `NN% KEYWORD OVERLAP` proviene del motor determinista. Compara el texto de tu currículum con cada publicación.
-- “- `NN% MATCH`” proviene de tu asistente. Aparece cuando llamas a “`submit_judgments`” con un valor especificado por “`match_pct`”.
+- `NN% KEYWORD OVERLAP` proviene del motor determinístico. Este compara el texto de su currículo con cada anuncio publicado.
+- `NN% MATCH` proviene de tu asistente. Aparece cuando llamas a `submit_judgments` con un valor de `match_pct`.
 
-`get_jobs` devuelve `resume_documents`, el texto analizado de cada sección del currículo, junto a las tarjetas correspondientes. Tu asistente evalúa ese texto de la misma manera en que lo hace el sistema de selección automática (ATS) utilizado en el anuncio de empleo, y luego registra lo que un analizador convencional perdería al procesar ese mismo texto en `concerns`.
+`get_jobs` devuelve `resume_documents`, el texto analizado de cada sección del currículo, junto a las tarjetas correspondientes. Tu asistente evalúa ese texto de la misma manera en que lo hace el sistema de gestión de solicitudes (ATS) utilizado por el empleador, y luego registra lo que un analizador convencional perdería al procesar el mismo texto en `concerns`.
 
 ## Verificar y complementar los resultados de la limpieza
 
-Trata cada resultado del barrido como un conjunto inicial y luego verifica cada coincidencia frente a la publicación. Después de `run_sweep`, inspecciona `skipped_sources` e informa los fallos de origen. Revisa los puestos con `get_jobs` y, a continuación, compara cada publicación con tu currículum y tus preferencias declaradas antes de que tu asistente presente un juicio de LLM.
+Trata cada resultado del análisis como un conjunto inicial de datos, y luego verifica cada coincidencia con los requisitos especificados en el anuncio. Después de `run_sweep`, examina `skipped_sources` e informa sobre cualquier error en la fuente de los datos. Revisa los puestos de trabajo con `get_jobs`, y compara cada anuncio con tu currículo y tus preferencias personales antes de que tu asistente envíe el juicio generado por el modelo LLM.
 
-Cuando tu asistente cuente con herramientas web o de búsqueda, pídele que verifique los puestos prometedores en las páginas de carreras del empleador o en su ATS. También puede buscar puestos relevantes que Sweepy haya pasado por alto. Añade publicaciones verificadas y sin duplicados mediante `import_jobs` y luego inclúyelas en el informe con `render_report`. Tu asistente no debe inventar publicaciones ni completar detalles laborales faltantes con conjeturas.
+Cuando tu asistente cuente con herramientas web o de búsqueda, pídele que verifique los puestos de trabajo prometedores en las páginas profesionales de los empleadores o en sus sistemas de gestión de candidatos (ATS). También puede buscar puestos relevantes que Sweepy haya omitido. Agrega los anuncios verificados y no duplicados mediante `import_jobs`, y luego inclúyelos en el informe con `render_report`. Tu asistente no debe inventar anuncios ni completar detalles laborales faltantes con conjeturas.
 
-El comprobador de URL de Sweepy mantiene algunas URL como no verificadas cuando un host bloquea el acceso, limita las solicitudes por tasa o se agota el tiempo de espera. Un 403 o 429 no demuestra que una publicación haya expirado. Confirma la oferta en una fuente de empleador accesible cuando sea posible, o trátala como no verificada. Si tu asistente no cuenta con herramienta de búsqueda, o las fuentes siguen siendo inaccesibles, revela que los resultados podrían ser incompletos. Evita repetir un barrido con configuraciones sin cambios tras un error.
+El comprobador de URL de Sweepy mantiene algunos enlaces como no verificados cuando el servidor bloquea el acceso, se aplican límites de frecuencia o se agota el tiempo de espera. Un código de error 403 o 429 no demuestra que el contenido haya expirado. Confirme la información en una fuente fiable del empleador, si es posible; de lo contrario, trátelo como no verificado. Si su asistente no dispone de herramienta de búsqueda o las fuentes están inaccesibles, indique que los resultados pueden ser incompletos. Evite repetir la búsqueda con los mismos parámetros después de un error.
 
-## Conexión a Antigravity o Claude Desktop
+## Conectarse a Antigravity o Claude Desktop
 
-Agregue “Sweepy” al archivo de configuración MCP de su cliente, cuyo nombre es `mcp_config.json` o `claude_desktop_config.json` dependiendo del cliente.
+Agrega “Sweepy” al archivo de configuración MCP de tu cliente, con el nombre `mcp_config.json` o `claude_desktop_config.json` según corresponda.
 
 ```json title="mcp_config.json"
 {
@@ -138,15 +138,15 @@ Agregue “Sweepy” al archivo de configuración MCP de su cliente, cuyo nombre
 }
 ```
 
-Reemplaza `/path/to/sweepy` con la ruta absoluta a tu carpeta Sweepy y luego reinicia el cliente. Una vez registrado, puedes solicitar trabajo de esta manera:
+Reemplace `/path/to/sweepy` con la ruta absoluta a su carpeta Sweepy y luego reinicie el cliente. Una vez registrado, puede solicitar trabajo de la siguiente manera:
 
-- *"Crea un perfil Sweepy para Alex que busque puestos de asistente jurídico y asistente legal en Nueva York. El currículum está en `path/to/resume.pdf`."*
-- *"Ejecuta un barrido con el perfil de asistente jurídico y muestra los 5 mejores resultados."*
-- *"Regenera el PDF del último barrido en `alex_rivera_paralegal` y guarda una copia en la carpeta `results/`."*
-- “Convierta `path/to/notes.md` en un archivo PDF que se guarde junto al archivo original.”
+- “Crea un perfil en Sweepy para Alex que busque puestos de Asistente Legal y Asistente Paralegal en Nueva York. El currículo se encuentra en `path/to/resume.pdf`.”
+- “Ejecuta una búsqueda utilizando el perfil del asistente legal y muestra los 5 resultados más relevantes.”
+- “Regenera el PDF a partir de la última operación de limpieza indicada por `alex_rivera_paralegal` y guarda una copia en la carpeta `results/`.”
+- “Convierta `path/to/notes.md` en un archivo PDF que se encuentre junto al archivo original.”
 
-:::caution[Escribir fuera de la carpeta de Sweepy]
-Por defecto, cada herramienta de escritura permanece dentro de la carpeta “Sweepy”. Una solicitud para guardar el contenido en el escritorio fallará hasta que establezca la variable de entorno `SWEEPY_ALLOW_EXTERNAL_WRITES` en `1`.
+:::caution[Escribir fuera de la carpeta Sweepy]
+Por defecto, todos los herramientas de escritura permanecen dentro de la carpeta “Sweepy”. Una solicitud para guardarlos en el escritorio fallará hasta que establezca la variable de entorno `SWEEPY_ALLOW_EXTERNAL_WRITES` en `1`.
 :::
 
 ## Conexión a VS Code
@@ -154,11 +154,11 @@ Por defecto, cada herramienta de escritura permanece dentro de la carpeta “Swe
 VS Code se conecta a los servidores MCP sin necesidad de ninguna extensión adicional.
 
 1. Abra la Paleta de Comandos y ejecute `MCP: Add Server`.
-2. Elija **Comando (stdio)**, luego ingrese `python` como comando. Agregue la ruta absoluta a `server.py` como su argumento.
-3. Nombre el servidor como `sweepy`, luego elija el destino de configuración.
-4. Confirme que las herramientas de Sweepy aparezcan en el panel de chat, y luego llévelas desde allí.
+2. Elija **Comando (stdio)** y luego introduzca `python` como comando. Agregue la ruta absoluta a `server.py` como su argumento.
+3. Den nombre al servidor `sweepy` y luego elige el destino de configuración.
+4. 4. Confirme que las herramientas de Sweepy aparecen en el panel de chat y luego llévelas a cabo desde allí.
 
-Para un archivo de alcance del espacio de trabajo, agregue `.vscode/mcp.json` a su proyecto. El formato de VS Code utiliza un objeto `servers` de nivel superior:
+Para un archivo de ámbito de espacio de trabajo, añada `.vscode/mcp.json` a su proyecto. El formato de VS Code utiliza un objeto de nivel superior `servers`:
 
 ```json title=".vscode/mcp.json"
 {
@@ -174,21 +174,21 @@ Para un archivo de alcance del espacio de trabajo, agregue `.vscode/mcp.json` a 
 }
 ```
 
-## Instala la habilidad /sweepy
+## Instala la habilidad “/sweepy”
 
-Sweepy ofrece una habilidad denominada `/sweepy` para herramientas de línea de comandos como Copilot CLI, Claude Code y Antigravity que permiten leer dichas habilidades. Copie la carpeta incluida en el paquete al directorio de habilidades de su herramienta correspondiente.
+Sweepy ofrece una habilidad denominada `/sweepy` para herramientas de línea de comandos como Copilot CLI, Claude Code y Antigravity, que permiten leer información sobre las habilidades de los usuarios. Copie la carpeta incluida en el paquete al directorio de habilidades de su herramienta correspondiente.
 
 ```bash title="Terminal"
 cp -r skills/sweepy ~/.claude/skills/sweepy   # adjust to your tool's skills path
 ```
 
-Registre el servidor MCP del apartado anterior y luego reinicie su herramienta. Los documentos describen tres flujos principales de funcionamiento.
+Registre el servidor MCP de la sección anterior y luego reinicie su herramienta. La documentación describe tres flujos principales de funcionamiento:
 
 - **Inicie una nueva recopilación de datos** llamando a `create_profile` y luego a `run_sweep`.
-- **Visualizar los resultados de una recopilación de datos (scrape)** llamando a `get_results` para obtener los resultados principales y los planes de acción (playbooks), o a `get_jobs` para ver el conjunto completo de información.
-- **Exporte los resultados a un archivo CSV** llamando a `export_report` con `formats=["csv"]`.
+- **Visualice los resultados de la recopilación** llamando a `get_results` para obtener los resultados más relevantes o a `get_jobs` para ver el conjunto completo de información.
+- **Exporte los resultados a un archivo CSV** llamando a `export_report` junto con `formats=["csv"]`.
 
-Esta habilidad también incluye soluciones alternativas para herramientas de línea de comando que no cuenten con soporte de MCP.
+La documentación también abarca las opciones alternativas para herramientas de línea de comando que no cuenten con soporte para MCP.
 
 ```bash title="Terminal"
 sweepy --setup                         # interactive profile wizard
@@ -197,9 +197,9 @@ sweepy --docx resume.docx              # convert a DOCX resume to PDF
 sweepy --convert notes.md              # convert any supported document to PDF
 ```
 
-## Configurar todo con una sola instrucción
+## Configure todo con una sola instrucción
 
-Copie este texto y péguelo en cualquier sesión de línea de comandos de IA o en la ventana de chat de un entorno de desarrollo integrado (IDE).
+Copie esta instrucción y pegúela en cualquier sesión de línea de comando o chat de entorno de desarrollo integrado (IDE).
 
 ```text
 Set up Sweepy on this machine. Complete these steps in order:
@@ -210,6 +210,6 @@ Set up Sweepy on this machine. Complete these steps in order:
 4. Copy the `skills/sweepy` folder into the CLI's skills directory.
 ```
 
-## Conozca más patrones de preguntas para guiar el aprendizaje
+## Aprenda más sobre patrones de interacción con la herramienta
 
-El archivo [AGENTS.md](https://github.com/pvega62/sweepy/blob/main/AGENTS.md) del repositorio documenta el orden de ejecución de las herramientas, las instrucciones específicas para cada una y los patrones de interacción con el usuario. Léalo si deseas un nivel de automatización más avanzado que el ofrecido en esta página.
+El archivo [AGENTS.md](https://github.com/pvega62/sweepy/blob/main/AGENTS.md) del repositorio detalla el orden de ejecución de las herramientas, las instrucciones específicas para cada una y los patrones de interacción. Léalo si desea una automatización más avanzada que la ofrecida en esta página.

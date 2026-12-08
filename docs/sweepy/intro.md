@@ -1,10 +1,10 @@
 # Meet Sweepy
 
-> Learn how Sweepy automates your job search across 79 boards, 21 national job sites, and 42 countries.
+> Search supported job sources across occupations and countries, with clear limits on market coverage.
 
 Sweepy automates your job search across many hiring platforms. One command gathers open roles and reads your resume. Sweepy then scores each posting against your skills and writes a daily match report.
 
-Sweepy adapts to your path through a config file. Pick titles like Paralegal, Analyst, or Coordinator.
+Sweepy accepts job titles across occupations or a sector from its 23-group catalogue. It searches the sources available for your country, and coverage varies by source and market. Sweepy does not promise complete job-market coverage.
 
 ## Meet Alex
 
@@ -20,7 +20,7 @@ You don't need any programming experience to use Sweepy. This guide explains eve
 
 Sweepy gives you everything needed to find your next role faster:
 
-- **Multi-platform search** scans four built-in engines. The employer readers open boards at Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Workday, Personio, Recruitee, Rippling, and Built In NYC. Keyless feeds return JSON, four aggregators take a free key, and JobSpy reads LinkedIn, Indeed, Glassdoor, ZipRecruiter, Google Jobs, Bayt, Naukri, and BDJobs. Grow the list with three optional engines.
+- **Multi-platform search** scans four built-in engines. JobSpy reads general job boards, and national readers cover supported markets. Employer ATS readers accept named boards or optional curated lists. Keyless feeds return JSON, four aggregators take a free key, and three optional engines add more sources.
 - **Sectors instead of a title list** picks one of 23 SOC major groups. A sector supplies 7 to 9 search titles and a wider recognition list of 32 to 53 role names. It also lists the titles to exclude and the credentials a field expects.
 - **A search outside the United States** covers 42 countries in nine locales, 21 national boards, 18 Computrabajo sites, and 19 Adzuna countries. Sweepy routes Indeed by country and swaps in local job titles. It filters out postings that name another country.
 - **Smart resume scoring** reads your resume PDF or Word file and extracts your skills. Sweepy routes each posting to one resume track, then scores it against that track's resume. The engine runs without API keys or paid services.

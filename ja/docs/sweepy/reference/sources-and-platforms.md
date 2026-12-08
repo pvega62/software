@@ -1,46 +1,50 @@
 # スクレイピングソースとプラットフォームサポート
 
-> Sweepyが読み取るすべてのソース、それを有効にする設定、その背後にあるシードファイル、および各ソースがリクエストコストとしていくらかかるかを確認してください。
+> Sweepyの検索エンジン、雇用主情報掲載板の設定、オプションとなるシードリスト、およびリクエストにかかる費用について説明します。
 
-Sweepyには4つの組み込みエンジン、3つのオプションエンジン、およびピッカーの背後にある79個のボードがあります。Employerリーダーは応募者追跡システム（ATS）およびBuilt In NYCを開き、一方21個のリーダーは全国の求人ボードを対象とします。KeylessフィードはJSONを公開し、4つのアグリゲーターは無料キーを使用します。このページでは各ソースとそれを有効にする設定について記述しています。
+Sweepyには4つの内蔵エンジン、3つのオプションエンジンがあり、ピッカーの後ろには79の求人板が用意されている。雇用主向けのリーダー（ATS）や「Built In NYC」は応募者管理システムを読み取り、21のリーダーが全国の求人板をカバーしている。「Keyless Feed」はJSONデータを提供し、4つのアグリゲーターは無料でデータを取得できる。Sweepyは運用に雇用主リストを必要としない。名前付けられた求人板IDを直接使用でき、`sources.seed_lists.enabled`を選択するとキュレートされたリストが利用可能になる。
 
-## 組み込みエンジン
+## ビルトインエンジン
 
-| エンジン | 読み取る内容 | 必要なキー | スウィープあたりのリクエスト数 |
+| エンジン | 読み取るデータ | 必要なキー | 1回のスキャンでのリクエスト数 |
 |:-------|:--------------|:-----------|:-------------------|
-| `jobspy` | LinkedIn, Indeed, Glassdoor, ZipRecruiter, Google Jobs, Bayt, Naukri, BDJobs | なし | 各ボードごとの各タイトルにつき1回 |
-| `ats` | Employerボード, Computrabajo, 全国ボード | なし | 各ボードまたは雇用主ごとに1回 |
-| `free_api` | JSONを返すパブリックフィード | なし | 各フィードにつき1回 |
-| `keyed_api` | Adzuna, Jooble, USAJobs, Findwork | プロバイダーごとの無料キー | 各プロバイダーごとの各タイトルにつき1回 |
+| `jobspy` | LinkedIn, Indeed, Glassdoor, ZipRecruiter, Google Jobs, Bayt, Naukri, BDJobs | なし | 各求人広告につき1つのタイトルを表示 |
+| `ats` | 雇用主向け求人板、Computrabajo、全国規模の求人板 | なし | 各求人板または雇用主ごとに1件 |
+| `free_api` | 公開フィード（JSONを返す） | なし | フィードごとに1つ |
+| `keyed_api` | Adzuna, Jooble, USAJobs, Findwork | 提供元ごとに1つの無料アカウントキー | 提供元ごとに職種ごとに1つのアカウント |
 
-`sources.enabled`は実行するエンジンを一覧表示します。キーを省略すると、Sweepyは`jobspy`およびネイティブATSリーダーを実行します：
+`sources.enabled`は実行するエンジンを一覧表示します。この項目を省略すると、SweepyはJobSpyおよび検索対象国で利用可能なすべての求人サイトを自動的に処理します。求人サイトの名前を指定したり、選択されたリストを使用する場合は、雇用主側のATS（応募管理システム）が動作します。
 
 ```yaml title="profiles/london.yaml"
 sources:
   enabled: [jobspy, ats, keyed_api]
+  seed_lists:
+    enabled: false
 ```
 
-## Employerボード
+## 雇用主の求人情報掲示板
 
-9つのATSリーダーはキャリアシステムに直接アクセスし、それぞれがパブリックエンドポイントを呼び出すため、リクエストにアカウント、ブラウザ、プロキシは含まれない。Built In NYCは代わりにパブリック求人ボードを読み取る。
+これら9つのATS（応募管理システム）は直接キャリアサービスのエンドポイントにアクセスするため、アカウント、ブラウザ、プロキシなどがリクエスト処理に関与することはありません。「Built In NYC」は公開されている求人情報サイトからデータを取得します。初期設定では「Seed List」は表示されませんが、プロフィール内で雇用主の求人情報サイト名を指定するか、`sources.seed_lists.enabled: true`を使用して設定することができます。
 
-| リーダー | 設定キー | シードファイル | エンドポイント | 国別動作 |
+| リーダー | コンフィギュレーションキー | オプションのシードリスト | エンドポイント | 国別動作 |
 |:-------|:-----------|:----------|:---------|:-----------------|
-| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true` | タグ付けされていないシードはすべてのプロフィールに応答する |
-| Ashby | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | タグ付けされていないシードはすべてのプロフィールに応答する |
-| Lever | `sources.lever` | `data/sources/lever_companies.txt` (8) | `api.lever.co/v0/postings/{company}?mode=json` | タグ付けされていないシードはすべてのプロフィールに応答する |
-| Workable | `sources.workable` | `data/sources/workable_slugs.txt` (9) | `apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | タグ付けされていないシードはすべてのプロフィールに応答する |
-| SmartRecruiters | `sources.smartrecruiters` | `data/sources/smartrecruiters_slugs.txt` (11) | `api.smartrecruiters.com/v1/companies/{slug}/postings` | `country` ボディ取得前にフィルタリングする |
-| Personio | `sources.personio` | `data/sources/personio_tenants.txt` (6) | `{tenant}.jobs.personio.de/xml?language=en` | シードで指定された国のみを読み取る |
-| Recruitee | `sources.recruitee` | `data/sources/recruitee_tenants.txt` (3) | `{tenant}.recruitee.com/api/offers/` | シードで指定された国のみを読み取る |
-| Rippling | `sources.rippling` | `data/sources/rippling_slugs.txt` (1) | `api.rippling.com/platform/api/ats/v1/board/{slug}/jobs` | シードで指定された国のみを読み取る |
-| Workday | `sources.workday` | `data/sources/workday_boards.txt` (36) | `{tenant}.{host}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs` | シードは`US`、`CA`、または`ALL`で終了する |
-| Built In NYC | `sources.builtinnyc` | `data/sources/builtin_categories.txt` (5) | `builtinnyc.com/{category}` | ニューヨークのみ |
+| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true` | タグ付けされていないシードデータがすべてのプロフィールに対して返答される |
+| アシュビー | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | タグ付けされていないシードデータがすべてのプロフィールに対して回答を返す |
+| レバー | `sources.lever` | `data/sources/lever_companies.txt` (8) | `api.lever.co/v0/postings/{company}?mode=json` | タグ付けされていないシードデータがすべてのプロフィールに対して回答を返す |
+| 実行可能 | `sources.workable` | `data/sources/workable_slugs.txt` (9) | `apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | タグ付けされていないシードデータがすべてのプロフィールに対応している |
+| SmartRecruiters | `sources.smartrecruiters` | `data/sources/smartrecruiters_slugs.txt` | `api.smartrecruiters.com/v1/companies/{slug}/postings` | `country` | ボディの取得前にフィルタリングを行う
+| Personio | `sources.personio` | `data/sources/personio_tenants.txt` (6) | `{tenant}.jobs.personio.de/xml?language=en` | 自社が保有するデータセットに含まれる国名のみを読み取る |
+| 採用対象者 | `sources.recruitee` | `data/sources/recruitee_tenants.txt` (3) | `{tenant}.recruitee.com/api/offers/` | 自分の「シード名」に含まれる国名のみを読み取る |
+| Rippling | `sources.rippling` | `data/sources/rippling_slugs.txt` (1) | `api.rippling.com/platform/api/ats/v1/board/{slug}/jobs` | 自分のシード名が含まれる国々のみを読み取る |
+| Workday | `sources.workday` | `data/sources/workday_boards.txt` (36) | `{tenant}.{host}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs` | シード（seed）は`US`、`CA`、または`ALL`で終わります。 |
+| Built In NYC | `sources.builtinnyc` | `data/sources/builtin_categories.txt` (5) | `builtinnyc.com/{category}` | ニューヨーク限定 |
 
-各リーダーは独自の`enabled`フラグ、シードリスト、および詳細予算を取得する：
+各読者は、自分用の`enabled`フラグ、オプションのボードID、および詳細な予算を持ちます。
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 sources:
+  seed_lists:
+    enabled: false
   greenhouse:
     enabled: true
     boards: ["databricks", "gitlab", "cloudflare"]
@@ -57,36 +61,39 @@ sources:
     detail_pages: false
 ```
 
-### シードと国タグの動作方法
+### オプションのシードリストと国別タグ
 
-各シード行は`#`ノートで終わることがある。Sweepyはその行を有効と証明した投稿数と末尾の2文字の国に関するノートを読み取り、残りは無視する。
+`data/sources/`の下にあるファイルには、オプションとして雇用主名や「Built In NYC」カテゴリのパスが保存されています。プロフィールで`sources.seed_lists.enabled: true`が設定されていない限り、空のターゲットリストではこれらの情報は読み込まれません。明示的なボードIDや「Built In」カテゴリのパスは、その設定なしでも正常に処理されます。「Greenhouse」の広範囲な検索機能は別途選択可能であり、`discovery: broad`を使用するとバンドルされた広範囲のリストが読み込まれます。
+
+すべてのシードラインの末尾には`#`という記号が付いている場合がある。Sweepyは、その記号を読んでそのシードラインが有効であることを確認し、またその後に続く2文字で表された国名も確認するが、それ以外の情報は無視する。
 
 ```text title="data/sources/workday_boards.txt"
 bmo.wd3/External   # 918 postings, finance, BMO, CA
 chipotle.wd5/chipotecareers   # 202 postings, food, Chipotle
 ```
 
-- **空のリストはキュレーション済みシードファイルにフォールバックする。**`boards: []`はそのファイルを読む。名前付きリストがそれに置き換わる。
-- **国ゲートが行を選択する。**`GB`プロファイルは`GB`行と`ALL`行を読むため、ロンドンのスイープではベルリンのボードには決してクエリしない。
-- **タグ付けされていないWorkday行は`US`として扱われる。**他の9つのリーダー上のタグ付けされていない行はすべてのプロファイルに適用される。
-- 収穫されたプールはキュレーション済みリストを拡張します。`merge_harvested`はプロフィールの国に対して`{reader}_harvested.txt`件のエントリを追加します。プロフィールが国を設定した場合、未タグ付きのプール行は削除されます。なぜなら、不明なボードは後でエリアフィルターによって破棄されるリクエストを消費するからです。
-- **Workdayには候補リストが必要です。**公開ディレクトリが存在しないため、`data/sources/workday_candidates.txt`は17業界にまたがる278の雇用主を保持している。`python tools/probe_workday_seeds.py --merge`はそれぞれをライブで検証し、応答したボードを記録する。
+- **「seed-list switch」はフォールバック処理を制御します。** `sources.seed_lists.enabled: true` を設定すると、バンドルされた雇用主リストや収集されたデータ、さらには「Built In NYC」の提供するカテゴリ情報も読み込まれます。 「false」のままにしておくと、名前が指定されたボードIDやカテゴリパスのみを使用できます。
+- **名前付けられたリストが優先されます。** 読者がボードIDを持っている場合、通常のキュレートされたリストではなく、そのIDが読み取られます。
+- **「The country gate」は必要な行を選択する。** `GB`プロファイルは`GB`行および`ALL`行の内容を読み取るため、ロンドンのシステムは決してベルリンのデータを参照しない。
+- **タグが付けられていないWorkday関連の行は`US`として扱われます。** 他の9つのリーダーでは、タグが付けられていない行はすべてのプロフィールに適用されます。
+- **Harvested poolsは有効になっている場合にのみ、キュレートされたリストを拡張します。** `merge_harvested`はプロフィールの国情報に基づいて`{reader}_harvested.txt`件のエントリを追加します。プロフィールで国が設定されると、タグ付けされていないプールの行は削除されます。
+- **Workdayには候補者リストが必要です。** 公開されているディレクトリがないため、`data/sources/workday_candidates.txt`には17の業界にわたる278社の雇用主情報が保存されています。`python tools/probe_workday_seeds.py --merge`はそれぞれの雇用主を確認し、応答した企業の情報を記録しています。
 
-Workdayはリクエストとカバレッジを交換する：
+Workdayはカバレッジのためにリクエストを行います：
 
-| 設定 | デフォルト | 変更内容 |
+| 設定 | デフォルト値 | 変更される内容 |
 |:--------|:--------|:----------------|
-| `boards` | `[]` | 空の場合は36件の検証済みシードを読み、最大のボードから先に処理する |
-| `pages` | 3 | 1ページあたり20件の投稿、したがって各ボードあたり60行 |
-| `search` | `true` | ボードにタイトルを要求し、数百行下の投稿を検索する |
-| `max_searches` | 6 | ボードごとに要求されるタイトル数 |
-| `max_details` | 15 | スイープごとに取得される投稿本文数 |
-| `max_boards` | 40 | シードモードで読み込まれるボード数 |
-| `states` | `[]` | 空の場合は `search.location` から状態を導出する |
+| `boards` | `[]` | シードリストが有効になっていない場合、空の結果となり雇用主情報は表示されません。シードモードが有効な場合は、最大36件の検証済みの雇用主情報が表示され、大きな企業が先に表示されます。 |
+| `pages` | 3 | 1ページに20件の投稿が表示されるため、各ボードには60行が表示されます。 |
+| `search` | `true` | 取締役会にタイトルの提供を依頼し、その結果として数百行下にある求人情報が見つかる |
+| `max_searches` | 6 | 各ボードで要求されるタイトルの数 |
+| `max_details` | 15 | 1回のスキャンで取得された投稿内容の数 |
+| `max_boards` | 40 | シードモードで読み込まれたボード |
+| `states` | `[]` | 「Empty」は`search.location`から状態を導き出す |
 
-### Computrabajo
+### コンプトラバホ
 
-ラテンアメリカ各国ごとに1サイト、合計18サイト。リーダーはプロフィールの国からサブドメインを構築する。ロンドンのプロフィールはこれをスキップする。各カードには雇用主、都市、給与が記載される。各投稿ページでは完全な本文を含む `schema.org` JobPosting を公開する。
+ラテンアメリカの各国につき1つのサイトがあり、合計18個です。読者はプロフィールに記載された国名からサブドメインを自動的に生成します。ロンドンのプロフィールについてはこの処理は適用されません。各カードには雇用主、都市、給与が記載されています。各求人情報ページには`schema.org`というタグが付けられた求人情報（JobPosting）が掲載されており、その内容が全文で表示されます。
 
 ```yaml title="profiles/madrid.yaml"
 sources:
@@ -98,14 +105,14 @@ sources:
     detail_pages: true
 ```
 
-## 国別ボード
+## 国家委員会
 
-21個のリーダーが15か国をカバーする。各ボードは自国市場のみに対応し、ブロック全体はデフォルトで無効になっている。アメリカのプロフィールはこれをスキップする。
+21人の読者が15カ国を対象としています。各ボードは自分の市場についてのみ情報を提供します。暗黙のATS（Application Tracking System）設定により、検索対象国で利用可能なボードが表示されます。もし`sources.enabled`を自分で設定する場合は、`ats`も含めてください。また`sources.locale_boards.enabled: true`を設定すると、全国のボードが読めるようになります。
 
-| キー | ボード | 市場 |
+| キー | ボード | マーケット |
 |:----|:------|:-------|
-| `reed` | Reed | ブリテン |
-| `ba` | Arbeitsagentur Jobsuche | ドイツ |
+| `reed` | リード | イギリス |
+| `ba` | アルバイト求人サービス | ドイツ |
 | `jobtech` | Arbetsformedlingen | スウェーデン |
 | `mcf` | MyCareersFuture | シンガポール |
 | `bayt` | Bayt | アラブ首長国連邦 |
@@ -137,23 +144,23 @@ sources:
     detail_pages: true
 ```
 
-ブロックがオフの間、ログはお客様の市場に対応するボードを報告します：
+ブロックがオフの間、ログにはユーザーの市場をサポートする求人サイトの情報が記録されます：
 
 ```text
 Locale board MyCareersFuture serves SG; set sources.locale_boards.enabled: true to read it.
 ```
 
-ウィザードは、プロファイルの国にあるすべての全国ボードを地域タグ付きで一覧表示します。シドニーのプロファイルには Jobs WA（WA）、Ethical Jobs（AU）、SmartJobs Queensland（QLD）が表示されます。検索時に地域フィルターが読み取るのは、その都市を対象とするボードだけです。したがって Ethical Jobs が実行され、2つの州ボードはスキップとしてログに記録されます。
+ウィザードはプロフィールの国に対応するすべての国内求人サイトを一覧表示し、それぞれに地域情報が付けられています。シドニーのプロフィールの場合、Jobs WA（西オーストラリア）、Ethical Jobs（オーストラリア）、SmartJobs Queensland（クイーンズランド）が表示されます。検索時には該当する地域の求人サイトのみが表示されるため、Ethical Jobsは表示されず、他の2つのサイトはスキップされます。
 
-![オーストラリア向けのウィザードの全国ボードグループで、WAタグ付きのJobs WA、AUタグ付きのEthical Jobs、QLDタグ付きのSmartJobs Queensland を一覧表示しています](../screenshots/sweepy-13-national-boards.png)
+![ウィザードが表示するオーストラリアの求人サイト一覧：Jobs WA（西オーストラリア）、Ethical Jobs（オーストラリア）、SmartJobs Queensland（クイーンズランド）](../screenshots/sweepy-13-national-boards.png)
 
-`mcf`, `bayt`, `nzgovt`, および `jobswa` は特別な処理を必要とし、各リーダーが自身のケースを処理します。`mcf`, `bayt`, および `nzgovt` はタイムアウトを延長し、`jobswa` は5つの隠しフィールドを投稿し、Turbo Stream で応答します。botチェックを返すボードは、空の市場を報告する代わりに名前付きエラーを発生させます。[ロケール上の注意事項](https://pvega62.github.io/software/ja/docs/sweepy/locale-caveats.md) には、ボードごとの特殊な動作が記載されています。
+`mcf`、`bayt`、`nzgovt`、`jobswa`には特別な処理が必要であり、各読者がそれぞれのケースを処理します。`mcf`、`bayt`、`nzgovt`ではタイムアウトが延長され、`jobswa`では5つの隠しフィールドが表示され、Turbo Streamを使用して回答が送信されます。ボットチェックを返す求人サイトはエラーとして扱われ、市場がないというメッセージは表示されません。[ロケールに関する注意事項](https://pvega62.github.io/software/ja/docs/sweepy/locale-caveats.md)には各サイトの特異な動作が記載されています。
 
-## 無料フィード
+## 無料のデータフィード
 
-これらのエンドポイントはキーなしでJSONを公開します：
+これらのエンドポイントからのデータはキーなしで公開されます：
 
-| プロバイダー | ボード |
+| 提供元 | ボード |
 |:---------|:------|
 | `remotive` | Remotive |
 | `remoteok` | RemoteOK |
@@ -170,17 +177,17 @@ sources:
     max_age_days: 0    # 0 keeps every posting
 ```
 
-各フィードが短い日付範囲を公開するため、ブロックはデフォルトでオフになっています。スウィープごとに各フィードにつき1件のリクエストを行い、応答を停止したフィードはスキップをログに記録します。
+このブロックはデフォルトでオフになっています。なぜなら、各フィードが短い期間のデータを公開するからです。1回のスキャンでは各フィードから1件のリクエストのみが送信され、応答を停止したフィードはスキップされます。
 
-## キー付きアグリゲーター \{#keyed-aggregators\}
+## キー付き集約サービス \{#keyed-aggregators\}
 
-Adzuna、Jooble、USAJobs、Findworkはそれぞれ無料キーを発行します。各キーはプロファイルではなく環境変数から取得されるため、認証情報が共有ファイルに含まれることはありません。
+Adzuna、Jooble、USAJobs、Findworkはそれぞれ無料で利用可能なキーを提供します。これらのキーはプロフィール情報からではなく環境変数から取得されるため、認証情報が共有ファイルに保存されることはありません。
 
-| プロバイダー | 変数 | 適用先 |
+| 提供元 | 使用可能な国 | 適用対象 |
 |:---------|:----------|:-----------|
-| `adzuna` | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | 19か国、それぞれ独自のインデックスを持つ |
+| `adzuna` | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | 19カ国（それぞれ独自のインデックスを持つ） |
 | `jooble` | `JOOBLE_API_KEY` | 任意の国 |
-| `usajobs` | `USAJOBS_API_KEY`, `USAJOBS_EMAIL` | 米国連邦採用 |
+| `usajobs` | `USAJOBS_API_KEY`, `USAJOBS_EMAIL` | アメリカ連邦政府の採用情報 |
 | `findwork` | `FINDWORK_API_TOKEN` | 任意の国 |
 
 ```yaml title="profiles/london.yaml"
@@ -191,23 +198,23 @@ sources:
     results_per_title: 25
 ```
 
-キーなしで有効化したプロバイダーは、最初のリクエストより前にスイープを停止し、変数名を設定する。`sweepy --check-keys`は環境内に存在するキーを出力し、`sweepy --check-keys --live`は各サービスに対して実際の行を3件要求する。
+キーを設定していない提供元の場合、最初のリクエスト前にスキャンが中止されます。`sweepy --check-keys`は環境内に存在するキーを表示し、`sweepy --check-keys --live`は各サービスから実際のデータを3件取得します。
 
-Adzunaはプロフィール国のインデックスを照会する。その19か国外では、リーダーはAdzunaをスキップし、`no site for NG`を記録する。米国インデックスにフォールバックしない。
+Adzunaはプロフィール情報の国別インデックスを照会します。対象外の国ではAdzunaのデータはスキップされ、`no site for NG`が記録されます。アメリカのインデックスには切り替わりません。
 
-## アグリゲーターエンジン
+## 集約サービスのエンジン
 
-`jobspy`は`python-jobspy`を通じて8つのボードを読み取る：
+`jobspy`は`python-jobspy`を通じて以下の8つのボードのデータを読み取ります：
 
-| ボード | リーチ |
+| ボード | Reach |
 |:------|:------|
 | LinkedIn | 世界中 |
-| Indeed | 252か国中71か国向けの国別サイト |
-| Glassdoor | 米国のみ |
-| ZipRecruiter | 米国のみ |
-| Google Jobs | プロフィールの国にサイトがある場所 |
-| Bayt | 中東 |
-| Naukri | インド |
+| Indeed | 252カ国のうち71カ国向けのサイト |
+| Glassdoor | アメリカ国内限定 |
+| ZipRecruiter | アメリカ国内限定 |
+| Google Jobs | プロフィール情報の国別サイトが存在する場合のみ |
+| ベイト | 中東 |
+| ナウクリ | インド |
 | BDJobs | バングラデシュ |
 
 ```yaml title="profiles/paralegal_nyc.yaml"
@@ -223,25 +230,25 @@ sources:
 
 ### オプションのエンジン \{#optional-engines\}
 
-オプションのエンジンは個別にインストールされます。各エンジンは組み込みのものを置き換えるのではなく、ボードを追加します：
+オプションのエンジンはそれぞれ独立してインストールされます。各エンジンは組み込まれているものを置き換えるのではなく、新たな機能（ボードなど）を追加します。
 
-| エンジン | ボード | インストール前 |
+| エンジン | ボード | インストールする前に |
 |:-------|:-------|:-------------------|
 | `hirehunt` | LinkedIn, Indeed, Naukri, Shine, Internshala, Unstop, Google Careers, Amazon, Meta, Apple, Netflix, Microsoft | なし |
-| `openroles` | あなたが指定する Greenhouse, Lever, Ashby, Workday のボード | `companies` のリスト |
-| `jobdrop` | Google, Wellfound, iCIMS, Dice, USAJobs を含む 33 個のボード | JobSpy と併せて `--allow-engine-conflicts` |
+| `openroles` | 「Greenhouse」、「Lever」、「Ashby」、および「Workday」といったツールのボード | `companies` | リスト
+| `jobdrop` | Google、Wellfound、iCIMS、Dice、USAJobsを含む33の求人サイト | `--allow-engine-conflicts` がJobSpyと並んで表示されています。 |
 
 ```powershell title="ターミナル"
 sweepy --install-engines all
 ```
 
-`all` のセットは JobDrop をスキップしており、JobDrop は `curl-cffi<0.8` をピン留めする一方、JobSpy には `curl_cffi>=0.16.2` が必要です。単独でインストールしてください：
+`all`のセットはJobDropをスキップするため、`curl-cffi<0.8`が固定されてしまいます。一方、JobSpyには`curl_cffi>=0.16.2`が必要です。単独でインストールしてください。
 
 ```powershell title="ターミナル"
 sweepy --install-engines jobdrop --allow-engine-conflicts
 ```
 
-セットアップウィザードの**Download job engines**オプションは同じインストールを実行します。次に、`sources.enabled`の下にエンジンを一覧表示し、そのオプションを設定してください：
+セットアップウィザードの「Job Enginesをダウンロード」オプションを実行すると、同じインストール処理が行われます。その後、該当するエンジンを`sources.enabled`の下にリストアップし、その設定項目を設定します。
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 sources:
@@ -253,21 +260,21 @@ sources:
 
 ## ゲーティングルール
 
-両方のスイッチがオンのときにリーダーが実行されます：
+両方のスイッチがオンの状態になると、リーダーが起動します。
 
-1. `sources.enabled`がエンジンを指定するか、プロファイルがキーを省略した場合、Sweepyは`jobspy`および`ats`を実行します。
-2. `sources.<reader>.enabled`が真であり、かつ`platforms.<reader>`が真である場合（両方とも存在する場合）。
+1. `sources.enabled`はそのエンジンの名称を示しており、プロファイルではそのキーが省略されている。Sweepyは`jobspy`と`ats`を実行する。
+2. 2. `sources.<reader>.enabled`が真であり、`platforms.<reader>`も真である場合（両方が存在する場合）。
 
-両方ともデフォルトで真です。`platforms`ブロックは、`sources`がシードを増やす前に作成されたプロファイルでは引き続き残り、新しいプロファイルでは`sources`を記述すべきです。
+両方の読者用設定（reader gates）はデフォルトで「true」になっていますが、雇用主を選択する機能はありません。`sources.seed_lists.enabled`は厳選された雇用主リストを制御します。`platforms`ブロックは`sources`がシードリストを拡充する前に作成されたプロフィールに引き続き使用されますが、新しいプロフィールでは`sources`を使用する必要があります。
 
-Built In NYCおよびGlassdoorはこのパターンから外れます：
+「Built In NYC」と「Glassdoor」はこのパターンに従いません。
 
-- **Built In NYC**には`platforms.builtinnyc`キーがないため、`sources.builtinnyc.enabled`が単独で決定します。
-- **Glassdoor**は`python-jobspy`を通して実行され、`sources.jobspy.glassdoor`を尊重します。`platforms.glassdoor`キーは存在しません。
+- 「**Built In NYC**」には`platforms.builtinnyc`キーが存在しないため、`sources.builtinnyc.enabled`のみが決定要因となります。
+- **Glassdoor**は`python-jobspy`を通じて処理が行われ、`sources.jobspy.glassdoor`の要件が尊重されます。`platforms.glassdoor`というキーは存在しません。
 
 ## カスタムプラットフォーム
 
-Sweepyがリーダーを持たないボードを`platforms.custom`の下に登録してください。エンジンは検出した各求人リンクをあなたのドメインと照合し、一致したものを自身のレポートディレクトリに送信します。
+Sweepyには`platforms.custom`未満のIDを持つボードの読み取り機能がありません。このエンジンは検出したすべての求人リンクをお客様のドメインと比較し、一致するものを自社のレポートディレクトリに送信します。
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 platforms:
@@ -282,36 +289,36 @@ platforms:
 
 | フィールド | 必須 | 機能 |
 |:------|:--------:|:-------------|
-| `name` | **はい** | レポートに表示されるSweepyラベル |
-| `domain` | **はい** | 各ジョブリンクと比較されるドメインまたはパス |
-| `enabled` | いいえ | `false`はエントリを保持し、マッチをスキップする |
+| `name` | **はい** | 「Sweepy」というラベルがレポートに表示されます |
+| `domain` | **はい** | 各求人リンクと比較されたドメインまたはパス |
+| `enabled` | No | `false`はそのエントリを保持し、マッチ処理をスキップする。 |
 
 ## リクエストコスト
 
-スウィープでは、ボードまたは雇用主ごとに1つのリクエスト、さらにクエリエンジン上のタイトルごとに1つのリクエストがかかります。すべての予算はこの分割から導き出されます：
+1回のスウィープ処理には、各ボードまたは雇用主ごとに1件のリクエストがかかり、さらにクエリエンジン内の各職位についても1件のリクエストが必要です。すべての予算はこの基準に基づいて計算されます。
 
-- `max_queries` (12)は各ロケーションのタイトル数を制限します。
-- `max_query_pairs` (12)はタイトル数とロケーション数の積を制限します。
-- `max_searches` (6)は各国ボードおよび各Workdayボードのタイトル数を制限します。
-- `max_details`は各リーダーのボディフェッチ数を制限します。
+- `max_queries` (12) 各所在地のタイトルは大文字で表記する。
+- `max_query_pairs`(12) は、タイトルと場所の組み合わせの結果を表している。
+- `max_searches` （6）各国の取締役会およびWorkdayの取締役会に関するタイトルはすべて大文字で表記されます。
+- `max_details`：各読者によるデータ取得回数（body fetchの回数）。
 
-23セクターの選択では約190のタイトルが送信されます。クエリ予算では12が送信され、残りの178は依然としてボードリーダーからの投稿を認識します。これらはタイトルに関係なく雇用主ごとに1つのリクエストがかかります。ログにはそう記載されています：
+23のセクターからの選択では約190件の求人情報が表示されます。クエリ予算を使用すると12件のみが表示され、残りの178件は引き続き求人掲示板の読者によって認識されたものです。これらの求人情報の取得には雇用主ごとに1回のリクエストが必要です。ログにそのように記録されています。
 
 ```text
   * Query budget: 12 of 190 titles go to the search engines; the other 178 still recognize board postings.
 ```
 
-`SWEEPY_SOURCE_DELAY`はリクエスト間のポーズを設定し、デフォルトは0.2秒です。シードリストが小さいほど処理が速く終わるため、スウィープが遅いと感じたらまずそれらを絞り込んでください。
+`SWEEPY_SOURCE_DELAY`はリクエスト間の待機時間を設定するもので、デフォルト値は0.2秒です。シードリストを使用する場合、処理時間が短縮されます。
 
-## プラットフォーム互換性
+## プラットフォームの互換性
 
-SweepyはヘッドレスブラウザなしでHTMLおよびJSONを読み取ります。
+Sweepyは、ヘッドレスブラウザを使用せずにHTMLおよびJSONを読み取ります。
 
-| プラットフォームタイプ | 例 | 互換性 | 注意点 |
+| プラットフォームの種類 | 例 | 互換性 | 注意事項 |
 |:--------------|:---------|:--------------|:--------|
-| **パブリックATS JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **完全にサポート** | 1つのペイロードでタイトルと場所を提供します。Greenhouse, Ashby, Lever, Workable, Personio, Recruiteeはボディも返します。SmartRecruitersとWorkdayは`max_details`で制限された形で別途取得します。Ripplingはバックフィルがページを読み取るまでタイトルに基づいてスコアリングします |
-| **サーバーレンダリング HTML** | Built In NYC, Reed, Bayt, CareerJunction | **サポート** | 掲載ボディには`max_details`で制限された形で2回目のリクエストが必要になる場合があります |
-| **認証で保護されたポータル** | Handshake, 企業イントラネット | **サポートなし** | これらにはセッションクッキーまたはSSO資格情報が必要です |
-| **ボットで保護された求人ボード** | SEEK, CareerOne, I Work for NSW, NEOGOV, hh.ru, Wuzzuf | **拒否** | 名前付きエラーが空の結果に代わり、設計上そのボードは除外されたままです |
+| **公開ATS（Public ATS）JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **完全にサポートされている** | 1つのペイロードでタイトルと勤務地が提供される。Greenhouse、Ashby、Lever、Workable、Personio、Recruiteeでは本文も返される。SmartRecruitersとWorkdayでは`max_details`で区切られた形で本文を取得する。Ripplingはタイトルの情報のみを取得し、後でページ全体が読み込まれる。 |
+| **サーバーによってレンダリングされたHTML** | Built In NYC, Reed, Bayt, CareerJunction | **対応** | ポストの本文には`max_details`で区切られた別のリクエストが必要になる場合があります。 |
+| **認証が必要なポータルサイト** | 企業内ネットワーク | **非対応** | セッションクッキーやSSO（シングルサインオン）の認証情報が必要 |
+| **ボットによって保護された掲示板** | SEEK, CareerOne, I Work for NSW, NEOGOV, hh.ru, Wuzzuf | **拒否** | 名前付きのエラーメッセージが空の結果に代わって表示され、その掲示板は設計上アクセス不能となっている |
 
-リーダーのないボードでも、アグリゲーターがそれを含める場合はレポートに表示されます。それらの掲載を独自のディレクトリに振り分けるには、`platforms.custom`でそのドメインを登録してください。
+アグリゲーターがレポートに読者のいないボードを含めても、そのボードは依然として表示されます。そのような投稿を別のディレクトリにルーティングするために、そのボードのドメインを`platforms.custom`の下に登録してください。

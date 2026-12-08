@@ -56,17 +56,17 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [より適切なマッチングのための履歴書の書式設定](https://pvega62.github.io/software/ja/docs/sweepy/guides/resume-tips.md): 履歴書を適切に書式設定することで、Sweepyや求人管理システムがリストアップしたすべてのスキルを正しく認識できるようにしましょう。
 - [Sweepyがあなたの履歴書をどのように評価するか、およびその限界](https://pvega62.github.io/software/ja/docs/sweepy/guides/scoring-and-limits.md): Sweepyがどのようにして履歴書と求人情報をマッチング率に変換するか、その数値が測れないもの、そしてマッチング率を上げる方法をご覧ください。
 - [Sweepyのインストール](https://pvega62.github.io/software/ja/docs/sweepy/installation.md): PythonとGitをインストールし、リポジトリをクローンして、コンピューターにSweepyを設定します。
-- [Sweepyについて](https://pvega62.github.io/software/ja/docs/sweepy/intro.md): Sweepyが79のボード、21の全国求人サイト、42か国にわたる求職活動を自動化する方法を学びましょう。
-- [米国外でSweepyの結果を信頼できますか？](https://pvega62.github.io/software/ja/docs/sweepy/locale-caveats.md): ロンドン、ラゴス、またはサンフランシスコ・デ・マコリスにスウィープを向け、その結果を信頼する前に、エンジンが何をスキップし、誤読し、または一切受信しないかを確認してください。
+- [スウィーピーに会おう](https://pvega62.github.io/software/ja/docs/sweepy/intro.md): 職業や国を横断して求人情報を検索できますが、市場カバレッジには明確な制限があります。
+- [「アメリカ国外でのSweepyの結果を信頼できますか？」](https://pvega62.github.io/software/ja/docs/sweepy/locale-caveats.md): ロンドン、ラゴス、またはサンフランシスコ・デ・マコリスなどの地域を対象に検索する場合、その結果を信頼する前に、エンジンが何をスキップしたり誤解したり、または全く取得できなかったりするかを確認してください。
 - [コマンドラインリファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/cli-reference.md): Sweepyのすべてのコマンドやフラグ、5段階のスウィープパイプライン、ドキュメント変換処理、デバッグ出力、スケジュールされた実行内容を確認できます。
-- [プロファイル設定リファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/configuration-reference.md): Sweepyのプロファイルが受け入れるすべての設定項目を確認できます。検索フィルター、履歴トラック、求人情報源、レポートのレイアウト、エクスポート形式などが含まれます。
-- [Sweepy開発者リファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/developer-reference.md): Sweepyの各パイプラインステージをそれを実行するモジュールにマッピングし、そのモジュールの一覧、依存関係、およびサポートされているPythonバージョンを確認します。
-- [AIアシスタントとMCPを使ってSweepyを実行する](https://pvega62.github.io/software/ja/docs/sweepy/reference/mcp-integration.md): Sweepyの内蔵MCPサーバーをAntigravity、Claude Desktop、またはVS Codeに接続し、会話の中からSweepyを実行できる。
-- [Sweepy MCPツールリファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/mcp-tool-reference.md): Sweepy MCPの13個のツールすべてを参照できます。各ツールのパラメータ、デフォルト値、返されるペイロード、およびMCPの動作に関するヒントが記載されています。
+- [プロファイル設定リファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/configuration-reference.md): Sweepyのプロフィールが受け入れるすべての設定項目を調べてください。これには検索フィルター、履歴書の記載内容、求人情報の入手元、レポートのレイアウト、エクスポート形式などが含まれます。
+- [Sweepy開発者リファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/developer-reference.md): Sweepyの各パイプラインステージをそれを実行するモジュールにマッピングし、そのモジュールの一覧、依存関係、およびサポートされているPythonバージョンを確認してください。
+- [MCPを使用したAIアシスタントからSweepyを実行する](https://pvega62.github.io/software/ja/docs/sweepy/reference/mcp-integration.md): Sweepyの内蔵MCPサーバーをAntigravity、Claude Desktop、またはVS Codeに接続し、会話からスウィープ処理を実行できます。
+- [Sweepy MCPツールリファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/mcp-tool-reference.md): Sweepy MCPの17個のツールすべてを参照できます。各ツールのパラメータ、デフォルト値、返されるペイロード、およびMCPの動作に関するヒントが記載されています。
 - [職種セクター](https://pvega62.github.io/software/ja/docs/sweepy/reference/sectors.md): タイトルリストを作成する代わりに標準職業分類（SOC）の主要グループを選択し、各セクターが提供するクエリ、ロール名、フィルターを確認してください。
-- [スクレイピングソースとプラットフォームサポート](https://pvega62.github.io/software/ja/docs/sweepy/reference/sources-and-platforms.md): Sweepyが読み取るすべてのソース、それを有効にする設定、その背後にあるシードファイル、および各ソースがリクエストコストとしていくらかかるかを確認してください。
-- [Sweepyのセットアップ](https://pvega62.github.io/software/ja/docs/sweepy/setup.md): YAML形式の設定ファイルまたはインタラクティブなセットアップウィザードを使用して、検索プロフィールを設定してください。
-- [結果の理解](https://pvega62.github.io/software/ja/docs/sweepy/understanding-results.md): PDFレポートカードの読み方、マッチ率の確認方法、アプリケーションバッジの意味、CSVデータの活用方法を学びましょう。
+- [スクレイピングソースとプラットフォームサポート](https://pvega62.github.io/software/ja/docs/sweepy/reference/sources-and-platforms.md): Sweepyの検索エンジン、雇用主情報掲載板の設定、オプションとなるシードリスト、およびリクエストにかかる費用について説明します。
+- [Sweepyの設定方法](https://pvega62.github.io/software/ja/docs/sweepy/setup.md): YAML形式の設定ファイルまたはインタラクティブな設定ウィザードを使用して、検索プロフィールを作成してください。
+- [結果の理解](https://pvega62.github.io/software/ja/docs/sweepy/understanding-results.md): PDFレポートカードの読み方、マッチ率の確認方法、求人情報のバッジの意味、CSVデータの活用方法を学びましょう。
 - [multiGetObjects](https://pvega62.github.io/software/ja/docs/typescript-tutorial/api-reference/api-get-multi-objects.md): Sui TypeScript SDKにおけるSuiClientのmultiGetObjectsメソッドの詳細なAPIリファレンスです。パラメータースキーマ、レスポンスエンベロープ、部分的な失敗処理、チャンクング戦略、およびオンチェーン上での複数オブジェクトの一括照会のためのコード例について解説...
 - [getObject](https://pvega62.github.io/software/ja/docs/typescript-tutorial/api-reference/api-get-object.md): Sui TypeScript SDK内のSuiClient getObjectメソッドに関する詳細なAPIリファレンスです。パラメータースキーマ、SuiObjectDataOptionsフラグ、レスポンスデータの構造、エラー処理、およびオンチェーン上のオブジェクトを照会するためのコード例につい...
 - [所有オブジェクトの取得](https://pvega62.github.io/software/ja/docs/typescript-tutorial/api-reference/api-get-owned-objects.md): Sui TypeScript SDKにおけるSuiClientのgetOwnedObjectsメソッドの詳細なAPIリファレンスです。パラメータースキーマ、カーソルベースのページネーション、Move構造体フィルター、および所有オブジェクトを照会するためのコード例について学べます。

@@ -27,7 +27,7 @@ La interfaz ofrece a ambos tipos de usuarios un mismo chat sin menús, y cada un
 
 ---
 
-## Fundamentos y recuperación del conocimiento
+## Fundamentos y recuperación del conocimiento \{#knowledge-grounding-and-retrieval\}
 
 La restricción más importante en el diseño de Artie es que responde únicamente a partir del índice de documentación alimentado por Algolia. Este es el principio central de la generación ampliada por recuperación de información: el modelo ancla cada respuesta a un contenido específico en lugar de basarse en datos de entrenamiento generales.
 

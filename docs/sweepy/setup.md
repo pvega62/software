@@ -298,9 +298,9 @@ Sweepy includes ready-to-use profile presets in the `profiles/` folder. These ei
 | `paralegal_nyc.yaml` | Legal | Paralegal, Legal Assistant, Litigation Support Specialist, Legal Secretary |
 | `frontend_developer.yaml` | Software engineering | Front End Developer, React Developer, UI Engineer |
 | `tech_writer.yaml` | Technical writing | 23 titles, from Technical Writer to Localization Manager |
-| `healthcare.yaml` | Healthcare | Sector 29: nine titles and 52 recognized role names |
-| `retail.yaml` | Retail | Sector 41: eight titles and 45 recognized role names |
-| `warehouse_ops.yaml` | Logistics | Sector 53: seven titles and 37 recognized role names |
+| `healthcare.yaml` | Healthcare | Sector 29 with nine titles and 52 recognized role names |
+| `retail.yaml` | Retail | Sector 41 with eight titles and 45 recognized role names |
+| `warehouse_ops.yaml` | Logistics | Sector 53 with seven titles and 37 recognized role names |
 | `london.yaml` | Sales in Britain | Sector 41, `London, UK`, with the British local titles |
 | `k_jenkins_teacher.yaml` | Education | Teacher |
 | `template_custom.yaml` | Any career | Sample titles you swap out. Each setting has a comment. |
@@ -376,11 +376,11 @@ To configure other clients such as VS Code, read the [MCP integration reference]
 
 ## Check where Sweepy looks for jobs
 
-Sweepy reads ten employer boards by default. The readers cover Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Workday, Personio, Recruitee, Rippling, and Built In NYC. Each reader falls back to a curated seed list. A new profile makes requests on its first run. Aggregator feeds from LinkedIn, Indeed, Glassdoor, and ZipRecruiter run through `python-jobspy` when your profile enables them.
+Sweepy does not require employer seed files. A profile can name Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Workday, Personio, Recruitee, or Rippling board ids directly. Set `sources.seed_lists.enabled: true` to add the optional curated lists. New profiles use JobSpy and national boards available for the search country.
 
 Optional engines add boards. HireHunt, OpenRoles, and JobDrop each need a download. OpenRoles requires a company list before it runs, and JobDrop conflicts with JobSpy's dependency pin. The setup wizard's **Download job engines** option installs them.
 
-A profile outside the United States gains 21 national boards, 18 Computrabajo sites, and the Adzuna index for 19 countries. The national boards are off by default, and the country gate picks the one that serves your search.
+A profile outside the United States can use 21 national boards, 18 Computrabajo sites, and the Adzuna index for 19 countries. Sweepy routes each source only to markets it serves. You can enable Computrabajo or keyed feeds when they fit your search.
 
 The [sources and platforms](https://pvega62.github.io/software/docs/sweepy/reference/sources-and-platforms.md) page covers optional engines, seed files, custom platform entries, and compatibility caveats.
 

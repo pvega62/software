@@ -20,7 +20,7 @@ Navegue por los ejemplos según el tipo de documento y el dominio:
 - [Uso de la operación de escritura para enviar transacciones](/docs/typescript-tutorial/write-transaction-tutorial). Guía para desarrolladores sobre cómo firmar y enviar transacciones programables.
 
 ### Documentación de Sweepy para búsqueda de empleo
-[Sweepy](https://github.com/pvega62/sweepy): Explora sistemas de seguimiento de candidatos y portales de empleo, y luego clasifica cada oferta en función del currículo del solicitante. Esta herramienta de Python es de código abierto e incluye un conjunto de documentación de 16 páginas que abarca la instalación, la configuración de perfiles y las opciones de exportación en formato PDF o CSV. También proporciona información sobre el servidor Model Context Protocol (MCP), que realiza las búsquedas desde un asistente de inteligencia artificial.
+[Sweepy](https://github.com/pvega62/sweepy) consulta sistemas de seguimiento de candidatos y portales de empleo en 79 plataformas en 42 países, y luego clasifica cada oferta en función del currículum. Este proyecto de código abierto en Python incluye un conjunto de documentación de 16 páginas. El conjunto abarca la instalación, la configuración del perfil, 23 sectores laborales y las exportaciones a PDF o CSV. También documenta un servidor Model Context Protocol (MCP) que ejecuta búsquedas desde un asistente de IA.
 
 #### Leer los resultados
 - [Conoce a Sweepy](/docs/sweepy/intro). Explica qué hace Sweepy, las cinco etapas del proceso y cómo evalúa un currículo.
@@ -29,14 +29,16 @@ Navegue por los ejemplos según el tipo de documento y el dominio:
 - [Ejecutando tu primera “sweep”](/docs/sweepy/first-sweep). Se describe el proceso desde la creación del perfil hasta la visualización de los avances del análisis.
 
 #### Leer los resultados
-- [Comprender sus resultados](/docs/sweepy/understanding-results): Describe en detalle la estructura de las tarjetas PDF, los porcentajes de coincidencia, las insignias de las aplicaciones y las columnas de seguimiento en archivos CSV.
+- [Comprender sus resultados](/docs/sweepy/understanding-results): Describe en detalle la estructura de las tarjetas PDF, los porcentajes de coincidencia, las insignias de las publicaciones de empleo y las columnas de seguimiento en archivos CSV.
+- [¿Puedes confiar en el resultado de Sweepy fuera de los EE. UU.?](/docs/sweepy/locale-caveats). Explica la configuración del mercado local y los límites de cobertura que restringen un barrido en el extranjero.
 - [Resúmenes y puntuaciones de coincidencia](/docs/category/resumes-and-match-scores): Explica cómo se formatean los resúmenes y el proceso de cálculo de la puntuación en porcentajes.
 - [Cómo Sweepy evalúa un currículo](/docs/sweepy/guides/scoring-and-limits): Detalla el sistema de puntuación utilizado y lo que no puede medir con dicha puntuación.
 
 #### Referencias e integraciones
 - [Referencia de comandos y configuraciones de Sweepy](/docs/category/command-and-configuration-reference): Lista todos los comandos disponibles, las opciones de configuración y las fuentes de empleos soportadas.
+- [Sectores laborales](/docs/sweepy/reference/sectors). Abarca los 23 archivos sectoriales basados en SOC, así como las 190 consultas y los 1.005 nombres de puestos que estos proporcionan.
 - [Integración de Sweepy con MCP](/docs/sweepy/reference/mcp-integration): Muestra cómo conectar el servidor incorporado de Sweepy con herramientas como Antigravity, Claude Desktop o VS Code.
-- [Referencia de herramientas asociadas a Sweepy MCP](/docs/sweepy/reference/mcp-tool-reference): Describe las trece herramientas utilizadas en esta integración, sus parámetros y los datos devueltos por cada una.
+- [Referencia de herramientas asociadas a Sweepy MCP](/docs/sweepy/reference/mcp-tool-reference): Describe las diecisiete herramientas utilizadas en esta integración, sus parámetros y los datos devueltos por cada una.
 
 [Índice de la documentación de Sweepy](/docs/category/automated-job-search-with-sweepy): Recoge información sobre la instalación, el primer uso del software, notas para desarrolladores y estudios de caso relacionados con la experiencia de usuario.
 
@@ -81,7 +83,7 @@ Navegue por los ejemplos según el tipo de documento y el dominio:
 - [Diseño de Artie, un asistente de documentación basado en IA](/docs/artie-case-study): Estudio de caso técnico que analiza el diseño de las preguntas utilizadas por los modelos de IA (LLM), la seguridad de estos modelos y la arquitectura de recuperación de información (RAG).
 - [Cuando el 92% puede significar cosas diferentes](/docs/sweepy/case-study): Estudio de caso de usabilidad sobre las etiquetas de puntuación, las líneas de estado y las sugerencias de uso en la interfaz de terminal de Sweepy.
 
-Para consultar los fuentes originales en formato Markdown, visite el **[repositorio de GitHub](https://github.com/pvega62/software/tree/main/raw-md-files)**.
+Para consultar los fuentes originales en formato Markdown, visite el **[repositorio de GitHub](https://github.com/pvega62/software/tree/main/docs/raw-md-files)**.
 
 ## Flujo de trabajo de “docs como código”
 - Redacción de documentos en formato Markdown y MDX utilizando VS Code y Antigravity.

@@ -158,8 +158,12 @@ platforms:
 
 # ─── Sources ──────────────────────────────────────
 sources:
-  # Optional. Omit it and Sweepy runs JobSpy plus the native ATS readers.
+  # Optional. Without this list, Sweepy enables JobSpy and supported national
+  # boards for the profile country. Employer ATS readers need named boards or
+  # the optional seed lists below.
   enabled: [jobspy, ats, keyed_api]
+  seed_lists:
+    enabled: false
 
   jobspy:
     linkedin: true
@@ -167,7 +171,7 @@ sources:
     glassdoor: true
     zip_recruiter: true
 
-  # Leave a list empty to fall back to the seed lists in data/sources/.
+  # Name employer boards directly. Empty lists stay empty unless seed_lists.enabled is true.
   ashby:
     orgs:
       - "crosby"
@@ -243,7 +247,7 @@ Sweepy falls back to the defaults below for any setting you leave out. A useful 
 | `search` | `location` | Yes* | `""` | Your market, written as `"City, State"` or `"City, Country"`. Needed unless `locations` or `nationwide` covers the search. |
 | `search` | `locations` | No | `[]` | More than one place to keep. Overrides `location` for filtering. |
 | `search` | `primary_location` | No | `""` | The one place the query engines search. Falls back to `location`, then the first entry in `locations`, then `zip`. |
-| `search` | `country` | No | `""` | Two-letter code or country name. Sets the Indeed and Adzuna index, the seed lines, the title language, and the country gate. |
+| `search` | `country` | No | `""` | Two-letter code or country name. Sets the Indeed and Adzuna index, optional seed lines, the title language, and the country gate. |
 | `search` | `zip` | No | `""` | Postal code for the radius filter. The checkout includes the United States table. Build another country with `python tools/fetch_geo_data.py --postal <CC>`. A code the table misses falls back to the city. |
 | `search` | `radius_miles` | No | `0` | Radius in miles. `0` skips the expansion. |
 | `search` | `radius_km` | No | `0` | Radius in kilometres. |
@@ -295,21 +299,22 @@ Sweepy falls back to the defaults below for any setting you leave out. A useful 
 | `sources` | `jobspy.proxies` | No | `[]` | Proxy targets written as `user:pass@host:port`. Proxy credentials stay on your machine. |
 | `sources` | `jobspy.user_agent` | No | `null` | User agent for JobSpy requests. Leave it out to use the built-in Chrome value. |
 | `sources` | `greenhouse.enabled` | No | `true` | Gate the Greenhouse source on or off. |
-| `sources` | `greenhouse.boards` | No | `[]` | Greenhouse board tokens. Empty falls back to `data/sources/greenhouse_boards.txt`. |
+| `sources` | `seed_lists.enabled` | No | `false` | Read curated employer lists and Built In NYC categories when a reader has no explicit targets. |
+| `sources` | `greenhouse.boards` | No | `[]` | Greenhouse board tokens. Empty reads no boards unless seed lists are enabled. |
 | `sources` | `greenhouse.discovery` | No | `"standard"` | `broad` adds the 619 bundled slugs to whatever `boards` names. |
 | `sources` | `greenhouse.concurrency` | No | `1` | Boards read at once. Broad mode defaults to `20`. |
 | `sources` | `ashby.enabled` | No | `true` | Gate the Ashby source on or off. |
-| `sources` | `ashby.orgs` | No | `[]` | Ashby organization slugs. Empty falls back to `data/sources/ashby_orgs.txt`. |
+| `sources` | `ashby.orgs` | No | `[]` | Ashby organization slugs. Empty reads no boards unless seed lists are enabled. |
 | `sources` | `lever.enabled` | No | `true` | Gate the Lever source on or off. |
-| `sources` | `lever.companies` | No | `[]` | Lever company tokens. Empty falls back to `data/sources/lever_companies.txt`. |
+| `sources` | `lever.companies` | No | `[]` | Lever company tokens. Empty reads no boards unless seed lists are enabled. |
 | `sources` | `workable.enabled` | No | `true` | Gate the Workable source on or off. |
-| `sources` | `workable.slugs` | No | `[]` | Workable account slugs. Empty falls back to `data/sources/workable_slugs.txt`. |
+| `sources` | `workable.slugs` | No | `[]` | Workable account slugs. Empty reads no boards unless seed lists are enabled. |
 | `sources` | `smartrecruiters.enabled` | No | `true` | Gate the SmartRecruiters source on or off. |
-| `sources` | `smartrecruiters.slugs` | No | `[]` | Company identifiers. Empty falls back to `data/sources/smartrecruiters_slugs.txt`. |
+| `sources` | `smartrecruiters.slugs` | No | `[]` | Company identifiers. Empty reads no boards unless seed lists are enabled. |
 | `sources` | `smartrecruiters.country` | No | `""` | Two-letter ISO country code filter applied before the reader fetches a posting body. |
 | `sources` | `smartrecruiters.max_details` | No | `40` | Body fetches per employer after title matching. |
 | `sources` | `workday.enabled` | No | `true` | Gate the Workday source on or off. |
-| `sources` | `workday.boards` | No | `[]` | `{tenant}.{host}/{site}` entries. Empty falls back to the 36 verified seeds. |
+| `sources` | `workday.boards` | No | `[]` | `{tenant}.{host}/{site}` entries. Empty reads no boards unless seed lists are enabled. |
 | `sources` | `workday.pages` | No | `3` | Pages of 20 postings read per board. |
 | `sources` | `workday.search` | No | `true` | Ask each board for a title, which reaches a posting far down the list. |
 | `sources` | `workday.max_searches` | No | `6` | Titles asked per board. |
@@ -317,19 +322,19 @@ Sweepy falls back to the defaults below for any setting you leave out. A useful 
 | `sources` | `workday.max_boards` | No | `40` | Boards read in seed mode, biggest first. |
 | `sources` | `workday.states` | No | `[]` | State filter. Empty derives it from `search.location`. |
 | `sources` | `personio.enabled` | No | `true` | Gate the Personio source on or off. Reads only the countries its seeds name. |
-| `sources` | `personio.tenants` | No | `[]` | Subdomains of `{tenant}.jobs.personio.de`. |
+| `sources` | `personio.tenants` | No | `[]` | Subdomains of `{tenant}.jobs.personio.de`. Empty reads no boards unless seed lists are enabled. |
 | `sources` | `recruitee.enabled` | No | `true` | Gate the Recruitee source on or off. |
-| `sources` | `recruitee.tenants` | No | `[]` | Subdomains of `{tenant}.recruitee.com`. |
+| `sources` | `recruitee.tenants` | No | `[]` | Subdomains of `{tenant}.recruitee.com`. Empty reads no boards unless seed lists are enabled. |
 | `sources` | `rippling.enabled` | No | `true` | Gate the Rippling source on or off. |
-| `sources` | `rippling.boards` | No | `[]` | Board slugs at `api.rippling.com/platform/api/ats/v1/board/{board}/jobs`. |
-| `sources` | `builtinnyc.enabled` | No | `true` | Gate the Built In NYC source on or off. |
-| `sources` | `builtinnyc.categories` | No | `[]` | Built In NYC category paths such as `jobs/legal`. Empty falls back to `data/sources/builtin_categories.txt`. |
+| `sources` | `rippling.boards` | No | `[]` | Board slugs at `api.rippling.com/platform/api/ats/v1/board/{board}/jobs`. Empty reads no boards unless seed lists are enabled. |
+| `sources` | `builtinnyc.enabled` | No | `false` | Enable the New York-only Built In source. |
+| `sources` | `builtinnyc.categories` | No | `[]` | Built In NYC category paths such as `jobs/legal`. Empty uses curated categories only when seed lists are enabled. |
 | `sources` | `builtinnyc.detail_pages` | No | `false` | Read each posting's full text from its detail page. Built In challenges those pages after a few requests. |
-| `sources` | `computrabajo.enabled` | No | `true` | Gate the Computrabajo source on or off. It reads only the 18 countries with a site. |
+| `sources` | `computrabajo.enabled` | No | `false` | Enable Computrabajo for the 18 Latin American countries it serves. |
 | `sources` | `computrabajo.queries` | No | `[]` | Titles asked of the board. Empty uses the sector's Spanish titles. |
 | `sources` | `computrabajo.max_searches` | No | `6` | Titles asked per sweep. |
 | `sources` | `computrabajo.max_details` | No | `16` | Posting pages read per sweep. |
-| `sources` | `locale_boards.enabled` | No | `false` | Turn on the 21 national boards. The country gate picks the board that serves your search. |
+| `sources` | `locale_boards.enabled` | No | `false` | Enable the national board that serves your country. New implicit ATS profiles select an available board automatically. |
 | `sources` | `locale_boards.sites` | No | `[]` | Narrow to the boards you name. Empty uses every board for the profile country. |
 | `sources` | `locale_boards.queries` | No | `[]` | Titles asked of each board. Empty uses the sector's local titles. |
 | `sources` | `locale_boards.max_searches` | No | `6` | Titles asked of each board per sweep. |

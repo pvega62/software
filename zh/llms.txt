@@ -56,17 +56,17 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [优化简历格式以提高匹配成功率](https://pvega62.github.io/software/zh/docs/sweepy/guides/resume-tips.md): 请按照规定的格式编写简历，以便Sweepy和招聘系统能够准确识别您列出的所有技能。
 - [Sweepy 如何对您的简历进行评分及其局限性](https://pvega62.github.io/software/zh/docs/sweepy/guides/scoring-and-limits.md): 了解 Sweepy 如何将您的简历和职位描述转化为匹配百分比，该数值无法衡量的因素，以及如何提高匹配分数。
 - [安装 Sweepy](https://pvega62.github.io/software/zh/docs/sweepy/installation.md): 请先安装 Python 和 Git，然后克隆仓库，并在您的电脑上设置 Sweepy。
-- [了解 Sweepy](https://pvega62.github.io/software/zh/docs/sweepy/intro.md): 了解 Sweepy 如何在 79 个招聘板、21 个国家招聘网站和 42 个国家范围内自动化您的求职工作。
-- [您能信任美国境外的Sweepy结果吗？](https://pvega62.github.io/software/zh/docs/sweepy/locale-caveats.md): 将扫描指向伦敦、拉各斯或圣弗朗西斯科-德马科里斯，然后在信任某项结果之前，查看引擎跳过了什么、读错了什么或从未收到什么。
+- [认识 Sweepy](https://pvega62.github.io/software/zh/docs/sweepy/intro.md): 支持跨职业和国家搜索职位信息，但对市场覆盖范围有明确限制。
+- [在美国以外的地区，您能信任 Sweepy 的搜索结果吗？](https://pvega62.github.io/software/zh/docs/sweepy/locale-caveats.md): 在指向伦敦、拉各斯或圣弗朗西斯科-德马科里斯等地点进行搜索之前，请先了解该工具会忽略哪些信息、误解哪些内容，或者根本无法获取哪些数据，然后再决定是否信任搜索结果。
 - [命令行参考](https://pvega62.github.io/software/zh/docs/sweepy/reference/cli-reference.md): 可以查询所有 Sweepy 命令和参数，了解五阶段的扫描流程、文档转换方式、调试输出结果以及定时执行功能。
-- [配置文件参考](https://pvega62.github.io/software/zh/docs/sweepy/reference/configuration-reference.md): 查看Sweepy配置文件支持的所有设置，包括搜索过滤器、简历跟踪方式、职位来源、报告格式以及导出格式。
-- [Sweepy 开发者参考](https://pvega62.github.io/software/zh/docs/sweepy/reference/developer-reference.md): 将每个 Sweepy 流程阶段映射到执行该阶段的模块，然后查看模块列表、依赖项以及支持的 Python 版本。
-- [使用 MCP 通过 AI 助手运行 Sweepy](https://pvega62.github.io/software/zh/docs/sweepy/reference/mcp-integration.md): 将 Sweepy 内置的 MCP 服务器连接到 Antigravity、Claude Desktop 或 VS Code，从而在对话中直接执行相关操作。
-- [Sweepy MCP 工具参考](https://pvega62.github.io/software/zh/docs/sweepy/reference/mcp-tool-reference.md): 查询所有十三个 Sweepy MCP 工具的信息，包括每个工具的参数、默认值、返回的数据以及使用提示。
+- [个人资料配置参考](https://pvega62.github.io/software/zh/docs/sweepy/reference/configuration-reference.md): 查看Sweepy个人资料支持的所有设置，包括搜索过滤器、简历跟踪方式、求职来源、报告格式以及导出格式。
+- [Sweepy 开发者参考手册](https://pvega62.github.io/software/zh/docs/sweepy/reference/developer-reference.md): 将每个 Sweepy 流程阶段（pipeline stage）映射到执行该阶段的模块（module），然后查看这些模块的列表、依赖关系以及支持的 Python 版本。
+- [1. 标题：通过MCP从AI助手运行Sweepy”）。](https://pvega62.github.io/software/zh/docs/sweepy/reference/mcp-integration.md): 每条输入内容对应一行输出，保持原有的顺序和格式（“N. <翻译>”）。
+- [Sweepy MCP 工具参考](https://pvega62.github.io/software/zh/docs/sweepy/reference/mcp-tool-reference.md): 查找所有十七种 Sweepy MCP 工具的信息，包括每个工具的参数、默认值、返回的数据格式（payload），以及该工具的具体行为说明。
 - [职业领域](https://pvega62.github.io/software/zh/docs/sweepy/reference/sectors.md): 选择标准职业分类（SOC）大类而非编写标题列表，即可查看每个领域提供的查询、职位名称和筛选条件。
-- [抓取源与平台支持](https://pvega62.github.io/software/zh/docs/sweepy/reference/sources-and-platforms.md): 审查Sweepy读取的每个源、启用该源的设置、其背后的种子文件，以及每个源在请求方面的成本。
-- [设置 Sweepy](https://pvega62.github.io/software/zh/docs/sweepy/setup.md): 使用 YAML 配置文件或交互式设置向导来创建您的搜索配置文件。
-- [理解您的搜索结果](https://pvega62.github.io/software/zh/docs/sweepy/understanding-results.md): 学习如何阅读PDF报告卡、匹配百分比、应用程序徽章以及CSV导出数据。
+- [数据抓取来源与平台支持](https://pvega62.github.io/software/zh/docs/sweepy/reference/sources-and-platforms.md): 查看 Sweepy 的搜索引擎功能、雇主信息展示设置（employer-board settings）、可选的种子列表（seed lists），以及请求费用（request costs）。
+- [设置 Sweepy](https://pvega62.github.io/software/zh/docs/sweepy/setup.md): 使用 YAML 配置文件或交互式设置向导来创建您的搜索资料。
+- [理解您的搜索结果](https://pvega62.github.io/software/zh/docs/sweepy/understanding-results.md): 学习如何阅读PDF报告卡、匹配百分比、职位发布徽章以及CSV导出数据。
 - [multiGetObjects](https://pvega62.github.io/software/zh/docs/typescript-tutorial/api-reference/api-get-multi-objects.md): Sui TypeScript SDK 中 SuiClient 的 multiGetObjects 方法的详细 API 参考。了解参数模式、响应封装、部分失败处理、分块策略以及用于批量查询链上 Move 对象的代码示例。
 - [getObject](https://pvega62.github.io/software/zh/docs/typescript-tutorial/api-reference/api-get-object.md): Sui TypeScript SDK 中 SuiClient getObject 方法的详细 API 参考。 了解用于查询链上 Move 对象的参数模式、SuiObjectDataOptions 标志、响应封装、错误处理以及代码示例。
 - [获取已拥有对象](https://pvega62.github.io/software/zh/docs/typescript-tutorial/api-reference/api-get-owned-objects.md): 这是 Sui TypeScript SDK 中 SuiClient getOwnedObjects 方法的详细 API 参考。可了解参数模式、基于游标的分页、Move 结构体过滤器以及查询已拥有对象的代码示例。

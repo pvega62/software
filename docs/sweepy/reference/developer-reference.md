@@ -22,8 +22,8 @@ Skip this page if you want to run sweeps. Start with [Installation](https://pveg
 | 1. Resolving the place | `engine/countries.py`, `engine/locations.py` | Reads the country from `search.country` or the place name, then builds the area filter from the places you set, the radius, and the gazetteer. |
 | 1. Planning titles | `engine/sectors.py`, `engine/locales.py` | Turns `search.sectors` into queries and recognition titles, then adds the local titles for the profile country. |
 | 2. Discovering roles | `engine/discovery.py` | Runs the enabled engines and classifies each platform. |
-| 2. Reading employer boards | `engine/sources/` | Fetches the ten employer readers from their public endpoints and applies the country tags in the seed files. |
-| 2. Reading national boards | `engine/sources/locale_boards.py` | Reads the 21 national boards, one site per market. The block is off by default. |
+| 2. Reading employer boards | `engine/sources/` | Fetches named employer boards, or optional seed-list boards when `sources.seed_lists.enabled` is true. |
+| 2. Reading national boards | `engine/sources/locale_boards.py` | Reads the national boards that serve the selected country when the profile enables them. |
 | 2. Reading keyed services | `engine/adapters/keyed_api_adapter.py` | Queries Adzuna, Jooble, USAJobs, and Findwork from their environment-variable keys. |
 | 2. Deduplicating | `swee.py` | Merges results into one card per job link. |
 | 2. Filtering by place | `engine/locations.py` | Applies the country gate and the area filter. `unknown_location` decides the unreadable rows. |
@@ -46,7 +46,7 @@ Skip this page if you want to run sweeps. Start with [Installation](https://pveg
 
 | You want to change | Start in |
 |:-------------------|:---------|
-| A job source or its endpoint | `engine/sources/`, plus a seed list in `data/sources/` |
+| A job source or its endpoint | `engine/sources/`; seed lists in `data/sources/` are optional supplements |
 | A new national board | `engine/sources/locale_boards.py` and `LOCALE_SITES` |
 | Country routing or a place name | `engine/countries.py` and `engine/locations.py` |
 | A sector, alias, or exclusion | `data/sectors/` and `engine/sectors.py` |

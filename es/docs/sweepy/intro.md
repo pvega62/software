@@ -1,55 +1,55 @@
-# Introducción a Sweepy
+# Conoce a Sweepy
 
-> Aprende cómo Sweepy automatiza tu búsqueda de empleo en 79 tableros, 21 portales nacionales de empleo y 42 países.
+> Permite buscar fuentes de empleo disponibles en distintas profesiones y países, con límites claros en cuanto al alcance del mercado.
 
-Sweepy automatiza tu búsqueda de empleo en numerosas plataformas de contratación. Con un solo comando, recopila las ofertas disponibles y analiza tu currículum. A continuación, Sweepy evalúa cada oferta en función de tus habilidades y elabora un informe diario de coincidencias.
+Sweepy automatiza la búsqueda de empleo en múltiples plataformas de contratación. Con una sola comando, recopila los puestos disponibles y lee tu currículo. A continuación, evalúa cada oferta en función de tus habilidades y genera un informe diario con las posibles coincidencias.
 
-Sweepy se adapta a tu trayectoria profesional mediante un archivo de configuración. Elige títulos como Paralegal, Analista o Coordinador.
+Sweepy acepta titulos de empleo de diversas profesiones o sectores a partir de su catálogo de 23 grupos. Busca en las fuentes disponibles para tu país, y la cobertura varía según la fuente y el mercado. Sweepy no garantiza una cobertura completa del mercado laboral.
 
 ## Conoce a Alex
 
-A lo largo de esta guía, seguirás los pasos de **Alex**. Alex acaba de graduarse en Ciencias Políticas y quiere encontrar puestos de **asistente jurídico** y **auxiliar jurídico** en **Nueva York**. Alex nunca ha utilizado un terminal, ni ha escrito código, ni _siquiera ha visto un archivo YAML_.
+A lo largo de esta guía, seguirás los pasos indicados por **Alex**. Alex acaba de graduarse con una licenciatura en Ciencias Políticas y desea encontrar empleos como **asistente legal** o **paralegal** en **Nueva York City**. Nunca ha utilizado un terminal, nunca ha escrito código, y ni siquiera ha visto un archivo marcado con YAML.
 
-Esta guía os guiará a ti y a Alex desde la configuración hasta una búsqueda de empleo totalmente automatizada. Sweepy puntúa las ofertas que mejor se ajustan a un currículum real y crea un directorio en PDF que puedes utilizar a diario.
+Esta guía acompaña a Alex desde la configuración hasta una búsqueda de empleo automatizada. Sweepy evalúa los puestos según las habilidades de su currículum y genera un informe PDF que puede consultar cada día.
 
 :::note
-No necesitas ninguna experiencia en programación para utilizar Sweepy. Esta guía explica cada paso desde cero.
+No se necesita ninguna experiencia en programación para utilizar Sweepy. Esta guía explica cada paso desde cero.
 :::
 
 ## Características
 
-Sweepy te ofrece todo lo necesario para encontrar tu próximo puesto más rápido:
+Sweepy te proporciona todo lo necesario para encontrar tu próximo empleo más rápidamente:
 
-- **Búsqueda multiplataforma** escanea cuatro motores integrados. Los lectores de empleadores abren tableros en Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Workday, Personio, Recruitee, Rippling y Built In NYC. Los feeds sin clave devuelven JSON, cuatro agregadores requieren una clave gratuita, y JobSpy lee LinkedIn, Indeed, Glassdoor, ZipRecruiter, Google Jobs, Bayt, Naukri y BDJobs. Amplía la lista con tres motores opcionales.
-- **Sectores en lugar de una lista de títulos** elige uno de los 23 grupos principales SOC. Un sector proporciona de 7 a 9 títulos de búsqueda y una lista de reconocimiento más amplia de 32 a 53 nombres de roles. También enumera los títulos para excluir y las credenciales que espera un campo.
-- **Una búsqueda fuera de los Estados Unidos** abarca 42 países en nueve locales, 21 tableros nacionales, 18 sitios de Computrabajo y 19 países de Adzuna. Sweepy redirige Indeed por país e inserta títulos laborales locales. Filtra las publicaciones que mencionen otro país.
-- **Puntuación inteligente de currículum** lee tu archivo PDF o Word de currículum y extrae tus habilidades. Sweepy dirige cada publicación a una pista de currículum y luego la puntúa frente al currículum de dicha pista. El motor funciona sin claves API ni servicios de pago.
-- **Filtrado de enlaces rotos** comprueba cada publicación antes de que la veas. Sweepy descarta una publicación cuando el enlace devuelve un estado de eliminado, una página soft-404 o un error de conexión. Los límites de velocidad, los bloqueos de bots y los errores del servidor mantienen la publicación en tu informe, marcada como `unverified`.
-- **Informes diarios en PDF** compilan tus resultados en un directorio PDF de alta densidad. Por defecto, cada página contiene seis tarjetas, con enlaces clicables, rangos salariales revelados y insignias codificadas por color.
-- **Hoja de cálculo del rastreador de pipeline** exporta un CSV con 41 columnas, incluyendo todos los campos de las tarjetas además de un extracto de la publicación de 1,000 caracteres, junto con un archivo JSON para otras herramientas. El CSV termina con ocho columnas de seguimiento de empleos. Cubren fecha de solicitud, estado, etapa de entrevista, monto de la oferta, fecha de la oferta, fecha de seguimiento, contacto y notas. Sweepy conserva los valores que introduces para futuras búsquedas del mismo perfil. Abre el CSV en Microsoft Excel, Google Sheets o Notion. El PDF ofrece una sola pasada de lectura ordenada con enlaces clicables para postularse. La hoja de cálculo registra todo el pipeline, incluidos los roles que superan el límite de tarjetas del PDF.
+- **Búsqueda multiplataforma**: Escanea cuatro motores integrados. JobSpy lee bolsas de trabajo generales, mientras que los lectores a nivel nacional abarcan los mercados soportados. Los lectores de sistemas de gestión de candidatos (ATS) de empleadores aceptan bolsas de trabajo específicas o listas seleccionadas opcionalmente. Las fuentes de datos sin clave devuelven el valor JSON; cuatro agregadores requieren una clave gratuita, y tres motores adicionales ofrecen más fuentes de información.
+- “Sectores en lugar de una lista de títulos” selecciona uno de los 23 grupos principales de seguridad cibernética (SOC – Security Operations Center). Un sector proporciona entre 7 y 9 títulos de búsqueda, así como una lista más amplia de 32 a 53 nombres de roles. También se indica qué títulos deben excluirse y qué credenciales son requeridos por un campo específico.
+- Una búsqueda fuera de los Estados Unidos abarca 42 países en nueve idiomas locales, 21 portales de empleo nacionales, 18 sitios web de Computrabajo y 19 países de Adzuna. Sweepy dirige las búsquedas de Indeed por país e incorpora los títulos de empleo específicos de cada región. También elimina los anuncios que mencionan otro país.
+- **Puntuación inteligente de currículos**: Este sistema lee el archivo PDF o Word de su currículo y extrae sus habilidades. Sweepy dirige cada solicitud de empleo a la categoría correspondiente de su currículo y luego evalúa dicha solicitud según las habilidades especificadas en ese currículo. El motor funciona sin necesidad de claves de API ni servicios pagados.
+- **Filtrado de enlaces rotos**: Se verifica cada publicación antes de que sea mostrada. Sweepy elimina las publicaciones cuyos enlaces devuelven un estado de “no encontrado” (soft-404) o presentan errores de conexión. Los límites de uso, los bloqueos por bots y los errores del servidor mantienen dichas publicaciones en el informe, marcadas con `unverified`.
+- **Informes diarios en PDF**: Compila tus resultados en un directorio PDF de alta densidad. Por defecto, cada página contiene seis elementos («tarjetas»), con enlaces clicables, rangos salariales revelados y insignias codificadas por color.
+- La hoja de cálculo **rastreadora de procesos** (Pipeline Tracker Spreadsheet) exporta un archivo CSV con 41 columnas, que incluyen todos los campos de la información del perfil laboral, además de un extracto del texto publicado de hasta 1000 caracteres. Junto con el archivo CSV, se proporciona un archivo con el marcador JSON para su uso en otras herramientas. El archivo CSV contiene ocho columnas adicionales para el seguimiento de las solicitudes de empleo: fecha de solicitud, estado, fase de la entrevista, cantidad de la oferta, fecha de la oferta, fecha de seguimiento, contacto y notas. Sweepy conserva los datos introducidos por el usuario para futuras consultas del mismo perfil. Se puede abrir el archivo CSV en Microsoft Excel, Google Sheets o Notion. El archivo PDF ofrece una vista organizada de la información, con enlaces para presentar la solicitud. La hoja de cálculo registra todo el proceso de selección de personal, incluso aquellos puestos que exceden el límite de detalles mostrados en el archivo PDF.
 
 ## Cómo funciona
 
-Un barrido satisfactorio sigue cinco etapas:
+Un barrido exitoso sigue cinco etapas:
 
-1. **Carga tu perfil.** Sweepy lee tu archivo de configuración, que contiene tus puestos de trabajo, ubicación y ruta al currículum.
-2. **Descubre puestos.** Sweepy consulta las plataformas de contratación y los canales de ofertas de empleo en busca de anuncios que coincidan.
-3. **Validar enlaces.** Sweepy comprueba cada enlace y descarta las ofertas que devuelven un estado de «página no encontrada», una página «soft-404» o un error de conexión. Las ofertas con enlaces no verificables permanecen en el proceso, marcadas como `unverified`.
-4. **Calcular la puntuación de las coincidencias.** Sweepy analiza tu currículum en formato PDF o Word y calcula un porcentaje de coincidencia ponderado para cada puesto.
-5. **Generar informes.** Sweepy recopila los resultados en un PDF con formato y los exporta a CSV o JSON.
+1. **Cargue su perfil.** Sweepy lee su archivo de configuración, que contiene sus títulos laborales, ubicación y la ruta a su currículo.
+2. 2. **Descubre puestos de trabajo.** Sweepy consulta las plataformas de contratación y los feeds de empleos en busca de anuncios que coincidan con los requisitos.
+3. 3. **Validar enlaces.** Sweepy verifica cada enlace y elimina los anuncios que devuelven un estado de “desaparecido”, una página de tipo 404 o un error de conexión. Los anuncios con enlaces no verificables se mantienen en el proceso, marcados con `unverified`.
+4. 4. **Coincidencias en los requisitos.** Sweepy analiza tu archivo de currículo en formato PDF o Word y calcula un porcentaje de coincidencia ponderado para cada puesto de trabajo.
+5. 5. **Generar informes.** Sweepy compila los resultados en un PDF con formato estilizado o los exporta en formato CSV o JSON.
 
 **Diagrama**
 
 ```mermaid
 flowchart TD
-    A["Cargar perfil<br/>títulos de puesto, ubicación, ruta del currículum"] --> B["Descubrir roles<br/>plataformas de contratación y fuentes de empleo"]
-    B --> C["Validar enlaces"]
-    C -->|desaparecido, soft-404 o error| D["Eliminar publicación"]
-    C -->|alcanzable| E["Mantener publicación"]
-    C -->|límite de velocidad, bloqueo de bots, 5xx| F["Mantener publicación, marcado como no verificado"]
-    E --> G["Puntuar coincidencias<br/>palabras clave del currículum frente a la publicación"]
+    A["Cargar el perfil, los títulos de los empleos, la ubicación y la ruta del currículo."] --> B["Descubrir las plataformas de contratación y los flujos de empleos disponibles."]
+    B --> C["Validar los enlaces."]
+    C -->|gone, soft-404, or error| D["Eliminar el anuncio."]
+    C -->|Que el anuncio siga siendo visible.| E["Continuar publicando anuncios."]
+    C -->|Límite de uso; bloqueo por bot; código de error 5xx.| F["Continuar publicando anuncios, aunque estén marcados como no verificados."]
+    E --> G["Evaluar si las palabras clave del currículo coinciden con las del anuncio."]
     F --> G
-    G --> H["Generar informes<br/>PDF, CSV, JSON"]
+    G --> H["Generar informes en formato PDF o CSV."]
 ```
 
 **ASCII**
@@ -82,34 +82,34 @@ flowchart TD
 
 ## Limitaciones
 
-Sweepy abarca, por diseño, un segmento reducido del mercado laboral. Si se combina con un modelo de lenguaje a través del [servidor del Protocolo de Contexto del Modelo (MCP)](https://pvega62.github.io/software/es/docs/sweepy/reference/mcp-integration.md), el modelo se encarga de las tareas mecánicas predeterminadas. Cuando el asistente Solo y las columnas del MCP muestran el mismo comportamiento, la limitación afecta a ambas versiones de Sweepy.
+Sweepy abarca de forma intencional una franja estrecha del mercado laboral. Se combina con un modelo de lenguaje a través del servidor [Model Context Protocol (MCP)](https://pvega62.github.io/software/es/docs/sweepy/reference/mcp-integration.md), y el modelo se encarga de gestionar los parámetros predeterminados del sistema. Cuando el asistente “Solo” y las columnas relacionadas con MCP muestran el mismo comportamiento, la limitación afecta a ambas versiones de Sweepy.
 
-| Limitación | Asistente Solo | Con el servidor MCP | Solución alternativa |
+| Limitación | Solo disponible a través del asistente (wizard) | Con el servidor MCP | Solución alternativa (workaround) |
 |---|---|---|---|
-| Puntuaciones de coincidencia | Contabiliza las palabras clave compartidas entre tu currículum y la publicación. La tarjeta muestra `KEYWORD OVERLAP`. | `submit_judgments` establece su propio porcentaje, y la tarjeta muestra `MATCH`. El modelo puntúa el currículum analizado de la misma manera que lo hace un sistema de seguimiento de candidatos. | Eleva `resume.keywords_weight` desde la ficha **Configuración de barrido**, y añade `resume.synonyms` grupos manualmente. El asistente deja los sinónimos en tus manos. |
-| Salario y beneficios | Imprime un rango salarial revelado, leído desde campos estructurados del tablero o del texto de la publicación. Los beneficios siempre muestran `Not disclosed`. | `submit_judgments` proporciona cualquiera de los dos valores. | Rellena las columnas `comp` y `benefits` en tu exportación CSV. |
-| Insignias y formato de aplicación | Infiere Amber o Slate a partir de una lista fija de palabras clave en el motor. | `submit_judgments` sobrescribe ambos campos. | Verifica la insignia contra la publicación en vivo antes de confiar en ella. |
-| Resúmenes, requisitos y consejos de solicitud | Extrae el texto de la publicación y lo puntúa frente a tu currículum. | `submit_judgments` los reescribe, y `render_report` acepta un guion personalizado. | Edita los campos en tu CSV o en la exportación JSON. |
-| Resumen de texto | Lee la capa de texto de archivos PDF y Word. Un escaneo no devuelve nada para puntuar. | El modelo lee el escaneo con visión e introduce las habilidades. | Lista tus habilidades en `resume.must_have_skills`. El paso de habilidades imprescindibles del asistente cubre esto. |
-| Cobertura | Lee diez lectores de empleadores, 21 juntas nacionales, seis fuentes sin clave y cuatro agregadores con clave mediante cuatro motores integrados. Los motores opcionales añaden 49 juntas más. | `import_jobs` agrega roles desde cualquier lugar. | Añade líneas semilla a `data/sources/`, o nombra juntas en `sources.<reader>`. |
-| Fuentes de empleo | Desactivado hasta que las actives. Cada fuente devuelve hasta 25 publicaciones por título para los últimos 3 días. | Mismo interruptor. | Activa o desactiva un sitio bajo `sources.jobspy`, como `glassdoor`. |
-| Pagar en otra moneda | Lee `$`, `€` y `£`, además de USD, EUR, GBP, CAD y AUD. Cualquier otra moneda recurre a `USD`, y un punto usado como separador de miles deja un espacio en blanco. | Mismo analizador. | Lee la columna `currency` antes de confiar en un suelo, o elimina `min_salary` y ordena por puntuación. |
-| Títulos y filtros en otro idioma | Los títulos locales llegan mediante un bloque de sector para ocho locales. Los filtros de turno, programación y credenciales solo coinciden con términos en inglés. | Mismos límites. | Configura `search.locale`, y escribe los términos que realmente usan las publicaciones locales. |
-| Verificaciones de enlaces | Un error de conexión descarta la publicación. | Igual. | Conserva la exportación JSON y vuelve a revisar tus principales objetivos en el sitio de la empresa. |
-| Longitud del PDF | Limita el PDF a 24 tarjetas y indica el recuento total en la primera página. | Igual. | Configura `report.max_cards`. Un valor de 0 elimina el límite, y tus exportaciones CSV y JSON enumeran cada rol. |
-| Fragilidad del rastreador | Falla cuando una junta cambia su marcado o endurece sus límites de velocidad. | Igual. | Ejecuta con `--debug`, luego con `--logs`, para listar errores de origen. Un error de origen nunca detiene un barrido. |
+| Puntuación de coincidencias | Cuenta las palabras clave compartidas entre tu currículo y el anuncio. La tarjeta muestra `KEYWORD OVERLAP`. | `submit_judgments` establece su propio porcentaje, y la tarjeta muestra `MATCH`. El modelo evalúa el currículo de la misma manera que lo haría un sistema de seguimiento de candidatos. | Aumenta el valor de `resume.keywords_weight` desde la pestaña **Ajustes de barrido** y agrega grupos manualmente con `resume.synonyms`. El asistente deja los sinónimos para que los utilices tú mismo. |
+| Salario y beneficios | Imprime el rango salarial revelado, que se obtiene de los campos estructurados de la información del consejo de administración o del texto publicado. Los beneficios siempre se indican como `Not disclosed`. | `submit_judgments` puede representar cualquiera de esos dos valores. | Llene las columnas `comp` y `benefits` en su archivo de exportación en formato CSV. |
+| Insignias y formato de la aplicación | Infiere si se trata de Amber o Slate a partir de una lista fija de palabras clave contenida en el motor del juego. | `submit_judgments` sobrescribe ambos campos. | Compruebe la información contenida en el distintivo con el contenido publicado en tiempo real antes de confiar en ella. |
+| Resúmenes, requisitos y consejos de solicitud | Extrae el texto del anuncio y lo compara con tu currículo. | `submit_judgments` los reescribe, y `render_report` acepta un conjunto de instrucciones personalizado (playbook). | Edita los campos en tu archivo CSV o JSON para exportarlos. |
+| Texto del currículo | Lee la capa de texto de los archivos PDF y Word. Un escaneo no devuelve ningún resultado para puntuar. | El modelo lee el escaneo y analiza las habilidades incluidas en él. | Incluya sus habilidades dentro de `resume.must_have_skills`. El paso relativo a las habilidades esenciales cubre este punto. |
+| Cobertura | Lee los contenidos de diez empleadores, veintiuno foros nacionales, seis fuentes de datos sin necesidad de clave y cuatro herramientas de agregación que requieren clave, a través de cuatro motores integrados. Los motores adicionales permiten acceder a otros 49 foros. | `import_jobs` permite agregar información sobre puestos de trabajo desde cualquier fuente. | Puede agregar líneas de referencia en `data/sources/` o especificar nombres de foros en `sources.<reader>`. |
+| Fuentes de datos sobre empleos | Están desactivados hasta que los active. Cada fuente de contenido (feed) muestra hasta 25 publicaciones por título correspondientes a los últimos 3 días. | Mismo interruptor. | Cambie el estado de un sitio que se encuentra bajo `sources.jobspy` a `glassdoor`, o viceversa. |
+| Pago en otra moneda: | Se pueden elegir las opciones `$`, `€` o `£`, además de USD, EUR, GBP, CAD y AUD. Cualquier otra moneda se considera como `USD`; además, el uso de un punto como separador de miles deja el campo en blanco. | Utiliza el mismo analizador de datos (parser). | Lea la columna `currency` antes de confiar en los valores indicados; si no desea utilizar esa opción, seleccione `min_salary` y clasifique los resultados según su puntuación. |
+| Títulos y filtros en otro idioma | Los títulos locales se muestran a través de un bloque específico para ocho idiomas. Los filtros de horario, programación y credenciales solo coinciden con los términos en inglés. | Mismos límites. | Establezca el valor «`search.locale`» y escriba los términos que realmente se utilizan en los anuncios locales. |
+| Comprobaciones de enlaces | Un error de conexión elimina la publicación. | Mismo. | Mantén la exportación con el marcador JSON y revisa nuevamente tus principales objetivos en el sitio web de la empresa. |
+| Longitud del PDF | Limita el tamaño del PDF a 24 páginas y indica el número total de páginas en la primera página. | Lo mismo. | Establece el valor `report.max_cards`; si se utiliza 0, se elimina este límite, y los archivos CSV y las exportaciones con JSON mostrarán todas las funciones disponibles. |
+| Fragilidad del raspador | Se produce un corte en el servicio cuando una plataforma cambia sus condiciones de uso o aumenta los límites de velocidad de sus servicios. | Same. | Ejecute con `--debug` y luego con `--logs` para listar los errores de origen. Un error de origen nunca detiene el proceso de análisis. |
 
-## Hoja de ruta de la guía
+## Hoja de ruta del guía
 
-Esta guía te guía a través de cuatro pasos:
+Esta guía explica paso a paso seis etapas.
 
-1. **Instala** Sweepy en tu computadora. Consulta [Instalación](https://pvega62.github.io/software/es/docs/sweepy/installation.md).
-2. **Configura** un perfil personalizado de búsqueda de empleo, como el perfil de paralegal de Alex en Nueva York. Consulta [Configurar Sweepy](https://pvega62.github.io/software/es/docs/sweepy/setup.md).
-3. **Ejecuta** tu primer barrido automático de empleos y observa cómo funciona. Consulta [Primer barrido](https://pvega62.github.io/software/es/docs/sweepy/first-sweep.md).
-4. **Lee** tu informe PDF personalizado y comprende las puntuaciones de coincidencia, los insignias y las estrategias de solicitud. Consulta [Comprender resultados](https://pvega62.github.io/software/es/docs/sweepy/understanding-results.md).
-5. **Selecciona un campo** del catálogo de 23 sectores, y omite la lista de títulos. Consulta [Sectores laborales](https://pvega62.github.io/software/es/docs/sweepy/reference/sectors.md).
-6. **Busca en el extranjero** con la configuración que requiere un mercado fuera de los Estados Unidos. Consulta [Precauciones sobre la región](https://pvega62.github.io/software/es/docs/sweepy/locale-caveats.md).
+1. **Instale** Sweepy en su ordenador. Consulte [Instalación](https://pvega62.github.io/software/es/docs/sweepy/installation.md).
+2. Configure un perfil de búsqueda de empleo personalizado, similar al perfil de Alex como asistente legal en Nueva York. Consulte [Configuración de Sweepy](https://pvega62.github.io/software/es/docs/sweepy/setup.md).
+3. Ejecute su primera tarea automatizada de limpieza de datos y observe cómo funciona. Consulte [Primera limpieza](https://pvega62.github.io/software/es/docs/sweepy/first-sweep.md).
+4. Lea su informe PDF personalizado y comprenda las puntuaciones de coincidencia, las insignias y las estrategias de solicitud. Consulte [Comprender los resultados](https://pvega62.github.io/software/es/docs/sweepy/understanding-results.md).
+5. 5. **Elige un campo** del catálogo de los 23 sectores y omite la lista de títulos. Consulta [Sectores laborales](https://pvega62.github.io/software/es/docs/sweepy/reference/sectors.md).
+6. 6. **Buscar en el extranjero** utilizando las configuraciones adecuadas para un mercado fuera de los Estados Unidos. Consulte [Precauciones relativas al idioma local](https://pvega62.github.io/software/es/docs/sweepy/locale-caveats.md).
 
-:::tip[Dónde se encuentra Sweepy]
-Sweepy es de código abierto. Lee el [código fuente](https://github.com/pvega62/sweepy), informa de un tablero defectuoso en [Issues](https://github.com/pvega62/sweepy/issues) o descarga un archivo ZIP desde [Versiones](https://github.com/pvega62/sweepy/releases). GitHub te permite acceder a las tres opciones sin necesidad de tener una cuenta.
+:::tip[Dónde vive Sweepy]
+Sweepy es de código abierto. Puedes leer el [código fuente](https://github.com/pvega62/sweepy), informar sobre problemas en la plataforma en [Issues](https://github.com/pvega62/sweepy/issues) o descargar un archivo ZIP desde las [versiones disponibles](https://github.com/pvega62/sweepy/releases). GitHub te permite acceder a todos estos recursos sin necesidad de cuenta.
 :::

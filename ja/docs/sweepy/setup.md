@@ -1,30 +1,30 @@
-# Sweepyのセットアップ
+# Sweepyの設定方法
 
-> YAML形式の設定ファイルまたはインタラクティブなセットアップウィザードを使用して、検索プロフィールを設定してください。
+> YAML形式の設定ファイルまたはインタラクティブな設定ウィザードを使用して、検索プロフィールを作成してください。
 
-Sweepyのインストールが完了しました！次にプロフィールを作成する必要があります。このガイドではそのプロフィールを作成し、初回の検索を開始します。
+Sweepyのインストールは完了しました。次にプロフィールの作成が必要です。このガイドではそのプロフィールを作成し、初回の検索を開始します。
 
-設定プロフィールでは、検索対象の場所、検索する職種名、およびそれらの職種を評価するための履歴書を指定します。
+設定プロフィールでは、検索対象の場所、検索する求人のタイトル、およびそれらの求人を評価するための履歴書を指定します。
 
-プロフィールとはYAML形式の小さなテキストファイルです。インデント、コロン、改行を使ってデータを整理します。コードを書く必要はありません。食料品リストが読めれば、YAMLも読めます。
+プロフィールとはYAML形式の小さなテキストファイルです。インデント、コロン、改行を使ってデータを整理します。コードを書く必要はありません。食料品リストが読めれば、このプロフィールも読めます。
 
-## オプションA：インタラクティブなセットアップウィザードを実行する
+## オプションA：インタラクティブな設定ウィザードを実行する
 
-セットアップウィザードは、入力した情報から実用的なプロフィールを自動生成します。アンケートの前に検索画面を開き、設定ファイルも自動的に作成します。
+設定ウィザードは簡単な回答から機能するプロフィールを作成します。アンケートの前に検索画面を開き、設定ファイルを自動的に生成します。
 
-次のコマンドを実行してください：
+以下のコマンドを実行してください：
 
 ```powershell title="ターミナル"
 sweepy --setup
 ```
 
-ウィザードはバナーを表示した後、検索画面を開きます。タイルの下にあるステータスラインには読み込まれたプロフィールが表示されます（例：`Current profile: Alex Rivera  /  4 titles  /  Ready`）。まだ何も読み込まれていない場合は`Current profile: none loaded  /  build one to start`が表示されます。
+ウィザードはバナーを表示した後、検索画面を開きます。タイルの下にあるステータス行には読み込まれたプロフィールが表示されます（例：`Current profile: Alex Rivera  /  4 titles  /  Ready`）。まだ何も読み込まれていない場合は`Current profile: none loaded  /  build one to start`と表示されます。
 
-検索画面には6つのタイルが表示されます。**Start Sweep**をクリックすると読み込まれたプロフィールで検索が開始されます。**Load Profile**をクリックすると保存された検索条件が再利用されます。**Build Profile**をクリックすると新しい検索が開始され、平易な英語で質問がされます。**Sweep Settings**ではランキングや表示内容、履歴の設定が可能です。**Sweepy’s Toolbox**ではプロフィールの編集、エンジンの管理、アグリゲータの管理、デバッグ機能のオン/オフ、ヘルプ、最近のログの確認、ドキュメントの変換、アップデートなどが行えます。**Exit Sweepy**をクリックすると変更内容が保存され、ウィザードが閉じます。
+検索画面には6つのタイルが表示されます。「**Start Sweep**」をクリックすると読み込まれたプロフィールで検索が開始されます。「**Load Profile**」をクリックすると保存された検索内容が再利用されます。「**Build Profile**」をクリックすると新しい検索が開始され、平易な英語で質問がされます。「**Sweep Settings**」ではランキングや表示内容、履歴の設定ができます。「**Sweepy’s Toolbox**」ではプロフィールの編集、エンジンの管理、アグリゲーターの管理、デバッグ機能のオン/オフ、ヘルプ、最近のログの確認、ドキュメントの変換、アップデートなどができます。「**Exit Sweepy**」をクリックすると変更内容が保存され、ウィザードが閉じます。
 
-[コマンドリファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/cli-reference.md)には各コマンドの詳細な説明が記載されています。
+[コマンドリファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/cli-reference.md)では、各エントリの後に記載されているフラグが一覧表示されています。
 
-これはAlexの最初のウィザードセッションからのターミナル出力です。このセッションでは**Build Profile**パスが使用されました。
+以下はAlexが初めてウィザードを使用した際の端末出力例です（**Build Profile**を選択した場合）：
 
 ```powershell title="Launchpad"
 ╭────────────────────────────────────────────────────────────────────────────╮
@@ -47,7 +47,7 @@ sweepy --setup
 │  ↑ ↓ ← → navigate   Enter select   Esc exit                                │
 ╰────────────────────────────────────────────────────────────────────────────╯
 ```
-```powershell title="プロファイル質問"
+```powershell title="プロフィール設問"
 Selected: 04  BUILD PROFILE
 
 What is your name? Alex Rivera
@@ -141,14 +141,14 @@ What would you like to do?
   10. Start over
 ```
 
-ピッカーは、Sweepyが検索できるボードを、各ボードを読み取るエンジンの下にグループ化して一覧表示します。オプションエンジンごとのグループが、組み込みの4つに続きます。
+プロフィール作成時には、Sweepyが検索できるサービスの一覧が表示されます。これらのサービスは内蔵されている4つのエンジンごとにグループ分けされています。
 
-![ウィザードのボードピッカーがjobspy、ats、free_api、keyed_apiのグループを一覧表示し、jobspyフィードとatsリーダーがデフォルトでチェックされている様子](./screenshots/sweepy-12-board-picker.png)
+![ウィザードで表示されるサービス一覧（jobspy、ats、free_api、keyed_api）。jobspyとatsのデータソースがデフォルトでチェックされている](./screenshots/sweepy-12-board-picker.png)
 
 :::tip
-新しいプロファイルを作成したり、既存のプロファイルを編集したりするには、いつでも`sweepy --setup`を実行してください。ウィザードは指定されたファイルにデータを書き込み、他のプロファイルには影響しません。
+新しいプロフィールを作成したり、既存のプロフィールを編集したりするにはいつでも`sweepy --setup`を実行してください。ウィザードは指定されたファイルにデータを保存し、他のプロフィールには影響しません。
 
-ランチパッドをスキップして保存されたプロファイルを直接編集するには、`--profile`フラグを指定してください。
+ランチパッドをスキップして保存されたプロフィールを直接編集するには、`--profile`フラグを指定してください。
 
 ```powershell title="ターミナル"
 sweepy --setup --profile profiles/paralegal_nyc.yaml
@@ -158,7 +158,7 @@ sweepy --setup --profile profiles/paralegal_nyc.yaml
 
 ## オプションB：設定ファイルを手動で編集する
 
-設定内容を直接入力するには、サンプルテンプレートをコピーしてNotepadやVS Codeなどのプレーンテキストエディタで開いてください。ワードプロセッサは直引き引用符を曲引き引用符に置き換えたり、YAMLの構文を破壊したりするため避けてください。
+設定内容を直接入力するには、サンプルテンプレートをコピーし、NotepadやVS Codeなどのテキストエディタで開いてください。ワードプロセッサは直引き引用符を曲引き引用符に置き換えたり、YAMLの形式を破壊したりするため使用しないでください。
 
 **Windows**
 
@@ -175,9 +175,9 @@ open profiles/alex_rivera_paralegal.yaml    # macOS
 # or: nano profiles/alex_rivera_paralegal.yaml   # Linux
 ```
 
-### Alexのプロファイル
+### Alexのプロフィール例
 
-ウィザードはこのファイルを`profiles/alex_rivera_paralegal.yaml`に書き込みます。`#`で始まる行はコメントであり、Sweepyはこれらを無視します。省略したセクションや設定についてはSweepyがデフォルト値を自動的に設定します。
+ウィザードはこのファイルを`profiles/alex_rivera_paralegal.yaml`形式に保存します。`#`で始まる行はコメントであり、Sweepyはこれらを無視します。省略した設定項目についてはデフォルト値が自動的に設定されます。
 
 ```yaml title="profiles/alex_rivera_paralegal.yaml"
 # ─────────────────────────────────────────────────
@@ -282,106 +282,106 @@ export:
 ```
 
 :::caution
-**Windows上では：**YAML内のパスにダブルバックスラッシュ（`\\`）またはフォワードバックスラッシュ（`/`）を使用してください。シングルバックスラッシュ（`\`）はYAMLのフォーマットを破壊します。
+**Windowsでは：**YAML内のパスにはダブルバックスラッシュ（`\\`）またはフォワードバックスラッシュ（`/`）を使用してください。シングルバックスラッシュ（`\`）はYAMLの形式を破壊します。
 
-✅ 正解：`"C:\\Users\\Alex\\Documents\\resume.pdf"`または`"C:/Users/Alex/Documents/resume.pdf"`
+✅ 正しい記述：`"C:\\Users\\Alex\\Documents\\resume.pdf"`または`"C:/Users/Alex/Documents/resume.pdf"`
 
-❌ 間違い：`"C:\Users\Alex\Documents\resume.pdf"`
+❌ 間違った記述：`"C:\Users\Alex\Documents\resume.pdf"`
 :::
 
-## プリセットプロファイルの使用
+## プリセットプロフィールの使用
 
-Sweepyは`profiles/`フォルダに事前に用意されたプロファイルプリセットを含んでいます。これら4つのプロファイルはよく使われる検索機能をカバーしています。
+Sweepyには`profiles/`フォルダ内に、すぐに使用できるプロフィールプリセットが用意されています。これら8つのプリセットは一般的な検索内容をカバーしており、もう1つのテンプレートはあらゆる職種に対応しています。
 
 | ファイル | キャリアパス | 検索対象 |
 |:-----|:------------|:-----------------|
-| `paralegal_nyc.yaml` | 法務 | パラリーガル、法務アシスタント、訴訟サポートスペシャリスト、法務秘書 |
-| `frontend_developer.yaml` | ソフトウェアエンジニアリング | フロントエンド開発者、React開発者、UIエンジニア |
-| `tech_writer.yaml` | 技術執筆 | Technical WriterからLocalization Managerまでの23件の職種 |
-| `healthcare.yaml` | ヘルスケア | セクター29：9件の職種および52件の認定ロール名 |
-| `retail.yaml` | 小売 | セクター41：8件の職種および45件の認定ロール名 |
-| `warehouse_ops.yaml` | ロジスティクス | セクター53：7件の職種および37件の認定ロール名 |
-| `london.yaml` | 英国における営業 | セクター41、`London, UK`、英国のローカル職種付き |
+| `paralegal_nyc.yaml` | 法務 | パラリーガル、法務アシスタント、訴訟支援スペシャリスト、法務秘書 |
+| `frontend_developer.yaml` | ソフトウェアエンジニアリング | フロントエンドデベロッパー、Reactデベロッパー、UIエンジニア |
+| `tech_writer.yaml` | テクニカルライティング | 「テクニカルライター」から「ローカライゼーションマネージャー」までの23の職位 |
+| `healthcare.yaml` | ヘルスケア | セクター29：9つの職位と52の認定された役割名が存在 |
+| `retail.yaml` | 小売業 | セクター41：8つの職位名および45の認定された役割名が存在 |
+| `warehouse_ops.yaml` | ロジスティクス | セクター53：7つの職位タイトルと37の認定された役割名が存在 |
+| `london.yaml` | 英国における販売状況 | セクター41、`London, UK`、英国の現地用語を使用 |
 | `k_jenkins_teacher.yaml` | 教育 | 教師 |
-| `template_custom.yaml` | その他の職種 | 例として挙げた職種名です。各設定にはコメントが付いています。 |
+| `template_custom.yaml` | どんな職業でも可 | 例として挙げられているタイトルは自由に置き換えてください。各設定にはコメントが付いています。|
 
-プリセットを使用するには、実行時にそのファイル名を指定してください。
+プリセットを使用するには、スウィープ（sweep）を実行する際にそのファイル名を指定してください。
 
 ```powershell title="ターミナル"
 sweepy --profile profiles/frontend_developer.yaml
 ```
 
 :::tip
-好きなだけプロフィールを作成できます。対象とする職種や都市ごとに異なるプロフィールを保存し、`--profile`フラグを使ってすぐに切り替えられます。
+好きなだけプロフィールを作成できます。対象とする職務タイトルや都市ごとに異なるプロフィールを用意し、`--profile`フラグを使って瞬時に切り替えることができます。
 :::
 
-## オプションC：Antigravityデスクトップアプリで自動化する
+## オプションC：Antigravityデスクトップアプリを使用して自動化する
 
-Google AntigravityはAIエージェント向けの無料デスクトップアプリです。Model Context Protocol（MCP）を使用してSweepyに接続し、端末を開かずにチャット内で求人を検索できます。
+Google AntigravityはAIエージェント向けの無料デスクトップアプリです。Model Context Protocol（MCP）を使用してSweepyに接続し、端末を開かずにチャット内で求人を検索することができます。
 
-### なぜSweepyをMCP経由で実行するのか？
+### なぜSweepyをMCPを通じて実行するのか？
 
-* **資格を分析する。** Geminiは求人情報全体を読み取り、不足しているスキルを特定します。一方、端末からの検索では単語の一致のみが確認されます。
-* **Googleアカウントの割り当てられたクォータを利用する。** Antigravity内で標準的なGoogleアカウントの使用量を消費するため、サードパーティのAPIサブスクリプションが不要になります。
-* **チャットから検索を開始する。** 目標となるロールを会話形式のプロンプトで指定すると、Antigravityがプロフィールと最終的なPDFレポートを生成する。
+* **資格を分析する。** Geminiは求人情報全体を読み取り、端末で実行したコマンドが正確に一致するキーワードを含むスキルを特定する。
+* **付属のクォータを使用してください。** Antigravityでは標準的なGoogleアカウントの利用枠が消費されるため、サードパーティのAPIサブスクリプションは不要です。
+* **チャットから検索を開始する。** 対象となる職務を会話形式のプロンプトで説明すると、Antigravityがプロフィールや最終的なPDFレポートを作成してくれる。
 
-### 方法の比較
+### メソッドの比較
 
 | 機能 | オプションA（ウィザード） | オプションB（手動YAML） | オプションC（Antigravity MCP） |
 | :--- | :--- | :--- | :--- |
-| **インターフェース** | テルミナルCLI | テキストエディタ | デスクトップGUIチャットキャンバス |
-| **プロフィール設定** | ガイド付きアンケート | 手動でのファイル編集 | プロンプトまたは`/sweepy`コマンド |
-| **スコアリング方法** | キーワードの重複度 | キーワードの重複度 | セマンティックなマッチング |
-| **外部LLMの使用料** | なし | なし | なし（Googleアカウントのクォータを使用） |
-| **前提条件** | Pythonランタイム | Pythonランタイム | Pythonランタイム + Antigravityデスクトップアプリ |
+| **インターフェース** | ターミナルCLI | テキストエディタ | デスクトップGUIチャットキャンバス |
+| **プロフィール設定** | ガイド付きアンケート | 手動によるファイル編集 | プロンプトまたは`/sweepy`/コマンド |
+| **スコアリング方法** | キーワードの重複度 | キーワードの重複度 | セマンティックな資格照合 |
+| **外部LLMのコスト** | なし | なし | なし（Googleアカウントのクォータを使用） |
+| **前提条件** | Pythonランタイム | Pythonランタイム | Pythonランタイム + Antigravityデスクトップ |
 
 ### クイックセットアップ
 
-AntigravityでSweepyを設定するには、検索ツール用のMCPサーバーと`/sweepy`ショートカット用のスキルの2つが必要です。
+AntigravityでSweepyを設定するには2つの要素が必要です：検索ツール用のMCPサーバーと、`/sweepy`ショートカットを実行するためのスキルです。
 
 :::note[Antigravityのダウンロード]
-最新版は、公式の[Antigravityページ](https://antigravity.google)からダウンロードしてください。
+Antigravityの最新バージョンを公式[Antigravityページ](https://antigravity.google)からダウンロードしてください。
 :::
 
-#### 方法1：エージェントに質問する
+#### 方法1：エージェントに依頼する
 
-Antigravityデスクトップアプリを開き、チャットを開始し、以下のプロンプトを送信する：
+Antigravityデスクトップアプリを開き、チャットを開始し、以下のプロンプトを送信します：
 
-> > 「Sweepyの設定をお手伝いします：`python <PATH_TO_SWEEPY>/server.py`でローカルのMCPサーバーを登録し、`<PATH_TO_SWEEPY>/skills/sweepy`からスキルをインストールしてください。」
+> > 「私のためにSweepyを設定してください：`python <PATH_TO_SWEEPY>/server.py`で動作するローカルMCPサーバーを登録し、`<PATH_TO_SWEEPY>/skills/sweepy`からスキルをインストールしてください。」*
 
 Antigravityが設定情報を書き出し、スキルファイルをシステムに追加します。
 
 #### 方法2：手動設定
 
-以下の手順に従ってアプリを自分で設定してください：
+アプリを自分で設定するには以下の手順に従ってください：
 
-1. **MCPサーバーの追加**：
-   - Antigravityデスクトップで、**設定**（歯車アイコン）＞**MCPサーバー**を開きます。
-   - Sweepyサーバーを追加する：
-     - **名称**: `sweepy`
-     - **コマンド**: `python`
-     - **引数**: `["<PATH_TO_SWEEPY>/server.py"]`
+1. 1. **MCPサーバーを追加する**：
+   - Antigravityデスクトップで**設定**（ギアアイコン）> **MCPサーバー**を開きます。
+   - Sweepyサーバーを追加します：
+     - **名前**：`sweepy`
+     - **コマンド**：`python`
+     - **引数**：`["<PATH_TO_SWEEPY>/server.py"]`
 
-2. **スキルのインストールを行ってください。** このスキルファイルにより、`/sweepy`メニューショートカットが利用可能になります。
-   - コンピュータの「スキル」フォルダを開いてください。
-     - **Windows**: <kbd>Win</kbd>+<kbd>R</kbd>を押し、その後`%USERPROFILE%\.gemini\config\skills`を入力してください。
-     - **macOS**: Finderで<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>を押し、その後`~/.gemini/config/skills`を入力してください。
-   - `sweepy`フォルダーを`sweepy/skills/sweepy`からその`skills`ディレクトリに直接コピーしてください。
-   - Antigravityデスクトップアプリを再起動してください。
+2. 2. **スキルをインストールする**。スキルファイルにより`/sweepy`メニューショートカットが利用可能になります。
+   - コンピュータのスキルフォルダを開きます：
+     - **Windows**：<kbd>Win</kbd>+<kbd>R</kbd>を押し、`%USERPROFILE%\.gemini\config\skills`と入力します。
+     - **macOS**：Finderで<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>を押し、`~/.gemini/config/skills`と入力します。
+   - `sweepy`フォルダを`sweepy/skills/sweepy`からその`skills`ディレクトリに直接コピーします。
+   - Antigravityデスクトップアプリを再起動します。
 
-3. 検索を実行します。チャットに`/sweepy`と入力するか、直接以下のように依頼してください：
-   > `C:/path/to/resume.pdf`にある私の履歴書からプロフィールを作成し、「リモートテクニカルライター」の職種を検索して、初回のスキャンを実行します。
+3. 3. **検索を実行する**。チャットで`/sweepy`と入力するか、直接以下のように依頼します：
+   > > 「`C:/path/to/resume.pdf`にある私の履歴書からプロフィールを作成し、リモートパラリーガルの求人を検索してください。」*
 
-VS Codeなどの他のクライアントを設定するには、[MCP統合リファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/mcp-integration.md)を参照してください。
+VS Codeなどの他のクライアントの設定方法については、[MCP統合リファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/mcp-integration.md)を参照してください。
 
-## Sweepyが求人情報を検索する場所を確認する
+## Sweepyが求人を探す場所を確認する
 
-Sweepyはデフォルトで10個の雇用主ボードを読み取ります。リーダーはGreenhouse、Ashby、Lever、Workable、SmartRecruiters、Workday、Personio、Recruitee、Rippling、Built In NYCを対象とします。各リーダーはキュレーションされたシードリストにフォールバックします。新規プロファイルは初回実行時にリクエストを送信します。LinkedIn、Indeed、Glassdoor、ZipRecruiterからのアグリゲーターフィードは、プロファイルで有効化した場合に`python-jobspy`を経由して処理されます。
+Sweepyでは雇用主側のシードファイルは不要です。プロフィールでは、Greenhouse、Ashby、Lever、Workable、SmartRecruiters、Workday、Personio、Rekrutee、RipplingといったボードIDを直接指定することができます。`sources.seed_lists.enabled: true`に値を設定すると、オプションとして提供されるキュレートされたリストが追加されます。新しいプロフィールでは、検索対象国に応じてJobSpyやその他のナショナルボードが使用されます。
 
-オプションエンジンはボードを追加します。HireHunt、OpenRoles、JobDropはそれぞれダウンロードが必要です。OpenRolesは実行前に企業リストが必要であり、JobDropはJobSpyの依存関係ピンと競合します。セットアップウィザードの**Download job engines**オプションでこれらをインストールします。
+オプションとして利用可能なエンジンには「Boards」があります。「HireHunt」、「OpenRoles」、および「JobDrop」はそれぞれダウンロードが必要です。「OpenRoles」を使用するには事前に企業リストが必要であり、「JobDrop」は「JobSpy」の依存関係と競合します。セットアップウィザードの「Job Enginesをダウンロード」オプションを使うとこれらのエンジンがインストールされます。
 
-米国外のプロファイルは、21個の国内ボード、18個のComputrabajoサイト、および19か国向けのAdzunaインデックスを取得します。国内ボードはデフォルトで無効であり、国別ゲートが検索に適したものを選択します。
+アメリカ国外のプロフィールは、21の国内求人サイト、18のComputrabajoサイト、および19カ国向けのAdzunaインデックスを利用できます。Sweepyは各情報源を、それが対応する市場にのみルーティングします。検索に合致する場合は、Computrabajoやキーベースのフィード機能を有効にすることができます。
 
-「[ソースとプラットフォーム](https://pvega62.github.io/software/ja/docs/sweepy/reference/sources-and-platforms.md)」ページでは、オプションとなるエンジン、シードファイル、カスタムプラットフォームの情報、および互換性に関する注意事項が紹介されています。
+「[ソースとプラットフォーム](https://pvega62.github.io/software/ja/docs/sweepy/reference/sources-and-platforms.md)」ページでは、オプションとなるエンジン、シードファイル、カスタムプラットフォームの情報、および互換性に関する注意事項が記載されています。
 
-あなたのプロフィールが準備完了しました。[最初のスキャンを実行する](https://pvega62.github.io/software/ja/docs/sweepy/first-sweep.md)時です。
+あなたのプロフィールが準備完了しました。[最初のスキャンを実行する](https://pvega62.github.io/software/ja/docs/sweepy/first-sweep.md)時が来ました。

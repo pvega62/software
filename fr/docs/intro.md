@@ -20,7 +20,7 @@ Parcourez les exemples par type de document et domaine :
 - [Utilisation de l’opération d’écriture pour envoyer une transaction](/docs/typescript-tutorial/write-transaction-tutorial). Un guide pour les développeurs sur la signature et la diffusion de transactions programmables.
 
 ### Documentation sur Sweepy pour la recherche d’emploi
-[Sweepy](https://github.com/pvega62/sweepy) parcourt les systèmes de suivi des candidats et les plateformes d’offres d’emploi, puis évalue chaque annonce en fonction du CV. Cet outil Python est open source et inclut un ensemble de documents de 16 pages couvrant l’installation, la configuration des profils ainsi que l’exportation des données sous format PDF ou CSV. Il décrit également un serveur utilisant le protocole Model Context Protocol (MCP) pour gérer les recherches depuis un assistant intelligent.
+[Sweepy](https://github.com/pvega62/sweepy) interroge les systèmes de suivi des candidats et les sites d’offres d’emploi sur 79 plateformes réparties dans 42 pays, puis classe chaque offre par rapport à un CV. Ce projet Python open source comprend un ensemble de documentation de 16 pages. Cette documentation couvre l’installation, la configuration du profil, 23 secteurs d’activité et les exportations au format PDF ou CSV. Il décrit également un serveur MCP (Model Context Protocol) qui exécute des analyses à partir d’un assistant IA.
 
 #### Débuter
 - [Découvrez Sweepy](/docs/sweepy/intro). Explication de la fonctionnalité de Sweepy, des cinq étapes du processus de recherche et de la manière dont l’outil évalue les CV.
@@ -29,14 +29,16 @@ Parcourez les exemples par type de document et domaine :
 - [Exécuter votre première recherche](/docs/sweepy/first-sweep). Guide pour effectuer votre première recherche, de la création du profil à la visualisation des résultats.
 
 #### Lire les résultats
-- [Comprendre vos résultats](/docs/sweepy/understanding-results). Explication de la structure des fichiers PDF, des pourcentages de correspondance, des indicateurs liés aux applications et des colonnes de suivi dans les fichiers CSV.
+- [Comprendre vos résultats](/docs/sweepy/understanding-results). Explication de la structure des fichiers PDF, des pourcentages de correspondance, des indicateurs liés aux annonces d’emploi et des colonnes de suivi dans les fichiers CSV.
+- [« Pouvons-nous faire confiance aux résultats fournis par Sweepy en dehors des États-Unis ? »](/docs/sweepy/locale-caveats) : Explique les paramètres du marché local et les limites de couverture qui restreignent une recherche à l’étranger.
 - [Résumés et résultats de comparaison](/docs/category/resumes-and-match-scores) : Présente la mise en forme des résumés pour le logiciel de traitement, ainsi que le processus de calcul du pourcentage de correspondance entre les données du résumé et celles des offres d’emploi.
 - [Comment Sweepy évalue un résumé](/docs/sweepy/guides/scoring-and-limits) : Explique le système de comparaison des mots utilisés dans le résumé et ce que le score obtenu ne peut pas mesurer.
 
 #### Références et intégrations
 - [Référence des commandes et des paramètres de configuration de Sweepy](/docs/category/command-and-configuration-reference) : Liste toutes les commandes disponibles, les paramètres de configuration, ainsi que les sources d’offres d’emploi prises en charge par le logiciel.
+- [Secteurs professionnels](/docs/sweepy/reference/sectors) : Couvre les 23 fichiers sectoriels basés sur la classification SOC ainsi que les 190 requêtes et les 1 005 intitulés de poste qu’ils fournissent.
 - [Intégration de Sweepy avec MCP](/docs/sweepy/reference/mcp-integration) : Permet de connecter le serveur intégré de Sweepy à des outils tels qu’Antigravity, Claude Desktop ou VS Code.
-- [Référence des outils utilisés avec Sweepy MCP](/docs/sweepy/reference/mcp-tool-reference) : Documente les treize outils compatibles, leurs paramètres et les données qu’ils retournent.
+- [Référence des outils utilisés avec Sweepy MCP](/docs/sweepy/reference/mcp-tool-reference) : Documente les dix-sept outils compatibles, leurs paramètres et les données qu’ils retournent.
 
 [L’index de la documentation de Sweepy](/docs/category/automated-job-search-with-sweepy) rassemble toutes les pages de documentation, y compris les instructions d’installation, des notes pour les développeurs, ainsi qu’un étude de cas sur l’expérience utilisateur.
 

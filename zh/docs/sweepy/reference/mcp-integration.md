@@ -1,58 +1,58 @@
-# 使用 MCP 通过 AI 助手运行 Sweepy
+# 1. 标题：通过MCP从AI助手运行Sweepy”）。
 
-> 将 Sweepy 内置的 MCP 服务器连接到 Antigravity、Claude Desktop 或 VS Code，从而在对话中直接执行相关操作。
+> 每条输入内容对应一行输出，保持原有的顺序和格式（“N. <翻译>”）。
 
-AI 助手可以代您运行 Sweepy——您只需描述所需的功能，助手会为您调用 Sweepy，而无需您手动输入终端命令。
+人工智能助手可以帮您运行 Sweepy。您只需描述所需的操作，助手会代表您执行 Sweppy 的相关命令，而无需您自己手动在终端中输入指令。
 
-这种连接依赖于 **模型上下文协议（Model Context Protocol, MCP）**。MCP 是一种通用语言，用于将 AI 助手与计算机上安装的工具进行交互。Sweepy 自带 MCP 服务器（位于 `server.py`），并通过 `stdio` 协议进行通信，因此无需打开网络端口。
+该连接使用了**模型上下文协议（Model Context Protocol，简称MCP）**。MCP是一种通用语言，用于将AI助手与用户计算机上安装的工具进行交互。Sweepy内置了MCP服务器（位于`server.py`），并通过`stdio`传输协议进行通信，因此它可以在本地与客户端进行交互，而无需打开任何网络端口。
 
 :::note
-MCP是可选的。Sweepy完全可通过终端命令运行，无需任何AI助手。该服务器在同一引擎之上添加了对话层。它还允许您的助手对每项匹配进行判断，并记录候选人为何契合。
+MCP（Microsoft Configuration Platform）是可选的。Sweepy完全可以仅通过终端命令来使用，无需任何人工智能辅助工具；服务器会在原有引擎的基础上添加对话功能，并允许您的助手评估每位候选人的匹配度并记录其适合的原因。
 :::
 
 ## 在您连接之前
 
-- 完成 [安装](https://pvega62.github.io/software/zh/docs/sweepy/installation.md)，确保 Python 及 Sweepy 的依赖项已安装。`mcp` 和 `anyio` 包会随 `requirements.txt` 一起提供。
-- 记录 `server.py` 的绝对路径，并将其粘贴到客户端配置中。
-- 更改客户端 MCP 配置后，请重启客户端。
+- 完成[安装](https://pvega62.github.io/software/zh/docs/sweepy/installation.md)过程，确保Python及Sweepy所需的依赖项都已安装完毕。`mcp`和`anyio`这两个包会与`requirements.txt`一同被下载到您的系统中。
+- 请注意 `server.py` 的绝对路径。将该路径粘贴到您的客户端配置中。
+- 在更改 AI 客户端的 MCP 配置后，请重启该客户端。
 
 ## 可用的工具
 
-Sweepy向您的助手公开十七个工具。每个工具返回一个JSON有效载荷。每个工具声明四个提示：只读、破坏性、幂等性和开放世界。
+“Sweepy”向您的助手提供了十七种工具；每种工具都会返回一个值为 JSON 的数据包（payload），并会提供四种功能说明：只读（read-only）、具有破坏性（destructive）、可重复执行（idempotent）以及适用于“开放世界”环境（open-world）。
 
-| 工具 | 功能说明 |
+| 工具 | 功能/用途 |
 | :--- | :--- |
-| `engine_catalog` | 报告某个地点的所有引擎、棋盘和种子数量，以及哪些国家棋盘服务于该地点。 |
-| `configure_engines` | 将引擎和棋盘选择应用到已保存的配置文件中。 |
-| `create_profile` | 从 PDF 或简历文件中生成、验证并保存个人资料信息。 |
-| `profile_interview_questions` | 返回向导的问题，以便助手运行相同的面试。 |
-| `create_profile_from_interview` | 根据问题ID对齐面试回答，从而构建配置文件。 |
+| `engine_catalog` | 显示某个地区的所有引擎、控制板（board）及种子的数量，同时列出为其提供服务的国家级控制板。 |
+| `configure_engines` | 将选定的引擎和处理程序应用到已保存的配置文件中。 |
+| `create_profile` | 从 PDF 或简历文件中读取、验证并保存用户信息（即 YAML）。 |
+| `profile_interview_questions` | 该功能用于返回面试官提出的问题，以便助手能够进行相同的面试流程。 |
+| `create_profile_from_interview` | 根据问题编号，从面试回答中生成个人资料。 |
 | `set_portfolio` | 将作品集链接、文件或项目列表附加到已保存的个人资料中。 |
-| `run_sweep` | 在后台执行五阶段处理流程并存储结果。 |
-| `get_sweep_status` | 监控正在进行的任务并报告进度。 |
-| `get_jobs` | 按得分排序返回当前会话中的所有结果。 |
-| `submit_judgments` | 根据 AI 助手的判断替换某些数据字段。 |
-| `import_jobs` | 将其他地方验证过的任务添加到当前会话中。 |
-| `render_report` | 将当前会话中的结果导出为 PDF 格式。 |
-| `get_results` | 从磁盘读取最新的处理结果。 |
-| `export_report` | 从现有数据重新生成 PDF、PNG、CSV 或 JSON 文件。 |
-| `clear_history` | 删除某个个人资料的已报告内容。 |
-| `convert_document` | 将支持的文档转换为 PDF 格式。 |
+| `run_sweep` | 在后台运行五阶段的处理流程，并存储相关数据。 |
+| `get_sweep_status` | 等待正在进行的扫描操作，并报告其进度。 |
+| `get_jobs` | 显示当前会话中持有的卡片，并按分数进行排序。 |
+| `submit_judgments` | 用您的助手的判断来替换卡片中的固定字段内容。 |
+| `import_jobs` | 用于添加您的助手在其他地方已验证的工作信息。 |
+| `render_report` | 从当前会话中生成这些卡片的 PDF 文件。 |
+| `get_results` | 从磁盘读取最新的扫描结果。 |
+| `export_report` | 从现有的数据文件中重新生成 PDF、PNG 或 CSV 格式的文件。 |
+| `clear_history` | 会忽略某个用户发布的招聘信息。 |
+| `convert_document` | 将支持的文档转换为PDF格式。 |
 | `convert_docx` | 将 DOCX 格式的简历转换为 PDF 格式。 |
 
-请参阅[MCP工具参考](https://pvega62.github.io/software/zh/docs/sweepy/reference/mcp-tool-reference.md)。其中列出了所有参数、默认值、有效载荷和提示。
+请参阅[MCP工具参考文档](https://pvega62.github.io/software/zh/docs/sweepy/reference/mcp-tool-reference.md)。该文档列出了所有参数、默认值、数据载荷以及使用提示。
 
 ## 选择求职搜索引擎
 
-助手从`engine_catalog`开始。该工具报告安装状态、凭证就绪情况、国家覆盖范围、配置文件所在国家的种子数量，以及哪些国家棋盘服务于该地点。它不进行选择。助手会对证据进行权衡。
+助手程序以 `engine_catalog` 开始执行。该工具会报告安装状态、凭证是否可用、覆盖的国家范围，以及该地区对应的国家委员会信息（但不会自行选择委员会）。随后，助手会根据收集到的信息进行综合判断。
 
-`configure_engines`随后将选择写入已保存的配置文件中。它接受`engines`、`boards`和`locale_sites`，且在文件更改之前，每个适配器都会通过其预检。`dry_run`在不写入的情况下报告计划。
+`configure_engines` 将用户的选择写入已保存的配置文件中。它需要接收 `engines`、`boards` 和 `locale_sites` 这些参数；每个适配器在文件被修改之前都会执行自身的预检查（preflight check）。最后，`dry_run` 会生成一个报告，但不会实际修改文件内容。
 
-当您省略`sources_config`时，`create_profile`会启用内置的JobSpy和申请人跟踪系统（ATS）引擎，以及安装正常且默认值有效的可选引擎。该工具返回`enabled_engines`和`engines_not_enabled`，因此您可以查看哪些引擎正在运行，哪些仍需设置。
+当您省略 `sources_config` 时，`create_profile` 会启用 JobSpy 以及 ATS（申请跟踪系统）引擎，但不会同时启用雇主的候选人才列表功能。Sweepy 会自动添加与求职者所在国家/地区相匹配的招聘平台；此外，它还会启用那些已成功安装且配置正确的可选引擎。该工具会返回 `enabled_engines` 和 `engines_not_enabled` 的信息，以便您了解哪些引擎已经运行，哪些还需要进一步设置。
 
-OpenRoles仅搜索您列出的公司棋盘。当您未指定任何棋盘时，`engine_catalog`会报告它将要读取的`seeded_boards`。Sweepy不会自动安装可选包。仅在某个引擎需要设置、凭证或搜索约束时，才显式选择引擎。
+OpenRoles 需要公司的名称（即公司简称）。如果希望加入由系统精选的雇主列表，可以选择选项 `sources.seed_lists.enabled: true`；否则可以直接输入公司的完整名称。选项 `engine_catalog` 可用于选择是否显示某些附加信息（`seeded_boards`），但 Sweepy 仅会在用户明确选择后才显示这些信息。Sweepy 不会自动安装任何可选的插件或工具包。当需要配置某些功能、使用认证信息或设置搜索条件时，必须手动选择相应的工具或插件。
 
-当您显式选择引擎时，请传递`sources_config`。Sweepy会保留该选择，而不会添加其他引擎。此JSON选择两个引擎：
+当您明确指定使用某些引擎时，请输入 `sources_config`；Sweepy 会仅使用您选择的引擎，而不会添加其他引擎。而输入 JSON 则会选择两个引擎。
 
 ```json
 {
@@ -63,7 +63,7 @@ OpenRoles仅搜索您列出的公司棋盘。当您未指定任何棋盘时，`e
 
 ## 在美国境外执行搜索
 
-助手传递该地点，Sweepy据此解析国家：
+助手提供了该地点的详细信息，随后系统通过这些信息确定了对应的国家。
 
 ```json
 {
@@ -76,50 +76,50 @@ OpenRoles仅搜索您列出的公司棋盘。当您未指定任何棋盘时，`e
 }
 ```
 
-该地点设置三条规则：
+这个地方制定了三条规则：
 
-- **必须有一个国家委员会为其服务。** `locale_sites` 对英国接受 `reed`，但对伦敦搜索拒绝 `mcf`，因为该委员会服务于新加坡。
-- **`search.country` 覆盖该地点。** 指定 `GB` 的个人资料即使在位置字符串存在歧义时也会保留该路由。
-- **标题语言随国家而定。** 西班牙语板块搜索会将西班牙语标题放入 `max_locale_queries` 预算内。
+- **该地区必须有可用的国家级招聘平台。** `locale_sites` 在英国接受 `reed`，但伦敦搜索会拒绝 `mcf`，因为该平台服务于新加坡。
+- **`search.country` 会覆盖默认路由设置。** 即使位置信息不明确，只要配置中使用了 `GB`，系统也会使用该路由路径。
+- **标题的语言取决于所对应的国家。** 当在西班牙进行行业搜索时，相关标题会以西班牙语的形式显示在 `max_locale_queries` 中。
 
-薪资解析器和仅限英语的过滤器会限制其他市场的搜索。[区域注意事项](https://pvega62.github.io/software/zh/docs/sweepy/locale-caveats.md) 列出了所有差异。
+该薪资解析工具以及仅支持英文的过滤条件限制了在其他市场的搜索功能。[地区相关注意事项](https://pvega62.github.io/software/zh/docs/sweepy/locale-caveats.md)中列出了所有差异。
 
-## 一次性使用工具与混合工具的工作流程
+## 一次性使用工具与混合工具流程
 
-Sweepy有两种运行模式可供选择。根据您希望助手自主决策的程度来选择合适的模式。
+Sweepy有两种运行模式。您可以根据需要选择适合的模式，来决定助手应具备多少自主决策的能力。
 
-**一次性流程。** 您的助手会完成所有配置和运行工作，系统会根据简历中的关键词重叠情况为每个职位打分。
+**一次性流程。** 您的助手会完成所有配置和执行工作，系统会根据简历中的关键词与各个职位的匹配程度来为求职者打分。
 
 ```text
 create_profile -> run_sweep -> get_results -> export_report (optional)
 ```
 
-**混合式有状态流程。** 在报告生成之前，您的助手会逐一审查每张卡片，并对它们做出自己的判断。
+**混合状态流（Hybrid Stateful Flow）：** 在报告生成之前，您的助手会逐一审查每张卡片，并根据自身的判断对它们进行处理。
 
 ```text
 run_sweep -> get_jobs -> submit_judgments -> render_report
 ```
 
-即使客户端超时，实时扫描（live sweep）仍可以继续运行。当 `run_sweep` 返回 `sweep_status: "running"` 时，使用返回的 `job_id` 调用 `get_sweep_status`，直到该过程报告 `completed` 结果。之后再继续执行 `get_jobs`。
+即使客户端超时，实时扫描（live sweep）仍可以继续运行。当 `run_sweep` 返回 `sweep_status: "running"` 时，应使用返回的 `job_id` 调用 `get_sweep_status`，直到该过程报告 `completed` 结果。之后再继续执行 `get_jobs`。
 
 :::tip
-编制一份可用的报告并不需要大型语言模型（LLM）。仅凭 `run_sweep` 工具即可根据确定性字段生成完整的卡片 PDF，与终端扫描产生的结果一致。
+制作一份可用的报告并不需要使用大型语言模型（LLM）。仅使用`run_sweep`工具，就可以根据确定的字段生成完整的PDF卡片，其效果与终端命令的输出完全一致。
 :::
 
-每张卡片显示两种得分标签中的一种：
+每张卡片显示两个分数标签中的一个。
 
-- “- `NN% KEYWORD OVERLAP`” 来自于该系统的确定性匹配引擎；该引擎会将您的简历内容与每条招聘信息进行逐一比对。
-- “- `NN% MATCH`” 来自您的助手；当您使用某个值（`match_pct`）调用函数 `submit_judgments` 时，它就会出现。
+- `NN% KEYWORD OVERLAP` 来自于那个“确定性引擎”（deterministic engine）。该引擎会将您的简历内容与每一条招聘信息进行比对。
+- “- `NN% MATCH`” 来自您的助手；当您使用某个值（`match_pct`）调用 `submit_judgments` 时，它就会出现。
 
-`get_jobs` 返回 `resume_documents`，即每条简历轨迹的解析文本，并将其置于卡片旁边。您的助手按照招聘启事的 ATS 解析方式对该文本进行评分，然后记录解析器在 `concerns` 中会丢失的内容。
+`get_jobs` 会返回`resume_documents`，即每份简历中各部分的文本内容（这些内容会被解析并显示在相应的卡片旁边）。您的助手会按照招聘系统（ATS）的规则来对这些文本进行评分；同时，也会记录下那些在解析过程中被忽略的信息（这些信息会被存储在`concerns`中）。
 
-## 验证并补充清扫结果
+## 验证并补充扫描结果
 
-将每次扫描结果都视为初始集合，随后对照招聘启事验证每一条匹配项。完成 `run_sweep` 后，检查 `skipped_sources` 并报告来源失败情况。使用 `get_jobs` 审查职位，然后在助手提交 LLM 判断之前，将每个招聘启事与您的简历及所述偏好进行比较。
+将每次扫描的结果视为一组初始数据；随后，将每组结果与招聘信息进行核对。在`run_sweep`之后，检查`skipped_sources`并报告出现问题的数据源。使用`get_jobs`来审核职位要求，然后在助手提交基于大语言模型（LLM）的判断之前，将每个招聘信息与您的简历及个人偏好进行对比。
 
-当您的助手拥有网页或搜索工具时，要求其验证雇主职业页面或其 ATS 上有潜力的职位。它还可以搜索 Sweepy 错过的相关职位。通过 `import_jobs` 添加已验证且无重复的招聘启事，然后连同 `render_report` 一起纳入报告中。您的助手不得编造招聘启事，也不得用猜测填补缺失的职位详情。
+当您的助手具备网络搜索或信息查询功能时，让它去雇主公司的招聘页面或ATS（ applicant tracking system，申请跟踪系统）上核实那些看起来不错的职位信息。它还可以搜索Sweepy未能找到的相关职位。通过`import_jobs`添加经过核实的、不重复的职位信息，然后使用`render_report`将这些信息包含到报告中。您的助手绝对不能伪造职位信息，也不能用猜测来填补缺失的职位细节。
 
-当主机阻止访问、对请求实施速率限制或超时时，Sweepy 的 URL 检查器会将某些 URL 保留在未验证状态。403 或 429 错误并不能证明招聘启事已过期。尽可能在可访问的雇主来源上确认该职位列表，否则将其视为未验证。如果您的助手没有搜索工具，或者来源仍不可访问，则应披露结果可能不完整。发生错误后，避免在设置未更改的情况下重复扫描。
+当网站主机阻止访问、设置请求速率限制或请求超时时，Sweepy的URL检查工具会将该URL标记为“未验证”状态。出现403或429错误并不表示该招聘信息已失效；请尽可能通过可访问的官方渠道确认该招聘信息的有效性，否则应将其视为未验证状态。如果您的辅助工具没有搜索功能，或者相关渠道仍然无法访问，请说明搜索结果可能存在不完整的情况。在出现错误后，请避免使用相同的设置重复进行搜索。
 
 ## 连接到 Antigravity 或 Claude Desktop
 
@@ -138,27 +138,27 @@ run_sweep -> get_jobs -> submit_judgments -> render_report
 }
 ```
 
-将 `/path/to/sweepy` 替换为您 Sweepy 文件夹的绝对路径，然后重启客户端。注册完成后，您可以像这样请求任务：
+将 `/path/to/sweepy` 替换为您 Sweepy 文件夹的绝对路径，然后重启客户端。注册完成后，您可以按照以下方式请求任务：
 
-- *"为Alex创建一个Sweepy个人资料，其正在纽约搜索助理律师和法律助理职位。简历位于`path/to/resume.pdf`。"*
-- *"使用助理律师个人资料运行检索，并显示前5个匹配结果。"*
-- *"从上一次`alex_rivera_paralegal`检索重新生成PDF，并将副本保存到`results/`文件夹中。"*
+- 为Alex创建一个Sweepy个人资料，用于搜索纽约市的“律师助理”和“法律助理”职位。他的简历文件位于`path/to/resume.pdf`。
+- “使用律师助理的搜索条件进行筛选，显示前5个匹配结果。”
+- “从上一次扫描（编号为`alex_rivera_paralegal`）中重新生成PDF文件，并将其保存到`results/`文件夹中。”
 - 将 `path/to/notes.md` 转换为 PDF 文件，并将其保存在原始文件旁边。
 
 :::caution[在 Sweepy 文件夹之外写入]
-每个写入工具默认都位于您的 Sweepy 文件夹内。在将 `SWEEPY_ALLOW_EXTERNAL_WRITES` 环境变量设置为 `1` 之前，保存到桌面的请求都会失败。
+默认情况下，所有用于写入文件的工具都会被保存在 “Sweepy” 文件夹中。如果您尝试将这些文件保存到桌面，系统会提示错误；只有当您将环境变量 “`SWEEPY_ALLOW_EXTERNAL_WRITES`” 的值设置为 “`1`” 之后，该操作才能成功完成。
 :::
 
-## 连接到 VS Code
+## 连接 VS Code
 
 VS Code 可以直接连接到 MCP 服务器，无需安装任何额外的扩展程序。
 
 1. 打开命令面板（Command Palette），然后运行 `MCP: Add Server`。
-2. 选择 **Command (stdio)**，接着输入 `python` 作为命令，并将 `server.py` 的绝对路径作为参数传递给该命令。
-3. 为服务器命名 `sweepy`，然后选择配置目标。
-4. 确认Sweepy工具已出现在聊天面板中，然后从该面板调用它们。
+2. 选择“Command (stdio)”，然后输入 `python` 作为命令。接着，将 `server.py` 的绝对路径作为该命令的参数添加进去。
+3. 将服务器命名为`sweepy`，然后选择配置目标。
+4. 确认Sweepy工具已显示在聊天面板中，然后从那里调用它们。
 
-对于工作区范围内的文件，将 `.vscode/mcp.json` 添加到您的项目中。VS Code 的格式使用一个顶层的 `servers` 对象：
+对于工作区范围内的文件，需要在文件开头添加 `.vscode/mcp.json` 标识。VS Code 的格式要求在文件顶部使用一个顶层 `servers` 对象来定义文件的结构。
 
 ```json title=".vscode/mcp.json"
 {
@@ -174,21 +174,21 @@ VS Code 可以直接连接到 MCP 服务器，无需安装任何额外的扩展�
 }
 ```
 
-## 该技能还提供了针对不支持 MCP 的命令行工具的备用方案。
+## 安装 /sweepy 技能
 
-Sweepy 为 Copilot CLI、Claude Code、Antigravity 等支持读取技能的命令行工具提供了一项名为 `/sweepy` 的技能。请将该技能文件所在的文件夹复制到您所使用工具的技能目录中。
+Sweepy 为 Copilot CLI、Claude Code、Antigravity 等能够读取技能信息的命令行工具提供了一项名为 `/sweepy` 的功能。请将包含该功能的文件夹复制到您所使用工具的技能目录（skills directory）中。
 
 ```bash title="终端"
 cp -r skills/sweepy ~/.claude/skills/sweepy   # adjust to your tool's skills path
 ```
 
-根据上一节的说明注册 MCP 服务器，然后重启您的工具。该工具文档描述了三个核心业务流程：
+根据上一节的说明注册 MCP 服务器，然后重启您的工具。该工具描述了三个核心操作流程：
 
-- 要开始新的数据抓取操作，请先调用 `create_profile`，然后再调用 `run_sweep`。
-- 要查看抓取结果，可以调用 `get_results` 查看最匹配的条目和对应的操作方案（playbooks），或者调用 `get_jobs` 查看全部数据卡片（card set）。
-- 通过调用 `export_report` 并传入 `formats=["csv"]`，将结果导出为 CSV 文件。
+- 通过调用 `create_profile` 启动新的数据抓取任务，接着调用 `run_sweep`。
+- 通过调用 `get_results` 查看抓取结果（包括最佳匹配项和相应的操作指南），或通过调用 `get_jobs` 查看所有抓取到的数据。
+- 通过同时调用 `export_report` 和 `formats=["csv"]` 将结果导出为 CSV 文件。
 
-该技能还涵盖了在没有 MCP 支持的情况下如何使用命令行工具的备用方案。
+该工具还提供了针对不支持 MCP 的命令行工具的备用方案：
 
 ```bash title="终端"
 sweepy --setup                         # interactive profile wizard
@@ -197,9 +197,9 @@ sweepy --docx resume.docx              # convert a DOCX resume to PDF
 sweepy --convert notes.md              # convert any supported document to PDF
 ```
 
-## 通过一个命令即可完成所有设置
+## 仅需一条提示即可完成所有设置
 
-将此提示复制并粘贴到任何 AI 命令行会话或集成开发环境（IDE）的聊天框中：
+复制这条提示并粘贴到任何 AI 命令行会话或集成开发环境（IDE）的聊天框中：
 
 ```text
 Set up Sweepy on this machine. Complete these steps in order:
@@ -210,6 +210,6 @@ Set up Sweepy on this machine. Complete these steps in order:
 4. Copy the `skills/sweepy` folder into the CLI's skills directory.
 ```
 
-## 了解更多提示模式（Learn more about prompt patterns）
+## 学习更多提示语模式
 
-该仓库的 [AGENTS.md](https://github.com/pvega62/sweepy/blob/main/AGENTS.md) 文件详细说明了工具的排序规则、针对每个工具的使用指南以及提示模式。如果您希望实现比本页面上展示的流程更高级的自动化功能，可以阅读这份文档。
+仓库中的 [AGENTS.md](https://github.com/pvega62/sweepy/blob/main/AGENTS.md) 文档详细说明了工具的使用顺序、各工具的操作指南以及提示语模式。如果您需要比本页面提供的流程更高级的自动化功能，请阅读该文档。

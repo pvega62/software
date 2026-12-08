@@ -1,8 +1,8 @@
 # Scraping sources and platform support
 
-> Review every source Sweepy reads, the setting that enables it, the seed file behind it, and what each one costs in requests.
+> Review Sweepy's search engines, employer-board settings, optional seed lists, and request costs.
 
-Sweepy has four built-in engines, three optional engines, and 79 boards behind the picker. Employer readers open applicant tracking systems (ATS) and Built In NYC, while 21 readers cover national job boards. Keyless feeds publish JSON, and four aggregators take a free key. This page documents each source and the setting that enables it.
+Sweepy has four built-in engines, three optional engines, and 79 boards behind the picker. Employer readers open applicant tracking systems (ATS) and Built In NYC, while 21 readers cover national job boards. Keyless feeds publish JSON, and four aggregators take a free key. Sweepy does not need bundled employer lists to run: named board ids work directly, and `sources.seed_lists.enabled` opts into curated lists.
 
 ## Built-in engines
 
@@ -13,18 +13,20 @@ Sweepy has four built-in engines, three optional engines, and 79 boards behind t
 | `free_api` | Public feeds that return JSON | None | One per feed |
 | `keyed_api` | Adzuna, Jooble, USAJobs, Findwork | A free key per provider | One per title per provider |
 
-`sources.enabled` lists the engines to run. Omit the key and Sweepy runs `jobspy` plus the native ATS readers:
+`sources.enabled` lists the engines to run. When you omit it, Sweepy enables JobSpy and any national boards that serve the search country. Employer ATS readers run when you name boards or opt into curated lists:
 
 ```yaml title="profiles/london.yaml"
 sources:
   enabled: [jobspy, ats, keyed_api]
+  seed_lists:
+    enabled: false
 ```
 
 ## Employer boards
 
-The nine ATS readers open a careers system directly, and each one calls a public endpoint, so no account, browser, or proxy enters the request. Built In NYC reads a public job board instead.
+The nine ATS readers open a careers system directly, and each one calls a public endpoint, so no account, browser, or proxy enters the request. Built In NYC reads a public job board instead. Seed lists stay off by default; name employer boards in the profile or set `sources.seed_lists.enabled: true`.
 
-| Reader | Config key | Seed file | Endpoint | Country behavior |
+| Reader | Config key | Optional seed list | Endpoint | Country behavior |
 |:-------|:-----------|:----------|:---------|:-----------------|
 | Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true` | Untagged seeds answer every profile |
 | Ashby | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | Untagged seeds answer every profile |
@@ -37,10 +39,12 @@ The nine ATS readers open a careers system directly, and each one calls a public
 | Workday | `sources.workday` | `data/sources/workday_boards.txt` (36) | `{tenant}.{host}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs` | A seed ends with `US`, `CA`, or `ALL` |
 | Built In NYC | `sources.builtinnyc` | `data/sources/builtin_categories.txt` (5) | `builtinnyc.com/{category}` | New York only |
 
-Each reader takes its own `enabled` flag, a seed list, and a detail budget:
+Each reader takes its own `enabled` flag, optional board ids, and a detail budget:
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 sources:
+  seed_lists:
+    enabled: false
   greenhouse:
     enabled: true
     boards: ["databricks", "gitlab", "cloudflare"]
@@ -57,7 +61,9 @@ sources:
     detail_pages: false
 ```
 
-### How seeds and country tags work
+### Optional seed lists and country tags
+
+The files under `data/sources/` hold optional employer names and Built In NYC category paths. Empty target lists never load them unless the profile sets `sources.seed_lists.enabled: true`. Explicit board ids and Built In category paths run without that setting. Greenhouse broad discovery remains a separate explicit choice: `discovery: broad` reads its bundled broad list.
 
 Every seed line may end with a `#` note. Sweepy reads the note for the posting count that proved the line and for a trailing two-letter country, and ignores the rest.
 
@@ -66,17 +72,18 @@ bmo.wd3/External   # 918 postings, finance, BMO, CA
 chipotle.wd5/chipotecareers   # 202 postings, food, Chipotle
 ```
 
-- **An empty list falls back to the curated seed file.** `boards: []` reads the file. A named list replaces it.
+- **The seed-list switch controls fallbacks.** Set `sources.seed_lists.enabled: true` to read bundled and harvested employer lists, plus Built In NYC's bundled categories. Leave it false to use only named board ids and category paths.
+- **A named list takes precedence.** When a reader has board ids, it reads those ids instead of its regular curated list.
 - **The country gate picks the lines.** A `GB` profile reads the `GB` lines plus the `ALL` lines, so a London sweep never queries a Berlin board.
 - **An untagged Workday line reads as `US`.** An untagged line on the other nine readers applies to every profile.
-- **Harvested pools extend the curated list.** `merge_harvested` adds `{reader}_harvested.txt` entries for the profile country. It drops an untagged pool line when the profile sets a country, because an unknown board costs a request the area filter later throws away.
+- **Harvested pools extend the curated list only when enabled.** `merge_harvested` adds `{reader}_harvested.txt` entries for the profile country. It drops an untagged pool line when the profile sets a country.
 - **Workday needs a candidate list.** Because no public directory exists, `data/sources/workday_candidates.txt` holds 278 employers across 17 sectors. `python tools/probe_workday_seeds.py --merge` verifies each one live and writes the boards that answered.
 
 Workday trades requests for coverage:
 
 | Setting | Default | What it changes |
 |:--------|:--------|:----------------|
-| `boards` | `[]` | Empty reads the 36 verified seeds, biggest board first |
+| `boards` | `[]` | Empty reads no employer boards unless seed lists are enabled; enabled seed mode reads up to 36 verified boards, biggest first |
 | `pages` | 3 | 20 postings a page, so 60 rows per board |
 | `search` | `true` | Asks the board for a title, which finds postings hundreds of rows down |
 | `max_searches` | 6 | Titles asked per board |
@@ -100,7 +107,7 @@ sources:
 
 ## National boards
 
-21 readers cover 15 countries. Each board answers only for its own market, and the whole block is off by default. An American profile skips it.
+21 readers cover 15 countries. Each board answers only for its own market. An implicit ATS setup enables the available boards for its search country. If you set `sources.enabled` yourself, include `ats` and set `sources.locale_boards.enabled: true` to read national boards.
 
 | Key | Board | Market |
 |:----|:------|:-------|
@@ -258,7 +265,7 @@ A reader runs when both switches hold:
 1. `sources.enabled` names its engine, or the profile omits the key and Sweepy runs `jobspy` plus `ats`.
 2. `sources.<reader>.enabled` is true and `platforms.<reader>` is true, where both exist.
 
-Both default to true. The `platforms` block survives for profiles written before `sources` grew its seeds, and new profiles should write `sources`.
+Both reader gates default to true, but they do not choose employers. `sources.seed_lists.enabled` controls curated employer lists. The `platforms` block survives for profiles written before `sources` grew its seed lists, and new profiles should write `sources`.
 
 Built In NYC and Glassdoor break this pattern:
 
@@ -301,7 +308,7 @@ A 23-sector selection sends about 190 titles. The query budget sends 12 and the 
   * Query budget: 12 of 190 titles go to the search engines; the other 178 still recognize board postings.
 ```
 
-`SWEEPY_SOURCE_DELAY` sets the pause between requests and defaults to 0.2 seconds. Smaller seed lists finish faster, so trim those first when a sweep feels slow.
+`SWEEPY_SOURCE_DELAY` sets the pause between requests and defaults to 0.2 seconds. If you opt into seed lists, smaller lists finish faster.
 
 ## Platform compatibility
 

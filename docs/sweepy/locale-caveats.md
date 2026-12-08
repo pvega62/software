@@ -57,7 +57,7 @@ A posting that lists a country other than yours never matches, whatever its work
 | Adzuna | 19 countries under one free credential |
 | USAJobs | United States alone |
 | Jooble, Findwork | Any country |
-| Native ATS readers | 36 verified Workday seeds, plus country-tagged seeds on the other nine readers |
+| Native ATS readers | Named employer boards, or optional country-tagged seeds when `sources.seed_lists.enabled` is true |
 | Computrabajo | 18 Latin American countries |
 | National boards | 21 boards in 15 countries, including two Australian state boards |
 
@@ -174,7 +174,7 @@ Locale board Jobs WA covers Western Australia only; this search is in Sydney, Au
 Titles go to the boards in English: no local titles for Japan (JP) yet. Write the words you want with search.title_aliases.
 ```
 
-- The first line reports the board your market has while the block stays off.
+- The first line reports a board your market has. An implicit ATS setup enables supported national boards for its search country. A profile with an explicit `sources.enabled` list can enable `sources.locale_boards` and name `sites` to narrow the selection.
 - The second means the log never found a country. Write the country with the place.
 - The third means a state board covers a different state. Sweepy skips that board.
 - The fourth means the title language has no words yet. The sweep sends English titles.

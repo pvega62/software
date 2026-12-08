@@ -138,7 +138,7 @@ search:
 
 أو استبدل ملفًا شخصيًا من الطرفية:
 
-```powershell title="طرفية"
+```powershell title="المحطة الطرفية (Terminal)"
 sweepy --sector 53 --location "Newark, NJ" --radius 25 --radius-unit mi
 sweepy --sector 41,43 --locations "London, UK" --nationwide
 ```
@@ -149,7 +149,7 @@ sweepy --sector 41,43 --locations "London, UK" --nationwide
 
 `tools/make_sector_profile.py` يقرأ ملف قطاع ويتحقق من لوحات أصحاب العمل التي تدرجها. ثم يكتب ملفًا شخصيًا بنفس هيكل `profiles/warehouse_ops.yaml`:
 
-```powershell title="طرفية"
+```powershell title="Terminal"
 python tools/make_sector_profile.py --sector 29 --name "Healthcare" `
   --location "New York, NY" --zip 10029 --radius 20 `
   --companies "Mount Sinai" "Northwell Health" --out profiles/healthcare.yaml

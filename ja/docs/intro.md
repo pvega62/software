@@ -20,7 +20,7 @@
 - [トランザクションの送信方法](/docs/typescript-tutorial/write-transaction-tutorial)。プログラマブルなトランザクションの署名および送信に関する開発者向けガイドです。
 
 ### Sweepyのジョブ検索機能に関するドキュメント
-[Sweepy](https://github.com/pvega62/sweepy)は応募者追跡システムや求人情報サイトをクロールし、各求人情報を履歴書と照合してランキングを付けます。このPythonツールはオープンソースで、16ページ分のドキュメントセットが用意されています。インストール方法、プロフィール設定、PDFまたはCSV形式でのデータ出力方法についても説明しています。また、AIアシスタントからスキャン処理を実行するModel Context Protocol (MCP)サーバーについても記載されています。
+[Sweepy](https://github.com/pvega62/sweepy)は、42カ国79の求人ボードで応募者追跡システムや求人情報サイトを検索し、各求人情報を履歴書と照合してランキングを付けます。このオープンソースのPythonプロジェクトには、16ページ分のドキュメントセットが含まれています。このドキュメントセットには、インストール、プロファイル設定、23の職種分野、およびPDFまたはCSV形式でのデータ出力方法が記載されています。また、AIアシスタントからスキャンを実行するModel Context Protocol（MCP）サーバーについても解説しています。
 
 #### はじめに
 - [Sweepyについて](/docs/sweepy/intro)。Sweepyの機能、パイプラインの各ステージ、および履歴書の評価方法について説明します。
@@ -29,14 +29,16 @@
 - [初回のスキャンの実行方法](/docs/sweepy/first-sweep)。プロフィールの作成から結果の確認までの手順を説明します。
 
 #### 結果の読み方
-- [結果の解釈方法](/docs/sweepy/understanding-results)。PDFファイルの構造、マッチ率、アプリケーションの評価基準、CSVファイル内の追跡情報について説明します。
+- [結果の解釈方法](/docs/sweepy/understanding-results)。PDFファイルの構造、マッチ率、求人情報のバッジ、CSVファイル内の追跡情報について説明します。
+- [「アメリカ国外でのSweepyの結果を信頼できますか？」](/docs/sweepy/locale-caveats)。現地市場の設定や、海外でのスキャン範囲を定めるカバレッジの限界について説明しています。
 - [履歴書のフォーマットとスコアリングの仕組み](/docs/category/resumes-and-match-scores)。履歴書の解析方法および、履歴書からマッチ率までのスコアリングプロセスについて解説。
 - [Sweepyが履歴書をどのように評価するか](/docs/sweepy/guides/scoring-and-limits)。各スコアの算出方法や、スコアでは測定できない項目について説明。
 
 #### 参考情報と連携機能
 - [Sweepyのコマンドと設定の参考情報](/docs/category/command-and-configuration-reference)。使用可能なすべてのコマンド、プロファイル設定、対応する求人ソースの一覧。
+- [職種セクター](/docs/sweepy/reference/sectors)。23のSOCベースのセクターファイルと、それらに含まれる190のクエリおよび1,005の役職名を網羅しています。
 - [SweepyのMCP統合](/docs/sweepy/reference/mcp-integration)。内蔵のMCPサーバーをAntigravity、Claude Desktop、VS Codeに接続する方法。
-- [Sweepy MCPツールの詳細](/docs/sweepy/reference/mcp-tool-reference)。13種類のツールの仕様、パラメータ、返却されるデータについての記録。
+- [Sweepy MCPツールの詳細](/docs/sweepy/reference/mcp-tool-reference)。17種類のツールの仕様、パラメータ、返却されるデータについての記録。
 
 [Sweepyのドキュメントインデックス](/docs/category/automated-job-search-with-sweepy)。インストール方法、初回の処理手順、開発者向けのメモ、ユーザーインターフェースのケーススタディなど、すべてのページをまとめたもの。
 

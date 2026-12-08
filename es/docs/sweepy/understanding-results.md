@@ -1,6 +1,6 @@
 # Comprendiendo tus resultados
 
-> Aprende a leer los informes en formato PDF, los porcentajes de coincidencia y los datos exportados en formato CSV.
+> Aprende a leer los informes en formato PDF, los porcentajes de coincidencia, las insignias de las publicaciones de empleo y los datos exportados en formato CSV.
 
 Has realizado tu primera búsqueda y generado los archivos de informe diarios. Esta página te guía a través de los datos que Sweepy ha encontrado para ti.
 
@@ -93,7 +93,7 @@ A través de MCP, un asistente puede reemplazar esa tabla por su propia nota est
 ### Enlaces clicables
 Cada tarjeta enlaza a la propia publicación. Un lector nativo proporciona la página de carreras del empleador, mientras que un agregador proporciona el tablón de origen. Seleccionar `[Apply on <platform> Job Board]` abre esa página en tu navegador. Sweepy lee los roles de forma nativa desde diez lectores de empleadores, incluidos Greenhouse, Lever, Ashby, Workable, SmartRecruiters y Workday. Los 21 tablones nacionales y los 18 sitios de Computrabajo proporcionan sus propios enlaces. Una publicación que el barrido no pudo leer aparece en el bloque de transferencia como un enlace de búsqueda prellenado para ese canal.
 
-## Insignias de las solicitudes y tipos de respuestas
+## Insignias de las publicaciones de empleo y rutas del currículo
 
 Sweepy analiza cada anuncio en busca de indicadores de respuestas extensas y asigna una insignia a cada tarjeta, según el nivel de complejidad de la solicitud.
 

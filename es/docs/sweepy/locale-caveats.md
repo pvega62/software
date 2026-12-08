@@ -1,26 +1,26 @@
-# ¿Puedes confiar en un resultado de Sweepy fuera de EE. UU.?
+# ¿Puedes confiar en el resultado de Sweepy fuera de EE. UU.?
 
-> Dirige un barrido a Londres, Lagos o San Francisco de Macorís, y luego revisa qué omite, interpreta erróneamente o nunca recibe el motor antes de confiar en un resultado.
+> Dirija una búsqueda hacia Londres, Lagos o San Francisco de Macoris; luego analice qué información el sistema omite, interpreta incorrectamente o simplemente no recibe antes de confiar en algún resultado.
 
-Sweepy lee un lugar en cualquier parte del mundo. Esta página abarca los ajustes que dirigen un barrido hacia un mercado local, y los límites que delimitan lo que puedes confiar.
+Sweepy puede funcionar en cualquier lugar del mundo. Esta página explica los ajustes necesarios para dirigir la función de limpieza a un mercado local, así como los límites que determinan qué información se puede confiar.
 
-La guía de Alex se mantiene en Nueva York. Lee esta página cuando tu búsqueda se realice en Londres, Berlín, Lagos, São Paulo o en cualquier otro lugar fuera de los Estados Unidos.
+La guía de Alex se queda en Nueva York. Lea esta página cuando su búsqueda se encuentre en Londres, Berlín, Lagos, São Paulo o cualquier otro lugar fuera de los Estados Unidos.
 
-## Lista de verificación antes de tu primer barrido en el extranjero
+## Lista de verificación antes de tu primer viaje de limpieza al extranjero
 
-Consulta cada valor predeterminado y cada tipo en la [referencia de configuración](https://pvega62.github.io/software/es/docs/sweepy/reference/configuration-reference.md).
+Consulte cada valor predeterminado y cada tipo en la [referencia de configuración](https://pvega62.github.io/software/es/docs/sweepy/reference/configuration-reference.md).
 
-| Ajuste | Ejemplo | Qué modifica |
+| Configuración | Ejemplo | Qué cambia |
 |:--------|:--------|:----------------|
-| `search.country` | `"GB"` | El sitio de Indeed, las líneas semilla, la puerta de entrada por país y el idioma del título |
-| `search.location` | `"London, UK"` | Resuelve la ciudad y el país cuando `country` queda fuera |
-| `search.radius_km` | `40` | Distancia. El proceso de pago incluye una tabla postal solo para los Estados Unidos |
-| `search.min_salary` | `45000` | El piso, leído en la moneda del país del perfil |
-| `search.locale` | `"en-GB"` | Títulos de empleo locales, o los canónicos en inglés |
-| `sources.locale_boards.enabled` | `true` | La junta nacional de ese país, desactivada por defecto |
-| `export.timezone` | `"Europe/London"` | La marca horaria en los nombres de los informes |
+| `search.country` | `"GB"` | El sitio web Indeed, las líneas iniciales del documento, la selección del país y el idioma del título. |
+| `search.location` | `"London, UK"` | Se determina la ciudad y el país cuando `country` no se especifica. |
+| `search.radius_km` | `40` | Distancia. El proceso de pago incluye una tabla de tarifas postales únicamente para los Estados Unidos. |
+| `search.min_salary` | `45000` | El suelo; se indica en la moneda del país del perfil. |
+| `search.locale` | `"en-GB"` | Títulos de empleos locales, o sus correspondientes versiones en inglés canónicas |
+| `sources.locale_boards.enabled` | `true` | El consejo nacional de ese país; se utiliza por defecto. |
+| `export.timezone` | `"Europe/London"` | El nombre de los archivos de informe incluye la hora. |
 
-Un perfil breve que establece los siete:
+Un breve perfil que incluye los siete elementos siguientes:
 
 ```yaml title="profiles/london.yaml"
 name: "Martha Jones"
@@ -41,37 +41,37 @@ export:
 
 ## Enrutamiento por país
 
-Una publicación que enumera un país distinto al tuyo nunca coincide, sea cual sea su lugar de trabajo. Un perfil de Nueva York deja de recibir `Toronto, Canada (Remote)` y `Remote - EMEA`.
+Una publicación que menciona un país distinto al tuyo nunca coincidirá, independientemente de su lugar de trabajo. Un perfil de Nueva York dejará de recibir los indicadores `Toronto, Canada (Remote)` y `Remote - EMEA`.
 
-- **La evidencia decide un nombre ambiguo.** `Berlin, CT`, `Hamburg, PA` y `Toronto, OH` permanecen estadounidenses. `Berlin, Germany` y `Toronto, Canada` resuelven en el extranjero.
-- **Un país en blanco deja la puerta desactivada.** `location: London` coincide con Londres, Ontario tanto como con Londres, Inglaterra, por lo que Sweepy conserva cada publicación y consulta el sitio estadounidense de Indeed. Escribe `London, UK` o configura `country: GB`, y el registro imprime esa corrección.
-- **`unknown_location` decide lo ilegible.** `keep`, el valor predeterminado, retiene una publicación cuyo lugar Sweepy no puede analizar. `drop` la descarta.
-- **Un nombre de país funciona en lugar de un código.** `country: "United Kingdom"` llega a `GB`.
+- “La evidencia es la que determina el significado de un nombre ambiguo”. Los términos `Berlin, CT`, `Hamburg, PA` y `Toronto, OH` se mantienen en inglés. Los términos `Berlin, Germany` y `Toronto, Canada` se traducen al español.
+- Un país “en blanco” omite la información necesaria para el proceso. La expresión `location: London` se refiere tanto a Londres, Ontario como a Londres, Inglaterra; por lo tanto, Sweepy conserva todas las publicaciones y realiza consultas en el sitio web de Indeed de EE. UU. Escriba `London, UK` o establezca `country: GB` para corregir este problema. El registro mostrará los cambios realizados.
+- **`unknown_location`** se encarga de determinar si un contenido es ilegible o no. **`keep`**, por defecto, mantiene aquellos anuncios cuyo formato no puede ser procesado por Sweepy. **`drop`** los descarta.
+- Un nombre de país puede usarse en lugar de un código. `country: "United Kingdom"` llega hasta `GB`.
 
-## Cobertura de juntas por país
+## Cobertura de los servicios por país
 
 | Fuente | Alcance fuera de los Estados Unidos |
 |:-------|:-------------------------------|
-| Indeed, mediante JobSpy | Un sitio por país para 71 de los 252 países |
-| Glassdoor, ZipRecruiter | Solo Estados Unidos. Una exploración en el extranjero omite ambos |
-| Adzuna | 19 países bajo una única credencial gratuita |
-| USAJobs | Solo Estados Unidos |
+| Indeed, a través de JobSpy | Un sitio web que cubre 71 de los 252 países. |
+| Glassdoor, ZipRecruiter | Solo en los Estados Unidos. Una búsqueda internacional incluiría ambos. |
+| Adzuna | 19 países con una única credencial gratuita |
+| USAJobs | Solo para los Estados Unidos |
 | Jooble, Findwork | Cualquier país |
-| Lectores ATS nativos | 36 semillas verificadas de Workday, además de semillas con etiqueta de país en los otros nueve lectores |
+| Lectores nativos de ATS | Listas de empleadores específicos, o datos opcionalmente etiquetados por país cuando “`sources.seed_lists.enabled`” es verdadero |
 | Computrabajo | 18 países de América Latina |
-| Juntas nacionales | 21 juntas en 15 países, incluidas dos juntas estatales australianas |
+| Juntas nacionales | 21 organismos de certificación en 15 países, incluidos dos organismos de certificación de estados australianos. |
 
-Un país sin ruta de Indeed pierde Indeed, Glassdoor y ZipRecruiter. La exploración registra la brecha en `skipped_sources` en lugar de informar un mercado vacío. República Dominicana, Laos, Malí y Rusia no tienen sitio de Indeed, junto con otros 177.
+Un país que no cuenta con una página web de Indeed pierde el acceso a servicios como Indeed, Glassdoor y ZipRecruiter. El sistema de análisis registra esta información en el marcador `skipped_sources` en lugar de indicar que el mercado laboral está “vacío”. La República Dominicana, Laos, Malí y Rusia no disponen de página web de Indeed, al igual que otras 177 países.
 
-Fuera de sus 19 países, Sweepy omite Adzuna y registra `no site for NG`. No recurre al índice estadounidense.
+Fuera de sus 19 países de operación, Sweepy omite Adzuna y registra el valor `no site for NG`; no recurre al índice estadounidense en tales casos.
 
 ## Moneda
 
-Sweepy lee `search.min_salary` en la moneda de tu país. Sweepy no incluye tipos de cambio, porque un tipo agrupado se vuelve obsoleto y luego oculta empleos reales. Una oferta publicada en otra moneda pasa el umbral sin modificarse.
+En tu país, Sweepy interpreta el valor representado por `search.min_salary` en la moneda local. Sweepy no incluye tipos de cambio, ya que un tipo de cambio fijo puede quedar desactualizado y ocultar así las oportunidades laborales reales. Los anuncios cotizados en otra moneda se mantienen sin modificaciones.
 
-El analizador de pagos acepta menos formatos que los tableros:
+El analizador de salarios acepta menos formatos que las plataformas de gestión de datos laborales.
 
-| Texto de publicación | Lo que almacena Sweepy |
+| Texto publicado | ¿Qué almacena Sweepy? |
 |---|---|
 | `$85,000 - $110,000 a year` | `85000 USD` / `110000 USD` |
 | `€45,000 - €55,000 a year` | `45000 EUR` / `55000 EUR` |
@@ -79,25 +79,25 @@ El analizador de pagos acepta menos formatos que los tableros:
 | `AED 18,000 - 25,000 per month` | `18000 USD` / `25000 USD` |
 | `KES 560,000 - 720,000 per year` | `560000 USD` / `720000 USD` |
 | `S$ 5,000 - 7,000 per month` | `5000 USD` / `7000 USD` |
-| `R 45 000 - R 60 000 per month` | ningún pago en absoluto |
-| `R$ 8.000 - R$ 12.000 por mes` | ningún pago en absoluto |
-| `45.000 € - 55.000 €` | ningún pago en absoluto |
+| `R 45 000 - R 60 000 per month` | No se paga en absoluto |
+| `R$ 8.000 - R$ 12.000 por mes` | No se paga en absoluto |
+| `45.000 € - 55.000 €` | No se paga en absoluto |
 
-El analizador lee tres símbolos y cinco códigos: `$`, `€`, `£`, USD, EUR, GBP, CAD y AUD. Cualquier otro caso recurre a `USD`, y el texto ilegible deja un espacio en blanco.
+El analizador lee tres símbolos y cinco códigos: `$`, `€`, `£`, USD, EUR, GBP y AUD. Cualquier otro valor se considera como `USD`; el texto ilegible se omite.
 
-Un punto como separador de miles lo invalida. `45.000 €` se interpreta como el número flotante `45.0`, por lo que el rango colapsa y Sweepy almacena un valor en blanco. Las publicaciones en alemán, neerlandés, italiano y portugués redactan el salario de esa manera. Esos cuatro mercados muestran con mayor frecuencia una columna en blanco. Una cantidad en euros con comas funciona.
+El uso de un punto como separador de miles provoca problemas: `45.000 €` se interpreta como el número flotante `45.0`, lo que hace que el rango de valores se reduzca a cero y que Sweepy almacene un valor vacío. Los anuncios publicados en alemán, neerlandés, italiano y portugués utilizan este formato para indicar los salarios; por eso, en esos mercados es común que las columnas relacionadas con los salarios queden vacías. En cambio, el uso de comas para indicar una cantidad en euros funciona sin problemas.
 
-Qué hacer hasta que el analizador se amplíe:
+¿Qué hacer hasta que el analizador (parser) complete su trabajo?
 
-- Leer la columna `currency` antes de confiar en un suelo. Una tarjeta de Dubái o Lagos puede indicar `USD` cuando el tablero imprimió dirhams o nairas.
-- Tratar un valor en blanco `min_amount` en un tablero nacional como un fallo de análisis, no como un salario faltante.
-- Descartar `min_salary` fuera de los mercados del dólar, el euro y la libra, y ordenar por puntuación en su lugar.
+- Lea la columna `currency` antes de confiar en cualquier información. Una tarjeta de Dubái o Lagos puede mostrar el valor `USD`, aunque el billete esté impreso en dirhames o nairas.
+- Considerar un espacio en blanco (`min_amount`) en una tabla nacional como un error de análisis (parse failure), y no como una información sobre el salario que falta.
+- Eliminar los símbolos `min_salary` en las secciones referentes a los mercados del dólar, el euro y la libra esterlina, y clasificar los resultados según la puntuación obtenida.
 
 ## Idioma
 
-Los títulos de empleo de un país llegan en sus propias palabras. Sweepy mapea 42 países a nueve localizaciones:
+Los títulos de los empleos en un país se expresan en su propio lenguaje. Sweepy relaciona 42 países con nueve idiomas locales:
 
-| Localización | Países | Ejemplo de título |
+| Idioma local | Países | Título de ejemplo |
 |---|---|---|
 | `en-GB` | 4 | `staff nurse`, `warehouse operative` |
 | `en-CA` | 1 | `registered practical nurse` |
@@ -105,78 +105,78 @@ Los títulos de empleo de un país llegan en sus propias palabras. Sweepy mapea 
 | `fr` | 6 | `chargé de clientèle` |
 | `pt` | 5 | `assistente administrativo` |
 | `de` | 3 | `Sachbearbeiter` |
-| `it` | 2 | Todavía no hay bloque local |
+| `it` | 2 | Aún no hay bloque local. |
 | `sv` | 1 | `lagermedarbetare` |
 | `nl` | 1 | `magazijnmedewerker` |
 
-Los bloques locales cubren 17 sectores en `en-GB` y tres en `en-CA`, en las posiciones 25, 31 y 53. El español tiene cinco, en las posiciones 15, 29, 41, 43 y 53. El francés, alemán, portugués, sueco y neerlandés tienen cuatro cada uno, en las posiciones 15, 41, 43 y 53. El italiano no tiene ninguno.
+Los bloques locales abarcan 17 sectores en `en-GB` y tres en `en-CA` (en los índices 25, 31 y 53). El español incluye cinco sectores (en los índices 15, 29, 41, 43 y 53). El francés, alemán, portugués, sueco y neerlandés incluyen cuatro sectores cada uno (en los índices 15, 41, 43 y 53). El italiano no incluye ningún sector.
 
-- **Un título local cuesta una solicitud.** Cada bloque separa los títulos de `search`, que se convierten en solicitudes, de los títulos de `match`, que amplían el reconocimiento sin gastar una solicitud. `search.max_locale_queries` limita las solicitudes a cuatro por defecto, y `0` envía cada título local. Un perfil de ventas de Madrid solicita entonces cuatro títulos en español y reconoce el resto.
-- **`search.locale` sobrescribe el país.** Un perfil de Madrid que establece `en-GB` mantiene los canónicos en inglés.
-- **El italiano mapea pero no tiene bloques.** Establece `locale: "it"` una vez que la lista de archivos del sector incluya títulos en italiano. Hasta entonces se ejecuta la lista en inglés.
+- Un título local cuesta una solicitud. Cada bloque separa los títulos de tipo `search` de los títulos de tipo `match` (que aumentan el reconocimiento del producto sin necesidad de realizar ninguna solicitud adicional). Por defecto, el valor `search.max_locale_queries` limita el número de solicitudes a cuatro; el valor `0`, por su parte, envía todos los títulos locales disponibles. Posteriormente, un perfil de ventas de Madrid solicita cuatro títulos en español y reconoce el resto.
+- **`search.locale` anula la configuración del país.** Un perfil de Madrid que establece `en-GB` mantiene las opciones por defecto en inglés.
+- **Mapas italianos, pero sin bloques de información.** Activa el marcador `locale: "it"` cuando la lista de archivos del sector contenga títulos en italiano; hasta entonces, se muestra la lista en inglés.
 
-Los filtros permanecen en inglés. `shifts`, `schedules`, `credentials_required` y `credentials_excluded` coinciden con palabras en inglés, por lo que `jornada completa` nunca coincide con `full-time` y `turno de noche` nunca coincide con `night`. Deja vacíos los cuatro fuera de un mercado en inglés, o escribe los términos que realmente usan las publicaciones locales.
+Los filtros se mantienen en inglés. `shifts`, `schedules`, `credentials_required` y `credentials_excluded` corresponden a palabras en inglés; por lo tanto, `jornada completa` nunca corresponde con `full-time`, y `turno de noche` nunca corresponde con `night`. Deje todos estos campos vacíos en un mercado de habla inglesa, o escriba los términos que realmente se utilizan en los anuncios locales.
 
-Un currículum escrito en inglés obtiene una puntuación baja en una publicación en idioma local. La superposición de palabras clave compara palabras, y una publicación en español comparte pocas con un currículum en inglés. En ese caso, interpreta la puntuación como una señal de clasificación.
+Un currículo escrito en inglés obtiene una puntuación baja en un anuncio publicado en un idioma local. La coincidencia de palabras clave es importante para la evaluación; un anuncio en español comparte pocas palabras clave en común con un currículo en inglés. En ese caso, considere esa puntuación como una señal de clasificación.
 
-## Distancia y nombres de lugares
+## Distancias y nombres de lugares
 
-- **`radius_km` se expande a través del gazetteer.** `data/geo/cities.csv` enumera 34,255 ciudades de 15,000 habitantes o más en 244 países, y el checkout lo incluye.
-- **Un pueblo pequeño puede no resolverse.** GeoNames se detiene en 15,000 habitantes, así que nombra la ciudad más cercana y amplía el radio.
-- **La unidad sigue al país.** Un perfil de Estados Unidos usa millas como valor predeterminado, y todos los demás países usan kilómetros como valor predeterminado. `search.radius_unit` anula cualquiera de estos valores predeterminados.
-- **Un código postal necesita su tabla de países, construida una sola vez.** El checkout incluye la tabla de Estados Unidos. Ejecuta `python tools/fetch_geo_data.py --postal GB` para Gran Bretaña o `--postal DE` para Alemania. Luego el barrido lee `data/geo/postal/GB.csv` sin cambiar el perfil. Un código que falte en esa tabla, o un país sin tabla, recurre a un radio alrededor de la ciudad en lugar de descartar el área.
-- **Una ciudad nombrada limita el país.** `locations: ["Hong Kong"]` mantiene Hong Kong y Kowloon, y descarta Londres y Nueva York.
-- **Los acentos se agrupan.** `São Paulo` coincide con `Sao Paulo`, y `Köln` coincide con `Koln`. Un nombre traducido debe tener la forma de los archivos del gazetteer: `Munich` se resuelve, `München` no.
+- **`radius_km`** realiza una búsqueda en el directorio de datos (gazetteer). **`data/geo/cities.csv`** enumera 34.255 ciudades con una población de 15.000 personas o más, ubicadas en 244 países; dicha información también se incluye en el proceso de pago (checkout).
+- Un pequeño pueblo puede no ser suficiente para obtener la información necesaria. GeoNames solo cubre áreas con hasta 15,000 habitantes; por lo tanto, debe utilizarse el nombre de la ciudad más cercana y ampliarse el radio de búsqueda.
+- **La unidad de medida depende del país.** Un perfil de los Estados Unidos utiliza por defecto las millas como unidad de medida, mientras que en todos los demás países se utilizan los kilómetros. `search.radius_unit` anula este ajuste predeterminado.
+- Un código postal requiere una tabla de países, que debe generarse una vez. El proceso de pago incluye la tabla correspondiente a los Estados Unidos. Ejecute `python tools/fetch_geo_data.py --postal GB` para el Reino Unido o `--postal DE` para Alemania; a continuación, se lee `data/geo/postal/GB.csv` sin necesidad de cambiar ningún perfil. Si un código postal no está incluido en dicha tabla, o si un país no tiene una tabla asociada, se utiliza como alternativa un radio de búsqueda alrededor de la ciudad en lugar de descartar toda esa área.
+- Una ciudad con nombre delimita el territorio de un país. `locations: ["Hong Kong"]` mantiene Hong Kong y Kowloon, pero excluye Londres y Nueva York.
+- **Los acentos se mantienen.** `São Paulo` corresponde con `Sao Paulo`, y `Köln` corresponde con `Koln`. Un nombre traducido debe mantener la misma forma que en los archivos de referencia (gazetteer): `Munich` es la opción correcta; `München` no lo es.
 
 ## Tiempo
 
-`export.timezone` configura la hora en los nombres de archivo de los informes. Acepta `local` por defecto, `UTC`, una zona IANA como `Europe/Berlin`, o un desfase como `+01:00`. Un valor incorrecto provoca un fallo antes de que comience el raspado.
+`export.timezone` establece la configuración horaria para los nombres de los informes. Por defecto, utiliza `local`; también se pueden especificar una zona horaria (`UTC`) como `Europe/Berlin` o un desfase horario (`+01:00`). Un valor incorrecto hará que el proceso fracase antes de que comience la recopilación de datos.
 
-Sweepy no modela días festivos públicos, fines de semana locales ni horarios comerciales. Un barrido a las 03:00 hora local consulta los mismos tableros.
+Sweepy no tiene en cuenta los días festivos públicos, los fines de semana locales ni las horas de negocio. Una búsqueda realizada a las 03:00 hora local consulta los mismos tableros de información.
 
-## Peculiaridades de los tableros nacionales
+## Curiosidades del consejo nacional
 
-| Tablero | Mercado | Peculiaridad |
+| Tablero | Mercado | Curiosidad |
 |---|---|---|
-| `reed` | Gran Bretaña | 27 tarjetas por página con el rango de pago y la ciudad |
-| `ba` | Alemania | Lista las vacantes que los empleadores informan a la agencia. El cuerpo proviene de una segunda solicitud |
-| `jobtech` | Suecia | La API pública de búsqueda con tipo de salario y municipio como campos estructurados |
-| `mcf` | Singapur | La legislación de Singapur exige el salario estructurado. Cada respuesta ocupa 253 KB y puede tardar 13 segundos |
-| `bayt` | Emiratos Árabes Unidos | 30 tarjetas por página, 22 segundos por respuesta. El tablero declara un tiempo de espera de 45 segundos |
-| `jobbank`, `talentca` | Canadá | Juntas federales y comerciales con 25 y 20 tarjetas por página |
-| `elempleo`, `empregos` | Colombia, Brasil | 20 tarjetas por página, cada una con el nombre del empleador |
-| `mjm:ng`, `mjm:ke`, `mjm:za` | Nigeria, Kenia, Sudáfrica | Un lector en tres hosts, con precios en naira, chelines y rand |
-| `cj`, `tnj` | Sudáfrica, Túnez | Rangos de rand y tarjetas en francés |
-| `jbm:gh`, `jbm:ng`, `jwk` | Ghana, Nigeria, Kenia | La fila de insignias lista el municipio, el tipo de empleo y el salario |
-| `jobswa`, `qldjob` | Australia Occidental, Queensland | Tablones estatales. Una búsqueda fuera de ese estado los omite |
-| `ethical`, `nzgovt` | Australia, Nueva Zelanda | Juntas nacionales para los sectores sin fines de lucro y público |
+| `reed` | Gran Bretaña | 27 tarjetas por página que muestran el rango salarial y la ciudad correspondiente. |
+| `ba` | Alemania | Lista los puestos de trabajo que los empleadores informan a la agencia. El contenido principal proviene de una segunda solicitud. |
+| `jobtech` | Suecia | La API de búsqueda pública que incluye campos estructurados para el tipo de pago y la ciudad. |
+| `mcf` | Singapur | La legislación de Singapur exige un sistema de pago estructurado. Cada respuesta tiene un tamaño de 253 KB y puede tardar 13 segundos en ser procesada. |
+| `bayt` | Emiratos Árabes Unidos | 30 tarjetas por página, 22 segundos para responder. El tablero establece un tiempo límite de 45 segundos. |
+| `jobbank`, `talentca` | Canadá | Juntas federales y comerciales; 25 y 20 tarjetas por página |
+| `elempleo`, `empregos` | Colombia, Brasil | 20 tarjetas por página; cada una con el nombre del empleador. |
+| `mjm:ng`, `mjm:ke`, `mjm:za` | Nigeria, Kenia, Sudáfrica | Un lector en tres dispositivos; los precios se indican en naira, chelines y rand. |
+| `cj`, `tnj` | Sudáfrica, Túnez | Rangos de moneda (rand) y tarjetas en idioma francés |
+| `jbm:gh`, `jbm:ng`, `jwk` | Ghana, Nigeria, Kenia | La fila de insignias muestra la ciudad, el tipo de empleo y el salario. |
+| `jobswa`, `qldjob` | Australia Occidental, Queensland | Juntas estatales. Una búsqueda fuera de esos estados las ignora. |
+| `ethical`, `nzgovt` | Australia, Nueva Zelanda | Juntas nacionales para los sectores sin ánimo de lucro y público |
 
-`jobswa` y `ethical` coinciden una palabra a la vez. Ambos declaran `head_word: true`, por lo que una búsqueda `Shop Assistant` solicita `shop` y conserva el resultado. Un perfil que establece `sources.locale_boards.queries` anula eso y envía exactamente lo que escribió.
+`jobswa` y `ethical` se corresponden una palabra a la vez. Ambos indican el valor de `head_word: true`; por lo tanto, una búsqueda realizada con `Shop Assistant` busca por `shop` y muestra ese resultado. Un perfil que establece el valor de `sources.locale_boards.queries` anula esta configuración y envía exactamente lo que ha sido ingresado.
 
-`jobswa`, `mcf` y `bayt` rechazan una solicitud sin formato. `jobswa` envía cinco campos ocultos y devuelve un Turbo Stream. `mcf` necesita un tiempo de espera largo, y `bayt` necesita 45 segundos. Cada lector maneja su propio caso, y un tablón que devuelve una comprobación de bot genera un error con nombre en lugar de informar un mercado vacío.
+`jobswa`, `mcf` y `bayt` rechazan una solicitud sencilla. `jobswa` envía cinco campos ocultos y devuelve un “Turbo Stream”. `mcf` requiere un tiempo de espera largo (“timeout”), y `bayt` necesita 45 segundos para procesarse. Cada componente maneja su propio caso de forma independiente; si un componente devuelve un resultado incorrecto, se genera un error específico en lugar de indicar que el mercado está vacío.
 
-## Qué no puede hacer Sweepy en el extranjero
+## Lo que Sweepy no puede hacer en el extranjero
 
-- **Sin filtro de visado ni de autorización laboral.** Sweepy lee lo que dice la publicación y no conoce tu derecho a trabajar.
-- **Sin conversión de moneda.** Un piso se aplica a una moneda, y un rango en otra queda fuera de la comparación.
-- **Sin puntuación en idioma local.** Un currículum en inglés obtiene una puntuación baja en una publicación en otro idioma.
-- **Sin equivalencia de credenciales.** `credentials_required` compara palabras, no licencias. `C+E` no coincide con `CDL-A`.
-- **Sin tablón tras un muro de bots.** SEEK, CareerOne, I Work for New South Wales, NEOGOV, hh.ru, Wuzzuf y el resto quedan excluidos por diseño.
+- **Sin filtro de visa ni autorización laboral.** Sweepy lee lo que indica el anuncio y no conoce si tienes derecho a trabajar en ese país.
+- **No se realiza conversión de divisas.** Se aplica un umbral fijo para una moneda en particular, mientras que los rangos de otra moneda no se incluyen en el cálculo comparativo.
+- **No se aplica puntuación en el idioma local.** Un currículo en inglés obtiene una puntuación baja en un anuncio publicado en otro idioma.
+- **No hay equivalencia de credenciales.** `credentials_required` corresponde a palabras, no a licencias. `C+E` no coincide con `CDL-A`.
+- **No hay paneles de control detrás de un “muro de bots”**. SEEK, CareerOne, I Work for New South Wales, NEOGOV, hh.ru, Wuzzuf… y el resto están excluidos por diseño.
 
-## Lee el registro después de la primera ejecución
+## Lea el registro de actividad después de la primera ejecución
 
-El registro imprime una de estas líneas cuando cambia la ruta:
+El registro (log) muestra una de estas líneas cuando cambia la ruta (routing).
 
-```text title="Registrar líneas de registro que especifiquen una decisión de configuración regional"
+```text title="Líneas de registro que mencionan una decisión relativa al ajuste cultural/localización (locale)."
 Locale board MyCareersFuture serves SG; set sources.locale_boards.enabled: true to read it.
 Country: undetermined, so Indeed is asked for the United States.
 Locale board Jobs WA covers Western Australia only; this search is in Sydney, Australia, so the board is skipped.
 Titles go to the boards in English: no local titles for Japan (JP) yet. Write the words you want with search.title_aliases.
 ```
 
-- La primera línea informa del tablón que tiene tu mercado mientras el bloque está desactivado.
-- La segunda significa que el registro nunca encontró un país. Escribe el país junto con el lugar.
-- La tercera significa que un tablón estatal cubre un estado diferente. Sweepy omite ese tablón.
-- El cuarto significa que el idioma del título aún no tiene palabras. El barrido envía títulos en inglés.
+- La primera línea informa sobre los paneles de búsqueda disponibles en el mercado. Una configuración implícita del sistema ATS permite utilizar paneles nacionales específicos para el país de búsqueda. Un perfil que contenga una lista explícita de opciones (`sources.enabled`) puede ayudar a restringir la selección mediante otras opciones (`sources.locale_boards`) y nombres específicos (`sites`).
+- El segundo resultado indica que el sistema de registro (log) nunca encontró información sobre ese país; por lo tanto, se debe escribir el nombre del país junto con el lugar correspondiente.
+- El término “tercero” se refiere a un estado en el que una junta estatal tiene jurisdicción; Sweepy omite ese estado al procesar la información.
+- El número 4 indica que el idioma del título aún no ha sido definido; por lo tanto, se envían títulos en inglés.
 
-A continuación, consulta [Fuentes y plataformas de Sweepy](https://pvega62.github.io/software/es/docs/sweepy/reference/sources-and-platforms.md) para obtener la lista completa de tableros, o [Puntuación y límites](https://pvega62.github.io/software/es/docs/sweepy/guides/scoring-and-limits.md) para saber qué mide un porcentaje.
+A continuación, lea las [fuentes y plataformas de Sweepy](https://pvega62.github.io/software/es/docs/sweepy/reference/sources-and-platforms.md) para obtener la lista completa de servicios, o los [informes sobre puntuación y límites](https://pvega62.github.io/software/es/docs/sweepy/guides/scoring-and-limits.md) para saber qué porcentaje mide cada indicador.

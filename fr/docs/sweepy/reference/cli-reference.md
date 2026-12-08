@@ -48,7 +48,7 @@ Exécutez `pip install -e .` depuis le dossier `sweepy` ; les pages suivantes pr
 | `--check-keys` | Affiche quels services clés ont leur variable d'environnement définie. |
 | `--live` | Avec `--check-keys`, demande à chaque service prêt trois lignes réelles. |
 
-### Documents
+### Documentation
 
 | Paramètre | Fonctionnalité associée |
 |:-----|:-------------|

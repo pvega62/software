@@ -8,19 +8,19 @@
 
 1. افتح موجه الأوامر (Terminal) في المجلد الذي يحتوي على نسخة البرنامج المكررة منها (`sweepy`). إذا كنت قد أغلقت موجه الأوامر منذ الخطوة السابقة، فافتحه مرة أخرى وعد إلى الخطوة `sweepy`.
 
-    ```powershell title="طرفية"
+    ```powershell title="ترمينال"
     cd sweepy
     ```
 
 2. قم بتشغيل البرنامج باستخدام ملف التكوين الخاص بك.
 
-    ```powershell title="طرفية"
+    ```powershell title="ترمينال"
     sweepy --profile profiles/paralegal_nyc.yaml
     ```
 
 يحتوي مجلد `profiles` على ملف `paralegal_nyc.yaml`؛ يمكنك أيضًا استخدام الاختصار الموجود في هذا المجلد لتشغيل البرنامج.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --run
 ```
 
@@ -36,7 +36,7 @@ sweepy --run
 
 الناتج المعروض في التطبيق التقني أعلاه مأخوذ من عملية فحص أجراها أليكس؛ التفاصيل (الأرقام، أسماء الملفات، النتائج) قد تتغير مع كل عملية جديدة.
 
-```text title="إخراج الطرفية"
+```text title="ناتج الترمينال"
 ================================================================================
 Sweepy v4.0.0
 Profile: Alex Rivera — Paralegal, Legal Assistant, Litigation Support Specialist, Legal Secretary (New York, NY)
@@ -122,13 +122,13 @@ Sweep Complete!
 
 بعد اكتمال عملية البحث، قم بفتح المجلد `results` الموجود في مكان تثبيت برنامج Sweepy.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 Get-ChildItem results
 ```
 
 يعرض هذا المجلد الملفات التي تحمل تاريخ ووقت عملية البحث؛ يتم تسجيل وقت العملية وفقًا للتوقيت الزمني المحدد بواسطة رمز `export.timezone`، والذي يكون افتراضيًا مطابقًا لتوقيت جهازك.
 
-```text title="إخراج الطرفية"
+```text title="ناتج الترمينال"
     Directory: C:\Users\Alex\sweepy\results
 
 Mode                 LastWriteTime         Length Name
@@ -140,7 +140,7 @@ Mode                 LastWriteTime         Length Name
 :::tip[فتح سريع على Windows]
 انقر نقرتين متتاليتين على ملف PDF في مستكشف الملفات، أو قم بتنفيذ الأمر التالي في سطر الأوامر لفتحه فورًا.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 start results\paralegal_nyc_2026-10-21-010656.pdf
 ```
 :::
@@ -149,7 +149,7 @@ start results\paralegal_nyc_2026-10-21-010656.pdf
 
 يدعم برنامج Sweepy إجراء عمليات بحث يومية؛ قم بتنفيذ نفس الأمر كل صباح للعثور على المنشورات الجديدة.
 
-```powershell title="طرفية"
+```powershell title="ترمينال"
 sweepy --run
 ```
 

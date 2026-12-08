@@ -27,7 +27,7 @@ L’interface offre à tous les utilisateurs un même espace de discussion (chat
 
 ---
 
-## Fondements des connaissances et récupération d’informations
+## Fondements des connaissances et récupération d’informations \{#knowledge-grounding-and-retrieval\}
 
 La contrainte la plus importante dans la conception d’Artie est qu’il ne répond que sur la base de l’index de documentation alimenté par Algolia. C’est le principe fondamental de la génération d’informations enrichies par l’indexation. Le modèle rattache chaque réponse à un contenu spécifique, plutôt que de s’appuyer sur des données d’entraînement générales.
 

@@ -241,7 +241,7 @@ sweepy --version
 
 如果您的 shell 无法找到 `sweepy`，请重新打开终端或运行 `python swee.py --version`。此时您会看到相关提示信息。
 
-```text title="Terminal output"
+```text title="终端输出"
 Sweepy v4.0.0
 Python 3.13.5 | pymupdf 1.28.2 | reportlab 5.0.1
 Ready to sweep.

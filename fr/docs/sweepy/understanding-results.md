@@ -1,6 +1,6 @@
 # Comprendre vos résultats
 
-> Apprenez à lire les rapports PDF, les pourcentages de correspondance, les badges liés aux applications et les données exportées en format CSV.
+> Apprenez à lire les rapports PDF, les pourcentages de correspondance, les badges liés aux annonces d’emploi et les données exportées en format CSV.
 
 Vous avez effectué votre première recherche et généré vos fichiers de rapport quotidiens. Cette page vous guide à travers les données trouvées par Sweepy.
 
@@ -91,7 +91,7 @@ Via le MCP, un assistant peut remplacer ces informations par sa propre note stra
 ### Liens cliquables
 Chaque carte renvoie vers la publication elle-même. Un lecteur natif fournit la page carrières de l'employeur, tandis qu'un agrégateur fournit le tableau source. Sélectionner `[Apply on <platform> Job Board]` ouvre cette page dans votre navigateur. Sweepy lit les postes nativement depuis dix lecteurs employeurs, dont Greenhouse, Lever, Ashby, Workable, SmartRecruiters et Workday. Les 21 tableaux nationaux et les 18 sites Computrabajo fournissent leurs propres liens. Une publication que le balayage n'a pas pu lire apparaît dans le bloc de transfert sous forme d'un lien de recherche prérempli pour ce canal.
 
-## Badge d’application et parcours de CV
+## Badges liés aux annonces d’emploi et parcours de CV
 
 Sweepy analyse chaque annonce pour détecter les éléments nécessitant une réponse détaillée et ajoute un badge à chaque carte. Ce badge indique l’importance des efforts requis avant d’ouvrir le lien.
 

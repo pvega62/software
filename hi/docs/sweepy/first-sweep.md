@@ -137,7 +137,7 @@ Mode                 LastWriteTime         Length Name
 -a---          10/21/2026 1:06 AM         215694 paralegal_nyc_2026-10-21-010656.csv
 ```
 
-:::tip[Quick open on Windows]
+:::tip[Windows पर तेज़ी से खोलें]
 File Explorer में PDF फ़ाइल पर डबल-क्लिक करें, या इसे तुरंत खोलने के लिए अपने टर्मिनल में यह कमांड चलाएँ:
 
 ```powershell title="टर्मिनल"
@@ -155,7 +155,7 @@ sweepy --run
 
 नई पोस्टिंगें पाने वाला हर रन फ़ाइल नाम पर तारीख़ और समय स्टैम्प करता है, इसलिए नया रन आपके पिछले परिणामों को कभी ओवरराइट नहीं करता। जब कुछ नया नहीं आता, तो रन `No new postings since your last sweep` प्रिंट करता है और `results` को अपरिवर्तित छोड़ देता है। समय के साथ, आपका `results` फ़ोल्डर आपकी नौकरी खोज का पूरा इतिहास बनाता है।
 
-:::tip[Automate daily sweeps]
+:::tip[दैनिक स्वीप्स को स्वचालित करें]
 Windows पर, आप हर सुबह 8:00 AM पर स्वीप चलाने के लिए एक शेड्यूल्ड टास्क बना सकते हैं। macOS/Linux पर, `cron` जॉब का उपयोग करें। [कमांड-लाइन संदर्भ](https://pvega62.github.io/software/hi/docs/sweepy/reference/cli-reference.md#schedule-daily-runs) दोनों तरीकों को कवर करता है।
 :::
 

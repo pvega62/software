@@ -20,7 +20,7 @@
 - [使用写入操作发送交易数据](/docs/typescript-tutorial/write-transaction-tutorial)：开发者指南，介绍如何签名并广播可编程交易信息。
 
 ### Sweepy 工具的职位搜索功能说明
-[Sweepy](https://github.com/pvega62/sweepy)：该工具会查询求职者跟踪系统和招聘网站，并根据求职者的简历对职位信息进行排名。Sweepy 是一个开源项目，附带 16 页的文档资料，内容包括安装方法、配置设置以及数据导出（PDF 或 CSV 格式）。同时，它还介绍了用于执行搜索任务的 Model Context Protocol (MCP) 服务器。
+[Sweepy](https://github.com/pvega62/sweepy) 会查询覆盖 42 个国家/地区、79 个招聘平台的求职者跟踪系统和招聘网站，然后根据简历对每条职位发布进行排名。这个开源 Python 项目包含一套 16 页的文档。该文档集涵盖安装、配置文件设置、23 个行业领域以及 PDF 或 CSV 导出功能。此外，还详细说明了Model Context Protocol (MCP) 服务器，该服务器可通过AI助手执行搜索任务。
 
 #### 入门指南
 - [了解 Sweepy 的工作原理](/docs/sweepy/intro)：解释 Sweepy 的功能、数据处理流程（共五个阶段），以及它如何评估求职者的简历质量。
@@ -29,14 +29,16 @@
 - [首次运行 Sweepy](/docs/sweepy/first-sweep)：详细说明从创建搜索配置到查看搜索结果的全过程。
 
 #### 查看搜索结果
-- [解读搜索结果](/docs/sweepy/understanding-results)：解析 PDF 格式的搜索结果展示方式、匹配成功率、申请者的评分信息，以及 CSV 格式的追踪数据列内容。
+- [解读搜索结果](/docs/sweepy/understanding-results)：解析 PDF 格式的搜索结果展示方式、匹配成功率、职位发布徽章，以及 CSV 格式的追踪数据列内容。
+- [在美国以外的地区，您能信任 Sweepy 的搜索结果吗？](/docs/sweepy/locale-caveats)：说明了本地市场设置以及海外搜索的覆盖范围限制。
 - [简历与匹配分数](/docs/category/resumes-and-match-scores)：介绍简历的格式要求，以及从简历到匹配百分比的评分流程。
 - [Sweepy如何对简历进行评分](/docs/sweepy/guides/scoring-and-limits)：解释每个评分百分比背后的匹配逻辑，以及评分系统无法衡量的因素。
 
 #### 参考资料与集成
 - [Sweepy命令与配置参考](/docs/category/command-and-configuration-reference)：列出所有可用的命令、配置选项以及支持的工作来源类型。
+- [职业领域](/docs/sweepy/reference/sectors)：涵盖了 23 个基于 SOC 的行业文件，以及其中提供的 190 个查询和 1,005 个职位名称。
 - [Sweepy与MCP的集成](/docs/sweepy/reference/mcp-integration)：说明如何将Sweepy内置的MCP服务器连接到Antigravity、Claude Desktop或VS Code等工具。
-- [Sweepy MCP工具参考](/docs/sweepy/reference/mcp-tool-reference)：详细介绍十三种相关工具的功能、参数及返回的数据格式。
+- [Sweepy MCP工具参考](/docs/sweepy/reference/mcp-tool-reference)：详细介绍十七种相关工具的功能、参数及返回的数据格式。
 
 [Sweepy文档索引](/docs/category/automated-job-search-with-sweepy)：汇总了所有文档内容，包括安装指南、开发者使用说明及用户体验案例研究。
 

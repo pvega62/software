@@ -1,6 +1,6 @@
 # Understanding your results
 
-> Learn to read the PDF report cards, match percentages, application badges, and CSV export data.
+> Learn to read the PDF report cards, match percentages, posting badges, and CSV export data.
 
 You've run your first sweep and generated your daily report files. This page walks through the data Sweepy found for you.
 
@@ -91,7 +91,7 @@ Through MCP, an assistant can replace that table with its own strategy note. Pas
 ### Clickable links
 Each card links to the posting itself. A native reader supplies the employer's careers page, while an aggregator supplies the source board. Selecting `[Apply on <platform> Job Board]` opens that page in your browser. Sweepy reads roles natively from ten employer readers, including Greenhouse, Lever, Ashby, Workable, SmartRecruiters, and Workday. The 21 national boards and 18 Computrabajo sites supply their own links. A posting the sweep couldn't read appears in the handoff block as a pre-filled search link for that channel.
 
-## Application badges and resume tracks
+## Posting badges and resume tracks
 
 Sweepy scans each posting for extended-response signals and adds a badge to every card. The badge shows how much effort the application requires *before* you open the link.
 

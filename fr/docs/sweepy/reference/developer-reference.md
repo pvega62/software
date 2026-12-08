@@ -1,241 +1,239 @@
-# Référence pour les développeurs de Sweepy
+# Référence pour les développeurs Sweepy
 
-> Associez chaque étape du pipeline Sweepy au module qui l’exécute, puis consultez la liste des modules, leurs dépendances et les versions de Python supportées.
+> Associez chaque étape du pipeline Sweepy au module qui l’exécute, puis examinez la liste des modules, leurs dépendances ainsi que les versions de Python supportées.
 
-Sweepy fonctionne comme un petit projet Python doté d’un moteur simple. Cette page met en correspondance chaque étape du pipeline avec le module qui l’exécute, afin que vous sachiez où effectuer les modifications nécessaires.
+Sweepy fonctionne comme un petit projet Python doté d’un moteur simple et linéaire. Cette page établit une correspondance entre chaque étape du processus (pipeline) et le module qui l’exécute, afin que vous sachiez où effectuer les modifications nécessaires.
 
-## Cible du document
+## Public cible
 
-Lisez cette page si vous prévoyez de modifier le code de Sweepy ou d’ajouter une nouvelle source de données. Les réviseurs peuvent s’en servir pour guider les demandes de modification. Ce document ne couvre que les aspects internes du système : modules, dépendances et versions de Python
-
-Lisez cette page si vous prévoyez de modifier le code de Sweepy ou d’ajouter une nouvelle source de tâches. Les réviseurs peuvent s’en servir pour se familiariser avec les fonctionnalités du système. Cette page ne couvre que les aspects internes : modules, dépendances et versions de Python.
+Lisez cette page si vous souhaitez modifier le code de Sweepy ou ajouter une source d’offres. Les personnes chargées de la revue peuvent s’en servir pour examiner une demande de fusion. Elle couvre uniquement les composants internes : modules, dépendances et versions de Python.
 
 :::tip
-Sautez cette page si vous souhaitez simplement exécuter des tâches de nettoyage (sweeps). Commencez par la section [Installation](https://pvega62.github.io/software/fr/docs/sweepy/installation.md).
+Sautez cette page si vous souhaitez effectuer des opérations de nettoyage (sweep). Commencez par [Installation](https://pvega62.github.io/software/fr/docs/sweepy/installation.md).
 :::
 
-## Tableau des étapes et modules
+## Étapes et modules du pipeline
 
 `swee.py` exécute cinq étapes dans l’ordre. Le terminal affiche chaque étape sous la forme de `[1/5]` à `[5/5]`.
 
 | Étape | Module | Ce qu’il fait |
 |:------|:-------|:-------------|
-| 1. Chargement du profil | `engine/config.py` | Charge et valide votre profil. L’assistant présent dans le même module s’occupe de l’établissement de ce profil. |
-| 1. Résolution du lieu | `engine/countries.py`, `engine/locations.py` | Lit le pays depuis `search.country` ou le nom du lieu, puis construit le filtre de zone à partir des lieux que vous définissez, du rayon et du gazettier. |
-| 1. Planification des titres | `engine/sectors.py`, `engine/locales.py` | Convertit `search.sectors` en requêtes et en titres de reconnaissance, puis ajoute les titres locaux pour le pays du profil. |
+| 1. Chargement du profil | `engine/config.py` | Charge et valide votre profil. L’assistant présent dans ce même module s’occupe de l’édition de votre profil. |
+| 1. Résolution de l’emplacement | `engine/countries.py`, `engine/locations.py` | Lire le pays à partir de `search.country` ou du nom de l’endroit, puis créer le filtre d’aire en fonction des lieux que vous avez définis, du rayon et du répertoire géographique. |
+| 1. 1. Titres de planification | `engine/sectors.py`, `engine/locales.py` | Il transforme les données de type `search.sectors` en requêtes et en titres de reconnaissance, puis ajoute les titres locaux correspondant au pays du profil concerné. |
 | 2. Découverte des rôles | `engine/discovery.py` | Exécute les moteurs activés et classe chaque plateforme. |
-| 2. Lecture des panneaux employeurs | `engine/sources/` | Récupère les dix lecteurs d'employeurs depuis leurs points de terminaison publics et applique les étiquettes de pays présentes dans les fichiers de semence. |
-| 2. Lecture des panneaux nationaux | `engine/sources/locale_boards.py` | Lit les 21 panneaux nationaux, un site par marché. Le bloc est désactivé par défaut. |
-| 2. Lecture des services clés | `engine/adapters/keyed_api_adapter.py` | Interroge Adzuna, Jooble, USAJobs et Findwork à l'aide de leurs clés de variable d'environnement. |
-| 2. Déduplication | `swee.py` | Fusionne les résultats en une seule fiche par lien d'emploi. |
-| 2. Filtrage par lieu | `engine/locations.py` | Applique la porte du pays et le filtre de zone. `unknown_location` détermine les lignes illisibles. |
-| 2. Récupération des contenus manquants | `engine/backfill.py` | Lit le texte de publication pour les meilleurs rôles qui sont arrivés sans contenu, limité par `backfill_limit`. |
-| 2. Filtrage par poste et par qualification | `engine/filters.py` | Supprime une publication uniquement lorsque le profil définit ces termes, et s'abstient de supprimer lorsqu'un tel filtrage viderait le balayage. |
-| 3. Validation des URL | `engine/validator.py` | Vérifie chaque lien au moyen d'une demande HTTP `HEAD` et d'une solution de repli `GET`. Il élimine les publications inactives. |
-| 4. Évaluation par rapport au CV | `engine/scorer.py` | Extraie les termes de la publication et du CV, puis attribue un score à `0.6 * job_cover + 0.4 * resume_cover`. Il étiquette les publications qui exigent des réponses écrites. |
-| 5. Attribution d’une couleur de badge en fonction des correspondances | `engine/enrich.py` | Choisi le parcours d’emploi présentant le plus de correspondances entre les termes et attribue la couleur de badge appropriée. |
-| 5. enrichissement des cartes d’information | `engine/enrich.py` | Crée des résumés pour chaque carte, ainsi que des informations sur la rémunération et des conseils personnalisés. |
-| 5. Format PDF par défaut | `engine/report.py` | Affiche par défaut six cartes par page et retourne le nombre total de pages. |
-| 5. PDF de tableau hérité | `engine/pdf_builder.py` | Affiche la mise en page du tableau lorsque votre profil définit `report.style: legacy`. |
-| 5. Exportations de données | `engine/exporter.py` | Écrit les 41 colonnes CSV et le fichier JSON provenant de la même liste de cartes classées, dans le même ordre. Il rasterise les images de pages PNG sur demande. |
-| 5. Suivi des offres d'emploi | `engine/tracking.py` | Ajoute les huit colonnes de suivi et lit les exportations antérieures afin que les valeurs saisies réapparaissent. |
-| 5. Liens de transfert | `engine/handoff.py` | Génère un lien de recherche prérempli par canal bloqué. |
-| 5. Horloge du rapport | `engine/timefmt.py` | Applique `export.timezone` au tampon du nom de fichier du rapport. |
+| 2. Lecture des forums d’employeurs | `engine/sources/` | Récupère les forums d’employeurs spécifiés, ou une liste de forums préétablie si `sources.seed_lists.enabled` est activée. |
+| 2. Lecture des panneaux nationaux | `engine/sources/locale_boards.py` | Lise les panneaux nationaux qui sont disponibles pour le pays sélectionné lorsque le profil les autorise. |
+| 2. Lire les services basés sur des clés d'accès | `engine/adapters/keyed_api_adapter.py` | Interroger Adzuna, Jooble, USAJobs et Findwork à partir de leurs clés de variable d'environnement. |
+| 2. Suppression des doublons | `swee.py` | Fusion des résultats en une seule carte par lien d’emploi. |
+| 2. Filtrage par lieu | `engine/locations.py` | Applique le filtre par pays et le filtre par région. `unknown_location` détermine les lignes qui ne peuvent pas être lues. |
+| 2. Récupération des informations manquantes | `engine/backfill.py` | Lecture du texte des annonces pour les postes les plus importants pour lesquels ces informations n’ont pas été fournies, dans la limite définie par `backfill_limit`. |
+| Filtrage par décalage horaire et informations d’identification | `engine/filters.py` | Une annonce n’est supprimée que si le profil spécifie les conditions requises ; elle est réintégrée si le filtre rendrait la liste vide. |
+| 3. 3. Validation des URL | `engine/validator.py` | Il vérifie chaque lien en utilisant une requête de type « HTTP `HEAD` » et un plan de secours (fallback) de type « `GET` ». Il supprime ensuite les publications obsolètes ou inutiles. |
+| 4. Évaluation des CV | `engine/scorer.py` | Extrait les termes présents dans les annonces et les CV, puis effectue une évaluation (`0.6 * job_cover + 0.4 * resume_cover`). Cette fonctionnalité met en évidence les annonces qui nécessitent des réponses écrites. |
+| 5. Gestion du routage des pistes audio | `engine/enrich.py` | Sélectionne la piste présentant le plus grand nombre de chevauchements de termes et attribue la couleur de badge correspondante. |
+| 5. Cartes enrichies | `engine/enrich.py` | Crée des résumés pour les cartes, des lignes relatives à la rémunération, et du texte personnalisé pour les pourboires. |
+| 5. PDF des cartes par défaut | `engine/report.py` | Affiche le format des cartes (six cartes par page par défaut) et retourne le nombre de pages. |
+| 5. PDF de type tableau traditionnel | `engine/pdf_builder.py` | Affiche le format de tableau lorsque votre profil est configuré pour utiliser `report.style: legacy`. |
+| 5. Exportation de données | `engine/exporter.py` | Écrit les 41 colonnes du fichier CSV, ainsi que le fichier résultant du format JSON, dans le même ordre. Les images PNG des pages sont rasterisées sur demande. |
+| 5. Suivi des emplois | `engine/tracking.py` | Ajoute huit colonnes de suivi et lit les données exportées précédemment afin que les valeurs saisies soient conservées. |
+| 5. Liens de recherche pré-remplis | `engine/handoff.py` | Crée des liens de recherche pré-remplis pour chaque canal bloqué. |
+| 5. Nom du fichier de rapport | `engine/timefmt.py` | Applique la configuration `export.timezone` au nom du fichier de rapport. |
 
-`engine/session.py` Stocke les informations des cartes dans un système sécurisé (Model Context Protocol – MCP). Les cartes sont mémorisées dans un dictionnaire indexé par un hash unique de chaque lien d’offre d’emploi.
+`engine/session.py` Stocke les informations des cartes dans un système sécurisé (type Model Context Protocol – MCP), indexé par un hash unique de chaque lien d’emploi.
 
-### Où effectuer des modifications ?
+### Où effectuer des modifications…
 
-| Vous souhaitez modifier | Commencer par |
+| Vous souhaitez modifier quelque chose ? | Commencez ici. |
 |:-------------------|:---------|
-| Une source d'offres d'emploi ou son point de terminaison | `engine/sources/`, ainsi qu'une liste de départ dans `data/sources/` |
-| Un nouveau conseil national | `engine/sources/locale_boards.py` et `LOCALE_SITES` |
-| Acheminement par pays ou nom de lieu | `engine/countries.py` et `engine/locations.py` |
+| La source de l’emploi ou son point de terminaison | `engine/sources/` ; les listes de référence (`data/sources/`) sont facultatives. |
+| Un nouveau type de tableau national | `engine/sources/locale_boards.py` et `LOCALE_SITES` |
+| L’orientation géographique ou le nom d’un lieu | `engine/countries.py` et `engine/locations.py` |
 | Un secteur, un alias ou une exclusion | `data/sectors/` et `engine/sectors.py` |
-| Intitulés d'emplois locaux | `data/sectors/*.yaml`, puis `engine/locales.py` |
-| Un poste ou un terme de qualification | `engine/filters.py` |
-| Comment les correspondances sont notées | `engine/scorer.py` |
-| Ce qu'affiche une carte | `engine/enrich.py`, puis `engine/report.py` |
-| Comment les liens sont vérifiés | `engine/validator.py` |
-| Une option en ligne de commande | `swee.py` |
+| Les titres des emplois locaux | `data/sectors/*.yaml`, puis `engine/locales.py` |
+| Des termes spécifiques liés aux emplois | `engine/filters.py` |
+| Le critère de correspondance utilisé | `engine/scorer.py` |
+| Ce qu'affiche chaque carte | `engine/enrich.py`, puis `engine/report.py` |
+| La manière dont les liens sont vérifiés | `engine/validator.py` |
+| Un paramètre de ligne de commande | `swee.py` |
 | Un outil MCP | `server.py` |
 
 :::tip
-`server.py` importe les mêmes modules moteur que l’outil ligne de commande. Vérifiez le chemin MCP après tout changement de moteur, car une correction peut affecter les deux points d’entrée.
+`server.py` Importe les mêmes modules que l’outil de ligne de commande. Vérifiez le chemin d’accès à l’outil MCP après toute modification, car une correction peut affecter les deux points d’entrée.
 :::
 
-## Référence au module
+## Référence aux modules
 
 ### Points d’entrée
 
 | Module | But |
 |:-------|:--------|
-| `swee.py` | Principal orchestrateur et point d’entrée en ligne de commande (command-line) pour le pipeline à cinq étapes, représenté par la commande `argparse`. |
-| `server.py` | Le protocole Model Context Protocol (`stdio`) permet aux serveurs d’exposer les outils du moteur de traitement de données aux assistants intelligents. La fonction `get_jobs` retourne le texte du CV analysé, afin que l’assistant puisse évaluer le document, et non simplement la liste des mots-clés du profil de la personne concernée. |
+| `swee.py` | Orchestrateur principal et point d’entrée depuis la ligne de commande (`argparse`) pour le pipeline à cinq étapes. |
+| `server.py` | Protocole de contexte du modèle (Model Context Protocol) : serveur (`stdio`) qui expose les outils du moteur de traitement des données aux assistants intelligents (AI assistants). Le serveur (`get_jobs`) retourne le texte du CV analysé, afin que l’assistant puisse évaluer le document lui-même, et non simplement la liste des mots-clés présentes dans le profil de la personne concernée. |
 
 ### Modules du moteur
 
 | Module | But |
 |:-------|:--------|
-| `engine/config.py` | Guide interactif, ainsi que fonctionnalités de chargement et de validation des données. |
-| `engine/discovery.py` | Orchestration du scrapeur pour chaque moteur, détection d'un système de suivi des candidats (ATS) et suppression des doublons. |
-| `engine/validator.py` | Vérification de la disponibilité des liens, avec détection des erreurs 404. Les liens non vérifiables sont conservés lors de l’exécution du processus. |
-| `engine/scorer.py` | Extraction des termes du CV, correspondance par pourcentage (`0.6 * job_cover + 0.4 * resume_cover`), étiquetage et notation par voie. |
-| `engine/enrich.py` | Enrichissement des informations présentées dans les cartes visuelles, calcul des compensations, routage des données vers les bonnes sections, et fourniture de conseils personnalisés. |
-| `engine/session.py` | Stockage des données dans un format sécurisé, permettant une gestion fiable des flux de données dynamiques (MCP – Managed Content Process). |
-| `engine/report.py` | PDF avec mise en page par carte par défaut, délimité par `report_limit`, le plus petit de `max_postings` et `max_cards`. La ligne de journal du balayage et la porte d'évaluation MCP appellent toutes deux `report_limit`. |
-| `engine/pdf_builder.py` | PDF avec mise en page par tableau héritée pour `report.style: legacy`. |
-| `engine/exporter.py` | Exportations CSV et JSON, ainsi que rasterisation PNG des PDF de rapport. Le balayage classe les postes une fois et transmet cette liste à chaque exportateur, et un balayage vide écrit néanmoins chaque fichier demandé. |
+| `engine/config.py` | Guide interactif, ainsi que processus de chargement et de validation des données (représenté par YAML). |
+| `engine/discovery.py` | Orchestration des scrapers pour chaque moteur, détection des systèmes de suivi des candidats (ATS – Applicant Tracking Systems) et suppression des doublons. |
+| `engine/validator.py` | Liens permettant de vérifier la disponibilité des services, avec détection des erreurs 404. Les liens non vérifiables restent actifs pendant l’exécution du processus. |
+| `engine/scorer.py` | Extraction des données du CV, correspondance par pourcentage (`0.6 * job_cover + 0.4 * resume_cover`), étiquetage, et notation par piste. |
+| `engine/enrich.py` | Enrichissement des informations sur les cartes (résumés, détails de compensation, itinéraires des demandes, conseils personnalisés). |
+| `engine/session.py` | Magasin de cartes sécurisé pour plusieurs utilisateurs (thread-safe), doté d’IDs stables pour le flux de gestion des données (stateful MCP flow). |
+| `engine/report.py` | Layout par défaut du fichier PDF, délimité par `report_limit`, qui représente la plus petite des valeurs de `max_postings` et `max_cards`. La ligne de journal des opérations de nettoyage ainsi que la porte d’évaluation MCP font appel à `report_limit`. |
+| `engine/pdf_builder.py` | Format de tableau obsolète (Legacy) pour `report.style: legacy`. |
+| `engine/exporter.py` | Exportations en format CSV et JSON, ainsi que conversion des fichiers PDF en format rasterisé (PNG). Le système classe les rôles une seule fois et transmet cette liste à chaque outil d’exportation ; même en l’absence de données utiles, chaque fichier demandé est tout de même créé. |
 | `engine/tracking.py` | Colonnes de suivi et données issues des exportations précédentes. |
-| `engine/docx.py` | Conversion en PDF avec les fichiers `python-docx` et `reportlab`, avec une option de repli vers Microsoft Word. |
-| `engine/documents.py` | Envoi des documents à l’outil `--convert` ainsi qu’au convertisseur MCP, couvrant les formats DOC, texte, Markdown et PDF. |
-| `engine/logging.py` | Journalisation des informations de débogage pour `logs/`. |
-| `engine/cache.py` | Cache de données extraites de la base SQLite, organisée par requête et paramètres de l’engine, avec une durée de validité d’une heure. |
-| `engine/circuit_breaker.py` | Comptage des erreurs successives et des interruptions des opérations pendant la période de refroidissement (cooldown). |
-| `engine/engine_defaults.py` | Listes de sites et paramètres d’engine partagés, maintenus sans nécessité d’importation pour éviter les boucles de traitement. |
-| `engine/engines.py` | Registre des adaptateurs et installateur pour les trois moteurs optionnels. |
-| `engine/history.py` | Enregistrement permanent des annonces déjà signalées ; un balayage quotidien ne révèle que les annonces nouvelles. |
-| `engine/normalize.py` | Normalisation des données brutes provenant des engines dans les colonnes de publication partagées. |
-| `engine/salary.py` | Extraction des informations salariales du texte des annonces lorsque celles-ci ne sont pas structurées. |
-| `engine/sweep_config.py` | Application des paramètres par défaut de l’engine aux réglages des profils utilisateurs. |
-| `engine/updater.py` | Vérification des mises à jour basées sur Git et réinstallation des dépendances pour le processus de récupération des données („checkout“). |
-| `engine/countries.py` | Registre des pays ainsi que les routes Indeed, Adzuna et locales cléées par code ISO. |
-| `engine/locations.py` | Analyse des emplacements, le gazier, l'expansion du rayon et le filtre de localisation. |
-| `engine/locales.py` | La carte locale des 42 pays et les étiquettes de titre locales. |
-| `engine/sectors.py` | Catalogue de secteurs, expansion d'alias, élagage des exclusions et planificateur de requête. |
-| `engine/filters.py` | Filtres de décalage, d'planification et de jeton d'accès, avec la protection qui annule un résultat vide. |
-| `engine/backfill.py` | Récupération du texte de publication pour les meilleurs postes arrivés sans corps. |
-| `engine/harvest.py` | Pools de tableaux récoltés et leurs étiquettes de pays. |
-| `engine/handoff.py` | Liens de recherche préremplis pour les canaux que Sweepy ne peut pas lire. |
-| `engine/fonts.py` | Résolution des polices pour le PDF, y compris les symboles hors Latin-1. |
-| `engine/timefmt.py` | Résolution du fuseau horaire pour les noms de fichiers de rapport. |
-| `engine/portfolio.py` | Sources de portfolio, extraction des pièces et recherche par piste. |
-| `engine/resolve.py` | Outils d'appariement titre-entreprise partagés par les adaptateurs de lecteur. |
+| `engine/docx.py` | Conversion de « DOCX » en format PDF à l’aide des valeurs « `python-docx` » et « `reportlab` », avec une solution de repli basée sur Microsoft Word. |
+| `engine/documents.py` | Expédition des documents pour le convertisseur `--convert`, couvrant les formats DOC, texte, Markdown et PDF. |
+| `engine/logging.py` | Activer les journaux de débogage par opt-in sous `logs/`. |
+| `engine/cache.py` | Cache des données extraites par SQLite, organisée selon les requêtes effectuées et le type d’engine utilisé, avec une durée de validité d’une heure. |
+| `engine/circuit_breaker.py` | Compte les erreurs sources consécutives et les pauses des appels pendant une période de refroidissement (cooldown). |
+| `engine/engine_defaults.py` | Les listes de sites par défaut et les paramètres du moteur sont partagés, et leur importation est évitée pour prévenir tout cycle de dépendance. |
+| `engine/engines.py` | Adapter le registre d’installation et installer les trois moteurs optionnels. |
+| `engine/history.py` | Enregistrement permanent des annonces déjà signalées. Un balayage quotidien ne rapporte que les nouveaux postes. |
+| `engine/normalize.py` | Normalise les lignes brutes provenant du moteur pour qu’elles correspondent aux colonnes communes utilisées pour la publication des données. |
+| `engine/salary.py` | Extraction des informations salariales à partir du texte d’une publication lorsque le tableau ne contient pas de données structurées sur le salaire. |
+| `engine/sweep_config.py` | Applique les paramètres par défaut de l’engine partagé aux réglages du profil. |
+| `engine/updater.py` | Vérification des mises à jour basée sur Git et réinstallation des dépendances lors du déverrouillage du projet. |
+| `engine/countries.py` | Registre des pays, ainsi que les routes relatives à Indeed et Adzuna, mappées selon le code ISO. |
+| `engine/locations.py` | Gestion de la syntaxe, du dictionnaire des termes, de l’expansion des données selon un rayon donné, et du filtre de localisation. |
+| `engine/locales.py` | La carte des localisations pour les 42 pays et les étiquettes des titres locaux. |
+| `engine/sectors.py` | Catalogue des secteurs, mécanisme d’expansion des alias, fonction d’exclusion des données redondantes, et planificateur de requêtes. |
+| `engine/filters.py` | Filtres de décalage (Shift), d’horaire et de crédences ; une fonction qui évite de retourner un résultat vide. |
+| `engine/backfill.py` | Récupération du texte de publication pour les postes les plus populaires qui n’ont pas reçu de contenu. |
+| `engine/harvest.py` | Pools de données collectées ainsi que leurs étiquettes de pays. |
+| `engine/handoff.py` | Liens de recherche préremplis pour les chaînes que Sweepy ne peut pas lire. |
+| `engine/fonts.py` | Résolution d’affichage du PDF, y compris les symboles hors de l’alphabet latin-1. |
+| `engine/timefmt.py` | Résolution de l’heure zone pour les noms de fichiers de rapport. |
+| `engine/portfolio.py` | Sources du portefeuille, extraction de données et recherche par piste. |
+| `engine/resolve.py` | Outils d’alignement des titres et des noms d’entreprises partagés par les adaptateurs de lecture. |
 
 ### Sources déterministes
 
 | Module | But |
 |:-------|:--------|
-| `engine/sources/__init__.py` | Exportation des données et chargement de la liste des ressources nécessaires depuis `data/sources/`. |
-| `engine/sources/_common.py` | Fonctions d’aide communes pour les en-têtes des données, préfiltrage des titres, et conversion des données en texte depuis HTML. |
-| `engine/sources/greenhouse.py` | Récupérateur de tableau d'offres Greenhouse. |
-| `engine/sources/ashby.py` | Récupérateur de tableau d'offres Ashby. |
-| `engine/sources/lever.py` | Extracteur d’annonces depuis le site „Lever“. |
-| `engine/sources/workable.py` | Extracteur d’API pour les widgets fonctionnels. |
-| `engine/sources/smartrecruiters.py` | Récupérateur de publications SmartRecruiters. |
-| `engine/sources/workday.py` | Récupérateur Workday CXS, avec pagination, recherche par titre et chargeur de graines. |
-| `engine/sources/personio.py` | Récupérateur de flux XML Personio. |
-| `engine/sources/recruitee.py` | Récupérateur de l'API des offres Recruitee. |
-| `engine/sources/rippling.py` | Récupérateur de l'API du tableau Rippling. |
-| `engine/sources/builtinnyc.py` | Scraper de catégories intégré au système (“Built In NYC”). |
-| `engine/sources/computrabajo.py` | Récupérateur Computrabajo pour 18 sites d'Amérique latine. |
-| `engine/sources/locale_boards.py` | Les 21 tableaux nationaux, les règles par pays et les analyseurs par tableau. |
-| `engine/sources/world_boards.py` | Tableaux nationaux et régionaux supplémentaires, chacun avec sa propre structure de page. Quatorze au total. |
-| `engine/sources/africa_boards.py` | MyJobMag sur trois hôtes, CareerJunction et Tanitjobs. |
+| `engine/sources/__init__.py` | Le module « Fetcher » exporte les données et charge la liste des éléments à récupérer depuis `data/sources/`. |
+| `engine/sources/_common.py` | Outils communs pour les en-têtes HTTP, le pré-filtrage des titres, et la conversion HTML en texte. |
+| `engine/sources/greenhouse.py` | Module de récupération d’offres d’emploi sur le site Greenhouse. |
+| `engine/sources/ashby.py` | Module de récupération d’offres d’emploi sur le site Ashby. |
+| `engine/sources/lever.py` | Utiliser l’outil pour récupérer les annonces. |
+| `engine/sources/workable.py` | Fetcheur d’API pour des widgets fonctionnels. |
+| `engine/sources/smartrecruiters.py` | Agent de récupération d’annonces SmartRecruiters. |
+| `engine/sources/workday.py` | Workday CXS fetcher, avec fonctionnalités de pagination, recherche par titre et chargement des données de départ (seed loader). |
+| `engine/sources/personio.py` | Télécopieur de flux XML Personio. |
+| `engine/sources/recruitee.py` | Utilitaire pour récupérer les offres d’emploi via l’API. |
+| `engine/sources/rippling.py` | Fetcheur d’API pour le service Rippling Board. |
+| `engine/sources/builtinnyc.py` | Scraper de la catégorie « Built In NYC ». |
+| `engine/sources/computrabajo.py` | Outil Computrabajo permettant d’accéder à 18 sites d’emploi en Amérique latine. |
+| `engine/sources/locale_boards.py` | Les 21 conseils nationaux, les règles du pays, et les analyseurs propres à chacun de ces conseils. |
+| `engine/sources/world_boards.py` | Les conseils nationaux et régionaux disposent chacun de leur propre structure de page ; au total, il y en a quatorze. |
+| `engine/sources/africa_boards.py` | MyJobMag est disponible sur trois hébergeurs : CareerJunction et Tanitjobs. |
 
-### Adaptateurs du moteur d’exécution
+### Adaptateurs de moteur
 
 | Module | But |
 |:-------|:--------|
 | `engine/adapters/__init__.py` | Un registre qui associe chaque nom d’engine à son adaptateur. |
-| `engine/adapters/base.py` | `ScraperAdapter` classe de base, `User-Agent` en-tête partagé et outils de mise en forme des résultats. |
-| `engine/adapters/jobspy_adapter.py` | `python-jobspy` adaptateur agrégateur pour quatre tableaux, dont LinkedIn, Indeed, Glassdoor et ZipRecruiter. |
-| `engine/adapters/ats_adapter.py` | Adaptateur sur les dix lecteurs d'employeurs présents dans `engine/sources/`. |
-| `engine/adapters/free_api_adapter.py` | Adaptateur pour les six flux sans clé. |
-| `engine/adapters/keyed_api_adapter.py` | Adaptateur pour Adzuna, Jooble, USAJobs et Findwork, avec le prévol de variable d'environnement. |
-| `engine/adapters/hirehunt_adapter.py` | Un adaptateur optionnel pour le moteur Hirehunt. |
-| `engine/adapters/openroles_adapter.py` | Un adaptateur optionnel pour le moteur Openroles. |
-| `engine/adapters/jobdrop_adapter.py` | Un adaptateur optionnel pour le moteur Jobdrop. |
+| `engine/adapters/base.py` | Classe de base `ScraperAdapter`, en-tête partagé `User-Agent` et aides à la définition de la structure des résultats. |
+| `engine/adapters/jobspy_adapter.py` | Adaptateur d'agrégateur `python-jobspy` pour quatre sites, notamment LinkedIn, Indeed, Glassdoor et ZipRecruiter. |
+| `engine/adapters/ats_adapter.py` | Adaptateur utilisé pour les dix lecteurs de données provenant des employeurs, situés dans `engine/sources/`. |
+| `engine/adapters/free_api_adapter.py` | Adaptation pour les six sources de données sans clé. |
+| `engine/adapters/keyed_api_adapter.py` | Adaptation pour Adzuna, Jooble, USAJobs et Findwork, avec la vérification préalable des variables d'environnement. |
+| `engine/adapters/hirehunt_adapter.py` | Adaptateur facultatif d'un moteur de recherche d'emploi (hirehunt engine). |
+| `engine/adapters/openroles_adapter.py` | Adaptateur du moteur openroles. |
+| `engine/adapters/jobdrop_adapter.py` | Adaptateur facultatif du moteur Jobdrop. |
 
 ### Données, scripts et tests
 
-| Chemin | But |
+| Chemin d’accès | But |
 |:-----|:--------|
-| `data/sources/*.txt` | Semer les listes pour les boards, entreprises, organisations et catégories. Chaque ligne peut se terminer par un comptage des offres et une étiquette de pays. |
-| `data/geo/` | `cities.csv`, `countries.json`, `us_zips.csv`, et `us_cities.csv`. Le checkout inclut les quatre fichiers. `tools/fetch_geo_data.py` les met à jour. `--postal <CC>` écrit une table postale par pays dans `data/geo/postal/<CC>.csv`, en dehors de git. |
-| `data/sectors/*.yaml` | 23 fichiers de secteur : titres, alias, exclusions, titres locaux, identifiants et horaires. |
-| `tools/make_sector_profile.py` | Construit un profil à partir d'un secteur et vérifie les boards employeurs que vous indiquez. |
-| `tools/probe_workday_seeds.py` | Sonde `workday_candidates.txt` et écrit les boards qui ont répondu. |
-| `tools/probe_openroles_seeds.py` | Vérifie la liste d'entreprises OpenRoles. |
-| `tools/resolve_boards.py` | Résout un nom d'entreprise vers sa board ATS. |
-| `tools/prune_ats_boards.py` | Supprime les lignes de semis qui ne répondent plus. |
-| `tools/fetch_geo_data.py` | Télécharge et reconstruit les quatre fichiers dans `data/geo/`, et construit une table postale par pays à la fois avec `--postal <CC>`. |
-| `scripts/make_sample.py` | Un outil permettant de créer les rapports d’exemple stockés dans `docs/`. |
-| `tests/` | 56 fichiers pytest, un par zone. Ils couvrent les adaptateurs, la config, les pays, les documents, docx, les moteurs, enrich, les filtres, l'historique, les locales et les boards locale. D'autres fichiers couvrent le journalisation, le rapport, le salaire, le scoreur, les secteurs, le serveur, la session, les sources, swee, le suivi, l'updater et le validateur. |
+| `data/sources/*.txt` | Les listes de référence pour les forums, les entreprises, les organisations et les catégories. Chaque ligne peut se terminer par le nombre d’annonces publiées et une étiquette de pays. |
+| `data/geo/` | `cities.csv`, `countries.json`, `us_zips.csv` et `us_cities.csv`. La procédure de paiement inclut les quatre fichiers requis. `tools/fetch_geo_data.py` rafraîchit ces informations. `--postal <CC>` écrit une table des codes postaux d’un pays dans le fichier `data/geo/postal/<CC>.csv`, en dehors du répertoire git. |
+| `data/sectors/*.yaml` | 23 fichiers sectoriels : titres, pseudonymes, exclusions, titres locaux, informations d’identification et horaires de travail. |
+| `tools/make_sector_profile.py` | Construit un profil en fonction d’un secteur et vérifie les plateformes d’emploi que vous avez spécifiées. |
+| `tools/probe_workday_seeds.py` | Les sondes `workday_candidates.txt` interagissent avec les systèmes et enregistrent les réponses reçues. |
+| `tools/probe_openroles_seeds.py` | Vérifie la liste des entreprises OpenRoles. |
+| `tools/resolve_boards.py` | Convertit un nom d’entreprise en son identifiant correspondant dans le système ATS. |
+| `tools/prune_ats_boards.py` | Supprime les lignes de code obsolètes qui ne répondent plus aux exigences du projet. |
+| `tools/fetch_geo_data.py` | Télécharge et récompile les quatre fichiers mentionnés dans `data/geo/`, puis crée une table postale pour chaque pays à l’aide de `--postal <CC>`. |
+| `scripts/make_sample.py` | Élément constitutif du rapport d’exemple stocké dans `docs/`. |
+| `tests/` | Il s’agit de 56 fichiers Python (pytest) ; chacun concerne un domaine spécifique du projet (adaptateurs, configurations, pays, documents, moteurs de traitement, filtres, historique des données, paramètres régionaux, etc.). D’autres fichiers sont liés à l’enregistrement des données, à la génération de rapports, aux salaires, aux secteurs d’activité, aux serveurs, aux sessions d’utilisation, aux sources de données, au suivi des processus, aux mises à jour et aux vérifications des données. |
 
 :::note
-Ajoutez un fichier de test spécifique lorsque vous modifiez les éléments indiqués par `discovery.py`, `exporter.py` ou `pdf_builder.py`. Placez ce fichier dans la section `tests/`.
+Ajoutez un fichier de test dédié chaque fois que vous modifiez les fichiers `discovery.py`, `exporter.py` ou `pdf_builder.py` ; placez ce fichier dans la catégorie `tests/`.
 :::
 
 ## Dépendances
 
-Les paquets nécessaires au fonctionnement de la suite pytest proviennent de la source `requirements.txt`. Les versions mentionnées correspondent à celles contenues dans ce fichier.
+Les paquets nécessaires au fonctionnement du projet proviennent de `requirements.txt` ; les versions utilisées correspondent à celles indiquées dans ce fichier.
 
-| Nom du paquet | Version | Fonctionnalité pour Sweepy |
+| Nom du paquet | Version | Fonction du paquet pour Sweepy |
 |:--------|:--------|:------------------------|
-| `reportlab` | 5.0.1 | Crée des rapports PDF avec des liens cliquables. |
-| `pymupdf` | 1.28.2 | Extrait du texte des CV et convertit les images en format PNG. |
-| `python-docx` | 1.2.0 | Reads `.docx` Résume et reconstruit DOCX Convertir le texte en PDF sans utiliser Word. |
-| `requests` | 2.32.5 | Contacte les points de terminaison des systèmes ATS et vérifie si chaque lien vers un poste est actif. |
-| `beautifulsoup4` | 4.15.0 | Parse HTML depuis les sources Greenhouse, Lever, Workable et Built In NYC. |
+| `reportlab` | 5.0.1 | Crée le rapport PDF avec des liens cliquables. |
+| `pymupdf` | 1.28.2 | Extrait le texte des CV sous format PDF et convertit les images en formats PNG. |
+| `python-docx` | 1.2.0 | Il lit les CV au format `.docx` et reconstitue le texte DOCX au format PDF sans utiliser Word. |
+| `requests` | 2.32.5 | Contacte les points de terminaison (endpoints) des systèmes ATS pour vérifier si les offres d’emploi sont actives. |
+| `beautifulsoup4` | 4.15.0 | Interprète les données provenant des sources Greenhouse, Lever, Workable et Built In NYC. |
 | `pyyaml` | 6.0.3 | Lit et écrit les profils des candidats. |
-| `questionary` | 2.1.1 | Gère les questions de l’assistant interactif. |
-| `prompt-toolkit` | 3.0.53 | Gère l’entrée de texte interactive du guide d’utilisation. |
-| `python-jobspy` | 1.2.0 | Récupère des données depuis LinkedIn, Indeed, Glassdoor et ZipRecruiter sans identifiants API. |
-| `pandas` | 2.2.3 | Structure les annonces et génère les fichiers CSV ainsi que les exportations prévues par JSON. |
-| `mcp` | 1.30.0 | Exécute le serveur du Model Context Protocol. |
-| `anyio` | 4.12.1 | Gère le transfert asynchrone de données via le protocole MCP. |
-| `tzdata` | 2026.5 | Fournit la base de données nécessaire à IANA sur Windows ; par conséquent, `export.timezone` peut accepter des noms de fichiers tels que `America/New_York`. |
+| `questionary` | 2.1.1 | Gère les questions posées par l’assistant interactif du logiciel. |
+| `prompt-toolkit` | 3.0.53 | Gère les entrées de texte lors de l’utilisation de l’assistant interactif. |
+| `python-jobspy` | 1.2.0 | Extraire des données de LinkedIn, Indeed, Glassdoor et ZipRecruiter sans utiliser de crédentiel API. |
+| `pandas` | 2.2.3 | Structure les données pour l’exportation en CSV et JSON effectue l’exportation finale. |
+| `mcp` | 1.30.0 | Exécute le serveur du protocole Model Context Protocol. |
+| `anyio` | 4.12.1 | Exécute le transport asynchrone MCP. |
+| `tzdata` | 2026.5 | Alimente la base de données de la zone IANA sous Windows ; par conséquent, `export.timezone` accepte un nom tel que `America/New_York`. |
 
-`requirements.txt` | Liste également un paquet optionnel. Commentez la ligne `docx2pdf` si Word doit générer le fichier PDF.
+`requirements.txt` Indique également la liste des paquets optionnels ; commentez la ligne `docx2pdf` si le logiciel Word doit être utilisé pour la génération du rapport PDF.
 
-- | `docx2pdf` | Convertit DOCX en PDF via Microsoft Word sur Windows. Sweepy l’appelle automatiquement si Word est installé sur l’ordinateur.
+- `docx2pdf` : Convertit les données de DOCX en format PDF via Microsoft Word sur Windows. Ce processus est activé uniquement si Word est installé sur l’ordinateur.
 
 :::note
-`mcp` reste délibérément sur 1.x. Le SDK 2.x ne prend en charge que l'ère du protocole 2026-07-28. Un client qui interroge `server/discover` puis bascule vers la séquence d'échange `initialize` reçoit une erreur `-32022`. VS Code Copilot suit ce mécanisme de basculement.
+La notation `mcp` est délibérément maintenue pour la version 1.x. Le SDK de la version 2.x ne prend en charge que le protocole en vigueur depuis le 28 juillet 2026. Un client qui tente d’accéder à la fonctionnalité `server/discover` et passe ensuite à la méthode de communication `initialize` reçoit une erreur de type `-32022`. VS Code Copilot suit cette logique de remplacement automatique.
 :::
 
 :::tip
-`pandas` | Le développement reste volontairement basé sur la version 2.x ; Pandas 3.x nécessite Python 3.11 ou une version ultérieure, tandis que les tests de continuité du développement (CI) utilisent encore Python 3.10.
+`pandas` Le logiciel reste également délibérément à la version 2.x ; la version 3.x de Pandas nécessite Python 3.11 ou une version ultérieure, tandis que les outils de test continuent de tester Python 3.10.
 :::
 
 ### Paquets de développement (`requirements-dev.txt`)
 
-| Paket          | Version         | Ce qu’il fait        |
+| Paket | Version | Fonctionnalité |
 |:--------|:--------|:-------------|
-| `pytest` | 9.1.1 | Exécute l’ensemble de tests dans `tests/`. |
+| `pytest` | 9.1.1 | Exécute l’ensemble des tests (`tests/`). |
 | `pytest-cov` | 7.1.0 | Rapporte le taux de couverture des tests pour `swee.py`, `server.py` et `engine/scorer.py`. |
 | `ruff` | 0.17.0 | Vérifie la qualité du code et organise les importations. |
-| `tomli` | 2.2.1 | Fournitures `tomllib` nécessaires aux exécutions de tests pour Python 3.10. |
+| `tomli` | 2.2.1 | Matériel nécessaire `tomllib` pour les exécutions de tests Python 3.10. |
 
-```bash title="Terminal"
+```bash title="**Terminal**"
 pip install -r requirements.txt
 pip install -r requirements-dev.txt
 ruff check .
 pytest -q
 ```
 
-## Conditions d’utilisation et versions de Python supportées
+## Exigences et versions de Python prises en charge
 
-| Élément | Détails |
+| Élément | Détail |
 |:-----|:-------|
 | Version minimale de Python | Sweepy nécessite Python 3.10 ou une version ultérieure ; tous les modules utilisent la syntaxe de Python 3.10. |
-| Plage de valeurs testées | Le flux de travail de CI présenté dans `.github/workflows/ci.yml` exécute Python 3.10, 3.11 et 3.12 sur Ubuntu. |
-| Cible de vérification du code (Lint) | `pyproject.toml` définit les règles de validation (`target-version = "py310"`). Une construction réservée aux versions plus récentes échoue à la vérification du code. |
-| Longueur des lignes | Le système ruff impose une limite de 100 caractères par ligne et ignore les spécifications de `E501`. |
-| CI steps | L’application installe les deux fichiers requis et exécute `ruff check .` avant d’exécuter `pytest`. |
+| Plage de test | Le flux de travail CI utilisé dans `.github/workflows/ci.yml` exécute les versions Python 3.10, 3.11 et 3.12 sous Ubuntu. |
+| Cible de vérification (lint) | `pyproject.toml` : les caractères rugueux sont identifiés ; `target-version = "py310"` : ils ne le sont pas. Une construction disponible uniquement dans les versions plus récentes échoue à la vérification. |
+| Longueur de la ligne | Ruff impose une limite de 100 caractères par ligne et ignore les placeholders `E501`. |
+| Étapes de la gestion continue du développement (Continuous Integration – CI) | La tâche installe les deux fichiers de configuration requis, puis exécute l’opération `ruff check .` avant d’exécuter l’opération `pytest`. |
 
 :::note
-`pyproject.toml` déclare l’utilisation de `requires-python = ">=3.10"` ; par conséquent, pip refuse tout interpréteur plus ancien lors de l’installation. La matrice de contrôle continu (CI – Continuous Integration) et le critère de testation définissent la plage de versions valides. Python 3.13 fonctionne bien en pratique, mais reste en dehors de cette plage.
+La notation `pyproject.toml` indique l’utilisation de la version `requires-python = ">=3.10"` ; par conséquent, pip refuse l’installation d’un interpréteur plus ancien lors du processus d’installation. La matrice de contrôle continu (CI – Continuous Integration) ainsi que l’objectif spécifié définissent la plage de versions à tester. Python 3.13 fonctionne bien en pratique, mais reste en dehors de cette plage.
 :::
 
 :::caution[Python 3.13]
-Le paquet `pymupdf` peut être compilé à partir du code source lorsqu’aucun fichier pré-compilé n’est disponible. Installez les [Outils de compilation C++ de Microsoft](https://visualstudio.microsoft.com/visual-cpp-build-tools/) et sélectionnez la tâche de travail **“Développement desktop avec C++”** avant d’installer les dépendances.
+Le paquet `pymupdf` peut être compilé à partir du code source si aucun fichier précompilé n’est disponible. Installez les [Outils de compilation C++ de Microsoft](https://visualstudio.microsoft.com/visual-cpp-build-tools/) et sélectionnez l’option **“Développement desktop avec C++”** avant d’installer les dépendances.
 :::
 
-## Structure du répertoire
+## Structure du répertoire de sources
 
-```text title="Structure du dépôt"
+```text title="**Structure du répertoire**"
 swee.py              CLI entry point and sweep orchestrator
 server.py            MCP server over stdio
 engine/              Pipeline modules
@@ -253,4 +251,4 @@ styles/              Vale style rules for the docs
 tests/               pytest suite
 ```
 
-Lorsque vous modifiez une spécification d’outil dans `server.py`, mettez à jour la référence de cet outil ([Référence de l’outil MCP](https://pvega62.github.io/software/fr/docs/sweepy/reference/mcp-tool-reference.md)) dans le même commit.
+Lorsque vous modifiez les informations d’un outil dans `server.py`, mettez à jour la référence à cet outil dans le fichier [MCP](https://pvega62.github.io/software/fr/docs/sweepy/reference/mcp-tool-reference.md) lors du même commit.

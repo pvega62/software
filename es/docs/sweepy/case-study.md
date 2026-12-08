@@ -49,7 +49,7 @@ Un barrido escribe el recuento en cada tarjeta que genera, tanto si se inicia en
 
 La línea de clasificación del PDF repite la etiqueta entre corchetes: `#1 // EMPRESA | [92% MATCH]` o `[92% KEYWORD OVERLAP]`. El CSV escribe `match_value` junto a `match_kind`, lo que proporciona al lector la misma información en un formato legible por máquina. Puede aparecer una tercera puntuación junto a la puntuación de coincidencia. `[88% PORTFOLIO FIT]` muestra su propia etiqueta por la misma razón: tus muestras responden a una pregunta diferente a la que responde tu currículum.
 
-La insignia de la solicitud muestra primero el texto y, en segundo lugar, el color. `[STANDARD / QUICK APPLY]` indica un envío estándar, y `[EXTENDED RESPONSES REQUIRED]` señala un puesto que requiere muestras de redacción. La tercera tarjeta muestra `[EXTENDED RESPONSES REQUIRED]` en una línea de clasificación que también incluye la pista del currículum. Ambas etiquetas funcionan sin color, lo cual es importante para la accesibilidad y para los terminales que no lo visualizan.
+La insignia de la publicación de empleo muestra primero el texto y, en segundo lugar, el color. `[STANDARD / QUICK APPLY]` indica un envío estándar, y `[EXTENDED RESPONSES REQUIRED]` señala un puesto que requiere muestras de redacción. La tercera tarjeta muestra `[EXTENDED RESPONSES REQUIRED]` en una línea de clasificación que también incluye la pista del currículum. Ambas etiquetas funcionan sin color, lo cual es importante para la accesibilidad y para los terminales que no lo visualizan.
 
 ### Identidad, alcance y estado de preparación en una sola línea
 

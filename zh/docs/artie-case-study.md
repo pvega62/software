@@ -27,7 +27,7 @@ Artie通过一个统一的对话界面服务于两类用户：
 
 ---
 
-## 知识基础与信息检索
+## 知识基础与信息检索 \{#knowledge-grounding-and-retrieval\}
 
 Artie 设计中的最重要原则是：它仅依据由 Algolia 提供的文档索引来生成回答。这是“检索增强型生成”（retrieval-augmented generation）的核心理念——模型始终将每个回答与特定的文档内容关联起来，而非从通用训练数据中获取信息。
 

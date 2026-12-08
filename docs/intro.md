@@ -20,7 +20,7 @@ Browse the samples by deliverable type and domain:
 - [Using Write Operation to Send a Transaction](/docs/typescript-tutorial/write-transaction-tutorial). A developer guide for signing and broadcasting programmable transactions.
 
 ### Sweepy job search documentation
-[Sweepy](https://github.com/pvega62/sweepy) queries applicant tracking systems and job boards, then ranks each posting against a resume. This Python tool is open source and includes a 16-page documentation set. It covers installation, profile setup, and PDF or CSV exports. It also documents a Model Context Protocol (MCP) server that runs sweeps from an AI assistant.
+[Sweepy](https://github.com/pvega62/sweepy) queries applicant tracking systems and job boards across 79 boards in 42 countries, then ranks each posting against a resume. This open source Python project includes a 16-page documentation set. The set covers installation, profile setup, 23 job sectors, and PDF or CSV exports. It also documents a Model Context Protocol (MCP) server that runs sweeps from an AI assistant.
 
 #### Get started
 - [Meet Sweepy](/docs/sweepy/intro). Explains what a sweep does, the five pipeline stages, and how Sweepy scores a resume.
@@ -29,19 +29,21 @@ Browse the samples by deliverable type and domain:
 - [Running your first sweep](/docs/sweepy/first-sweep). Follows a first sweep from profile creation to the progress readout.
 
 #### Read the results
-- [Understanding your results](/docs/sweepy/understanding-results). Breaks down PDF card anatomy, match percentages, application badges, and CSV tracking columns.
+- [Understanding your results](/docs/sweepy/understanding-results). Breaks down PDF card anatomy, match percentages, posting badges, and CSV tracking columns.
+- [Can you trust a Sweepy result outside the United States?](/docs/sweepy/locale-caveats). Explains the local-market settings and the coverage limits that bound a sweep abroad.
 - [Resumes and match scores](/docs/category/resumes-and-match-scores). Covers resume formatting for the parser and the scoring path from resume to match percentage.
 - [How Sweepy scores a resume](/docs/sweepy/guides/scoring-and-limits). Explains the vocabulary match behind each percentage and what the score can't measure.
 
 #### Reference and integrations
 - [Sweepy command and configuration reference](/docs/category/command-and-configuration-reference). Lists every command, profile setting, and supported job source.
+- [Sweepy job sectors](/docs/sweepy/reference/sectors). Covers the 23 SOC-based sector files and the 190 queries and 1,005 role names they supply.
 - [Sweepy MCP integration](/docs/sweepy/reference/mcp-integration). Connects the built-in MCP server to Antigravity, Claude Desktop, or VS Code.
-- [Sweepy MCP tool reference](/docs/sweepy/reference/mcp-tool-reference). Documents all thirteen tools, their parameters, and their return payloads.
+- [Sweepy MCP tool reference](/docs/sweepy/reference/mcp-tool-reference). Documents all seventeen tools, their parameters, and their return payloads.
 
 The [Sweepy documentation index](/docs/category/automated-job-search-with-sweepy) collects every page, including installation, the first sweep, developer notes, and the UX writing case study.
 
 ### API references
-- [Stripe API](/docs/category/stripe-api). Hand-written reference for payment infrastructure: one page per endpoint, with separate concept and quickstart pages.
+- [Stripe API](/docs/category/stripe-api). Hand-written reference for payment infrastructure with one page per endpoint. Separate sections cover concepts and quickstarts.
   - [Balance APIs](/docs/category/balance-apis)
   - [Payment Intent APIs](/docs/category/payment-intent-apis)
   - [Refund APIs](/docs/category/refund-apis)

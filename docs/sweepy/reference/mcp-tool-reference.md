@@ -97,9 +97,9 @@ Reports the evidence for choosing an engine and a board. It doesn't choose.
 | `location` | string | `null` | Place to judge before a profile exists, such as `"Sydney, Australia"`. Wins over a saved profile's location. |
 | `country` | string | `null` | ISO code or country name, such as `"GB"`. Wins over `search.country`. |
 
-Returns `engines` (boards, capabilities, install state, preflight errors), `locale_boards` (one row per national board with `serves_country` and `serves_place`), `native_readers` (seed counts for the country), `profile` when you pass a path, and `guidance`.
+Returns `engines` (boards, capabilities, install state, preflight errors), `locale_boards` (one row per national board with `serves_country` and `serves_place`), `native_readers` (available seed counts for the country), `profile` when you pass a path, and `guidance`.
 
-Call it before `configure_engines` or `create_profile`. OpenRoles reports `seeded_boards`, so an assistant never has to ask the user for employer slugs.
+Call it before `configure_engines` or `create_profile`. OpenRoles reports optional `seeded_boards`; the profile reads them only when `sources.seed_lists.enabled` is true. Otherwise, ask the user for company slugs.
 
 ### `configure_engines`
 

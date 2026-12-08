@@ -1,16 +1,16 @@
-# Configurer Sweepy
+# Configuration de Sweepy
 
-> Configurez votre profil de recherche à l’aide d’un fichier de configuration YAML ou du guide d’installation interactif.
+> Configurez votre profil de recherche en utilisant un fichier de configuration YAML ou l’assistant d’installation interactif.
 
-Vous avez installé Sweepy ! Il vous faut maintenant un profil pour commencer vos recherches. Ce guide vous aide à créer ce profil et à lancer votre première recherche.
+Vous avez installé Sweepy. Il vous faut maintenant un profil. Ce guide vous aide à créer ce profil et à lancer votre première opération de collecte de données.
 
-Un profil de configuration définit votre lieu de recherche cible, les postes à rechercher ainsi que le CV utilisé pour évaluer ces postes.
+Un profil de configuration définit votre lieu de recherche, les titres d’emploi à rechercher ainsi que le CV utilisé pour évaluer ces offres d’emploi.
 
-Un profil est un petit fichier texte au format YAML. Il organise les données grâce à des indentations, des points-virgules et des sauts de ligne. Vous n’avez pas besoin d’écrire de code : si vous pouvez lire une liste de courses, vous pouvez lire ce fichier.
+Un profil est un petit fichier texte au format YAML. Il organise les données à l’aide d’indentations, de points-virgules et de sauts de ligne. Vous n’avez pas besoin d’écrire de code : si vous pouvez lire une liste de courses, vous pouvez lire ce fichier.
 
-## Option A : Lancer le guide d’installation interactif
+## Option A : Exécuter l’assistant d’installation interactif
 
-Exécutez cette commande :
+L’assistant d’installation crée un profil fonctionnel à partir des réponses fournies. Il ouvre l’interface de recherche avant de présenter le questionnaire et génère le fichier de configuration pour vous.
 
 Exécutez cette commande :
 
@@ -18,13 +18,13 @@ Exécutez cette commande :
 sweepy --setup
 ```
 
-L’assistant affiche son bannier, puis l’interface de lancement. La ligne d’état située en dessous des éléments de l’interface indique le profil chargé ; par exemple, `Current profile: Alex Rivera  /  4 titles  /  Ready`. Si aucun profil n’a encore été chargé, la ligne affiche `Current profile: none loaded  /  build one to start`.
+Le sorcier affiche d’abord son bannier, puis la plateforme de lancement (launchpad). La ligne d’état située en dessous des éléments visuels (tiles) indique le profil chargé ; par exemple, elle peut afficher « `Current profile: Alex Rivera  /  4 titles  /  Ready` ». Si aucun profil n’a encore été chargé, la ligne d’état affiche « `Current profile: none loaded  /  build one to start` ».
 
-L’interface de lancement présente six éléments. Le bouton “**Start Sweep**” exécute le profil chargé. Le bouton “**Load Profile**” ouvre une recherche enregistrée. Le bouton “**Build Profile**” lance une nouvelle recherche et pose des questions en français simple. Les options “**Sweep Settings**” permettent de gérer le classement des résultats, les informations affichées et l’historique des recherches. L’onglet “**Sweepy's Toolbox**” contient des fonctionnalités pour modifier les profils, gérer les moteurs de recherche, les agrégateurs de données, activer/désactiver le mode débogage, obtenir de l’aide, consulter les journaux d’activité récents, convertir des documents et mettre à jour l’application. Le bouton “**Exit Sweepy**” enregistre vos modifications et ferme l’assistant.
+Le lanceur affiche six vignettes. **Lancer le nettoyage (Start Sweep)** exécute le profil chargé. ** charger un profil (Load Profile)** ouvre une recherche enregistrée. **Créer un profil (Build Profile)** démarre une nouvelle recherche et pose des questions en anglais simple. **Paramètres de nettoyage (Sweep Settings)** permettent de gérer le classement, les informations affichées et l'historique des recherches. **L’outil de développement de Sweepy (Sweepy’s Toolbox)** contient des fonctionnalités pour modifier les profils, gérer les moteurs de recherche, les agrégateurs de données, activer/désactiver le mode débogage, obtenir de l’aide, consulter les journaux d’activité récents, convertir des documents et mettre à jour l’application. **Quitter Sweepy (Exit Sweepy)** enregistre vos modifications et ferme l’assistant.
 
-La [référence aux commandes](https://pvega62.github.io/software/fr/docs/sweepy/reference/cli-reference.md) énumère les options (ou « flags ») associées à chaque commande.
+La [référence à la commande](https://pvega62.github.io/software/fr/docs/sweepy/reference/cli-reference.md) énumère les options (ou « flags ») associées à chaque entrée.
 
-Voici le résultat de la première session de l’assistant d’Alex, qui a utilisé l’option “**Build Profile**” :
+Voici la sortie du terminal issue de la première session de l'assistant d'Alex, qui suit le chemin **Créer un profil (Build Profile)** :
 
 ```powershell title="Launchpad"
 ╭────────────────────────────────────────────────────────────────────────────╮
@@ -141,14 +141,14 @@ What would you like to do?
   10. Start over
 ```
 
-Le sélecteur énumère les boards que Sweepy peut rechercher, regroupés sous le moteur qui lit chacun d’eux. Un groupe par moteur optionnel suit les quatre moteurs intégrés.
+La liste des boîtes de sélection (boards) que Sweepy peut parcourir est affichée, classées par le moteur qui les lit respectivement. Chaque groupe correspond à un moteur optionnel, en plus des quatre moteurs intégrés.
 
-![Sélecteur de boards du wizard énumérant les groupes jobspy, ats, free_api et keyed_api, avec les flux jobspy et les lecteurs ats cochés par défaut](./screenshots/sweepy-12-board-picker.png)
+![Panneau de sélection du Wizard qui affiche les groupes jobspy, ats, free_api et keyed_api, avec les flux jobspy et les lecteurs ats cochés par défaut](./screenshots/sweepy-12-board-picker.png)
 
 :::tip
-Réexécutez `sweepy --setup` à tout moment pour créer un nouveau profil ou modifier un profil existant. L’assistant écrit dans le fichier ainsi nommé et ne modifie pas les autres profils.
+Réexécutez `sweepy --setup` à tout moment pour créer un nouveau profil ou modifier un profil existant. L’assistant enregistre les modifications dans le fichier correspondant et ne modifie pas vos autres profils.
 
-Pour sauter l’étape de création et modifier directement un profil enregistré, utilisez le paramètre `--profile` :
+Pour sauter l’étape de lancement et modifier directement un profil enregistré, utilisez le flag `--profile` :
 
 ```powershell title="Terminal"
 sweepy --setup --profile profiles/paralegal_nyc.yaml
@@ -156,9 +156,9 @@ sweepy --setup --profile profiles/paralegal_nyc.yaml
 
 :::
 
-## Option B : Modifiez le fichier de configuration manuellement
+## Option B : Modifier le fichier de configuration manuellement
 
-Pour saisir vos propres réglages, copiez le modèle fourni et ouvrez-le dans un éditeur de texte simple comme Notepad ou VS Code. Évitez les logiciels de traitement de texte, qui remplaçent les guillemets droits par des guillemets courbes et altèrent la structure du fichier.
+Pour saisir vos paramètres directement, copiez le modèle fourni et ouvrez-le dans un éditeur de texte simple comme Notepad ou VS Code. Évitez les logiciels de traitement de texte, qui remplaçent les guillemets droits par des guillemets courbes et altèrent la forme des placeholders tels que YAML.
 
 **Windows**
 
@@ -175,9 +175,9 @@ open profiles/alex_rivera_paralegal.yaml    # macOS
 # or: nano profiles/alex_rivera_paralegal.yaml   # Linux
 ```
 
-### Profil d’Alex
+### Le profil d’Alex
 
-L’assistant enregistre ce fichier dans le répertoire `profiles/alex_rivera_paralegal.yaml`. Les lignes commençant par `#` sont des commentaires ; Sweepy les ignore. Si vous omettez une section ou une valeur, Sweepy y mettra automatiquement une valeur par défaut.
+Le guide d’utilisation écrit ce fichier dans le répertoire indiqué par `profiles/alex_rivera_paralegal.yaml`. Les lignes commençant par `#` sont des commentaires ; Sweepy les ignore. Sweepy remplit automatiquement les valeurs par défaut pour toutes les sections ou paramètres que vous n’avez pas spécifiés.
 
 ```yaml title="profiles/alex_rivera_paralegal.yaml"
 # ─────────────────────────────────────────────────
@@ -282,7 +282,7 @@ export:
 ```
 
 :::caution
-**Sur Windows :** utilisez des doubles barres obliques inversées (`\\`) ou des barres obliques simples (`/`) dans les chemins YAML. Une seule barre oblique inverse (`\`) brise le formatage YAML.
+**Sur Windows :** utilisez des doubles barres obliques (`\\`) ou des barres obliques orientées vers la droite (`/`) dans les chemins (YAML). Une seule barre oblique (`\`) perturbe le formatage.
 
 ✅ Correct : `"C:\\Users\\Alex\\Documents\\resume.pdf"` ou `"C:/Users/Alex/Documents/resume.pdf"`
 
@@ -291,97 +291,97 @@ export:
 
 ## Utilisation des profils prédéfinis
 
-Sweepy propose des profils prédéfinis dans le répertoire `profiles/`. Ces quatre profils couvrent les recherches les plus courantes :
+Sweepy inclut des préconfigurations de profil prêtes à l’emploi dans le dossier `profiles/`. Ces huit préconfigurations couvrent des recherches courantes ; un modèle général permet de rechercher n’importe quelle carrière.
 
-| Fichier | Parcours professionnel | Ce qu’il recherche |
+| Fichier | Trajectoire professionnelle | Ce que la préconfiguration recherche |
 |:-----|:------------|:-----------------|
 | `paralegal_nyc.yaml` | Juridique | Paralégal, Assistant juridique, Spécialiste du soutien en contentieux, Secrétaire juridique |
-| `frontend_developer.yaml` | Ingénierie logicielle | Développeur front-end, Développeur React, Ingénieur d’interface utilisateur |
-| `tech_writer.yaml` | Rédaction technique | 23 intitulés, de Technical Writer à Localization Manager |
-| `healthcare.yaml` | Santé | Secteur 29 : neuf intitulés et 52 noms de postes reconnus |
-| `retail.yaml` | Commerce de détail | Secteur 41 : huit intitulés et 45 noms de postes reconnus |
-| `warehouse_ops.yaml` | Logistique | Secteur 53 : sept intitulés et 37 noms de postes reconnus |
-| `london.yaml` | Ventes au Royaume-Uni | Secteur 41, `London, UK`, avec les intitulés locaux britanniques |
-| `k_jenkins_teacher.yaml` | Éducation | Enseignant |
-| `template_custom.yaml` | Tout domaine professionnel | Exemples de titres que vous pouvez remplacer par les vôtres ; chaque option est accompagnée d’une remarque. |
+| `frontend_developer.yaml` | Ingénierie logicielle | Développeur front-end, Développeur React, Ingénieur UI |
+| `tech_writer.yaml` | Rédaction technique | 23 postes, allant du Rédacteur technique au Responsable de la localisation |
+| `healthcare.yaml` | Santé | Secteur 29, avec neuf postes et 52 noms de rôles reconnus |
+| `retail.yaml` | Commerce de détail | Secteur 41, avec huit postes et 45 noms de rôles reconnus |
+| `warehouse_ops.yaml` | Logistique | Secteur 53, avec sept postes et 37 noms de rôles reconnus |
+| `london.yaml` | Ventes au Royaume-Uni | Secteur 41, `London, UK`, avec les titres locaux britanniques |
+| `k_jenkins_teacher.yaml` | Éducation | Professeur |
+| `template_custom.yaml` | N’importe quelle carrière | Exemples de postes que vous pouvez modifier à votre guise. Chaque préconfiguration est accompagnée d’une note explicative. |
 
-Pour utiliser un profil prédéfini, indiquez son nom de fichier lors de l’exécution de la recherche.
+Pour utiliser une préconfiguration, indiquez son nom de fichier lors de l’exécution de la recherche.
 
 ```powershell title="Terminal"
 sweepy --profile profiles/frontend_developer.yaml
 ```
 
 :::tip
-Vous pouvez créer autant de profils que vous le souhaitez ; conservez-en un différent pour chaque variante de titre de poste ou ville ciblée. Changez entre eux instantanément à l’aide du symbole `--profile`.
+Vous pouvez créer autant de profils que vous le souhaitez. Conservez-en un différent pour chaque variante de poste ou ville ciblée. Changez entre eux instantanément en utilisant le flag `--profile`.
 :::
 
 ## Option C : Automatisation avec l’application Antigravity
 
-Google Antigravity est une application desktop gratuite conçue pour les agents IA. Elle se connecte à Sweepy via le protocole Model Context Protocol (MCP), vous permettant de rechercher des emplois en mode conversationnel sans ouvrir de terminal.
+Google Antigravity est une application de bureau gratuite conçue pour les agents IA. Elle se connecte à Sweepy via le Model Context Protocol (MCP). Cette configuration vous permet de rechercher des emplois depuis une conversation sans ouvrir de terminal.
 
 ### Pourquoi utiliser Sweepy via MCP ?
 
-* **Analyse des compétences requises.** Gemini lit l’intégralité des descriptions de poste et identifie les compétences manquantes, tandis qu’une recherche via terminal ne prend en compte que les mots-clés exacts.
-* **Utilisez votre quota préétabli.** Les recherches s’effectuent avec votre crédit Google standard, vous évitant ainsi d’avoir besoin de souscrire à des API externes.
-* **Gérer les recherches depuis la conversation.** Décrivez les rôles cibles à travers une question posée dans le cadre d’une conversation ; Antigravity génère alors le profil correspondant ainsi que le rapport PDF final.
+* **Analyse des qualifications.** Gemini lit l’intégralité des descriptions d’emploi et identifie les compétences manquantes, tandis qu’une recherche depuis un terminal ne prend en compte que les mots-clés exacts.
+* **Utilisez votre quota Google préétabli.** La recherche s’effectue avec votre crédit standard sur votre compte Google, vous évitant ainsi les abonnements aux API de tiers.
+* **Déclenchez des recherches depuis une conversation.** Décrivez les postes cibles dans une demande conversationnelle, et Antigravity génère le profil ainsi que le rapport PDF final.
 
 ### Comparaison des méthodes
 
 | Fonctionnalité | Option A | Option B | Option C (Antigravity MCP) |
 | :--- | :--- | :--- | :--- |
-| **Interface** | Interfaçe de ligne de commande (CLI) | Éditeur de texte | Écran de conversation en GUI sur ordinateur de bureau |
-| **Configuration du profil** | Questionnaire guidé | Édition manuelle des fichiers | Commande ou utilisation de `/sweepy` |
-| **Méthode de scoring** | Chevauchement de mots-clés | Chevauchement de mots-clés | Correspondance sémantique |
-| **Coût des modèles d’apprentissage automatique externes** | Aucun | Aucun | Aucun (utilise la quantité de données de votre compte Google) |
-| **Prérequis** | Environnement Python | Environnement Python | Environnement Python + interface Antigravity pour ordinateur de bureau |
+| **Interface** | Interfaçe CLI depuis un terminal | Éditeur de texte | Interface graphique de bureau |
+| **Configuration du profil** | Questionnaire guidé | Édition manuelle des fichiers | Commande `/sweepy` |
+| **Méthode de tri** | Correspondance des mots-clés | Correspondance des mots-clés | Correspondance sémantique des qualifications |
+| **Coût des LLM externes** | Aucun | Aucun | Aucun |
+| **Prérequis** | Environnement d'exécution Python | Environnement d'exécution Python | Environnement d'exécution Python + Bureau Antigravity |
 
-### Installation rapide
+### Préparation rapide
 
-Pour installer Sweepy avec Antigravity, il vous faut deux éléments : le serveur MCP pour les outils de recherche et l’application permettant d’utiliser la raccourciature `/sweepy`.
+Pour installer Sweepy dans Antigravity, il faut deux éléments : le serveur MCP pour les outils de recherche et la fonctionnalité associée au raccourci `/sweepy`.
 
-:::note[Téléchargement d'Antigravity]
-Téléchargez la dernière version depuis la [page officielle d'Antigravity](https://antigravity.google).
+:::note[Téléchargement d’Antigravity]
+Téléchargez la dernière version d’Antigravity depuis la page officielle [d’Antigravity](https://antigravity.google).
 :::
 
 #### Méthode 1 : Demander à l’agent
 
-Ouvrez l’application Antigravity, lancez une conversation et envoyez la question suivante :
+Ouvrez l’application Antigravity pour bureau, lancez une conversation et envoyez cette demande :
 
-> > “Préparez Sweepy pour moi : enregistrez son serveur MCP local en cours d’exécution sous `python <PATH_TO_SWEEPY>/server.py` et installez la compétence depuis `<PATH_TO_SWEEPY>/skills/sweepy`.”
+> > « Configurez Sweepy pour moi : enregistrez son serveur MCP local (en cours d’exécution sous le numéro `python <PATH_TO_SWEEPY>/server.py`), puis installez la compétence correspondante depuis la source `<PATH_TO_SWEEPY>/skills/sweepy`. »
 
-Antigravity génère les fichiers de configuration et les ajoute à votre système.
+Antigravity écrit la configuration et ajoute les fichiers de compétences à votre système.
 
 #### Méthode 2 : Configuration manuelle
 
-Suivez ces étapes pour configurer l’application vous-même :
+Suivez ces étapes pour configurer vous-même l'application :
 
-1. **Ajoutez le serveur MCP** :
-   - Dans Antigravity Desktop, ouvrez **Paramètres** (icône en forme d'engrenage) > **Serveurs MCP**.
+1. **Ajouter le serveur MCP**
+   - Dans l’application Antigravity Desktop, ouvrez **Paramètres** (icône de roue dentée) > **Serveurs MCP**.
    - Ajouter le serveur Sweepy :
      - **Nom** : `sweepy`
-     - **Commande** : `python`
+     - **Commande**: `python`
      - **Argumentations** : `["<PATH_TO_SWEEPY>/server.py"]`
 
-2. **Installez cette compétence.** Le fichier correspondant à cette compétence active la raccourciature du menu `/sweepy`.
+2. 2. **Installez cette compétence.** Le fichier correspondant à cette compétence active la raccourcière du menu `/sweepy`.
    - Ouvrez le dossier « Skills » de votre ordinateur :
      - **Windows** : Appuyez sur <kbd>Win</kbd>+<kbd>R</kbd>, puis saisissez `%USERPROFILE%\.gemini\config\skills`.
-     - **macOS** : Dans le Finder, appuyez sur <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>, puis saisissez `~/.gemini/config/skills`.
-   - Copiez le dossier “`sweepy`” depuis le dossier “`sweepy/skills/sweepy`” directement dans le dossier “`skills`”.
-   - Redémarrez l’application de bureau Antigravity.
+     - Sur **macOS**, dans le Finder, appuyez sur <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>, puis saisissez `~/.gemini/config/skills`.
+   - Copiez le dossier `sweepy` directement depuis le dossier `sweepy/skills/sweepy` dans le dossier `skills`.
+   - Redémarrez l’application Antigravity pour bureau.
 
-3. **Effectuez votre recherche** : Saisissez `/sweepy` dans la chatbox, ou demandez directement :
-   > Créez un profil à partir de mon CV à l’adresse `C:/path/to/resume.pdf` en recherchant des postes de rédacteur technique à distance, puis lancez ma première recherche.
+3. 3. **Effectuez votre recherche.** Sautez dans la chatbox et tapez `/sweepy`, ou demandez directement :
+   > Créez un profil à partir de mon CV à l’adresse `C:/path/to/resume.pdf` en recherchant des postes de paralégal à distance, puis lancez ma première recherche.
 
-Pour configurer d’autres applications comme VS Code, consultez la [référence d’intégration avec MCP](https://pvega62.github.io/software/fr/docs/sweepy/reference/mcp-integration.md).
+Pour configurer d’autres clients tels que VS Code, consultez la [référence d’intégration MCP](https://pvega62.github.io/software/fr/docs/sweepy/reference/mcp-integration.md).
 
-## Vérifiez où Sweepy recherche des offres d'emploi
+## Vérifiez où Sweepy recherche des emplois
 
-Sweepy lit par défaut dix boards d’employeurs. Les lecteurs couvrent Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Workday, Personio, Recruitee, Rippling et Built In NYC. Chaque lecteur passe en dernier recours à une liste de départ curatée. Un nouveau profil effectue des demandes lors de sa première exécution. Les flux agrégateurs provenant de LinkedIn, Indeed, Glassdoor et ZipRecruiter passent par `python-jobspy` lorsque votre profil les active.
+Sweepy n’a pas besoin de fichiers de référence fournis par l’employeur. Un profil peut spécifier directement les identifiants des plateformes telles que Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Workday, Personio ou Rippling. Définissez la valeur de `sources.seed_lists.enabled: true` pour ajouter les listes de candidats sélectionnées optionnellement. Les nouveaux profils utilisent JobSpy ainsi que les plateformes nationales disponibles selon le pays de recherche.
 
-Les moteurs optionnels ajoutent des boards. HireHunt, OpenRoles et JobDrop nécessitent chacun un téléchargement. OpenRoles requiert une liste d’entreprises avant son exécution, et JobDrop entre en conflit avec l’ancrage de dépendance de JobSpy. L’option **Télécharger les moteurs de jobs** du wizard de configuration les installe.
+Les moteurs de recherche optionnels nécessitent tous un téléchargement préalable. OpenRoles exige une liste d’entreprises avant leur utilisation ; JobDrop entre en conflit avec la dépendance de JobSpy. L’option **Télécharger les moteurs de recherche** du guide d’installation les installe automatiquement.
 
-Un profil situé en dehors des États-Unis obtient 21 points de terminaison, 18 sites Computrabajo et l'index Adzuna pour 19 pays. Les points de terminaison sont désactivés par défaut, et la passerelle pays sélectionne celui qui prend en charge votre recherche.
+Un profil situé hors des États-Unis peut accéder à 21 plateformes nationales, 18 sites de recrutement (Computrabajo) et à l’index Adzuna pour 19 pays. Sweepy dirige chaque source de données uniquement vers les marchés auxquels elle sert. Vous pouvez activer les sources Computrabajo ou autres si elles correspondent à vos besoins de recherche.
 
-La page [Sources et plateformes](https://pvega62.github.io/software/fr/docs/sweepy/reference/sources-and-platforms.md) présente les moteurs optionnels, les fichiers de démarrage (seed files), les entrées relatives aux plateformes personnalisées ainsi que les mises en garde concernant la compatibilité.
+La page [Sources et plateformes](https://pvega62.github.io/software/fr/docs/sweepy/reference/sources-and-platforms.md) décrit les moteurs de recherche disponibles, les fichiers de référence, les entrées personnalisées ainsi que les contraintes de compatibilité.
 
-Votre profil est prêt. Il est temps d'[exécuter votre première analyse](https://pvega62.github.io/software/fr/docs/sweepy/first-sweep.md).
+Votre profil est prêt ; il est temps de [lancer votre première recherche](https://pvega62.github.io/software/fr/docs/sweepy/first-sweep.md).

@@ -48,9 +48,9 @@ The assistant starts with `engine_catalog`. That tool reports install state, cre
 
 `configure_engines` then writes the choice to a saved profile. It takes `engines`, `boards`, and `locale_sites`, and every adapter passes its preflight check before the file changes. A `dry_run` reports the plan without writing.
 
-When you omit `sources_config`, `create_profile` enables the built-in JobSpy and applicant tracking system (ATS) engines, plus optional engines that have a working install and valid defaults. The tool returns `enabled_engines` and `engines_not_enabled`, so you can see which engines run and which still need setup.
+When you omit `sources_config`, `create_profile` enables JobSpy and the ATS engine without enabling employer seed lists. Sweepy adds national boards that serve the profile's country. It also enables optional engines that have a working install and valid defaults. The tool returns `enabled_engines` and `engines_not_enabled`, so you can see which engines run and which still need setup.
 
-OpenRoles searches only the company boards you list. When you name none, `engine_catalog` reports the `seeded_boards` it would read. Sweepy doesn't install optional packages automatically. Choose engines explicitly only when one needs setup, a credential, or a search constraint.
+OpenRoles needs company slugs. Set `sources.seed_lists.enabled: true` to opt into the curated employer list; otherwise name the companies directly. `engine_catalog` reports optional `seeded_boards`, but Sweepy does not read them unless you opt in. Sweepy doesn't install optional packages automatically. Choose engines explicitly when one needs setup, a credential, or a search constraint.
 
 Pass `sources_config` when you choose engines explicitly. Sweepy keeps that selection instead of adding other engines. This JSON selects two engines:
 

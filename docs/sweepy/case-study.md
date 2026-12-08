@@ -49,7 +49,7 @@ A sweep writes the count on each card it produces, whether it starts in the term
 
 The PDF rank line repeats the label in brackets: `#1 // COMPANY | [92% MATCH]` or `[92% KEYWORD OVERLAP]`. The CSV writes `match_value` next to `match_kind`, which gives the reader the same fact in machine-readable form. A third score can appear beside the match score. `[88% PORTFOLIO FIT]` prints its own label for the same reason, because your samples answer a different question than your resume does.
 
-The application badge reads in text first, color second. `[STANDARD / QUICK APPLY]` marks a standard submission, and `[EXTENDED RESPONSES REQUIRED]` marks a role that requires writing samples. The third card prints `[EXTENDED RESPONSES REQUIRED]` on a rank line that also lists the resume track. Both labels work without color, which matters for accessibility and for terminals that don't render it.
+The posting badge reads in text first, color second. `[STANDARD / QUICK APPLY]` marks a standard submission, and `[EXTENDED RESPONSES REQUIRED]` marks a role that requires writing samples. The third card prints `[EXTENDED RESPONSES REQUIRED]` on a rank line that also lists the resume track. Both labels work without color, which matters for accessibility and for terminals that don't render it.
 
 ### Identity, scope, and readiness in one line
 

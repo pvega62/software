@@ -1,30 +1,30 @@
 # 设置 Sweepy
 
-> 使用 YAML 配置文件或交互式设置向导来创建您的搜索配置文件。
+> 使用 YAML 配置文件或交互式设置向导来创建您的搜索资料。
 
-您已经安装了 Sweepy！现在需要创建一个搜索配置文件，以便开始首次搜索。
+您已经安装了 Sweepy，现在需要创建一个搜索资料。本指南将帮助您完成资料的设置并启动首次搜索。
 
-配置文件会指定搜索目标地点、要查找的职位名称以及用于评估这些职位的简历格式。
+配置资料会指定您的目标地点、要搜索的职位名称以及用于评估这些职位的简历文件。
 
-配置文件是一个采用 YAML 格式的文本文件（该格式与“camel”押韵）。它通过缩进、冒号和换行符来组织数据。您无需编写代码——只要能阅读购物清单，就能理解这个文件的格式。
+配置资料是一个采用 YAML 格式的文本文件。该文件通过缩进、冒号和换行符来组织数据；您无需编写代码——只要您能阅读购物清单，就能理解这个文件的格式。
 
 ## 选项 A：运行交互式设置向导
 
-设置向导会根据您的回答自动生成一个可用的配置文件，并在完成填写后直接打开搜索界面并生成相应的配置文件。
+设置向导会根据您的回答自动生成一个可用的搜索资料，并在填写问卷前打开搜索界面，同时为您生成配置文件。
 
 运行以下命令：
 
-```powershell title="终端"
+```powershell title="终端（Terminal）"
 sweepy --setup
 ```
 
-向导会先显示其提示信息，随后打开搜索界面；状态栏会显示当前加载的配置文件内容（例如 `Current profile: Alex Rivera  /  4 titles  /  Ready`）。如果尚未加载任何配置文件，界面会显示默认提示（`Current profile: none loaded  /  build one to start`）。
+向导会先显示其提示信息，随后打开搜索界面。界面下方的状态栏会显示当前加载的配置文件内容（例如 `Current profile: Alex Rivera  /  4 titles  /  Ready`）。如果尚未加载任何资料，界面会显示 `Current profile: none loaded  /  build one to start`。
 
-搜索界面包含六个功能按钮：
+界面上有六个功能按钮：**开始搜索**（Start Sweep）会使用已加载的资料进行搜索；**加载资料**（Load Profile）会打开已保存的搜索记录；**创建新资料**（Build Profile）会启动新的搜索并询问相关问题；**搜索设置**（Sweep Settings）用于调整搜索规则、显示结果的方式及查看历史记录；**Sweepy 工具箱**（Sweepy’s Toolbox）包含资料编辑、引擎管理、数据源管理、调试开关、帮助文档、最近日志、文档转换等功能；**退出 Sweepy**（Exit Sweepy）会保存您的更改并关闭向导。
 
 [命令参考](https://pvega62.github.io/software/zh/docs/sweepy/reference/cli-reference.md) 中列出了每个功能的详细参数说明。
 
-以下是 Alex 第一次使用向导时生成的配置文件内容（选择了“创建新配置文件”选项）：
+以下是 Alex 第一次使用向导时的终端输出示例（选择了 **创建新资料** 功能）：
 
 ```powershell title="Launchpad"
 ╭────────────────────────────────────────────────────────────────────────────╮
@@ -47,7 +47,7 @@ sweepy --setup
 │  ↑ ↓ ← → navigate   Enter select   Esc exit                                │
 ╰────────────────────────────────────────────────────────────────────────────╯
 ```
-```powershell title="配置文件问题"
+```powershell title="个人资料问题（Profile questions）"
 Selected: 04  BUILD PROFILE
 
 What is your name? Alex Rivera
@@ -141,16 +141,16 @@ What would you like to do?
   10. Start over
 ```
 
-选择器列出Sweepy可搜索的看板，按读取每个看板的引擎分组；内置四个引擎之外，每个可选引擎对应一组。
+向导会列出 Sweepy 可以搜索的数据源类型，这些数据源按对应的引擎分类显示。
 
-![向导看板选择器列出jobspy、ats、free_api和keyed_api组，jobspy源和ats读取器默认已勾选](./screenshots/sweepy-12-board-picker.png)
+![向导界面展示了可搜索的数据源列表（包括 jobspy、ats、free_api、keyed_api 等），其中 jobspy 和 ats 被默认选中](./screenshots/sweepy-12-board-picker.png)
 
 :::tip
-随时可以重新运行 `sweepy --setup` 命令来创建新配置文件或修改现有配置文件；向导只会修改指定的文件，不会影响其他配置文件。
+您可以随时重新运行 `sweepy --setup` 命令来创建新资料或编辑现有资料；向导只会修改指定的文件，不会影响其他资料。
 
-要跳过启动流程并直接编辑已保存的配置文件，请使用 `--profile` 标志：
+如果想跳过搜索界面直接编辑已保存的资料，请使用相应的参数（`--profile`）。
 
-```powershell title="终端"
+```powershell title="终端（Terminal）"
 sweepy --setup --profile profiles/paralegal_nyc.yaml
 ```
 
@@ -158,18 +158,18 @@ sweepy --setup --profile profiles/paralegal_nyc.yaml
 
 ## 选项 B：手动编辑配置文件
 
-如需直接输入配置信息，请复制示例模板并在记事本（Notepad）或 Visual Studio Code 等纯文本编辑器中打开该文件。请避免使用文字处理软件，因为它们可能会破坏 YAML 格式（例如将单引号替换为双引号）。
+如需直接输入设置内容，请复制示例模板并在记事本（Notepad）或 Visual Studio Code 等纯文本编辑器中打开该文件。请避免使用文字处理软件，因为它们可能会改变引号的格式。
 
 **Windows**
 
-```powershell title="终端"
+```powershell title="终端（Terminal）"
 copy config.sample.yaml profiles\alex_rivera_paralegal.yaml
 notepad profiles\alex_rivera_paralegal.yaml
 ```
 
 **macOS / Linux**
 
-```bash title="终端"
+```bash title="终端（Terminal）"
 cp config.sample.yaml profiles/alex_rivera_paralegal.yaml
 open profiles/alex_rivera_paralegal.yaml    # macOS
 # or: nano profiles/alex_rivera_paralegal.yaml   # Linux
@@ -177,7 +177,7 @@ open profiles/alex_rivera_paralegal.yaml    # macOS
 
 ### Alex 的配置文件示例
 
-向导会将生成的配置文件保存到 `profiles/alex_rivera_paralegal.yaml` 路径下。以 `#` 开头的行是注释内容，Sweepy 会忽略这些注释；对于未填写的部分，系统会使用默认值。
+向导会将配置文件保存到 `profiles/alex_rivera_paralegal.yaml` 路径下；以 `#` 开头的行是注释内容，Sweepy 会忽略这些注释。对于未填写的部分，系统会使用默认值。
 
 ```yaml title="profiles/alex_rivera_paralegal.yaml"
 # ─────────────────────────────────────────────────
@@ -289,99 +289,99 @@ export:
 ❌ 错误的格式：`"C:\Users\Alex\Documents\resume.pdf"`
 :::
 
-## 使用预设配置文件
+## 使用预设资料
 
-Sweepy 提供了多个预设配置文件（位于 `profiles/` 文件夹中），适用于常见搜索场景：
+Sweepy 在 `profiles/` 文件夹中提供了现成的职业资料模板。这些模板涵盖了常见的搜索需求，而另一个通用模板则适用于所有职业领域。
 
-| 文件 | 职业路径 | 搜索内容 |
+| 文件名 | 职业路径 | 搜索范围 |
 |:-----|:------------|:-----------------|
-| `paralegal_nyc.yaml` | 法律领域 | 法律助理、诉讼支持专员、法律秘书 |
-| `frontend_developer.yaml` | 软件工程 | 前端开发人员、React开发人员、UI工程师 |
-| `tech_writer.yaml` | 技术写作 | 23个职位头衔，从技术作家到本地化经理 |
-| `healthcare.yaml` | 医疗保健 | 第29行业：九个职位头衔和52个已识别的角色名称 |
-| `retail.yaml` | 零售 | 第41行业：八个职位头衔和45个已识别的角色名称 |
-| `warehouse_ops.yaml` | 物流 | 第53行业：七个职位头衔和37个已识别的角色名称 |
-| `london.yaml` | 英国销售 | 第41行业，`London, UK`，包含英国本地职位头衔 |
-| `k_jenkins_teacher.yaml` | 教育 | 教师 |
-| `template_custom.yaml` | 任何职业 | 这些都是示例职位名称，您可以根据实际情况替换。每个选项下方都有注释说明。 |
+| `paralegal_nyc.yaml` | 法律行业 | 法律助理、诉讼支持专员、法律秘书 |
+| `frontend_developer.yaml` | 软件工程 | 前端开发人员、React 开发者、UI 工程师 |
+| `tech_writer.yaml` | 技术写作 | 从技术作家到本地化经理等 23 个职位 |
+| `healthcare.yaml` | 医疗保健 | 包含 9 个职位名称和 52 个公认的岗位名称 |
+| `retail.yaml` | 零售行业 | 包含 8 个职位名称和 45 个公认的岗位名称 |
+| `warehouse_ops.yaml` | 物流行业 | 包含 7 个职位名称和 37 个公认的岗位名称 |
+| `london.yaml` | 在英国的销售额 | 属于第41行业（`London, UK`）；产品采用英国当地的名称/品牌。 |
+| `k_jenkins_teacher.yaml` | 教育行业 | 教师 |
+| `template_custom.yaml` | 其他所有职业 | 可以自行替换的示例职位名称；每个设置都配有说明。 |
 
-要使用预设配置文件，请在运行Sweepy时提供该文件的名称。
+要使用预设模板，请在运行 Sweepy 时传入该模板的文件名。
 
-```powershell title="终端"
+```powershell title="终端（Terminal）"
 sweepy --profile profiles/frontend_developer.yaml
 ```
 
 :::tip
-您可以创建任意数量的求职资料模板；为不同的职位名称或目标城市分别保存不同的配置文件，并通过`--profile`标志快速切换它们。
+您可以根据需要创建任意数量的职业资料模板；为不同的职位名称或目标城市分别保存不同的模板，并通过 `--profile` 标志快速切换它们。
 :::
 
-## 选项C：使用Antigravity桌面应用程序自动化搜索
+## 选项 C：使用 Antigravity 桌面应用自动化搜索
 
-Google Antigravity是一款免费的AI辅助工具，它通过Model Context Protocol（MCP）与Sweepy平台连接，让您无需打开终端即可进行求职搜索。
+Google Antigravity 是一款免费的桌面应用程序，专为 AI 代理设计。它通过 Model Context Protocol (MCP) 与 Sweepy 连接，让您无需打开终端即可进行求职搜索。
 
-### 为什么通过MCP来使用Sweepy？
+### 为什么通过 MCP 来运行 Sweepy？
 
-* **分析求职者的资格条件。** Gemini会阅读完整的职位描述，并识别出职位所需的技能；而使用终端命令时只能匹配精确的关键词。
-* **利用您的Google账户配额。** 该工具会使用您的Google账户额度进行搜索，因此无需额外订阅第三方API服务。
-* **通过聊天界面发起搜索。** 您只需在对话框中描述目标职位的信息，Antigravity便会自动生成求职资料和PDF报告。
+* **分析求职者的资格条件。** Gemini 会阅读完整的职位描述，并识别出缺失的技能；而使用终端进行搜索时只能匹配精确的关键词。
+* **利用您的 Google 账户配额。** 通过 Antigravity 使用您的标准 Google 账户配额，从而无需额外订阅第三方 API。
+* **在聊天中直接发起搜索。** 只需在对话框中描述目标职位，Antigravity 便会自动生成职业资料和最终的 PDF 报告。
 
-### 各种方法的比较
+### 各选项对比
 
-| 功能 | 选项A（向导式） | 选项B（手动使用YAML） | 选项C（Antigravity MCP） |
+| 功能 | 选项 A（向导式） | 选项 B（手动使用 YAML） | 选项 C（Antigravity MCP） |
 | :--- | :--- | :--- | :--- |
-| **用户界面** | 终端命令行界面 | 文本编辑器 | 桌面图形化界面 |
-| **资料配置** | 引导式问卷填写 | 手动编辑文件 | 通过命令或`/sweepy`指令完成 |
-| **评分方式** | 关键词匹配 | 关键词匹配 | 语义分析（基于求职者技能与职位要求的匹配度） |
-| **外部大型语言模型（LLM）的使用成本** | 无 | 无 | 无（使用Google账户配额） |
-| **系统要求** | 需安装Python环境 | 需安装Python环境 | 需安装Python环境及Antigravity桌面应用程序 |
+| **界面** | 终端命令行界面 | 文本编辑器 | 桌面图形用户界面 |
+| **资料设置** | 引导式问卷 | 手动编辑文件 | 通过命令或 `/sweepy` 标志进行设置 |
+| **评分方式** | 关键词匹配 | 关键词匹配 | 语义匹配（基于求职者资格） |
+| **外部大型语言模型（LLM）的使用成本** | 无 | 无 | 无（使用 Google 账户配额） |
+| **先决条件** | Python 运行环境 | Python 运行环境 | Python 运行环境 + Antigravity 桌面应用程序 |
 
-### 快速设置步骤
+### 快速设置
 
-在Antigravity中配置Sweepy需要两个组件：用于搜索的MCP服务器以及用于执行`/sweepy`命令的插件。
+在 Antigravity 中设置 Sweepy 需要两个组件：用于搜索工具的 MCP 服务器，以及用于创建 `/sweepy` 快捷键的相应技能（或功能）。
 
-:::note[Antigravity 下载]
-请从 [Antigravity 官方页面](https://antigravity.google) 下载最新版本。
+:::note[下载 Antigravity]
+从官方的[Antigravity页面](https://antigravity.google)下载最新版本的Antigravity。
 :::
 
-#### 方法1：通过AI助手完成设置
+#### 方法一：询问代理
 
-打开Antigravity桌面应用程序，开始聊天，然后发送以下指令：
+打开 Antigravity 桌面应用程序，开始一个聊天会话，然后发送以下提示：
 
-> “帮我配置 Sweepy：注册其本地 MCP 服务器（运行地址为 `python <PATH_TO_SWEEPY>/server.py`），并从 `<PATH_TO_SWEEPY>/skills/sweepy` 安装相关技能。”
+> > “帮我配置Sweepy：注册其本地的MCP服务器（使用`python <PATH_TO_SWEEPY>/server.py`），并从`<PATH_TO_SWEEPY>/skills/sweepy`安装相应的技能。”
 
-Antigravity会自动生成配置文件并将插件添加到您的系统中。
+“Antigravity”会自动生成相应的配置文件，并将这些技能文件添加到您的系统中。
 
-#### 方法 2：手动设置
+#### 方法二：手动设置
 
-按照以下步骤自行配置应用程序：
+按照以下步骤自行配置该应用程序：
 
-1. **添加 MCP 服务器**：
-   - 在 Antigravity 桌面端，打开 **设置**（齿轮图标）> **MCP 服务器**。
+1. **添加MCP服务器**：
+   - 在 Antigravity 桌面应用中，打开“设置”（齿轮图标）> “MCP 服务器”。
    - 添加 Sweepy 服务器：
      - **名称**: `sweepy`
-     - 可选扩展引擎包括 HireHunt、OpenRoles、JobDrop 和 Apify。使用 OpenRoles 之前需要先准备公司列表；Apify 需要使用 `python` 账户。JobDrop 与 JobSpy 的依赖关系存在冲突；通过设置向导的 **下载求职引擎** 选项可以安装这些扩展。
+     - **命令**: `python`
      - **参数**：`["<PATH_TO_SWEEPY>/server.py"]`
 
-2. **安装该技能。** 该技能文件会启用 `/sweepy` 菜单快捷键的功能。
-   - 打开您电脑上的“skills”文件夹：
+2. 2. **安装该技能。** 该技能文件会启用 `/sweepy` 菜单快捷方式。
+   - 打开您电脑上的“技能”文件夹：
      - 在 **Windows** 系统上，按下 <kbd>Win</kbd>+<kbd>R</kbd>，然后输入 `%USERPROFILE%\.gemini\config\skills`。
-     - 在 macOS 系统中，使用 Finder 工具：按住 <kbd>、Cmd、</kbd>、<kbd>、Shift、</kbd>、<kbd> 和 </kbd> 键，然后输入 `~/.gemini/config/skills`。
+     - 在 macOS 的 Finder 中，按下 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>，然后输入 `~/.gemini/config/skills`。
    - 将 `sweepy` 文件夹直接从 `sweepy/skills/sweepy` 目录复制到 `skills` 目录中。
    - 重启 Antigravity 桌面应用程序。
 
-3. **执行搜索。** 在聊天框中输入 `/sweepy`，或直接提问：
-   > 从文件 `C:/path/to/resume.pdf` 中提取我的简历信息，创建一个个人资料，并搜索远程技术写作相关的职位；然后执行我的第一次数据抓取（即“数据抓取操作”）。
+3. 3. **开始搜索。** 在聊天框中输入 `/sweepy`，或直接提问：
+   > 从地址 `C:/path/to/resume.pdf` 使用我的简历创建一个个人资料，搜索远程兼职律师职位，并执行我的第一次职位搜索。
 
 如需配置其他客户端（如 VS Code），请参阅[MCP 集成参考文档](https://pvega62.github.io/software/zh/docs/sweepy/reference/mcp-integration.md)。
 
 ## 查看 Sweepy 在哪里搜索职位
 
-Sweepy默认读取十个雇主看板。这些读取器涵盖Greenhouse、Ashby、Lever、Workable、SmartRecruiters、Workday、Personio、Recruitee、Rippling以及Built In NYC。每个读取器都会回退到精选种子列表。新配置文件在首次运行时会发起请求。当您的配置文件启用时，来自LinkedIn、Indeed、Glassdoor和ZipRecruiter的聚合源会通过`python-jobspy`进行处理。
+Sweepy 不需要使用雇主的种子文件（即预先提供的员工信息文件）。用户可以直接在个人资料中填写 Greenhouse、Ashby、Lever、Workable、SmartRecruiters、Workday、Personio、Rekrutee 或 Rippling 等招聘平台的 ID。若需添加额外的招聘平台列表，可将 `sources.seed_lists.enabled: true` 设置为相应的值。新创建的个人资料会自动使用该国家可用的招聘平台列表（如 JobSpy）。
 
-可选引擎可添加看板。HireHunt、OpenRoles和JobDrop各自都需要下载。OpenRoles在运行前需要公司列表，而JobDrop与JobSpy的依赖锁定存在冲突。设置向导中的**下载职位引擎**选项可安装它们。
+可选的工具/引擎（engines）可用于添加招聘信息板（boards）。HireHunt、OpenRoles 和 JobDrop 需要分别下载相应的软件。OpenRoles 在使用前需要先获取公司列表；而 JobDrop 与 JobSpy 的依赖关系存在冲突。通过设置向导中的 “Download job engines” 选项可以完成这些工具的安装。
 
-美国境外的配置文件可获得21个国家看板、18个Computrabajo站点，以及适用于19个国家的Adzuna索引。国家看板默认处于关闭状态，国家网关会选取适合您搜索的那个看板。
+非美国地区的用户可以使用 21 个国家级招聘平台、18 个 Computrabajo 网站，以及针对 19 个国家的 Adzuna 招聘信息库。Sweepy 会将求职信息仅发送到其覆盖的市场区域。您可以根据自己的搜索需求启用相应的招聘平台或数据源。
 
-“[来源与平台](https://pvega62.github.io/software/zh/docs/sweepy/reference/sources-and-platforms.md)”页面介绍了可选的引擎、种子文件、自定义平台设置，以及相关的兼容性注意事项。
+[“来源与平台”](https://pvega62.github.io/software/zh/docs/sweepy/reference/sources-and-platforms.md)页面介绍了可选的引擎、种子文件、自定义平台信息以及兼容性注意事项。
 
-您的个人资料已经准备好了。现在是时候[执行您的第一次数据收集操作](https://pvega62.github.io/software/zh/docs/sweepy/first-sweep.md)了。
+您的个人资料已就绪。现在可以[运行第一次职位搜索](https://pvega62.github.io/software/zh/docs/sweepy/first-sweep.md)。

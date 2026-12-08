@@ -1,239 +1,239 @@
-# Sweepy 开发者参考
+# Sweepy 开发者参考手册
 
-> 将每个 Sweepy 流程阶段映射到执行该阶段的模块，然后查看模块列表、依赖项以及支持的 Python 版本。
+> 将每个 Sweepy 流程阶段（pipeline stage）映射到执行该阶段的模块（module），然后查看这些模块的列表、依赖关系以及支持的 Python 版本。
 
-Sweepy 是一个基于 Python 的小型项目，采用扁平化的架构。此页面将每个流程阶段与其对应的执行模块进行关联，以便您知道在哪里进行修改。
+Sweepy 是一个基于 Python 的小型项目，其核心运行引擎非常简单（即结构较为扁平）。本页面将每个处理流程（pipeline stage）与负责执行该流程的模块相对应起来，这样您就能清楚地知道应该在哪里进行修改。
 
 ## 目标受众
 
-如果您计划修改 Sweepy 的代码或添加新的任务来源，请阅读此页面。审阅者可以借助该文档来了解如何处理拉取请求（pull request）。该文档仅涵盖内部实现细节，包括模块、依赖关系以及所使用的 Python 版本。
+如果您计划修改 Sweepy 的代码或添加新的招聘信息来源，请阅读此页面。审阅者可以借助该文档来了解如何处理拉取请求（pull request）。该文档仅涵盖内部细节，包括模块、依赖关系以及 Python 版本等信息。
 
 :::tip
-如果您想执行数据扫描操作，请跳过此页面。请从[安装指南](https://pvega62.github.io/software/zh/docs/sweepy/installation.md)开始操作。
+如果您想执行扫描操作，请跳过此页面。请从[安装](https://pvega62.github.io/software/zh/docs/sweepy/installation.md)开始操作。
 :::
 
 ## 管道阶段与模块
 
-`swee.py` 会按顺序执行五个阶段。终端会依次显示每个阶段的输出，其编号分别为 `[1/5]` 到 `[5/5]`。
+`swee.py` 会按顺序执行五个阶段。终端会将每个阶段的输出分别显示为 `[1/5]` 到 `[5/5]`。
 
-| 阶段 | 模块 | 功能/作用 |
+| 阶段 | 模块 | 其功能 |
 |:------|:-------|:-------------|
-| 1. 加载个人资料 | `engine/config.py` | 此操作会加载并验证您的个人资料。该模块中的向导会帮助您完成个人资料的填写与保存。 |
-| 1. 解析地点 | `engine/countries.py`, `engine/locations.py` | 从 `search.country` 读取国家或地点名称，然后根据您设置的位置、半径和地名录构建区域过滤器。 |
-| 1. 规划标题 | `engine/sectors.py`, `engine/locales.py` | 将 `search.sectors` 转换为查询和识别标题，然后添加个人资料所在国家的本地标题。 |
-| 2. 发现职位 | `engine/discovery.py` | 运行已启用的引擎并对每个平台进行分类。 |
-| 2. 读取雇主板块 | `engine/sources/` | 从其公共端点获取十个雇主读取器，并应用种子文件中的国家标签。 |
-| 2. 读取国家板块 | `engine/sources/locale_boards.py` | 读取 21 个国家板块，每个市场一个站点。默认情况下该区块处于关闭状态。 |
-| 2. 读取键值服务 | `engine/adapters/keyed_api_adapter.py` | 根据环境变量键查询 Adzuna、Jooble、USAJobs 和 Findwork。 |
-| 2. 去重 | `swee.py` | 将结果合并为每个职位链接对应的一张卡片。 |
-| 2. 按地点过滤 | `engine/locations.py` | 应用国家门控和区域过滤器。`unknown_location` 决定不可读的行。 |
-| 2. 获取缺失正文 | `engine/backfill.py` | 读取未附带正文的顶级职位的发布文本，范围由 `backfill_limit` 限定。 |
-| 2. 按班次和资质过滤 | `engine/filters.py` | 仅在个人资料设置了相关条款时才丢弃某条招聘信息，并在过滤器会导致扫描结果为空时取消操作。 |
-| 3. 验证 URL | `engine/validator.py` | 使用HTTP`HEAD`请求检查每个链接，并提供`GET`备用方案；同时会删除失效的帖子。 |
-| 4. 基于简历评分 | `engine/scorer.py` | 提取招聘信息和简历术语，然后对 `0.6 * job_cover + 0.4 * resume_cover` 进行评分。它会对要求书面回答的招聘信息打上标签。 |
-| 5. 路由简历轨迹 | `engine/enrich.py` | 选择术语重叠度最高的轨迹，并分配匹配的徽章颜色。 |
+| 1. 加载个人资料 | `engine/config.py` | 此操作会加载并验证您的个人资料。该模块中的向导会负责生成相应的个人资料内容。 |
+| 1. 地点解析 | `engine/countries.py`, `engine/locations.py` | 从 `search.country` 中读取国家名称或地点名称，然后根据您设置的位置、半径以及地名数据库来构建区域筛选条件。 |
+| 1. 1. 规划方案的名称（或标题） | `engine/sectors.py`, `engine/locales.py` | 它将输入内容（形式为 `search.sectors`）转换为查询语句以及相应的识别结果（即这些内容的名称），随后还会添加与该用户所在国家相关的本地化信息（即该国家特有的名称或描述）。 |
+| 2. 发现可用角色 | `engine/discovery.py` | 运行已启用的引擎，并对每个平台进行分类。 |
+| 2. 阅读雇主信息板块 | `engine/sources/` | 当 `sources.seed_lists.enabled` 为真时，会获取指定的雇主信息板块内容；否则会获取预设的列表。 |
+| 2. 阅读国家板块信息 | `engine/sources/locale_boards.py` | 当用户配置允许时，该功能会读取所选国家的国家板块内容。 |
+| 2. 2. 阅读与密钥相关的服务（即那些涉及密钥处理或管理的服务） | `engine/adapters/keyed_api_adapter.py` | 通过环境变量键来查询 Adzuna、Jooble、USAJobs 和 Findwork 这些招聘网站的相关信息。 |
+| 2. 去重处理 | `swee.py` | 将处理结果合并为每个职位链接对应的单独卡片。 |
+| 2. 按地点过滤 | `engine/locations.py` | 应用国家筛选和地区筛选功能。`unknown_location` 用于确定哪些行是“不可读的”（即需要进一步处理的行）。 |
+| 2. 获取缺失的职位信息 | `engine/backfill.py` | 读取那些未提供职位描述的顶级职位的发布文本，范围限定在 `backfill_limit` 内。 |
+| 通过“shift”和“credential”进行过滤 | `engine/filters.py` | 仅当用户资料中设置了相关条款时，才会显示该招聘信息；如果过滤条件会导致招聘列表为空，则该信息会被隐藏。 |
+| 3. 3. 验证 URL 的有效性 | `engine/validator.py` | 它会使用 “HTTP `HEAD`” 的请求来检查每个链接，并在请求失败时使用 “`GET`” 作为备用方案。同时，该系统会自动删除那些已经失效（不再有效）的帖子。 |
+| 4. 根据简历进行评分 | `engine/scorer.py` | 从招聘信息中提取关键词和简历中的内容，然后对这些内容进行评分（`0.6 * job_cover + 0.4 * resume_cover`）。该系统会标记那些需要求职者提供书面回答的招聘信息。 |
+| 5. 路由简历信息 | `engine/enrich.py` | 选择与用户查询内容匹配度最高的简历，并为其分配相应的徽章颜色。 |
 | 5. 丰富卡片内容 | `engine/enrich.py` | 用于生成卡片摘要、薪酬信息以及定制的提示文本。 |
-| 5. 默认卡片PDF格式 | `engine/report.py` | 以每页显示六张卡片的方式渲染卡片布局，并返回总页数。 |
-| 5. 遗传表格PDF文件（Legacy Table PDF） | `engine/pdf_builder.py` | 当您的个人资料设置启用`report.style: legacy`时，该文件会显示表格的布局。 |
-| 5. 数据导出 | `engine/exporter.py` | 按相同顺序写入来自同一排名卡片列表的41个CSV列以及JSON文件。它会在请求时对PNG页面图像进行光栅化。 |
-| 5. 工作跟踪 | `engine/tracking.py` | 添加八个跟踪列并读取之前的导出内容，以便您输入的值能够恢复。 |
-| 5. 转交链接 | `engine/handoff.py` | 为每个已阻塞渠道生成一个预填搜索链接。 |
-| 5. 报告时钟 | `engine/timefmt.py` | 将`export.timezone`应用于报告文件名戳记。 |
+| 5. 默认卡片PDF格式 | `engine/report.py` | 默认每页显示6张卡片，并返回页面总数。|
+| 5. 旧版表格PDF格式 | `engine/pdf_builder.py` | 当您的配置设置为`report.style: legacy`时，会生成表格格式的输出。|
+| 5. 数据导出功能 | `engine/exporter.py` | 从相同的卡片列表中导出41列数据（CSV格式），并按照指定顺序保存；可根据需求将页面图像转换为PNG格式。|
+| 5. 工作进度跟踪功能 | `engine/tracking.py` | 添加了8个用于跟踪进度的字段，并能读取之前的导出数据以确保输入信息的准确性。|
+| 5. 链接生成功能 | `engine/handoff.py` | 为每个被屏蔽的渠道生成一个预填充的搜索链接。|
+| 5. 报告文件命名规则 | `engine/timefmt.py` | 在报告文件名中应用`export.timezone`的命名规则。|
 
-`engine/session.py` 用于存储基于 Stateful Model Context Protocol (MCP) 流式的卡片数据。这些卡片被保存在一个线程安全的映射结构中，每个卡片的索引是由相应作业链接的哈希值生成的。
+`engine/session.py` 用于存储基于Model Context Protocol (MCP)流程生成的卡片数据。这些卡片通过每个职位链接的唯一哈希值进行索引，确保数据访问的安全性（线程安全）。
 
-### 在哪里进行修改？
+### 需要修改的内容
 
-| 您想要更改 | 从这里开始 |
+| 您希望修改的部分 | 从这里开始修改 |
 |:-------------------|:---------|
-| 一个工作源或其端点 | `engine/sources/`，加上`data/sources/`中的种子列表 |
-| 一个新的国家委员会 | `engine/sources/locale_boards.py`和`LOCALE_SITES` |
-| 国家路由或地点名称 | `engine/countries.py`和`engine/locations.py` |
-| 一个行业、别名或排除项 | `data/sectors/`和`engine/sectors.py` |
-| 本地职位标题 | `data/sectors/*.yaml`，然后是`engine/locales.py` |
-| 一个班次或凭证术语 | `engine/filters.py` |
-| 系统如何对招聘信息进行匹配和评分 | `engine/scorer.py` |
-| 卡片所显示的内容 | `engine/enrich.py`，然后是`engine/report.py` |
-| 系统如何检查链接的有效性 | `engine/validator.py` |
-| 命令行工具使用的参数标志 | `swee.py` |
-| 一种名为MCP的工具 | `server.py` |
+| 职位来源或相关端点信息 | `engine/sources/`；`data/sources/`中的种子列表为可选补充信息 |
+| 新的国家/地区筛选设置 | `engine/sources/locale_boards.py` 和 `LOCALE_SITES` |
+| 国家/地区的路由规则或地点名称 | `engine/countries.py` 和 `engine/locations.py` |
+| 行业类别、别名或排除条件 | `data/sectors/` 和 `engine/sectors.py` |
+| 当地的职位名称 | `data/sectors/*.yaml`，随后是`engine/locales.py` |
+| 轮班安排或资格认证相关术语 | `engine/filters.py` |
+| 匹配结果的评分方式 | `engine/scorer.py` |
+| 卡片上显示的内容 | `engine/enrich.py`，随后是`engine/report.py` |
+| 链接的验证方式 | `engine/validator.py` |
+| 命令行参数 | `swee.py` |
+| MCP工具的相关设置 | `server.py` |
 
 :::tip
-`server.py` 会导入与命令行工具相同的引擎模块。在修改任何引擎后，请务必测试 MCP 路径，因为一次修改可能会同时影响到这两个使用入口。
+`server.py` 该模块导入与命令行工具相同的引擎组件。在修改任何引擎组件后，请务必测试MCP相关的路径，因为更改可能会影响两个入口点的功能。
 :::
 
 ## 模块参考
 
-### 入口点
+### 入口点说明
 
-| 模块 | 功能说明 |
+| 模块（Module） | 功能/用途（Purpose）|
 |:-------|:--------|
-| `swee.py` | 作为五阶段处理流程的主要协调者；`argparse`则是该流程的命令行入口点。|
-| `server.py` | Model Context Protocol（`stdio`）服务器：将工具接口提供给AI助手使用；`get_jobs`负责解析简历内容，以便助手评估简历的质量（而非仅依赖关键词列表）。|
+| `swee.py` | 五阶段管道的主要协调器及 `argparse` 命令行入口点。 |
+| `server.py` | 模型上下文协议（Model Context Protocol）：该协议由服务器实现，用于将引擎工具提供给人工智能助手使用。`stdio` 表示提供这些工具的服务器；`get_jobs` 表示该服务器会返回解析后的简历文本，以便助手直接评估简历内容，而非仅依赖简历中的关键词列表。 |
 
 ### 引擎模块
 
-| 模块 | 功能说明 |
+| 模块（Module） | 功能/用途（Purpose）|
 |:-------|:--------|
-| `engine/config.py` | 优化招聘信息卡片的展示内容，包括摘要、薪资信息、职位分配建议等个性化提示。 |
-| `engine/discovery.py` | 针对每个引擎的爬虫编排、申请追踪系统（ATS）检测以及去重。 |
-| `engine/validator.py` | 用于生成默认格式的PDF卡片。 |
-| `engine/scorer.py` | 恢复术语提取、百分比匹配（`0.6 * job_cover + 0.4 * resume_cover`）、标注以及每条轨迹的评分。 |
-| `engine/enrich.py` | 支持CSV和JSON格式的数据输出，以及报告PDF文件的PNG图像化处理。 |
-| `engine/session.py` | 包含用于追踪招聘流程的列信息，以及之前输出的数据的延续性处理。 |
-| `engine/report.py` | 默认卡片布局PDF，由`report_limit`界定，取`max_postings`与`max_cards`中的较小值。扫描的日志行与MCP评估门控均调用`report_limit`。 |
-| `engine/pdf_builder.py` | 适用于 `report.style: legacy` 的旧版表格布局 PDF 文件。 |
-| `engine/exporter.py` | CSV和JSON导出，以及报告PDF的PNG光栅化。扫描会对职位进行一次排序，并将该列表传递给每个导出器，即使扫描为空仍会写入每个请求的文件。 |
-| `engine/tracking.py` | 跟踪列以及之前导出的数据延续性（即这些数据如何被后续处理或使用）。 |
-| `engine/docx.py` | 使用`python-docx`和`reportlab`将DOCX转换为PDF，另提供Microsoft Word备用方案。 |
-| `engine/documents.py` | 用于`--convert`和MCP转换器的文档分发功能，支持DOC、文本、Markdown及PDF格式。 |
-| `engine/logging.py` | 在`logs/`下启用调试日志记录功能（需用户选择）。 |
-| `engine/cache.py` | 基于SQLite的缓存系统，根据查询条件和引擎设置进行数据抓取，缓存有效期为1小时。 |
-| `engine/circuit_breaker.py` | 计录连续出现的源错误，并在冷却期间暂停相关操作。 |
-| `engine/engine_defaults.py` | 共享默认的站点列表和引擎设置，确保数据导入不会引发循环问题。 |
-| `engine/engines.py` | 针对三个可选引擎的适配器注册表与安装程序。 |
-| `engine/history.py` | 记录已报告的职位信息；每日更新仅显示新发布的职位。 |
-| `engine/normalize.py` | 将原始引擎数据格式化为统一的共享发布格式。 |
-| `engine/salary.py` | 当职位信息中未包含薪资结构时，从文本中提取薪资信息。 |
-| `engine/sweep_config.py` | 将共享的引擎默认设置应用到用户配置中。 |
-| `engine/updater.py` | 基于Git的检查机制，用于确认更新需求并重新安装依赖项。 |
-| `engine/countries.py` | 国家注册表，以及按ISO代码命名的Indeed、Adzuna和区域路由。 |
-| `engine/locations.py` | 地点解析、地名录、半径扩展以及位置过滤器。 |
-| `engine/locales.py` | 42个国家区域映射以及本地标题标签。 |
-| `engine/sectors.py` | 行业目录、别名展开、排除项剪枝以及查询规划器。 |
-| `engine/filters.py` | 轮班、日程和凭证过滤器，配有在结果为空时退出的防护机制。 |
-| `engine/backfill.py` | 为未附带正文而到达的顶部职位获取招聘文本。 |
-| `engine/harvest.py` | 收集到的职位池及其国家标签。 |
-| `engine/handoff.py` | Sweepy 无法读取的频道的预填搜索链接。 |
-| `engine/fonts.py` | PDF 的字体解析，包括拉丁-1 之外的符号。 |
-| `engine/timefmt.py` | 报告文件名的时区解析。 |
-| `engine/portfolio.py` | 作品集来源、文章提取以及每条轨道的查找。 |
-| `engine/resolve.py` | 由阅读器适配器共享的标题与公司匹配辅助工具。 |
+| `engine/config.py` | 提供交互式向导；同时进行YAML加载和验证操作。 |
+| `engine/discovery.py` | 用于所有引擎的抓取任务协调工具；能够检测申请跟踪系统（ATS）的存在，并实现数据去重功能。 |
+| `engine/validator.py` | 将链接的运行状态检查与“软 404 错误”检测功能结合使用；无法验证其有效性的链接仍会继续被测试。 |
+| `engine/scorer.py` | 简历信息的提取、百分比匹配（`0.6 * job_cover + 0.4 * resume_cover`）、标签添加以及针对每条记录的评分。 |
+| `engine/enrich.py` | 用于卡片内容的丰富处理（如摘要、薪酬信息、路由跟踪等），以及提供个性化的建议。 |
+| `engine/session.py` | 一种线程安全的卡片存储系统，为具有状态性的管理控制平台（MCP）流程提供稳定的唯一标识符。 |
+| `engine/report.py` | 默认的卡片布局文件为 PDF 格式，其边界范围由 `report_limit` 确定；该边界值同时满足 `max_postings` 和 `max_cards` 中的较小值。数据扫描的日志记录以及 MCP 评估流程均以 `report_limit` 作为关键参考点（或“基准点”）。 |
+| `engine/pdf_builder.py` | 用于`report.style: legacy`的旧版表格布局PDF文件。 |
+| `engine/exporter.py` | 支持 CSV 和 JSON 格式的文件导出；同时还可以将报告 PDF 文件转换为 PNG 格式的位图图像。系统会先对各个角色的重要性进行排序，然后将该排序结果传递给相应的导出工具；即使某个任务的排序结果为“无重要性”（即该任务不需要被处理），系统仍会生成用户请求的所有文件。 |
+| `engine/tracking.py` | 追踪列以及之前导出的数据延续内容。 |
+| `engine/docx.py` | 如何将文件格式 “DOCX” 转换为 PDF 格式？转换过程中可以使用参数 “`python-docx`” 和 “`reportlab`”；如果转换失败，还可以使用 Microsoft Word 作为备用方案来进行文件处理。 |
+| `engine/documents.py` | 用于`--convert`的处理程序的文档分发功能，支持DOC、文本、Markdown和PDF格式的文件。 |
+| `engine/logging.py` | 可选择是否启用调试日志功能（该功能位于 `logs/` 下）。 |
+| `engine/cache.py` | 由查询和引擎设置的 SQLite 数据缓存，缓存有效期为 1 小时。 |
+| `engine/circuit_breaker.py` | 计算连续出现的源代码错误数量，并在冷却期间暂停相关调用。 |
+| `engine/engine_defaults.py` | 共享的默认站点列表和引擎设置，这些设置被设计为无需导入即可使用，以避免出现循环依赖的问题。 |
+| `engine/engines.py` | 用于三种可选引擎的适配器注册表及安装程序。 |
+| `engine/history.py` | 这是已报告职位信息的持久性记录；每日扫描仅会显示新发布的职位信息。 |
+| `engine/normalize.py` | 将原始的引擎数据行转换为统一的格式，以便在共享的发布系统中使用。 |
+| `engine/salary.py` | 当某个论坛（board）未提供结构化的薪资信息时，系统会从发布的文本中提取薪资相关数据。 |
+| `engine/sweep_config.py` | 将共享引擎的默认设置应用于当前配置文件。 |
+| `engine/updater.py` | 基于 Git 的更新检查以及检出过程中依赖项的重新安装。 |
+| `engine/countries.py` | 国家注册信息以及根据ISO代码分类的Indeed、Adzuna等招聘平台的路由信息。 |
+| `engine/locations.py` | 负责数据解析、地名库管理、半径范围扩展以及位置过滤的功能模块。 |
+| `engine/locales.py` | 包含42个国家的本地化设置信息及对应的地区名称标签的地图。 |
+| `engine/sectors.py` | 行业目录管理、别名处理、数据筛选机制以及查询计划器。 |
+| `engine/filters.py` | 用于调整搜索结果顺序、安排执行时间以及处理认证信息的过滤器；同时具备防止返回空结果的机制。 |
+| `engine/backfill.py` | 用于获取那些未附带职位详细信息的顶级职位信息的模块。 |
+| `engine/harvest.py` | 收集到的职位列表及其对应的国家标签信息。 |
+| `engine/handoff.py` | 为Sweepy无法读取的招聘渠道预先生成的搜索链接。 |
+| `engine/fonts.py` | PDF文件的字体显示设置（包括非Latin-1字符的显示方式）。 |
+| `engine/timefmt.py` | 报告文件名的时区处理规则。 |
+| `engine/portfolio.py` | 用于获取个人作品集信息的来源以及针对不同项目的信息检索功能。 |
+| `engine/resolve.py` | 用于匹配职位标题和公司名称的辅助工具，这些工具被多个阅读器组件共享使用。 |
 
-### 确定性数据来源
+### 确定性数据源（Deterministic Sources）
 
-| 模块 | 功能说明 |
+| 模块（Module） | 功能/用途（Purpose）|
 |:-------|:--------|
-| `engine/sources/__init__.py` | 从`data/sources/`获取数据并加载种子列表。 |
-| `engine/sources/_common.py` | 提供通用辅助函数，用于处理HTTP的头部信息、标题预过滤以及HTML格式的文本转换。 |
-| `engine/sources/greenhouse.py` | Greenhouse 招聘板获取器。 |
-| `engine/sources/ashby.py` | Ashby 招聘板获取器。 |
-| `engine/sources/lever.py` | 用于抓取Lever招聘网站的接口。 |
-| `engine/sources/workable.py` | 用于获取Workable插件所需数据的接口。 |
-| `engine/sources/smartrecruiters.py` | SmartRecruiters 招聘帖获取器。 |
-| `engine/sources/workday.py` | Workday CXS 获取器，包含分页、标题搜索和种子加载器。 |
-| `engine/sources/personio.py` | Personio XML 源获取器。 |
-| `engine/sources/recruitee.py` | Recruitee 职位邀约 API 获取器。 |
-| `engine/sources/rippling.py` | Rippling 招聘板 API 获取器。 |
-| `engine/sources/builtinnyc.py` | 用于抓取Built In NYC招聘网站数据的工具。 |
-| `engine/sources/computrabajo.py` | 用于18个拉丁美洲站点的Computrabajo获取器。 |
-| `engine/sources/locale_boards.py` | 21个国家招聘板、国家规则以及各招聘板解析器。 |
-| `engine/sources/world_boards.py` | 额外的国家和州级招聘板，每个都有各自的页面结构，共计十四个。 |
-| `engine/sources/africa_boards.py` | 分布在三个主机上的MyJobMag、CareerJunction和Tanitjobs。 |
+| `engine/sources/__init__.py` | 从 `data/sources/` 导出数据并加载种子列表。 |
+| `engine/sources/_common.py` | 为HTTP头部信息、标题预过滤以及HTML到文本的转换提供共享辅助功能。 |
+| `engine/sources/greenhouse.py` | Greenhouse 招聘信息获取工具。 |
+| `engine/sources/ashby.py` | Ashby 招聘信息获取工具。 |
+| `engine/sources/lever.py` | 用于获取职位信息的工具（Lever Posting Fetcher）。 |
+| `engine/sources/workable.py` | 可用的小部件 API 获取器。 |
+| `engine/sources/smartrecruiters.py` | SmartRecruiters 招聘信息获取工具。 |
+| `engine/sources/workday.py` | Workday CXS 数据获取工具（支持分页、标题搜索功能，以及数据加载机制）。 |
+| `engine/sources/personio.py` | Personio XML 数据源获取工具。 |
+| `engine/sources/recruitee.py` | 用于获取求职者信息的 API。 |
+| `engine/sources/rippling.py` | Rippling Board API 数据获取工具。 |
+| `engine/sources/builtinnyc.py` | 用于抓取“Built In NYC”类别信息的工具。|
+| `engine/sources/computrabajo.py` | 用于从18个拉丁美洲网站获取职位信息的工具（Computrabajo）。|
+| `engine/sources/locale_boards.py` | 包含21个国家级招聘平台的信息、各平台的规则以及对应的解析器。|
+| `engine/sources/world_boards.py` | 其他国家级和州级招聘平台的列表，每个平台都有自己独特的页面结构；总共有14个平台。|
+| `engine/sources/africa_boards.py` | MyJobMag的三个托管服务：CareerJunction和Tanitjobs。|
 
-### 引擎适配器
+### 引擎适配器（Engine Adapters）
 
-| 模块 | 功能说明 |
+| 模块（Module） | 功能/用途（Purpose）|
 |:-------|:--------|
-| `engine/adapters/__init__.py` | 将引擎名称与对应的适配器进行映射的注册表。 |
-| `engine/adapters/base.py` | 提供`ScraperAdapter`的基础类、通用的`User-Agent`头部信息处理函数以及结果格式化工具。 |
-| `engine/adapters/jobspy_adapter.py` | 用于四个招聘板的`python-jobspy`聚合适配器，包括LinkedIn、Indeed、Glassdoor和ZipRecruiter。 |
-| `engine/adapters/ats_adapter.py` | 基于`engine/sources/`中十个雇主读取器的适配器。 |
-| `engine/adapters/free_api_adapter.py` | 用于六个无密钥源的适配器。 |
-| `engine/adapters/keyed_api_adapter.py` | 用于Adzuna、Jooble、USAJobs和Findwork的适配器，带有环境变量预检。 |
-| `engine/adapters/hirehunt_adapter.py` | 可选的招聘信息搜索引擎适配器。|
-| `engine/adapters/openroles_adapter.py` | 可选的 openroles 数据库适配器。|
-| `engine/adapters/jobdrop_adapter.py` | 可选的 jobdrop 数据库适配器。|
+| `engine/adapters/__init__.py` | 用于将引擎名称映射到相应适配器的注册表。|
+| `engine/adapters/base.py` | `ScraperAdapter` 表示基类；`User-Agent` 表示共享的头文件（即所有程序都会使用的头文件）；还有一些用于生成结果数据结构的辅助工具。 |
+| `engine/adapters/jobspy_adapter.py` | `python-jobspy` 聚合适配器，支持四个招聘平台，包括 LinkedIn、Indeed、Glassdoor 和 ZipRecruiter。 |
+| `engine/adapters/ats_adapter.py` | 用于连接`engine/sources/`中十个雇主读取设备的适配器。 |
+| `engine/adapters/free_api_adapter.py` | 用于处理那些不需要用户名或密码即可访问的招聘平台的数据的适配器。|
+| `engine/adapters/keyed_api_adapter.py` | 用于Adzuna、Jooble、USAJobs和Findwork等招聘平台的适配器；该适配器支持通过环境变量进行预处理。|
+| `engine/adapters/hirehunt_adapter.py` | 可选的Hirehunt招聘平台适配器。|
+| `engine/adapters/openroles_adapter.py` | 可选的OpenRoles招聘平台适配器。|
+| `engine/adapters/jobdrop_adapter.py` | 可选的Jobdrop招聘平台适配器。|
 
-### 数据、脚本和测试
+### 数据、脚本与测试（Data, Scripts, and Tests）
 
-| 路径 | 用途 |
+| 路径（Path） | 功能/用途（Purpose）|
 |:-----|:--------|
-| `data/sources/*.txt` | 招聘板、公司、组织和类别的种子列表，每行末尾可包含职位发布数量和国家标签。 |
-| `data/geo/` | `cities.csv`（244个国家中的34,255个城市）、`countries.json`（252个国家，5,429个行政区划）、`us_zips.csv`和`us_cities.csv`，此次检出包含全部四个文件，`tools/fetch_geo_data.py`会刷新它们，`--postal <CC>`会将一个国家邮政表写入`data/geo/postal/<CC>.csv`，该文件位于git之外。 |
-| `data/sectors/*.yaml` | 23个行业文件：职位名称、别名、排除项、本地职位名称、凭证和班次。 |
-| `tools/make_sector_profile.py` | 根据一个行业构建个人资料，并验证您指定的雇主招聘板。 |
-| `tools/probe_workday_seeds.py` | 探测 `workday_candidates.txt` 并写入已响应的板。 |
-| `tools/probe_openroles_seeds.py` | 校验 OpenRoles 公司列表。 |
-| `tools/resolve_boards.py` | 将公司名称解析为其 ATS 板。 |
-| `tools/prune_ats_boards.py` | 移除不再响应的种子行。 |
-| `tools/fetch_geo_data.py` | 下载并重建 `data/geo/` 中的四个文件，并使用 `--postal <CC>` 一次构建一个国家邮政表。 |
-| `scripts/make_sample.py` | 用于生成存储在 `docs/` 中的示例报告的工具。|
-| `tests/` | 56 个 pytest 文件，每个区域一个。它们覆盖适配器、配置、国家、文档、docx、引擎、enrich、过滤器、历史、区域设置以及区域设置板。其他文件覆盖日志、报告、薪资、评分器、行业、服务器、会话、来源、swee、跟踪、更新器和验证器。 |
+| `data/sources/*.txt` | 用于存储招聘平台、公司、组织及分类信息的种子数据列表；每条记录可能包含职位数量和国家标签。|
+| `data/geo/` | `cities.csv`（涵盖244个国家的34,255个城市），`countries.json`（252个国家，5,429个行政区划），`us_zips.csv`和`us_cities.csv`。结账时会包含所有这四个文件。`tools/fetch_geo_data.py`会更新这些数据。`--postal <CC>`会将一个国家的邮政信息表写入`data/geo/postal/<CC>.csv`，该文件位于git之外。 |
+| `data/sectors/*.yaml` | 包含23个行业相关的数据文件：行业名称、别名、排除条件、本地职位名称、所需资质等信息。|
+| `tools/make_sector_profile.py` | 根据行业信息生成公司档案，并验证用户指定的招聘平台是否包含相关职位。|
+| `tools/probe_workday_seeds.py` | 探针`workday_candidates.txt`会读取并记录那些给出正确答案的设备的状态（即“板子”的状态）。 |
+| `tools/probe_openroles_seeds.py` | 验证OpenRoles平台上的公司列表。|
+| `tools/resolve_boards.py` | 将公司名称映射到对应的ATS（Application Tracking System）招聘平台。|
+| `tools/prune_ats_boards.py` | 删除那些不再有效的代码行。 |
+| `tools/fetch_geo_data.py` | 下载`data/geo/`中的四个文件，并使用`--postal <CC>`逐个国家地构建邮政信息表。 |
+| `scripts/make_sample.py` | 用于生成`docs/`中存储的示例报告的工具。 |
+| `tests/` | 共有56个pytest测试文件，每个文件对应一个功能模块：适配器、配置设置、国家信息、文档处理、PDF格式转换、数据引擎、数据过滤、历史记录、语言设置等。其他文件涉及日志记录、报告生成、薪资计算、数据评分、行业分类、服务器交互、会话管理、数据源处理等功能。 |
 
 :::note
-当您修改 `discovery.py`、`exporter.py` 或 `pdf_builder.py` 时，请添加相应的测试文件，并将其放入 `tests/` 目录中。
+每当修改`discovery.py`、`exporter.py`或`pdf_builder.py`时，需添加相应的测试文件，并将其放入`tests/`中。
 :::
 
 ## 依赖项
 
-运行时所需的软件包（runtime packages）来自文件 `requirements.txt`。该文件中列出的版本即为这些软件包的当前版本。
+运行时所需的包来自`requirements.txt`；版本号应与该文件中的版本一致。
 
-| 包名 | 版本 | 在 Sweepy 中的作用 |
+| 包名 | 版本号 | 在Sweepy中的作用 |
 |:--------|:--------|:------------------------|
-| `reportlab` | 5.0.1 | 生成带有可点击链接的格式化 PDF 报告。|
-| `pymupdf` | 1.28.2 | 从简历 PDF 文件中提取文本并转换为 PNG 格式。|
-| `python-docx` | 1.2.0 | 读取 `.docx` 中的简历内容，并将其重新生成为 PDF 格式（无需使用 Word 工具）。|
-| `requests` | 2.32.5 | 连接 ATS 端点，检查每个职位链接是否返回实时响应。|
-| `beautifulsoup4` | 4.15.0 | 从 Greenhouse、Lever、Workable 和 Built In NYC 来源解析 HTML。 |
-| `pyyaml` | 6.0.3 | 读写 YAML 中的候选人信息。|
-| `questionary` | 2.1.1 | 驱动交互式向导的运行。|
-| `prompt-toolkit` | 3.0.53 | 驱动向导中的交互式文本输入功能。|
-| `python-jobspy` | 1.2.0 | 无需 API 凭据即抓取 LinkedIn、Indeed、Glassdoor 和 ZipRecruiter。 |
-| `pandas` | 2.2.3 | 对招聘信息进行结构化处理，并生成 CSV 和 JSON 格式的输出文件。|
-| `mcp` | 1.30.0 | 运行 Model Context Protocol 服务器。 |
-| `anyio` | 4.12.1 | 负责运行异步的 MCP 数据传输任务。 |
-| `tzdata` | 2026.5 | 在 Windows 系统上提供 IANA 区域数据库的支持，因此 `export.timezone` 可以使用如 `America/New_York` 这样的名称进行标识。 |
+| `reportlab` | 5.0.1 | 生成带有可点击链接的PDF报告。 |
+| `pymupdf` | 1.28.2 | 从简历PDF中提取文本并转换为PNG格式。 |
+| `python-docx` | 1.2.0 | 读取`.docx`中的简历内容，并将其转换为PDF格式（无需使用Word软件）。 |
+| `requests` | 2.32.5 | 连接ATS（应用跟踪系统）的接口，检查每个职位链接是否有效。 |
+| `beautifulsoup4` | 4.15.0 | 从Greenhouse、Lever、Workable和Built In NYC等数据源中解析数据。 |
+| `pyyaml` | 6.0.3 | 读写YAML中的用户信息。 |
+| `questionary` | 2.1.1 | 驱动交互式向导的运行。 |
+| `prompt-toolkit` | 3.0.53 | 处理向导中的交互式文本输入。 |
+| `python-jobspy` | 1.2.0 | 无需API凭证即可抓取LinkedIn、Indeed和ZipRecruiter上的职位信息。 |
+| `pandas` | 2.2.3 | 对职位信息进行结构化处理，并生成CSV和JSON格式的输出文件。 |
+| `mcp` | 1.30.0 | 运行Model Context Protocol服务器。 |
+| `anyio` | 4.12.1 | 执行异步数据传输任务。 |
+| `tzdata` | 2026.5 | 在Windows系统中提供IANA区域数据库的支持，因此`export.timezone`可以接受类似`America/New_York`这样的名称作为参数。 |
 
-`requirements.txt` 还列出了一个可选的软件包；当需要使用 Word 生成 PDF 时，请取消注释 `docx2pdf`。
+`requirements.txt` 还列出了一个可选的包；当需要使用Word生成PDF时，请取消注释`docx2pdf`。
 
-- `docx2pdf` (0.5.2，可选)：通过 Windows 上的 Microsoft Word 将 DOCX 文件转换为 PDF 格式；Sweepy 会在系统安装了 Microsoft Word 的情况下自动调用该功能。
+- `docx2pdf` (0.5.2，可选) 在Windows系统上通过Microsoft Word将DOCX内容转换为PDF格式。Sweepy会在系统安装了Microsoft Word时自动执行此操作。
 
 :::note
-`mcp` 被故意维持在 1.x 版本。2.x SDK 仅适用于 2026-07-28 协议版本。如果客户端尝试连接 `server/discover` 协议但无法连接，会自动回退到 `initialize` 协议；此时会收到 `-32022` 错误提示。VS Code 的 Copilot 功能也会遵循这一回退机制。
+标记为`mcp`的版本被故意保留为1.x版本。2.x版本的SDK仅支持2026年7月28日之后的协议版本。如果客户端尝试使用`server/discover`版本进行通信，然后自动切换到`initialize`版本，将会收到`-32022`错误。VS Code的Copilot功能也会遵循这种回退机制。
 :::
 
 :::tip
-`pandas` 同样故意保持版本号为 2.x；Pandas 3.x 需要 Python 3.11 或更高版本，而持续集成（CI）流程仍使用 Python 3.10 进行测试。
+`pandas` 同样故意保持2.x版本；Pandas 3.x需要Python 3.11或更高版本，而持续集成（CI）环境仍使用Python 3.10进行测试。
 :::
 
-### 开发工具包（`requirements-dev.txt`）
+### 开发包（`requirements-dev.txt`）
 
-| 软件包 | 版本 | 功能说明 |
+| 包名 | 版本 | 功能/用途 |
 |:--------|:--------|:-------------|
-| `pytest` | 9.1.1 | 在 `tests/` 中执行测试套件。 |
-| `pytest-cov` | 7.1.0 | 生成 `swee.py`、`server.py` 和 `engine/scorer.py` 的代码覆盖率报告。 |
-| `ruff` | 0.17.0 | 对代码进行格式检查并整理导入语句。 |
-| `tomli` | 2.2.1 | 为 Python 3.10 测试运行提供的资源（ Supplies `tomllib`）。 |
+| `pytest` | 9.1.1 | 在 `tests/` 中运行测试套件。 |
+| `pytest-cov` | 7.1.0 | 支持`swee.py`、`server.py`和`engine/scorer.py`的报告生成功能。 |
+| `ruff` | 0.17.0 | 对代码进行语法检查，并对导入的模块进行排序。 |
+| `tomli` | 2.2.1 | 为 Python 3.10 测试运行提供 `tomllib`。 |
 
-```bash title="终端"
+```bash title="终端（Terminal）"
 pip install -r requirements.txt
 pip install -r requirements-dev.txt
 ruff check .
 pytest -q
 ```
 
-## 系统要求及支持的 Python 版本
+## 要求及支持的 Python 版本
 
-| 项目要求 | 详细说明 |
+| 项目名称 | 详细信息 |
 |:-----|:-------|
-| Python 最低版本 | Sweepy 要求 Python 3.10 或更高版本，并且所有模块都必须遵循 3.10 的语法规范。 |
-| 测试范围 | `.github/workflows/ci.yml` 中的 CI 工作流在 Ubuntu 上运行 Python 3.10、3.11 和 3.12。 |
-| 编译检查目标（Lint target）| `pyproject.toml` | 设置了某些规则（ruff `target-version = "py310"`）。仅适用于较新版本的代码；不符合这些规则的代码会导致编译检查失败。
-| 行长度 | Ruff 规定每行最多只能包含 100 个字符，并会忽略占位符 `E501`。 |
-| 构建（CI）步骤 | 该流程会先安装所有所需的文件，然后执行 `ruff check .`，之后再执行 `pytest`。 |
+| Python 要求 | Sweepy 需要 Python 3.10 或更高版本，并且所有模块都使用 3.10 的语法。 |
+| 测试范围 | 在 `.github/workflows/ci.yml` 中，持续集成（CI）工作流程在 Ubuntu 系统上运行 Python 3.10、3.11 和 3.12。 |
+| “Lint target” 是一个编程术语，指的是在代码审查或自动化代码质量检查过程中需要被检测的对象（例如特定的代码文件、代码模块或代码片段）。通过使用代码分析工具（如 Lint），可以识别出这些对象中存在的潜在问题（如语法错误、代码风格不规范等问题），从而帮助开发者提高代码的质量。 | `pyproject.toml` 会破坏`target-version = "py310"`的结构；而这个仅存在于较新版本中的设计（构造）同样无法通过质量检查（即“lint”测试）。 |
+| 行长度 | Ruff 规定每行最多只能包含 100 个字符，并会忽略所有的 `E501` 占位符。 |
+| CI步骤 | 该作业会先安装所有所需的文件，然后执行`ruff check .`，之后再执行`pytest`。 |
 
 :::note
-`pyproject.toml` 声明了 `requires-python = ">=3.10"`，因此 pip 会在安装时拒绝更低版本的解释器。CI 矩阵和 ruff 目标定义了经过测试的版本范围。Python 3.13 在实践中可以运行，但不在官方测试范围之内。
+`pyproject.toml` 声明了 `requires-python = ">=3.10"`，因此 pip 在安装时会拒绝较旧的解释器。CI 矩阵和 ruff 目标定义了测试范围。Python 3.13 虽然在实际中可以运行，但超出了该范围。
 :::
 
 :::caution[Python 3.13]
-如果没有预编译好的二进制文件，可以通过源代码编译 `pymupdf` 软件包；在安装依赖项之前，请先安装 [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)，并选择 **“Desktop development with C++”** 开发模式。
+当没有预构建的软件包（wheel）时，可以通过源代码编译`pymupdf`包。在安装依赖项之前，请先安装[Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)，并选择“Desktop development with C++”工作负载。
 :::
 
 ## 仓库结构
 
-```text title="仓库布局"
+```text title="仓库布局（Repository layout）"
 swee.py              CLI entry point and sweep orchestrator
 server.py            MCP server over stdio
 engine/              Pipeline modules
@@ -251,4 +251,4 @@ styles/              Vale style rules for the docs
 tests/               pytest suite
 ```
 
-当修改 `server.py` 中的工具配置时，请在同一提交中更新 [MCP 工具参考文档](https://pvega62.github.io/software/zh/docs/sweepy/reference/mcp-tool-reference.md)。
+当您在 `server.py` 中修改某个工具的签名（即该工具使用的标识或名称）时，请在同一提交中更新 [MCP 工具参考文档](https://pvega62.github.io/software/zh/docs/sweepy/reference/mcp-tool-reference.md) 中的相关内容。

@@ -52,7 +52,7 @@ flowchart TD
 
 La qualité dépend de l’étape 2. Si la couche de récupération renvoie de mauvais documents ou les classe mal, les capacités du modèle n’y changent rien. Le modèle rédige une réponse plausible et bien structurée à partir du mauvais matériau. Le découpage et le choix du modèle de plongement comptent donc plus que la plupart des équipes ne l’imaginent. Le modèle de génération récolte les compliments, mais la couche de récupération détermine la qualité.
 
-Chez Artie, la base de connaissances est la documentation de ce site. Algolia l’indexe et la récupère. Artie ne couvre que ce qui est documenté ici, ce qui le maintient dans le matériau du site. L’[étude de cas](/docs/artie-case-study#fondements-des-connaissances-et-récupération-dinformations) explique comment cela se traduit concrètement. La RAG ne rend pas un modèle plus intelligent. Elle le rend plus *responsable*, parce que chaque réponse se rattache à une source vérifiable.
+Chez Artie, la base de connaissances est la documentation de ce site. Algolia l’indexe et la récupère. Artie ne couvre que ce qui est documenté ici, ce qui le maintient dans le matériau du site. L’[étude de cas](/docs/artie-case-study#knowledge-grounding-and-retrieval) explique comment cela se traduit concrètement. La RAG ne rend pas un modèle plus intelligent. Elle le rend plus *responsable*, parce que chaque réponse se rattache à une source vérifiable.
 
 ## L’ingénierie des prompts est de la rédaction technique
 

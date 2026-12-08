@@ -1,46 +1,50 @@
-# Extracción de fuentes y compatibilidad con plataformas
+# Fuentes de scraping y soporte para plataformas
 
-> Revisa cada fuente que lee Sweepy, la configuración que la habilita, el archivo seed que la respalda y cuánto cuesta cada una en solicitudes.
+> Revisa los motores de búsqueda de Sweepy, las configuraciones de la plataforma para empleadores, las listas de datos iniciales y los costos de las solicitudes.
 
-Sweepy cuenta con cuatro motores integrados, tres motores opcionales y 79 tableros detrás del selector. Los lectores de empleadores abren sistemas de seguimiento de candidatos (ATS) y Built In NYC, mientras que 21 lectores cubren tableros nacionales de empleo. Los feeds sin clave publican JSON, y cuatro agregadores requieren una clave gratuita. Esta página documenta cada fuente y la configuración que la habilita.
+Sweepy cuenta con cuatro motores integrados, tres motores opcionales y 79 portales de empleo disponibles para su selección. Los usuarios que representan a empleadores acceden a sistemas de seguimiento de candidatos (ATS, por sus siglas en inglés), así como a servicios como Built In NYC y Sweepy; además, 21 portales más cubren ofertas laborales a nivel nacional. Los datos se publican sin necesidad de claves especiales, mientras que cuatro herramientas de agregación ofrecen listas de empleadores de forma gratuita. Sweepy no requiere listas de empleadores predefinidas para funcionar: los identificadores de los portales son suficientes para utilizarlos directamente, y la opción `sources.seed_lists.enabled` permite acceder a listas seleccionadas cuidadosamente.
 
 ## Motores integrados
 
-| Motor | Qué lee | Clave necesaria | Solicitudes por barrido |
+| Motor | Lo que lee | Clave necesaria | Solicitudes por barrido |
 |:-------|:--------------|:-----------|:-------------------|
-| `jobspy` | LinkedIn, Indeed, Glassdoor, ZipRecruiter, Google Jobs, Bayt, Naukri, BDJobs | Ninguna | Una por título por tablero |
-| `ats` | Tableros de empleadores, Computrabajo, tableros nacionales | Ninguna | Una por tablero o empleador |
-| `free_api` | Feeds públicos que devuelven JSON | Ninguna | Una por feed |
-| `keyed_api` | Adzuna, Jooble, USAJobs, Findwork | Una clave gratuita por proveedor | Una por título por proveedor |
+| `jobspy` | LinkedIn, Indeed, Glassdoor, ZipRecruiter, Google Jobs, Bayt, Naukri, BDJobs | Ninguno | Uno por título por plataforma. |
+| `ats` | Foros de empleadores, Computrabajo, foros nacionales | Ninguno | Uno por foro o empleador |
+| `free_api` | Feeds públicos que devuelven datos | Ninguno | Uno por feed |
+| `keyed_api` | Adzuna, Jooble, USAJobs, Findwork | Una clave gratuita por proveedor | Una clave por título y por proveedor |
 
-`sources.enabled` enumera los motores para ejecutar. Omite la clave y Sweepy ejecuta `jobspy` junto con los lectores nativos de ATS:
+`sources.enabled` enumera los motores que deben ejecutarse. Si se omite, Sweepy activa JobSpy y cualquier plataforma nacional que corresponda al país de búsqueda. Los lectores de sistemas de gestión de candidatos (ATS) del empleador se activan si se especifican las plataformas o se eligen listas seleccionadas.
 
 ```yaml title="profiles/london.yaml"
 sources:
   enabled: [jobspy, ats, keyed_api]
+  seed_lists:
+    enabled: false
 ```
 
-## Tableros de empleadores
+## Foros de empleadores
 
-Los nueve lectores de ATS abren directamente un sistema de carreras, y cada uno llama a un punto final público, por lo que ninguna cuenta, navegador ni proxy entra en la solicitud. Built In NYC lee en su lugar un tablón de empleos público.
+Los nueve lectores de sistemas de gestión de carreras (ATS) abren directamente el sistema correspondiente, y cada uno de ellos realiza una solicitud a un punto final (endpoint) público; por lo tanto, ningún cuenta, navegador ni proxy interviene en el proceso de solicitud. Por su parte, “Built In NYC” lee una plataforma de empleos pública. Las listas de empleos disponibles por defecto no se muestran; para incluirlas, se debe especificar el nombre de la plataforma en el perfil o utilizar el marcador `sources.seed_lists.enabled: true`.
 
-| Lector | Clave de configuración | Archivo de semillas | Punto final | Comportamiento por país |
+| Lector | Clave de configuración | Lista de semillas opcional | Punto final | Comportamiento por país |
 |:-------|:-----------|:----------|:---------|:-----------------|
-| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true` | Las semillas sin etiquetar responden a cada perfil |
-| Ashby | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | Las semillas sin etiquetar responden a cada perfil |
-| Lever | `sources.lever` | `data/sources/lever_companies.txt` (8) | `api.lever.co/v0/postings/{company}?mode=json` | Las semillas sin etiquetar responden a cada perfil |
-| Workable | `sources.workable` | `data/sources/workable_slugs.txt` (9) | `apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | Las semillas sin etiquetar responden a cada perfil |
-| SmartRecruiters | `sources.smartrecruiters` | `data/sources/smartrecruiters_slugs.txt` (11) | `api.smartrecruiters.com/v1/companies/{slug}/postings` | `country` filtra antes de la obtención del cuerpo |
-| Personio | `sources.personio` | `data/sources/personio_tenants.txt` (6) | `{tenant}.jobs.personio.de/xml?language=en` | Lee únicamente los países que nombran sus semillas |
-| Recruitee | `sources.recruitee` | `data/sources/recruitee_tenants.txt` (3) | `{tenant}.recruitee.com/api/offers/` | Lee únicamente los países que nombran sus semillas |
-| Rippling | `sources.rippling` | `data/sources/rippling_slugs.txt` (1) | `api.rippling.com/platform/api/ats/v1/board/{slug}/jobs` | Lee únicamente los países que nombran sus semillas |
+| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true` | Las semillas no etiquetadas responden a cada perfil. |
+| Ashby | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | Las “semillas” no etiquetadas responden a cada perfil. |
+| Palanca | `sources.lever` | `data/sources/lever_companies.txt` (8) | `api.lever.co/v0/postings/{company}?mode=json` | Las “semillas” no etiquetadas responden a cada perfil. |
+| Viable | `sources.workable` | `data/sources/workable_slugs.txt` (9) | `apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | Las respuestas generadas automáticamente („semillas“) se aplican a todos los perfiles. |
+| SmartRecruiters | `sources.smartrecruiters` | `data/sources/smartrecruiters_slugs.txt` | `api.smartrecruiters.com/v1/companies/{slug}/postings` | `country` Filtros antes de obtener el contenido del cuerpo de la solicitud. |
+| Personio | `sources.personio` | `data/sources/personio_tenants.txt` (6) | `{tenant}.jobs.personio.de/xml?language=en` | Solo lee los nombres de los países que están almacenados en sus datos. |
+| Candidato | `sources.recruitee` | `data/sources/recruitee_tenants.txt` (3) | `{tenant}.recruitee.com/api/offers/` | Solo lee los nombres de los países que se indican. |
+| Rippling | `sources.rippling` | `data/sources/rippling_slugs.txt` (1) | `api.rippling.com/platform/api/ats/v1/board/{slug}/jobs` | Solo lee los nombres de los países que se indican como “semillas”. |
 | Workday | `sources.workday` | `data/sources/workday_boards.txt` (36) | `{tenant}.{host}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs` | Una semilla termina con `US`, `CA` o `ALL` |
-| Built In NYC | `sources.builtinnyc` | `data/sources/builtin_categories.txt` (5) | `builtinnyc.com/{category}` | Solo Nueva York |
+| Construido en Nueva York | `sources.builtinnyc` | `data/sources/builtin_categories.txt` (5) | `builtinnyc.com/{category}` | Solo en Nueva York |
 
-Cada lector toma su propia bandera `enabled`, una lista de semillas y un presupuesto de detalles:
+Cada lector recibe su propio indicador `enabled`, los identificadores de las tablas (board IDs) que desee, y un presupuesto detallado.
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 sources:
+  seed_lists:
+    enabled: false
   greenhouse:
     enabled: true
     boards: ["databricks", "gitlab", "cloudflare"]
@@ -57,36 +61,39 @@ sources:
     detail_pages: false
 ```
 
-### Cómo funcionan las semillas y las etiquetas de país
+### Listas de semillas (seed lists) y etiquetas de país (country tags) optativas
 
-Cada línea de semilla puede terminar con una nota `#`. Sweepy lee la nota para el recuento de publicaciones que validó la línea y para un país de dos letras al final, e ignora el resto.
+Los archivos que se encuentran bajo `data/sources/` contienen nombres de empleadores optativos y rutas de la categoría “Built In NYC”. Las listas de destino vacías nunca los cargan, a menos que el perfil establezca `sources.seed_lists.enabled: true`. Los ID de las juntas directivas explícitos y las rutas de la categoría “Built In” se ejecutan independientemente de este ajuste. La función de descubrimiento amplio de Greenhouse sigue siendo una opción explícita; `discovery: broad` lee su lista amplia predefinida.
+
+Cada línea numerada puede terminar con una nota de tipo `#`. Sweepy interpreta esta nota como el número de publicaciones que corresponden a dicha línea, así como el nombre del país indicado por las dos letras que siguen a la nota; el resto de los contenidos de la línea se ignora.
 
 ```text title="data/sources/workday_boards.txt"
 bmo.wd3/External   # 918 postings, finance, BMO, CA
 chipotle.wd5/chipotecareers   # 202 postings, food, Chipotle
 ```
 
-- **Una lista vacía recurre al archivo de semillas curado.** `boards: []` lee el archivo. Una lista nombrada lo reemplaza.
-- **La puerta de control de país selecciona las líneas.** Un perfil `GB` lee las líneas `GB` más las líneas `ALL`, por lo que un barrido en Londres nunca consulta un tablero de Berlín.
-- **Una línea de Workday sin etiquetar se interpreta como `US`.** Una línea sin etiquetar en los otros nueve lectores se aplica a cada perfil.
-- **Los conjuntos cosechados amplían la lista curada.** `merge_harvested` añade entradas `{reader}_harvested.txt` para el país del perfil. Elimina una línea de conjunto sin etiquetar cuando el perfil establece un país, porque un tablero desconocido consume una solicitud que el filtro por área descarta posteriormente.
-- **Workday necesita una lista de candidatos.** Como no existe un directorio público, `data/sources/workday_candidates.txt` contiene 278 empleadores repartidos en 17 sectores. `python tools/probe_workday_seeds.py --merge` verifica cada uno en tiempo real y escribe los tableros que respondieron.
+- El interruptor “seed-list” controla las opciones de respaldo. Establezca `sources.seed_lists.enabled: true` para leer las listas de empleadores incluidas en los paquetes, así como las categorías proporcionadas por Built In NYC. Deje este valor en “false” si solo desea utilizar los identificadores de tablas y las rutas de categorías especificadas.
+- **Una lista con nombre tiene prioridad.** Cuando el lector dispone de identificadores (IDs) específicos, estos se utilizan en lugar de la lista regular preparada previamente.
+- **El “punto final” selecciona las líneas correspondientes.** Un perfil identificado por el código `GB` lee las líneas indicadas por `GB`, así como las líneas representadas por `ALL`; por lo tanto, una solicitud proveniente de Londres nunca afectará los datos almacenados en un sistema de Berlín.
+- Una línea de Workday que no está etiquetada se presenta como `US`. Una línea que no está etiquetada en los otros nueve lectores se aplica a todos los perfiles.
+- Los grupos de datos recopilados («pools of data») amplían la lista seleccionada únicamente cuando están activados. El botón `merge_harvested` permite agregar nuevas entradas para el país correspondiente al perfil; el botón `{reader}_harvested.txt` también realiza esta función. Se genera una línea de piscina sin etiquetas cuando el perfil establece un país.
+- **Workday necesita una lista de candidatos.** Debido a que no existe un directorio público, `data/sources/workday_candidates.txt` contiene información sobre 278 empleadores de 17 sectores. `python tools/probe_workday_seeds.py --merge` verifica la existencia de cada uno de ellos en tiempo real y registra los datos de los empleadores que han respondido.
 
-Workday intercambia solicitudes por cobertura:
+Workday envía solicitudes de cobertura (requests for coverage).
 
 | Configuración | Valor predeterminado | Qué cambia |
 |:--------|:--------|:----------------|
-| `boards` | `[]` | El valor vacío lee las 36 semillas verificadas, comenzando por el tablero más grande |
-| `pages` | 3 | 20 publicaciones por página, por lo que 60 filas por tablero |
-| `search` | `true` | Pide al tablero un título, el cual localiza publicaciones cientos de filas más abajo |
-| `max_searches` | 6 | Títulos solicitados por tablero |
-| `max_details` | 15 | Cuerpos de publicaciones obtenidos por barrido |
-| `max_boards` | 40 | Tableros leídos en modo semilla |
-| `states` | `[]` | El estado vacío se deriva de `search.location` |
+| `boards` | `[]` | Si no están habilitadas las listas de empleadores (“seed lists”), la función “Empty” no muestra ninguna información. Al activar el modo “seed”, se muestran hasta 36 listas de empleadores verificadas, ordenadas por tamaño descendente. |
+| `pages` | 3 | Se muestran 20 publicaciones por página, es decir, 60 filas por tabla. |
+| `search` | `true` | Pide al consejo directivo un título; dicho título se encuentra en las cientos de filas siguientes del documento. |
+| `max_searches` | 6 | Títulos solicitados por junta |
+| `max_details` | 15 | Cuerpos de publicaciones recuperados por cada barrido |
+| `max_boards` | 40 | Los tableros se leen en modo de inicio (seed mode). |
+| `states` | `[]` | “Empty” deriva su estado de `search.location`. |
 
-### Computrabajo
+### Trabajo en la Informática
 
-Un sitio por país latinoamericano, 18 en total. El lector construye el subdominio a partir del país del perfil. Un perfil de Londres lo omite. Cada tarjeta enumera al empleador, la ciudad y la remuneración. Cada página de publicación publica una `schema.org` JobPosting con el cuerpo completo.
+Cada país de América Latina tiene su propio sitio web; en total, son 18. El lector puede generar el subdominio basándose en el país del perfil correspondiente. El perfil de Londres no incluye este subdominio. Cada tarjeta muestra al empleador, la ciudad y la remuneración. Cada página de publicación contiene un elemento con el código `schema.org` que contiene el texto completo del anuncio de trabajo.
 
 ```yaml title="profiles/madrid.yaml"
 sources:
@@ -98,33 +105,33 @@ sources:
     detail_pages: true
 ```
 
-## Tableros nacionales
+## Juntas nacionales
 
-21 lectores cubren 15 países. Cada tablero responde únicamente para su propio mercado, y todo el bloque está desactivado por defecto. Un perfil estadounidense lo omite.
+Los 21 lectores cubren 15 países. Cada panel responde a las necesidades de su mercado. Sweepy activa automáticamente los paneles disponibles según el país de búsqueda. Si configuras `sources.enabled`, incluye también `ats`; para activar los paneles nacionales, establece `sources.locale_boards.enabled: true`.
 
-| Clave | Tablero | Mercado |
+| Clave | Junta Directiva | Mercado |
 |:----|:------|:-------|
 | `reed` | Reed | Gran Bretaña |
-| `ba` | Arbeitsagentur Jobsuche | Alemania |
+| `ba` | Busca de empleo en agencias de trabajo | Alemania |
 | `jobtech` | Arbetsformedlingen | Suecia |
 | `mcf` | MyCareersFuture | Singapur |
 | `bayt` | Bayt | Emiratos Árabes Unidos |
-| `jobbank` | Job Bank Canada | Canadá |
-| `talentca` | Talent.com Canada | Canadá |
-| `elempleo` | Elempleo | Colombia |
+| `jobbank` | Banco de Empleo de Canadá | Canadá |
+| `talentca` | Talent.com Canadá | Canadá |
+| `elempleo` | Empleo | Colombia |
 | `empregos` | Empregos.com.br | Brasil |
 | `mjm:ng` | MyJobMag | Nigeria |
 | `mjm:ke` | MyJobMag | Kenia |
 | `mjm:za` | MyJobMag | Sudáfrica |
 | `jbm:ng` | Jobberman | Nigeria |
 | `jbm:gh` | Jobberman | Ghana |
-| `jwk` | Jobweb Kenya | Kenia |
+| `jwk` | Jobweb Kenia | Kenia |
 | `cj` | CareerJunction | Sudáfrica |
 | `tnj` | Tanitjobs | Túnez |
-| `jobswa` | Jobs WA | Australia Occidental |
+| `jobswa` | Empleos en Australia Occidental | Australia Occidental |
 | `qldjob` | SmartJobs Queensland | Queensland |
-| `ethical` | Ethical Jobs | Australia |
-| `nzgovt` | NZ Government Jobs | Nueva Zelanda |
+| `ethical` | Empleos éticos | Australia |
+| `nzgovt` | Empleos del Gobierno de Nueva Zelanda | Nueva Zelanda |
 
 ```yaml title="profiles/london.yaml"
 sources:
@@ -137,23 +144,23 @@ sources:
     detail_pages: true
 ```
 
-Mientras el bloque permanece desactivado, el registro informa del tablón que atiende tu mercado:
+Mientras el bloque esté desactivado, el registro informa sobre el panel que sirve a su mercado:
 
 ```text
 Locale board MyCareersFuture serves SG; set sources.locale_boards.enabled: true to read it.
 ```
 
-El asistente enumera todos los tablones nacionales del país del perfil, cada uno con su etiqueta de región. Un perfil de Sídney ve Jobs WA (WA), Ethical Jobs (AU) y SmartJobs Queensland (QLD). Al buscar, el filtro de región solo lee el tablón que cubre la ciudad, así que Ethical Jobs se ejecuta y los dos tablones estatales registran la omisión.
+El asistente enumera todos los organismos nacionales de empleo correspondientes al país del perfil, cada uno etiquetado con su región. Un perfil de Sídney ve las opciones Jobs WA, Ethical Jobs y SmartJobs Queensland (Queensland). En el momento de la búsqueda, solo se considera el organismo que abarca la ciudad correspondiente; por lo tanto, se ejecuta Ethical Jobs, mientras que los otros dos organismos no muestran resultados.
 
-![El grupo de tablones nacionales del asistente para Australia, que lista Jobs WA con la etiqueta WA, Ethical Jobs con la etiqueta AU y SmartJobs Queensland con la etiqueta QLD](../screenshots/sweepy-13-national-boards.png)
+![El grupo de portales nacionales del asistente para Australia, que incluye Jobs WA con la etiqueta WA, Ethical Jobs con la etiqueta AU y SmartJobs (Queensland) con la etiqueta QLD](../screenshots/sweepy-13-national-boards.png)
 
-`mcf`, `bayt`, `nzgovt` y `jobswa` requieren un tratamiento especial, y cada lector gestiona su propio caso. `mcf`, `bayt` y `nzgovt` amplían el tiempo de espera, y `jobswa` publica cinco campos ocultos y responde mediante un Turbo Stream. Un tablón que devuelve una comprobación de bot genera un error nombrado en lugar de informar de un mercado vacío. [Precauciones por región](https://pvega62.github.io/software/es/docs/sweepy/locale-caveats.md) enumera las peculiaridades de cada tablón.
+`mcf`, `bayt`, `nzgovt` y `jobswa` requieren un manejo especial; cada lector debe interpretarlos según corresponda. `mcf`, `bayt` y `nzgovt` extienden el tiempo de espera (timeout). `jobswa` publica cinco campos ocultos y responde mediante un flujo de datos (stream) acelerado (Turbo Stream). Una tabla que devuelve un resultado de verificación del bot genera un error específico en lugar de indicar que el mercado está vacío. Las [advertencias relativas al entorno local](https://pvega62.github.io/software/es/docs/sweepy/locale-caveats.md) detallan las peculiaridades de cada tabla.
 
 ## Feeds gratuitos
 
-Estos puntos finales publican JSON sin clave:
+Estos puntos finales publican JSON sin ninguna clave:
 
-| Proveedor | Tablero |
+| Proveedor | Plataforma |
 |:---------|:------|
 | `remotive` | Remotive |
 | `remoteok` | RemoteOK |
@@ -170,17 +177,17 @@ sources:
     max_age_days: 0    # 0 keeps every posting
 ```
 
-El bloque está desactivado de forma predeterminada porque cada fuente publica un intervalo de fechas corto. Una solicitud por fuente por barrido, y una fuente que deja de responder registra un salto.
+Este bloque está desactivado por defecto, ya que cada fuente de datos publica información durante un período de tiempo corto; se realiza una solicitud por fuente de datos en cada ronda de recopilación de datos, y si una fuente deja de responder, se omite en la siguiente ronda.
 
-## Agregadores con clave \{#keyed-aggregators\}
+## Agregadores que requieren clave de acceso \{#keyed-aggregators\}
 
-Adzuna, Jooble, USAJobs y Findwork emiten cada uno una clave gratuita. Cada clave proviene de una variable de entorno en lugar del perfil, lo que mantiene las credenciales fuera de un archivo compartido.
+Adzuna, Jooble, USAJobs y Findwork proporcionan una clave de acceso gratuita; cada clave proviene de una variable de entorno, lo que evita que las credenciales queden almacenadas en un archivo compartido.
 
-| Proveedor | Variables | Se aplica a |
+| Proveedor | Variables | Aplica a |
 |:---------|:----------|:-----------|
 | `adzuna` | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | 19 países, cada uno con su propio índice |
 | `jooble` | `JOOBLE_API_KEY` | Cualquier país |
-| `usajobs` | `USAJOBS_API_KEY`, `USAJOBS_EMAIL` | Contratación federal de Estados Unidos |
+| `usajobs` | `USAJOBS_API_KEY`, `USAJOBS_EMAIL` | Contrataciones federales en los Estados Unidos |
 | `findwork` | `FINDWORK_API_TOKEN` | Cualquier país |
 
 ```yaml title="profiles/london.yaml"
@@ -191,21 +198,21 @@ sources:
     results_per_title: 25
 ```
 
-Un proveedor que activas sin su clave detiene el barrido antes de la primera solicitud y nombra la variable. `sweepy --check-keys` imprime las claves presentes en tu entorno, y `sweepy --check-keys --live` solicita a cada servicio tres filas reales.
+Si se habilita un proveedor sin su clave de acceso, la recopilación de datos se detiene antes de realizar la primera solicitud; `sweepy --check-keys` muestra las claves disponibles en el entorno y `sweepy --check-keys --live` solicita tres registros reales a cada servicio.
 
-Adzuna consulta el índice para el país del perfil. Fuera de sus 19 países, el lector omite Adzuna y registra `no site for NG`. No recurre al índice estadounidense.
+Adzuna consulta el índice para determinar el país del perfil; si el país no pertenece a los 19 incluidos, se omite y se registra como “`no site for NG`”. No se recurre al índice alternativo.
 
-## Motores de agregación
+## Motores de agregación de datos
 
-`jobspy` lee ocho tableros mediante `python-jobspy`:
+Desde `jobspy` hasta `python-jobspy`, se leen los datos de ocho paneles (boards).
 
-| Tablero | Alcance |
+| Plataforma | Alcance geográfico |
 |:------|:------|
-| LinkedIn | Mundial |
-| Indeed | Un sitio por país para 71 de los 252 países |
-| Glassdoor | Solo Estados Unidos |
-| ZipRecruiter | Solo Estados Unidos |
-| Google Jobs | Donde el país del perfil tenga un sitio |
+| LinkedIn | A nivel mundial |
+| Indeed | En 71 de los 252 países |
+| Glassdoor | Solo en los Estados Unidos |
+| ZipRecruiter | Solo en los Estados Unidos |
+| Google Jobs | Si el país del perfil tiene una página web oficial |
 | Bayt | Oriente Medio |
 | Naukri | India |
 | BDJobs | Bangladés |
@@ -223,25 +230,25 @@ sources:
 
 ### Motores opcionales \{#optional-engines\}
 
-Los motores opcionales se instalan por separado. Cada uno añade tableros en lugar de reemplazar uno integrado:
+Los motores opcionales se instalan por sí mismos. Cada uno añade nuevas funcionalidades en lugar de reemplazar las ya existentes.
 
 | Motor | Tableros | Antes de instalar |
 |:-------|:-------|:-------------------|
 | `hirehunt` | LinkedIn, Indeed, Naukri, Shine, Internshala, Unstop, Google Careers, Amazon, Meta, Apple, Netflix, Microsoft | Ninguno |
-| `openroles` | Tableros Greenhouse, Lever, Ashby y Workday que especifiques | Una `companies` lista |
-| `jobdrop` | 33 tableros, incluidos Google, Wellfound, iCIMS, Dice y USAJobs | `--allow-engine-conflicts` junto con JobSpy |
+| `openroles` | Las herramientas Greenhouse, Lever, Ashby y Workday que mencionas | Una `companies` lista |
+| `jobdrop` | 33 plataformas de empleo, entre ellas Google, Wellfound, iCIMS, Dice y USAJobs | `--allow-engine-conflicts`, junto con JobSpy |
 
 ```powershell title="Terminal"
 sweepy --install-engines all
 ```
 
-El conjunto `all` omite JobDrop, que fija `curl-cffi<0.8` mientras que JobSpy necesita `curl_cffi>=0.16.2`. Instálalo por separado:
+El conjunto `all` omite el paso de JobDrop; este paso, de hecho, “fija” el estado de `curl-cffi<0.8` en cierto estado, mientras que JobSpy necesita el valor de `curl_cffi>=0.16.2`. Instale JobDrop por separado.
 
 ```powershell title="Terminal"
 sweepy --install-engines jobdrop --allow-engine-conflicts
 ```
 
-La opción **Descargar motores de trabajo** del asistente de configuración ejecuta las mismas instalaciones. Luego, enumera el motor en `sources.enabled` y configura sus opciones:
+La opción **Descargar motores de trabajo** del asistente de configuración realiza las mismas instalaciones. Luego, se enumera el motor correspondiente bajo `sources.enabled` y se configuran sus opciones.
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 sources:
@@ -251,23 +258,23 @@ sources:
     companies: ["figma", "stripe", "notion"]
 ```
 
-## Reglas de control de acceso
+## Reglas de acceso
 
-Un lector se ejecuta cuando ambos interruptores están activados:
+Un lector se ejecuta cuando ambos interruptores están activados.
 
-1. `sources.enabled` nombra su motor, o el perfil omite la clave y Sweepy ejecuta `jobspy` junto con `ats`.
-2. `sources.<reader>.enabled` es verdadero y `platforms.<reader>` es verdadero, siempre que ambos existan.
+1. `sources.enabled` nombra su motor; si el perfil omite la clave, Sweepy ejecuta tanto `jobspy` como `ats`.
+2. 2. Si `sources.<reader>.enabled` es verdadero y `platforms.<reader>` también es verdadero, entonces…
 
-Ambos tienen como valor predeterminado verdadero. El bloque `platforms` persiste para perfiles escritos antes de que `sources` ampliara sus semillas, y los nuevos perfiles deben escribir `sources`.
+Ambas opciones (“reader gates”) están configuradas por defecto en “true”, pero no eligen directamente al empleador. La opción `sources.seed_lists.enabled` controla las listas de empleadores seleccionados cuidadosamente. El bloque `platforms` se mantiene para los perfiles creados antes de que la opción `sources` ampliara sus listas de empleadores; los nuevos perfiles deben utilizar la opción `sources`.
 
-Built In NYC y Glassdoor rompen este patrón:
+«Built In NYC» y «Glassdoor» rompen este patrón.
 
-- **Built In NYC** no tiene la clave `platforms.builtinnyc`, por lo que `sources.builtinnyc.enabled` decide por sí solo.
-- **Glassdoor** ejecuta `python-jobspy` y respeta `sources.jobspy.glassdoor`. No existe la clave `platforms.glassdoor`.
+- “Built In NYC” no contiene el marcador `platforms.builtinnyc`; por lo tanto, el contenido correspondiente a `sources.builtinnyc.enabled` se decide de forma independiente.
+- **Glassdoor** utiliza el comando `python-jobspy` y respeta las instrucciones especificadas en `sources.jobspy.glassdoor`. La clave `platforms.glassdoor` no existe.
 
 ## Plataformas personalizadas
 
-Registra un tablero para el que Sweepy no tenga lector bajo `platforms.custom`. El motor compara cada enlace de empleo que descubre con tus dominios y envía una coincidencia a su propio directorio de informes.
+Para registrar un tablero (board) en Sweepy, es necesario tener una cuenta con un nivel de acceso superior a `platforms.custom`. El motor de Sweepy compara cada enlace a empleo que encuentra con los dominios especificados por el usuario y envía los resultados que coincidan a su directorio de informes interno.
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 platforms:
@@ -280,38 +287,38 @@ platforms:
       enabled: true
 ```
 
-| Campo | Obligatorio | Qué hace |
+| Campo | Obligatorio | ¿Para qué sirve? |
 |:------|:--------:|:-------------|
-| `name` | **Sí** | La etiqueta Sweepy que se muestra en los informes |
+| `name` | **Sí** | La etiqueta “Sweepy” se muestra en los informes. |
 | `domain` | **Sí** | El dominio o la ruta comparada con cada enlace de trabajo |
-| `enabled` | No | `false` mantiene la entrada y omite la coincidencia |
+| `enabled` | No | `false` mantiene la entrada y omite el resultado del partido. |
 
-## Coste de la solicitud
+## Costo de la solicitud
 
-Un barrido consume una solicitud por tablero o empleador, más una por título en un motor de consultas. Cada presupuesto deriva de esa distribución:
+Una inspección (o “barrida”) cuesta una solicitud por junta directiva o empleador, más una solicitud adicional por cada puesto de trabajo en el motor de búsqueda de empleos. Todo el presupuesto se basa en esta distribución.
 
-- `max_queries` (12) limita los títulos por ubicación.
-- `max_query_pairs` (12) limita el producto de títulos y ubicaciones.
-- `max_searches` (6) limita los títulos por tablero nacional y por tablero de Workday.
-- `max_details` limita las obtenciones del cuerpo por lector.
+- `max_queries` (12) Títulos en mayúsculas para cada ubicación.
+- `max_query_pairs` (12): Indica el producto que se refiere, así como las ubicaciones en las que está disponible.
+- `max_searches` (6): Títulos en mayúsculas para cada junta nacional y para cada junta de Workday.
+- `max_details`: La cantidad de datos que se obtienen por lector.
 
-Una selección de 23 sectores envía aproximadamente 190 títulos. El presupuesto de consulta envía 12 y los otros 178 siguen reconociendo publicaciones de los lectores de tableros, lo que cuesta una solicitud por empleador independientemente del título. El registro así lo indica:
+Una selección que abarca 23 sectores envía aproximadamente 190 anuncios de empleo. La consulta con presupuesto específico envía solo 12 anuncios; los otros 178 siguen mostrando los anuncios publicados por los lectores del tablón de empleos, lo que implica un costo de una solicitud por empleador, independientemente del título del puesto. Así lo indica el registro.
 
 ```text
   * Query budget: 12 of 190 titles go to the search engines; the other 178 still recognize board postings.
 ```
 
-`SWEEPY_SOURCE_DELAY` establece la pausa entre solicitudes y tiene como valor predeterminado 0,2 segundos. Las listas de semilla más pequeñas terminan más rápido, así que recórtalas primero cuando un barrido parezca lento.
+`SWEEPY_SOURCE_DELAY` establece el tiempo de pausa entre las solicitudes y su valor predeterminado es de 0.2 segundos. Si se utilizan listas de inicio (seed lists), las listas más pequeñas se completarán más rápidamente.
 
 ## Compatibilidad de la plataforma
 
-Sweepy lee HTML y JSON sin un navegador sin cabeza.
+Sweepy interpreta los valores HTML y JSON sin utilizar un navegador sin interfaz gráfica (headless browser).
 
 | Tipo de plataforma | Ejemplos | Compatibilidad | Precauciones |
 |:--------------|:---------|:--------------|:--------|
-| **ATS público JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **Totalmente compatible** | Una carga útil proporciona el título y el lugar. Greenhouse, Ashby, Lever, Workable, Personio y Recruitee también devuelven el cuerpo. SmartRecruiters y Workday lo obtienen por separado, limitado por `max_details`. Rippling puntúa con el título hasta que una actualización posterior lea la página |
-| **Renderizado en servidor HTML** | Built In NYC, Reed, Bayt, CareerJunction | **Compatible** | El cuerpo de una publicación puede requerir una segunda solicitud, limitada por `max_details` |
-| **Portales protegidos con autenticación** | Handshake, intranets corporativas | **No compatible** | Estos requieren cookies de sesión o credenciales de SSO |
-| **Tableros protegidos con bots** | SEEK, CareerOne, I Work for NSW, NEOGOV, hh.ru, Wuzzuf | **Denegado** | Un error nombrado reemplaza un resultado vacío, y el tablero permanece fuera por diseño |
+| **Sistemas de gestión de procesos de contratación (ATS) públicos JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **Completamente soportados** | Un único dato proporciona el título y la ubicación del puesto. Greenhouse, Ashby, Lever, Workable y Personio también devuelven el contenido del anuncio. SmartRecruiters y Workday lo obtienen de forma separada; los datos relacionados con el contenido están delimitados por `max_details`. Rippling analiza únicamente el título del puesto hasta que se recupera el contenido completo de la página. |
+| **Renderizado por el servidor HTML** | Built In NYC, Reed, Bayt, CareerJunction | **Soportado** | El cuerpo del anuncio puede requerir una segunda solicitud, limitada por `max_details` |
+| **Portales con autenticación restringida** | Intranets corporativos | **No soportado** | Requieren cookies de sesión o credenciales de autenticación unificada (SSO). |
+| **Tableros protegidos por bot** | SEEK, CareerOne, I Work for NSW, NEOGOV, hh.ru, Wuzzuf | **Rechazado** | Un mensaje de error específico reemplaza el resultado vacío, y el tablero se mantiene fuera del sistema por diseño. |
 
-Un tablero sin lectores sigue apareciendo en un informe cuando un agregador lo incluye. Registra su dominio bajo `platforms.custom` para enrutar esas publicaciones a su propio directorio.
+Una tabla que no cuenta con ningún lector sigue apareciendo en un informe cuando un agregador la incluye. Registre su dominio bajo `platforms.custom` para redirigir dichas publicaciones a su propio directorio.

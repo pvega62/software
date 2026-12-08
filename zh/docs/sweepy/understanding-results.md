@@ -1,6 +1,6 @@
 # 理解您的搜索结果
 
-> 学习如何阅读PDF报告卡、匹配百分比、应用程序徽章以及CSV导出数据。
+> 学习如何阅读PDF报告卡、匹配百分比、职位发布徽章以及CSV导出数据。
 
 您已经完成了首次搜索并生成了每日报告文件。此页面将向您展示Sweepy为您找到的数据。
 
@@ -91,7 +91,7 @@ Tailor your cover letter to the core responsibilities listed in the role.
 ### 可点击链接
 每张卡片均链接至该招聘信息本身。原生读取器提供雇主的职业页面，而聚合器则提供来源招聘板块。选择`[Apply on <platform> Job Board]`会在您的浏览器中打开该页面。Sweepy直接从十个雇主读取器中读取职位，包括Greenhouse、Lever、Ashby、Workable、SmartRecruiters和Workday。21个全国性招聘板块和18个Computrabajo站点提供各自的链接。扫描无法读取的招聘信息会以预填搜索链接的形式出现在交接区块中，对应该渠道。
 
-## 求职申请徽章与简历分类
+## 职位发布徽章与简历分类
 
 Sweepy会扫描每份求职申请中的详细信息，并为每张卡片添加相应的徽章；徽章会显示在点击链接前该申请所需的工作量（即申请过程的复杂程度）。
 

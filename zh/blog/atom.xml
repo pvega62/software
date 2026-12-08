@@ -42,7 +42,7 @@
 </ol>
 <!-- -->
 <p>质量取决于第 2 步。检索层返回错误的文档，或者排序排得糟糕，模型再强也没用。它会用错误的材料写出一个看似合理、结构完整的答案。所以分块方式和嵌入模型的选择，比多数团队预想的更重要。功劳记在生成模型头上，质量却由检索层决定。</p>
-<p>就Artie而言，知识库是这个站点的文档。Algolia 负责建索引和检索。Artie 只覆盖这里写过的内容，因此始终待在站点自己的材料之内。这种限制在实际中如何体现，**<a class="" href="https://pvega62.github.io/software/zh/docs/artie-case-study#%E7%9F%A5%E8%AF%86%E5%9F%BA%E7%A1%80%E4%B8%8E%E4%BF%A1%E6%81%AF%E6%A3%80%E7%B4%A2">案例研究</a>**里有说明。RAG 不会让模型更聪明，它让模型更<em>负责</em>，因为每个回答都挂在可核验的来源上。</p>
+<p>就Artie而言，知识库是这个站点的文档。Algolia 负责建索引和检索。Artie 只覆盖这里写过的内容，因此始终待在站点自己的材料之内。这种限制在实际中如何体现，**<a class="" href="https://pvega62.github.io/software/zh/docs/artie-case-study#knowledge-grounding-and-retrieval">案例研究</a>**里有说明。RAG 不会让模型更聪明，它让模型更<em>负责</em>，因为每个回答都挂在可核验的来源上。</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="提示工程就是技术写作">提示工程就是技术写作<a href="https://pvega62.github.io/software/zh/blog/building-artie#%E6%8F%90%E7%A4%BA%E5%B7%A5%E7%A8%8B%E5%B0%B1%E6%98%AF%E6%8A%80%E6%9C%AF%E5%86%99%E4%BD%9C" class="hash-link" aria-label="提示工程就是技术写作的直接链接" title="提示工程就是技术写作的直接链接" translate="no">​</a></h2>
 <p>这个项目给我上的最重要一课是：系统提示就是技术写作的交付物。</p>
 <p>一个写得好的系统提示，包含的要素和风格指南一样。你定义读者。你设定语气和文风规则。你划定范围边界：系统该处理什么，不该处理什么。你写出足够精确、机器无需人工判断就能遵循的指令。你安排信息的顺序，让最关键的规则优先。</p>

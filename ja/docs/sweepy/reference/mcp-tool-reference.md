@@ -1,14 +1,14 @@
 # Sweepy MCPツールリファレンス
 
-> Sweepy MCPの13個のツールすべてを参照できます。各ツールのパラメータ、デフォルト値、返されるペイロード、およびMCPの動作に関するヒントが記載されています。
+> Sweepy MCPの17個のツールすべてを参照できます。各ツールのパラメータ、デフォルト値、返されるペイロード、およびMCPの動作に関するヒントが記載されています。
 
-`server.py`にあるMCPサーバーは13個のツールを提供しています。[MCP統合](https://pvega62.github.io/software/ja/docs/sweepy/reference/mcp-integration.md)ページでは登録方法や一般的なワークフローについて説明しています。このページには各ツールの処理内容がリストアップされているため、アシスタントが実行する前にその動作を予測できます。
+`server.py`に記載されているMCPサーバーは17個のツールを提供しています。[MCP統合](https://pvega62.github.io/software/ja/docs/sweepy/reference/mcp-integration.md)ページでは登録方法や一般的なワークフローについて説明しています。このページでは各ツールの処理内容が一覧表示されているため、アシスタントが実行する前にその動作を予測できます。
 
 ## レスポンスペイロード
 
-各ツールはテキストコンテンツブロック内でJSON形式の文字列を返します。成功した場合のペイロードは`"status": "ok"`で始まり、失敗した場合のペイロードは`"status": "error"`で始まり、失敗原因を説明する`message`が含まれます。また、失敗した処理には`job_id`および`sweep_status: "failed"`も報告されます。
+各ツールはテキストコンテンツブロック内でJSON形式の文字列を返します。成功した場合のペイロードは`"status": "ok"`で始まり、失敗した場合のペイロードは`"status": "error"`で始まり、失敗原因を説明する`message`が含まれます。また、失敗した処理については`job_id`および`sweep_status: "failed"`も報告されます。
 
-アシスタントは`tools/call`のリクエストでツールを呼び出します。この処理には長時間の待機時間が伴います。
+アシスタントは`tools/call`のリクエストを使ってツールを呼び出します。この処理には長時間の待機時間が伴います。
 
 ```json title="リクエスト"
 {
@@ -25,7 +25,7 @@
 }
 ```
 
-```json title="応答、切り捨てられた"
+```json title="応答（一部が切り捨てられている）"
 {
   "status": "ok",
   "sweep_status": "completed",
@@ -56,14 +56,14 @@
 
 ## 動作ヒント
 
-Sweepyは各ツールに対して4つのMCPアノテーションを定義しています。互換性のあるホストはこれらのヒントを読んだ上でツールを呼び出します。
+Sweepyは各ツールに対して4つのMCPアノテーションを定義しています。互換性のあるホストはこれらのヒントを読んだ後にツールを実行します。
 
 | ヒント | 意味 |
 |:-----|:--------|
-| `readOnlyHint` | この呼び出しでは変更内容は永続化されません。 |
-| `destructiveHint` | この呼び出しではファイル、プロファイル、履歴が上書きまたは削除される可能性があります。 |
-| `idempotentHint` | 同じ呼び出しを繰り返しても同じ結果になります。 |
-| `openWorldHint` | この呼び出しはローカルマシンを超えて実行されます。 |
+| `readOnlyHint` | この処理による変更は永続化されません。 |
+| `destructiveHint` | この処理ではファイル、プロフィール、履歴が上書きまたは削除される可能性があります。 |
+| `idempotentHint` | 同じ処理を繰り返しても同じ結果になります。 |
+| `openWorldHint` | この処理はローカルマシンを超えて実行されます。 |
 
 | ツール | 読み取り専用 | 破壊的 | 非再帰的 | オープンワールド（外部システムとの連携可能） |
 |:-----|:----------|:------------|:-----------|:-----------|
@@ -85,118 +85,118 @@ Sweepyは各ツールに対して4つのMCPアノテーションを定義して�
 | `convert_document` | いいえ | はい | はい | いいえ |
 | `convert_docx` | いいえ | はい | はい | いいえ |
 
-## エンジンおよび面接ツール
+## エンジンおよびインタビューツール
 
 ### `engine_catalog`
 
-エンジンとボードを選択するための根拠を報告します。選択は行いません。
+エンジンやボードの選択に関する情報を報告する。ただし、実際の選択は行わない。
 
 | パラメータ | タイプ | デフォルト値 | 説明 |
 |:----------|:-----|:--------|:------------|
-| `profile_path` | string | `null` | 保存済みプロファイル。その場所によって、どのナショナルボードがこのプロファイルに対応可能かを決定する国と州が特定されます。 |
-| `location` | string | `null` | プロファイルが存在する前に判断する場所で、例えば`"Sydney, Australia"`です。保存済みプロファイルの場所よりも優先されます。 |
-| `country` | string | `null` | ISOコードまたは国名で、例えば`"GB"`です。`search.country`よりも優先されます。 |
+| `profile_path` | 文字列 | `null` | 保存されたプロフィール。このプロフィールに基づき、どの国や州のボードが利用可能かが決定される。 |
+| `location` | 文字列 | `null` | プロフィールが存在する前に判断を行うための基準（例：`"Sydney, Australia"`）。保存されたプロフィールの場所よりも優先される。 |
+| `country` | 文字列 | `null` | ISOコードまたは国名（例：`"GB"`）。`search.country`よりも優先される。 |
 
-`engines`（ボード、機能、インストール状態、プレフライトエラー）、`locale_boards`（各ナショナルボードにつき`serves_country`と`serves_place`を含む1行）、`native_readers`（国のシード数）、パスを渡した場合の`profile`、および`guidance`を返します。
+`engines` を返す（ボード情報、機能、インストール状況、事前チェック結果）；`locale_boards`（各国のボードごとに1行で`serves_country`および`serves_place`を表示）、`native_readers`（その国で利用可能なシード数）、`profile`（パスを指定した場合）、`guidance`。
 
-`configure_engines`または`create_profile`の前にこれを呼び出してください。OpenRolesは`seeded_boards`を報告するため、アシスタントはユーザーに雇用主スラグを尋ねる必要がありません。
+`configure_engines` または `create_profile` の前に呼び出す。OpenRolesは`seeded_boards`をオプションで返す。プロフィールは`sources.seed_lists.enabled`がtrueの場合のみこれらを読み取る。そうでない場合は、ユーザーに会社名を入力してもらう。
 
 ### `configure_engines`
 
-セーブされたプロファイルにエンジンとボードの選択を適用します。アダプターのプレフライトチェックは、Sweepyがファイルを書き込む前に実行されます。
+保存されたプロフィールにエンジンおよびボードの設定を適用する。Sweepyがファイルを書き込む前にアダプターによる事前チェックが実行される。
 
 | パラメータ | タイプ | デフォルト値 | 説明 |
 |:----------|:-----|:--------|:------------|
-| `profile_path` | string | 必須 | 変更するセーブ済みプロファイル。 |
-| `engines` | string array | `null` | 有効化するエンジンID。`sources.enabled`を置き換え、省略したエンジンは無効です。未設定のままにすると現在のリストを再利用します。 |
-| `boards` | object | `null` | エンジンごとのボード選択、例: `{"ats": ["greenhouse", "locale_boards"], "jobspy": ["indeed"]}`。`"engine:board"` stringのリストでも構いません。 |
-| `locale_sites` | string array | `null` | 有効化するナショナルボードID、例: `["reed"]`または`["ethical"]`。各IDはプロファイルの国に対応している必要があります。 |
-| `sources_config` | object | `null` | 追加の`sources`設定を先にマージ、例: `{"keyed_api": {"providers": ["adzuna"]}}`。 |
-| `dry_run` | boolean | `false` | プランを検証し、ファイルを書き込まずにその結果を報告します。 |
+| `profile_path` | 文字列 | 必須 | 変更対象の保存済みプロフィール。 |
+| `engines` | 文字列配列 | `null` | 有効にするエンジンのID。`sources.enabled`を置き換える。省略したエンジンは無効となる。現在のリストを再利用する場合は未設定のままにする。 |
+| `boards` | オブジェクト | `null` | 各エンジンごとの選択肢（例：`{"ats": ["greenhouse", "locale_boards"], "jobspy": ["indeed"]}`）。`"engine:board"`文字列のリストでも構いません。 |
+| `locale_sites` | 文字列配列 | `null` | 有効にする国別ボードのID。`["reed"]`や`["ethical"]`のような値を指定する。各IDはプロフィールの国に対応していなければならない。 |
+| `sources_config` | オブジェクト | `null` | その他の`sources`設定。`{"keyed_api": {"providers": ["adzuna"]}}`のような値を優先してマージされる。 |
+| `dry_run` | ブール値 | `false` | プランを検証し、ファイルを書き込まずにその結果を報告する。|
 
-`profile_path`、`enabled_engines`、`boards_in_use`、`locale_boards`、`engines_not_enabled`、書き込まれた`sources`ブロック、および`dry_run`を返します。
+`profile_path`、`enabled_engines`、`boards_in_use`、`locale_boards`、`engines_not_enabled`、`sources`というブロック、および`dry_run`を返す。
 
 ### `profile_interview_questions`
 
-ウィザードの質問を順序どおりに返すため、アシスタントがチャット内で同じ面接を実行できます。
+ウィザードが出した質問内容を順番通りに返す。これにより、アシスタントがチャット内で同じインタビューを実行できる。
 
 | パラメータ | タイプ | デフォルト値 | 説明 |
 |:----------|:-----|:--------|:------------|
-| `profile_path` | string | `null` | 回答がすべてのデフォルトの初期値となるセーブ済みプロファイル。 |
+| `profile_path` | 文字列 | `null` | 保存されたプロフィール。その回答内容がすべてのデフォルト値の元となる。|
 
-`questions`を返し、それぞれに`id`、`label`、`writes_to`、`answer_type`、`hint`、`required`、`default`、`choices`が含まれます。Sweepyでは`name`、`titles`、`location`、`resume_path`のみが必要です。オプションの`zip`質問は郵便番号でエリアを絞り込みます。続く`radius`質問はその郵便番号または`location`内の都市から測定します。メトロスイープは都市単体でも動作します。米国外の郵便番号には、`python tools/fetch_geo_data.py --postal <CC>`を用いて一度構築した国テーブルが必要です。そのテーブルが欠けている場合、半径は都市にフォールバックします。
+`questions`を返し、それぞれに`id`、`label`、`writes_to`、`answer_type`、`hint`、`required`、`default`、`choices`が含まれます。Sweepyでは`name`、`titles`、`location`、`resume_path`のみが必要です。オプションの`zip`質問は郵便番号で対象範囲を絞り込みます。`radius`質問はその郵便番号、または`location`に記載された都市名を基準に範囲を決めます。メトロスウィープ機能は都市名のみを使います。米国以外の郵便番号には、`python tools/fetch_geo_data.py --postal <CC>`で一度作成した国別テーブルが必要です。そのテーブルがない場合、半径は都市名を基準に設定されます。
 
 ### `create_profile_from_interview`
 
-質問IDでキー付けされた面接回答からプロファイルを構築します。このファイルはウィザードが保存する構造と同じです。
+質問IDに基づいてインタビューの回答内容からプロフィールを作成する。このファイルはウィザードが保存した構造と同じ形式を使用する。
 
 | パラメータ | タイプ | デフォルト値 | 説明 |
 |:----------|:-----|:--------|:------------|
-| `answers` | object | 必須 | 回答対象の質問ID、例えば`{"name": "Alice", "titles": ["UX Writer"], "location": "New York, NY", "zip": "10032", "radius": "25 mi", "resume_path": "C:/cv/alice.pdf"}`。 |
-| `profile_path` | string | `null` | 更新対象の保存済みプロファイル。その回答は呼び出し元が省略したすべての質問を埋める。 |
-| `output_filename` | string | `null` | カスタムYAMLパス。既存の保存済みプロファイルをデフォルトとし、新規なら`profiles/{name}_{title}.yaml`とする。 |
+| `answers` | オブジェクト | 必須 | 回答すべき質問ID（例：`{"name": "Alice", "titles": ["UX Writer"], "location": "New York, NY", "zip": "10032", "radius": "25 mi", "resume_path": "C:/cv/alice.pdf"}`）。|
+| `profile_path` | 文字列 | `null` | 更新対象の保存済みプロフィール。その回答内容が質問者が省略したすべての項目を補う。|
+| `output_filename` | 文字列 | `null` | カスタムのパス。デフォルト値は保存済みプロフィール、新規の場合は`profiles/{name}_{title}.yaml`。|
 
-`profile_path`、`enabled_engines`、`engines_not_enabled`、`resume_tracks`、履歴書ドキュメント、およびポートフォリオ状態を返す。
+`profile_path`、`enabled_engines`、`engines_not_enabled`、`resume_tracks`、履歴書データ、およびポートフォリオの状態を返す。
 
-## プロフィール作成およびスウィーピングツール
+## プロフィールおよびスウィープツール
 
 ### `create_profile`
 
-有効な各エンジンを検証した後、プロフィールファイルを作成する。
+有効な各エンジンを検証した後、YAMLファイルにプロフィールを書き込む。
 
 | パラメータ | タイプ | デフォルト値 | 説明 |
 |:----------|:-----|:--------|:------------|
-| `name` | 文字列 | 必須 | プロフィールに記載されるフルネーム。 |
-| `titles` | string array | 必須 | 対象の職種名、例えば`["Paralegal", "Legal Assistant"]`。 |
-| `location` | 文字列 | 必須 | 対象となる所在地（例：`"New York, NY"`）。 |
-| `resume_path` | 文字列 | 必須 | PDFまたはDOCX形式の履歴書のパス。 |
-| `resume_tracks` | オブジェクト配列 | `null` | 履歴書ごとに1つのエントリー。各エントリーには`name`およびオプションの`path`が含まれる。Sweepyは各投稿を対応するトラックに基づいて評価する。 |
-| `portfolios` | オブジェクト配列 | `null` | ポートフォリオのエントリー。各エントリーには`track`、`url`、`path`、`pieces`がオプションで含まれる。 |
-| `pieces_per_card` | 整数 | `3` | 各ポートフォリオエントリーの件数（1～10）。 |
-| `remote_only` | ブール値 | `false` | 結果を100％リモートワークの職務に限定する。 |
-| `include_hybrid` | ブール値 | `true` | ハイブリッドワークの職務も結果に含める。 |
-| `min_salary` | 整数 | `0` | 年間最低基本給。0の場合、最低基本給は設定されていません。 |
-| `must_have_skills` | 文字列配列 | `null` | マッチングを促進するスキル用語。 |
-| `synonyms` | 配列の配列 | `null` | 代替可能な用語グループ（例：`[["docs-as-code", "documentation as code"]]`）。 |
-| `boards` | object | `null` | エンジンごとのボード選択肢で、ウィザードのピッカーが返す形式、例えば`{"ats": ["greenhouse", "locale_boards"], "jobspy": ["indeed"]}`。`"engine:board"`文字列のリストでも可。 |
-| `engines` | string array | `null` | 有効化するエンジンID、例えば`["jobspy", "ats", "keyed_api"]`。`sources.enabled`に置き換わる。 |
-| `locale_sites` | string array | `null` | 有効化する全国ボードID、例えば`["reed"]`。各IDはプロファイルの国に対応していなければならない。 |
-| `custom_platforms` | オブジェクトの配列 | `null` | 追加ドメインで、各ドメインには `name` と `domain` があり、例えば `[{"name": "Dice", "domain": "dice.com"}]` のようになります。 |
-| `platforms` | オブジェクト | `null` | プロフィールの`platforms`ブロックに統合されるプラットフォーム情報。 |
-| `sources_config` | オブジェクト | `null` | エンジンの選択内容が`sources`ブロックに統合されました。すべてのエンジンは書き込み前に検証されます。 |
-| `cache_config` | オブジェクト | `null` | キャッシュ設定（`enabled`および`ttl_seconds`）。 |
-| `orchestrator_config` | オブジェクト | `null` | タイムアウトおよびサーキットブレーカー設定。 |
-| `history_config` | オブジェクト | `null` | スウィーピング処理で除外される投稿を制御する設定。 |
-| `job_tracking` | ブール値 | `true` | CSVにジョブ追跡用の列を追加し、以前の値も引き継ぐ。|
-| `export_formats` | 文字列の配列 | `["pdf", "csv", "json"]` | `pdf`、`csv`、`json` の任意の組み合わせです。 |
-| `output_dir` | 文字列 | `null` | スウィープのファイル用フォルダーです。デフォルトは `results` です。 |
-| `timezone` | 文字列 | `null` | レポートファイル名の後ろに付ける時刻で、IANA 名または`±HH:MM` オフセットとして指定します。デフォルトはマシンのタイムゾーンです。 |
-| `report_config` | オブジェクト | `null` | `style`、`cards_per_page`、`max_cards`、`max_postings` です。`0` を `max_cards` に指定すると無制限を意味します。 |
-| `assessment` | 文字列 | `"agent"` | レポート制御機能。「`agent`」は、いずれかのカードにキーワードの重複がある場合にレポートの生成をブロックする。「`keyword`」はキーワードのみを含むレポートの生成を許可する。|
-| `output_filename` | 文字列 | `null` | カスタムパス。「`profiles/{name}_{title}.yaml`」をデフォルト値とする。「Sweepy」は両方の部分を小文字に変換し、非英数字の文字をすべて「`_`」で置き換える。|
+| `name` | 文字列 | 必須 | プロフィールに記載されているフルネーム。 |
+| `titles` | 文字列配列 | 必須 | 目標とする職務タイトル（例：`["Paralegal", "Legal Assistant"]`）。|
+| `location` | 文字列 | 必須 | 目標とする所在地（例：`"New York, NY"`）。|
+| `resume_path` | 文字列 | 必須 | PDFやDOCX形式の履歴書のパス。|
+| `resume_tracks` | オブジェクトの配列 | `null` | 各履歴書トラックにつき1件のエントリがあり、それぞれに`name`およびオプションとして履歴書`path`が含まれます。Sweepyは、各投稿をそれがルーティングされたトラックに基づいて評価します。 |
+| `portfolios` | オブジェクトの配列 | `null` | ポートフォリオのエントリ。各エントリには、オプションとして`track`、`url`、`path`、`pieces`のいずれかが含まれる。 |
+| `pieces_per_card` | 整数 | `3` | 各カードにリストされているポートフォリオの件数（1～10件）。 |
+| `remote_only` | ブール値 | `false` | 結果を100％リモートワーク可能な職種に限定する。 |
+| `include_hybrid` | ブール値 | `true` | ハイブリッドロールを結果に含める。 |
+| `min_salary` | 整数 | `0` | 年間基本給の最低額。0は最低額なしを意味する。 |
+| `must_have_skills` | 文字列配列 | `null` | マッチングを向上させるスキル用語。 |
+| `synonyms` | 配列の配列 | `null` | `[["docs-as-code", "documentation as code"]]` のような、互換可能な用語群。 |
+| `boards` | オブジェクト | `null` | ウィザードのピッカーが返す形式（例：`{"ats": ["greenhouse", "locale_boards"], "jobspy": ["indeed"]}`）に従った、各エンジンごとの選択肢の一覧。`"engine:board"`文字列のリストでも構いません。 |
+| `engines` | 文字列配列 | `null` | 有効にするエンジンのID（例：`["jobspy", "ats", "keyed_api"]`）。`sources.enabled`を置き換えます。 |
+| `locale_sites` | 文字列配列 | `null` | オンにするためのナショナルボードID（例：`["reed"]`）。各IDはプロフィールの国に対応していなければならない。 |
+| `custom_platforms` | オブジェクトの配列 | `null` | 追加ドメイン（各ドメインには`name`および`domain`が含まれ、例：`[{"name": "Dice", "domain": "dice.com"}]`） |
+| `platforms` | オブジェクト | `null` | プラットフォーム情報はプロフィールの`platforms`ブロックに統合されています。 |
+| `sources_config` | オブジェクト | `null` | エンジンの選択内容が`sources`ブロックに統合されています。すべてのエンジンは書き込み前に検証されます。 |
+| `cache_config` | オブジェクト | `null` | キャッシュ設定: `enabled` および `ttl_seconds`。 |
+| `orchestrator_config` | オブジェクト | `null` | タイムアウト設定およびサーキットブレーカー設定。 |
+| `history_config` | オブジェクト | `null` | スウィープ処理でどの投稿をスキップするかを制御する設定。 |
+| `job_tracking` | ブール値 | `true` | CSVにジョブ追跡用の列を追加し、以前の値も引き続き保持する。 |
+| `export_formats` | 文字列配列 | `["pdf", "csv", "json"]` | `pdf`、`csv`、`json`の任意の組み合わせ。 |
+| `output_dir` | 文字列 | `null` | スウィープ処理に使用するファイルの保存先フォルダー。デフォルトは`results`です。 |
+| `timezone` | 文字列 | `null` | レポートファイル名の後ろに表示される時刻情報。これはIANA名または`±HH:MM`オフセットとして機能する。デフォルトではマシンのタイムゾーンが使用される。 |
+| `report_config` | オブジェクト | `null` | `style`, `cards_per_page`, `max_cards`, `max_postings`。`0`は`max_cards`に対して「無制限」を意味する。 |
+| `assessment` | ストリング | `"agent"` | レポートゲート（Report Gate） `agent`は、いずれかのカードが単独でキーワードと重複している場合にレポートの表示をブロックします。 `keyword`は、キーワードのみを使用したレポートの作成を許可します。 |
+| `output_filename` | 文字列 | `null` | カスタムのパス（Custom path）。デフォルトは`profiles/{name}_{title}.yaml`です。Sweepyは両方の部分を小文字に変換し、英数字以外のすべての文字を`_`で置き換えます。 |
 
-`orchestrator_config`は、`timeout_per_source_seconds`および`circuit_breaker`オブジェクトを受け取り、その中の`failure_threshold`と`cooldown_seconds`を処理します。
+`orchestrator_config`は、`timeout_per_source_seconds`および`circuit_breaker`オブジェクトを受け取り、`failure_threshold`および`cooldown_seconds`を使用します。
 
-`history_config` は `enabled`、`retention_days`、`match`、`path` を受け取ります。`retention_days` はデフォルトで `4` となります。`match` は `url` または `url+role` を受け付け、`path` はデフォルトで `~/.sweepy/history.db` となります。
+`history_config`は`enabled`、`retention_days`、`match`、`path`を受け取ります。`retention_days`はデフォルトで`4`になります。`match`は`url`または`url+role`を受け取ります。`path`はデフォルトで`~/.sweepy/history.db`になります。
 
-`portfolios` オンラインURL、ローカルPDF、Markdown、テキストファイル、またはファイルリストを受け取る。エントリに`track`を指定して各トラックごとに別のポートフォリオを保持し、選択したファイルを`submit_judgments`に`portfolio_highlight`として渡す。[`set_portfolio`](#set_portfolio)を使用して既存のプロフィールのポートフォリオを変更する。
+`portfolios` では、オンラインのURL、ローカルに保存されたPDFファイル、Markdownファイル、テキストファイル、またはHTML形式のファイルを受け付けます。各トラックごとに別々のポートフォリオを管理するために、エントリー内で`track`という名前を指定してください。その後、選択したコンテンツを`submit_judgments`に`portfolio_highlight`として渡します。[`set_portfolio`](#set_portfolio)を使用すると、既存のプロフィール内のポートフォリオを変更できます。
 
-`profile_path`、`enabled_engines`、`engines_not_enabled`、および新しいプロフィールの`resume_documents`を返す。各履歴書エントリは`path`とそれを使用するトラックを表示するが、解析されたテキストは含まない。
+`profile_path`、`enabled_engines`、`engines_not_enabled`、および新しいプロフィールの`resume_documents`を返します。各履歴書エントリは、その`path`とそれを使用しているトラックを報告しますが、解析されたテキストは含まれません。
 
-### `set_portfolio`
+### `set_portfolio` \{#set_portfolio\}
 
-保存されたプロフィールが指定したポートフォリオを追加または置き換える。ユーザーがポートフォリオの名前を指定した後にこの処理を実行する。
+保存されたプロフィールで提出されたポートフォリオを追加または置き換えます。ユーザー名の後にポートフォリオと呼ぶ処理の直後にこの処理が実行されます。
 
 | パラメータ | タイプ | デフォルト値 | 説明 |
 |:----------|:-----|:--------|:------------|
-| `profile_path` | 文字列 | 必須 | 既存のプロフィールファイル（YAML）へのパス。 |
+| `profile_path` | 文字列 | 必須 | 既存のプロフィールファイルのパス YAML |
 | `portfolios` | オブジェクトの配列 | `null` | 追加するエントリー。`track`がないエントリーはすべてのトラックに適用されます。`replace`を空のリストとして渡すと、すべてのポートフォリオが削除されます。 |
-| `replace` | ブール値 | `false` | 新しいポートフォリオを追加する前に、保存されているポートフォリオを削除します。`false` 新しいエントリーの名前が既存のエントリーと同じ場合は、その保存データを保持します。 |
-| `pieces_per_card` | 整数 | `3` | カードごとにリストアップされるポートフォリオ作品の数（1～10）。未設定の場合は保存された値のまま保持。 |
+| `replace` | ブール値 | `false` | 新しいポートフォリオを追加する前に、保存されていたポートフォリオを削除します。`false` 新しいエントリの名前が既存のエントリと重複しない場合は、そのトラックの保存データを保持します。 |
+| `pieces_per_card` | 整数 | `3` | カードごとに表示されるポートフォリオの件数（1～10）。未設定の場合は保存された値のまま保持する。 |
 
-`portfolios`、`pieces_per_card`、あるいはその両方を渡します。各エントリには、オプションの `track`、オプションの `url` または `path`、およびオプションの `{title, url, tags}` からなる `pieces` リストを指定します。
+`portfolios`、`pieces_per_card`、または両方を渡します。各エントリには、任意の`track`、`url`または`path`、および`{title, url, tags}`の`pieces`リストを指定できます。
 
-`profile_path`、`resume_tracks`、`portfolio_configured`、`portfolio_sources`、`portfolio_pieces_per_card`、`portfolio_guidance`を返します。プロフィールにポートフォリオがない場合は、`portfolio_guidance`でユーザーに何を尋ねるべきかが示されます。
+`profile_path`、`resume_tracks`、`portfolio_configured`、`portfolio_sources`、`portfolio_pieces_per_card`、`portfolio_guidance`を返します。プロフィールにポートフォリオがない場合は、`portfolio_guidance`でユーザーに何を尋ねるべきかが示されています。
 
 ### `run_sweep`
 
@@ -204,143 +204,143 @@ Sweepyは各ツールに対して4つのMCPアノテーションを定義して�
 
 | パラメータ | タイプ | デフォルト値 | 説明 |
 |:----------|:-----|:--------|:------------|
-| `profile_path` | 文字列 | `null` | プロファイルのパス YAML。省略された場合、Sweepyは最後に保存されたプロファイルを使用し、次に`profiles/`にある最新のプロファイルを使用し、その後ディスク上の最初の従来のプロファイル（`profiles/custom_profile.yaml`、`profiles/paralegal_nyc.yaml`、または`config.sample.yaml`）を使用する。 |
-| `deduplicate` | ブール値 | `true` | この実行では、異なるボードから重複するURLやマッチする投稿を統合します。 |
-| `include_seen` | ブール値 | `false` | 以前のスキャンで取得した投稿内容を表示し、その履歴を更新する。 |
-| `include_dead` | ブール値 | `false` | 過去1日間で死亡と確認された投稿を再チェックします。 |
-| `wait_seconds` | 整数 | `45` | コールが処理結果を返すまでの最長待機時間。値の範囲は0から600です。 |
+| `profile_path` | 文字列 | `null` | プロフィールのパス YAML。省略された場合、Sweepyは最後に保存されたプロフィールを使用し、次に`profiles/`にある最新のプロフィールを使用し、その後はディスク上の最初の従来型のプロフィール（`profiles/custom_profile.yaml`、`profiles/paralegal_nyc.yaml`、`config.sample.yaml`）を使用する。 |
+| `deduplicate` | ブール値 | `true` | この実行処理において、重複するURLや異なる掲示板からのマッチする投稿を統合する。 |
+| `include_seen` | ブール値 | `false` | 以前のスキャン結果を報告し、その履歴を更新する。 |
+| `include_dead` | ブール値 | `false` | 過去24時間以内に「死亡」と確認された投稿を再チェックする。 |
+| `wait_seconds` | 整数 | `45` | コールが進捗を返すまでの最長待機時間。範囲は0から600です。 |
 | `timestamp` | string | `null` | レポートファイル名に使用されるユーザーのローカル時間。形式は`YYYY-MM-DD-HHMMSS`またはISO 8601です。アシスタントが会話から既に把握している時間を渡し、各レポートにはサーバーの時間ではなくユーザーの時間が表示されます。 |
 
-ライブスキャンの実行時間はクライアントのタイムアウトよりも長くなることが多いため、パイプラインはバックグラウンドスレッドで処理を行います。`sweep_status: "running"`を返す呼び出しには`job_id`が含まれており、そのIDを`get_sweep_status`に渡します。状態が`completed`になるまでそのIDを使用します。
+ライブスキャン処理は、クライアントのタイムアウトよりも長時間かかることが多い。このギャップを埋めるために、パイプラインはバックグラウンドスレッドで実行される。`sweep_status: "running"`を返す呼び出しには`job_id`も含まれており、そのIDを`get_sweep_status`に渡す。ステータスが`completed`になるまでそのIDを保持する。
 
-同じプロファイルとフラグを使用した2回目の呼び出しは、新たなジョブを開始するのではなく、実行中のジョブに追加されます。サーバープロセスは継続して実行されなければなりません。スウィーピー（Sweepy）のジョブIDはメモリ内に常に保持されており、再起動するとこれらのIDはクリアされます。
+同じプロフィールとフラグを持つ2回目の呼び出しは、新たなジョブを開始するのではなく、既に実行中のジョブに追加されます。サーバープロセスは常に実行状態を維持しなければなりません。スウィープジョブのIDはメモリ内にリアルタイムで保持されており、再起動するとこれらのIDは削除されます。
 
-以下のいずれかのペイロードが返されます：
+3つのペイロードのうちの1つを返します：
 
-- 実行中：`sweep_status`、`job_id`、`progress`。`step`、`total`、`label`、`elapsed_seconds`、`debug_log`、`message`も含まれています。
-- 完了済み：`sweep_status`、`job_id`、`discovered_count`、`new_count`、`previously_seen_count`、`active_count`、`top_match`、`top_roles`、`reports`、`job_ids`、`card_count`、`assessed_count`、`assessment_mode`、`assessment_required`、`skipped_sources`、`elapsed_seconds`、`debug_log`、および`message`。`top_roles`には最初の5つの役割が含まれています。
-- 失敗: `status: "error"`, `message`, `job_id`, および `sweep_status: "failed"`。
+- 実行中：`sweep_status`、`job_id`、`progress`。これに`step`、`total`、`label`、`elapsed_seconds`、`debug_log`、`message`が含まれます。
+- 完了済み：`sweep_status`、`job_id`、`discovered_count`、`new_count`、`previously_seen_count`、`active_count`、`top_match`、`top_roles`、`reports`、`job_ids`、`card_count`、`assessed_count`、`assessment_mode`、`assessment_required`、`skipped_sources`、`elapsed_seconds`、`debug_log`、`message`。`top_roles`には最初の5つの役割が含まれています。
+- 失敗: `status: "error"`, `message`, `job_id`, `sweep_status: "failed"`.
 
-`job_id` が開始したスウィープの進捗状況を待機します。
+プロフィールパスが欠落しているか読み取れない場合、ジョブの開始前にエラーが発生します。このエラーには`job_id`というマーカーは含まれていません。
 
-発見された投稿がすべて重複している場合、`previously_seen_count`は合計数を報告し、`active_count`は0を報告します。`include_seen`を`true`に設定した上で`run_sweep`を呼び出してこれらの投稿を確認してください。
+発見されたすべての投稿が重複している場合、`previously_seen_count`は合計数を報告し、`active_count`は0を報告します。`include_seen`を`true`に設定して`run_sweep`を呼び出し、それらを確認します。
 
-MCPスウィープはコマンドラインと同じアーティファクト名を書き出し、`results/alex_rivera_paralegal_mcp_2026-10-27-223115.pdf` およびそれに対応する`.csv` と`.json` ファイルの場合と同様に`mcp` マーカーを追加します。CLIまたはウィザード実行ではマーカーなしの名前を書き出すため、フォルダー内でどのパスから各レポートが生成されたかが分かります。ユーザー自身の日時でファイルにスタンプを押すには`timestamp` を渡してください。これを渡さない場合、Sweepyはプロファイルの`export.timezone` から時刻を読み取ります。
+MCPスウィープ（Sweep）はコマンドラインと同じアーティファクト名を書き出し、`results/alex_rivera_paralegal_mcp_2026-10-27-223115.pdf`および対応する`.csv`、`.json`ファイルに`mcp`マーカーを追加します。CLIやウィザードの実行ではマーカーなしで名前を書き出すため、フォルダーには各レポートを生成したパスが表示されます。`timestamp`を渡してファイルにユーザー自身の日時をスタンプします。これがない場合、Sweepyはプロフィールの`export.timezone`から時刻を読み取ります。
 
-ウィザード、CLI、および`run_sweep`はすべて`run_sweep_pipeline`を呼び出すため、1つのランク付けリストから同じファイルを書き出します。PDFは`report_limit`で上限が設定され、1ページ目に総数を記載します。CSVおよびJSONはすべてのロールを同じ順序で保持します。一致項目がないスウィープでも、要求された各形式のファイルは引き続き書き出されます。
+ウィザード、CLI、`run_sweep`はすべて`run_sweep_pipeline`を呼び出すため、同じリストから同じファイルが書き出されます。PDFは`report_limit`で総数を表示し、1ページ目に全件数が記載されます。CSVおよびJSONはすべてのロールを同じ順序で保持します。マッチしないスウィープでも、要求されたすべての形式でファイルが書き出されます。
 
 ### `get_sweep_status`
 
-`run_sweep`によって開始された処理が完了するのを待ち、その進捗状況を報告する。
+`run_sweep`が開始したスウィープの進捗状況を待ちます。
 
 | パラメータ | タイプ | デフォルト値 | 説明 |
 |:----------|:-----|:--------|:------------|
-| `job_id` | 文字列 | `null` | `run_sweep` からスウィープ処理のIDを取得する。デフォルトでは最新のジョブが使用される。 |
-| `wait_seconds` | 整数 | `45` | コールが処理結果を返すまでの最長待機時間。値の範囲は0から600です。 |
+| `job_id` | 文字列 | `null` | `run_sweep`からのスウィープID。最新のジョブの値をデフォルトとする。 |
+| `wait_seconds` | 整数 | `45` | コールが進捗を返すまでの最長待機時間。範囲は0から600です。 |
 
-各レスポンスは、対応する`run_sweep`の結果と同じフィールドを返します。`job_id`が欠落している場合や未知の場合は、`run_sweep`を参照するエラーが返されます。
+各レスポンスは、対応する`run_sweep`結果と同じフィールドを返します。欠落または未知の`job_id`は、`run_sweep`を参照するエラーを返します。
 
-完了したスウィープ処理では、そのカードもライブセッションに読み込まれるため、`get_jobs`、`submit_judgments`、`render_report`は「`completed`」という状態になった時点で動作します。
+完了したスウィープでは、そのカードもライブセッションに読み込まれるため、`get_jobs`、`submit_judgments`、`render_report`は`completed`のステータスが「完了」になった後に処理を実行します。
 
 ### `get_jobs`
 
-現在のセッションに保存されているカード記録を、キーワードの重複度または提出されたマッチスコアに基づいてランク付けして返します。
+現在のセッションに保持されているカードレコードを、キーワードの重複度または提出されたマッチスコアに基づいてランク付けして返します。
 
 | パラメータ | タイプ | デフォルト値 | 説明 |
 |:----------|:-----|:--------|:------------|
-| `profile_stem` | 文字列 | `null` | 保存されたセッションを読み込むために使用されるプロファイル識別子。例：`pedro_writer`。 |
-| `results_dir` | 文字列 | `"results"` | `report_session.json` を含むフォルダー。 |
-| `limit` | 整数 | `null` | 返却するカードの数。0を指定するとすべてのカードが返される。Sweepyでは最低1枚の返却が必須となっている。 |
-| `needs_description` | ブール値 | `null` | `true`は投稿内容のないカードのみを返します。`false`は投稿内容のあるカードのみを返します。 |
+| `profile_stem` | 文字列 | `null` | 保存されたセッションを読み込むためのプロフィール識別子（例：`alex_rivera_paralegal`）。 |
+| `results_dir` | 文字列 | `"results"` | `report_session.json`を格納しているフォルダー。 |
+| `limit` | 整数 | `null` | 返すカードの数。省略するとすべてのカードが返されます。Sweepyは最低1枚を返すようにしています。 |
+| `needs_description` | ブール値 | `null` | `true`は投稿内容のないカードのみを返す。`false`は投稿内容のあるカードのみを返す。 |
 
-アクティブなプロフィールの`count`、`session_count`、`needs_description_count`、`jobs`、および履歴書（resume）データを返します。スキャン処理が実行中には、ペイロード（payload）に`sweep_status`、`running_job_id`、`progress`、そしてそのスキャン処理以前のカード情報を警告する`message`が追加されます。
+アクティブなプロフィールの`count`、`session_count`、`needs_description_count`、`jobs`、および履歴書文書を返します。スウィープが実行中は、ペイロードに`sweep_status`、`running_job_id`、`progress`、およびそのスウィープ以前のカードを警告する`message`が追加されます。
 
-#### 経歴書（Resume documents）
+#### 履歴書文書
 
-`resume_documents`は各レジュメファイルにつき1件のエントリを列挙する。各エントリは`path`、そのファイルを使用する`tracks`、および`text`である解析済みドキュメントを報告する。同じファイルを共有するものは1件のエントリとして追跡されるため、Sweepyはテキストを重複させない。ペイロードはさらに`resume_default_path`、`resume_configured`、`resume_guidance`を報告する。
+`resume_documents`は、各履歴書ファイルについて1件の情報をリストアップします。 各エントリでは、そのファイルを使用した件数（`path`）、そのファイルを使用したプログラムやアプリケーションの数（`tracks`）、そして解析されたドキュメントの内容（`text`）が報告されている。 ファイルを共有するトラックはすべて1つのエントリを共有するため、Sweepyはテキストを繰り返し表示することはありません。 ペイロードはまた、`resume_default_path`、`resume_configured`、`resume_guidance`といった値も報告しています。
 
-アシスタントがそのテキストを判定する。プロフィールの`must_have_skills`および`synonyms`は決定的なキーワードパスのみを駆動する。これらからのスコアリングは候補者ではなくYAMLを測定する。
+アシスタントがそのテキストを評価します。プロフィールの`must_have_skills`および`synonyms`はキーワードの一致を判断するための基準となります。評価は候補者ではなく、これらの情報に基づいて行われます。
 
-アシスタントは、採用担当者がファイルを読む方法そのままでファイルを解析します。転職可能なスキル、経験年数、専門分野、使用するツール、および各項目の内容を考慮してスコアを算出します。その後、求人広告に使用されている応募者管理システム（ATS: Applicant Tracking System）の解析方法に従ってファイルにスコアを付けます。
+アシスタントは採用担当者がファイルを読む方法でファイルを読み取ります。転職可能なスキル、範囲、経験年数、専門分野、使用ツール、および各項目の背景情報を考慮して評価を行います。その後、採用管理システム（ATS）がファイルを解析する方法に従って評価を行います：
 
-- 標準的な`Experience`または`Skills`セクションに記載されている用語は、証拠として扱われます。
-- 表、ヘッダー、フッター、画像、または2列のサイドバー内にある同じ用語は評価対象外となります。
-- アプライリンクがATSファミリーを明らかにした場合、アシスタントはそれを示します。例えばWorkday、Greenhouse、Lever、Ashby、iCIMS、Taleo、Workable、またはSmartRecruitersです。
-- パーサーが認識できない情報は`concerns`に記載されます。
+- 標準的な`Experience`または`Skills`セクションにある用語は証拠として扱われます。
+- 表、ヘッダー、フッター、画像、または2列のサイドバー内の同じ用語は候補者には伝わらない可能性があるため、評価値は低くなります。
+- アプリケーションリンクから採用管理システムの種類（Workday、Greenhouse、Lever、Ashby、iCIMS、Taleo、Workable、SmartRecruitersなど）が判明した場合、アシスタントはそれを明記します。
+- パーサーが処理できない部分は、そのカード内に「`concerns`」として記載されます。
 
-ファイルが欠落している場合や読み取れない場合、`text`の値は空のままとなりますが、エラーは表示されません。ファイルのパス自体は表示されるため、アシスタントは問題を報告できます。
+誤って存在しない、または読み取れないファイルがある場合、`text`というエラーメッセージが表示されず、何のエラーも発生しません。そのファイルパスは依然として表示されるため、アシスタントは問題を報告することができます。
 
 ### `submit_judgments`
 
-アシスタントの評価結果は1つのカードにまとめられるか、一括で処理されます。nullでないフィールドのみが変更されます。
+アシスタントの評価内容を1枚のカードにまとめるか、一括して処理する。変更されるのはnullでないフィールドのみです。
 
 | パラメータ | タイプ | デフォルト値 | 説明 |
 |:----------|:-----|:--------|:------------|
-| `job_id` | 文字列 | `null` | `run_sweep`または`get_jobs`から取得した安定したカードID。`judgments`を指定しない限り必須です。 |
-| `match_pct` | 整数 | `null` | 0から100までのマッチ率。まず`resume_documents`を参照し、その後求人広告のATSの解析方法に従ってファイルにスコアを付けます。この値を指定するとカードのラベルが`MATCH`に変更されます。 |
-| `resume_track` | 文字列 | `null` | カードに表示される履歴書のトラック（追跡情報）。 |
-| `resume_color` | 文字列 | `null` | そのトラックに関連するバッジの色。 |
-| `domain` | 文字列 | `null` | カードに表示される役割の専門分野。 |
+| `job_id` | 文字列 | `null` | `run_sweep` または `get_jobs` からの安定版カード ID。`judgments` を指定しない限り必須。|
+| `match_pct` | 整数 | `null` | 0から100までのマッチ率。まず`resume_documents`を読み取り、その後、投稿に含まれるATS（Application Tracking System）が解析する方法でファイルを評価する。この処理により、カードのラベルが`MATCH`に変更される。 |
+| `resume_track` | 文字列 | `null` | カードに表示する履歴書情報のトラック。 |
+| `resume_color` | 文字列 | `null` | そのトラックのバッジカラー。 |
+| `domain` | 文字列 | `null` | カードに表示されるロールのドメイン。|
 | `summary` | 文字列 | `null` | カードの要約テキスト。 |
-| `requirements` | 文字列 | `null` | 経歴書の内容と役割の関連性を示す説明文。 |
-| `alignment` | 文字列 | `null` | 候補者に不利となる要素。満たされていない要件、経験年数のギャップ、専門分野の不一致、現場での期待との差異、給与が最低基準を下回る点など。 |
-| `concerns` | 文字列 | `null` | 候補者に不利な点：満たされていない要件、経験年数のギャップ、専門分野の不一致、現場での期待との差異、基本給以下の給与、またはパーサーが処理できないデータなど。 |
-| `has_extended_response` | 文字列 | `null` | 応募フォーマット（ポータルやメールなど）。 |
-| `app_format` | 文字列 | `null` | 給与に関する情報。 |
-| `comp` | 文字列 | `null` | 福利に関する情報。 |
-| `benefits` | 文字列 | `null` | カードのテーマ設定。 |
+| `requirements` | 文字列 | `null` | 要求事項のテキスト。 |
+| `alignment` | 文字列 | `null` | 経歴書の証拠情報を求人内容に結びつけるための要素です。 |
+| `concerns` | 文字列 | `null` | 候補者に不利となる要素。満たされていない要件、経験年数のギャップ、専門分野の不一致、オンサイトでの期待との差異、最低賃金を下回る給与、またはパーサーが処理できないデータなど。 |
+| `has_extended_response` | ブール値 | `null` | 書面による回答が必要な投稿を示すフラグ。 |
+| `app_format` | 文字列 | `null` | ポータルやメールなどのアプリケーション形式。 |
+| `comp` | 文字列 | `null` | 給与関連の情報。 |
+| `benefits` | 文字列 | `null` | メリットの説明欄。 |
 | `page_theme` | 文字列 | `null` | カードテーマのオーバーライド。 |
-| `portfolio_fit` | 整数 | `null` | 0から100のポートフォリオスコア。このカードでは`PORTFOLIO FIT`として表示される。 |
-| `portfolio_highlight` | 文字列 | `null` | このアプリケーションで送信する情報の名称です。この項目がないカードは、プロフィールに保存されている情報を表示します。|
-| `description` | 文字列 | `null` | スウィーピー（Sweepy）が解析できなかったカードのURLから読み取られた投稿内容です。|
-| `judgments` | 配列 | `null` | 判断対象となるオブジェクトの一覧で、各オブジェクトには`job_id`およびそれに続く任意のフィールドが含まれます。これを`job_id`と組み合わせてはいけません。|
+| `portfolio_fit` | 整数 | `null` | 0から100のポートフォリオスコア。このカードでは`PORTFOLIO FIT`として表示されます。 |
+| `portfolio_highlight` | 文字列 | `null` | このアプリケーションで送信するデータの名称です。この情報がないカードは、プロフィールに保存されているデータを示します。 |
+| `description` | 文字列 | `null` | スウィープ処理で解析できなかったカードのURLから読み取られた投稿内容。 |
+| `judgments` | 配列 | `null` | 判断対象の一覧で、各項目には`job_id`およびそれに続く任意のフィールドが含まれます。| `job_id`とは組み合わせないでください。
 
-プロフィールではなく、ドキュメント自体を評価してスコアを付けます。`get_jobs`は解析された履歴書のテキストを`resume_documents`として返し、`must_have_skills`および`synonyms`は解析処理の結果のみを提供します。サイドバーのグラフィック内に表示されるスキルセットなど、解析エンジンが見落とす可能性のある情報も`concerns`に記録します。
+プロフィールではなく、書類そのものを評価します。`get_jobs`は解析した履歴書の文章を`resume_documents`で返しますが、`must_have_skills`と`synonyms`はキーワードのみを渡します。サイドバーの図にあるスキルなど、パーサーが読み取れない情報は`concerns`に記録します。
 
-統合されたカードデータを`job`として返します。一括処理の場合は`applied`、`jobs`、`rejected`のすべてが返されます。`rejected`ではセッション内に存在しないエントリーのIDが示されます。
+マージされたカードは`job`として返されます。バッチ処理では`applied`、`jobs`、`rejected`が返され、`rejected`はセッション内にIDが存在しないエントリの名前を示します。
 
 ### `import_jobs`
 
-独立した調査で発見・検証された役割情報を追加します。スウィーピーはデフォルトでこれらの情報を確認しません。
+独立した調査で発見・検証されたロール（役割）を追加する。Sweepyではデフォルトでこれらのロールを確認しない。
 
 | パラメータ | タイプ | デフォルト値 | 説明 |
 |:----------|:-----|:--------|:------------|
-| `jobs_json` | 文字列 | 必須 | JSON カードデータの配列。|
-| `validate` | ブール値 | `false` | インポート前に各URLをリンクチェッカーで確認します。|
+| `jobs_json` | 文字列 | 必須 | JSON カードレコードの配列。 |
+| `validate` | ブール値 | `false` | インポートする前に、各URLをリンクチェッカーで処理する。 |
 
-`imported`および`skipped`の両方を返します。レート制限やボット防止のための応答は未確認として扱われ、そのため投稿が無効であることを証明しません。
+`imported`および`skipped`を返します。レートリミットやボット保護の応答は未検証と見なされるため、投稿が無効になったことを証明するものではありません。
 
 ### `render_report`
 
-現在のセッションからカードデータをPDF形式で出力します。
+現在のセッションからカードのPDFをレンダリングします。
 
 | パラメータ | タイプ | デフォルト値 | 説明 |
 |:----------|:-----|:--------|:------------|
 | `profile_stem` | 文字列 | `null` | 保存されたセッションを読み込むために使用されるプロファイル識別子。 |
-| `results_dir` | 文字列 | `"results"` | デフォルト出力用および保存されたセッション用のフォルダ名。|
-| `output_filename` | 文字列 | `null` | PDFファイルのパス。ワークスペース内に存在する必要があります。空の値の場合、`{profile_stem}_mcp_{YYYY-MM-DD-HHMMSS}.pdf`に「」が書き込まれ、`results_dir`にもその名前が反映されます。この名前はコマンドラインで指定された日付と一致し、`mcp`マーカーも追加されます。|
-| `playbook` | 文字列 | `""` | プレインテキスト形式の戦略メモです。スウィーピーは`&`および角括弧をエスケープ処理し、`**bold**`を太字で表示します。改行はそのまま保持されます。スウィーピーはテキストをセッションと共に保存するため、後で同じ処理を再度実行する際には保存されたテキストが再利用されます。保存されたテキストがない場合は空の値が使用されます。|
-| `timestamp` | 文字列 | `null` | デフォルトファイル名のためのユーザーのローカル時間（`YYYY-MM-DD-HHMMSS`またはISO 8601形式）。`output_filename`が空の場合のみ適用されます。|
+| `results_dir` | 文字列 | `"results"` | デフォルトの出力結果および保存されたセッション用のフォルダー。 |
+| `output_filename` | 文字列 | `null` | 明示的なPDFパス。これはワークスペース内に存在しなければならない。空の値の場合、`{profile_stem}_mcp_{YYYY-MM-DD-HHMMSS}.pdf`が`results_dir`に書き込まれる。この名前はコマンドラインの日付付き名前と一致し、`mcp`マーカーが追加される。 |
+| `playbook` | 文字列 | `""` | 平文のストラテジーノートです。Sweepyは`&`や角括弧をエスケープし、`**bold**`を太字で表示します。改行はそのまま行区切りとして扱われます。Sweepyはテキストをセッションに保存するため、後で同じセッションを使用すると保存されたテキストが再利用されます。保存されたテキストがない場合、空の値が使用され、決定論的なプレイブックが生成されます。 |
+| `timestamp` | string | `null` | デフォルトファイル名に使用されるユーザーのローカル時間。`YYYY-MM-DD-HHMMSS`またはISO 8601形式で表されます。`output_filename`が空の場合にのみ適用されます。 |
 
-`pdf_report`、`pages`、`card_count`、`pdf_cards`、`pdf_limit`、`playbook_saved`を返す。`card_count`はセッション内のすべてのカードを数える。`pdf_cards`はPDFが印刷したカード数を数え、`pdf_limit`は`report_limit`からのバウンドを報告する。
+`pdf_report`、`pages`、`card_count`、`pdf_cards`、`pdf_limit`、`playbook_saved`を返します。`card_count`はセッション内のすべてのカードの数をカウントします。`pdf_cards`はPDFに印刷されたカードの数をカウントし、`pdf_limit`は`report_limit`からの結果を報告します。
 
-プロフィールのデフォルト設定では`report.assessment: "agent"`が有効であり、キーワードの重複がある場合はレンダリングがブロックされます。エラーリストには`unassessed_job_ids`および`unassessed_titles`が記載されるため、アシスタントはどのように評価すべきかを把握できます。`report.assessment: "keyword"`を設定して混合されたレポートを許可するか、`SWEEPY_REQUIRE_JUDGMENTS=1`を使用してすべてのプロフィールに適用するかを選択できます。または`export_report`を設定して特定の条件を適用することもできます。
+プロフィールはデフォルトで`report.assessment: "agent"`に設定されており、いずれかのカードにキーワードの重複がある場合にはレンダリングがブロックされます。エラーメッセージには`unassessed_job_ids`と`unassessed_titles`が記載されているため、アシスタントはどのように判断すべきかを把握できます。`report.assessment: "keyword"`を設定すると混合されたレポートが許可され、`SWEEPY_REQUIRE_JUDGMENTS=1`を設定するとすべてのプロフィールにこの制限が適用されます。`export_report`については…（テキストが途切れています）。
 
-## 結果および履歴管理ツール
+## 結果表示ツールおよび履歴管理ツール
 
 ### `get_results`
 
-ディスクから最新のスウィーピー処理結果を読み取ります。再処理や再評価は行いません。
+ディスクから最新のスウィープ処理結果（JSON）を読み取る。発見処理やスコアリング処理は再実行されない。
 
 | パラメータ | タイプ | デフォルト値 | 説明 |
 |:----------|:-----|:--------|:------------|
-| `profile_stem` | 文字列 | `null` | 結果ファイルをフィルタリングするプロファイル識別子。これを省略すると、最新の結果ファイルが読み取られる。|
-| `results_dir` | 文字列 | `"results"` | 結果ファイルが保存されているフォルダー。|
-| `limit` | 整数 | `10` | 返すトップロールの数。範囲は1から100まで。|
+| `profile_stem` | 文字列 | `null` | 結果ファイルをフィルタリングするプロファイル識別子です。最新の結果ファイルを読み取るにはこれを省略してください。 |
+| `results_dir` | 文字列 | `"results"` | 結果ファイルが保存されるフォルダ。 |
+| `limit` | 整数 | `10` | 返すトップロールの数。範囲は1から100までです。 |
 
-`result_file`、`pdf_report`、`csv_report`、`total_roles`、`top_roles`を返す。各ロールには`title`、`company`、`location`、`match_score`、`match_kind`、`resume_track`、`domain`、`url`、`playbook`が含まれる。
+`result_file`、`pdf_report`、`csv_report`、`total_roles`、`top_roles`を返します。各ロールには`title`、`company`、`location`、`match_score`、`match_kind`、`resume_track`、`domain`、`url`、`playbook`が含まれています。
 
-「`KEYWORD OVERLAP`」とラベル付けされたスコアは、最初の処理で得られた確定的な値です。マッチとして表示する前に`get_jobs`および`submit_judgments`を使用します。
+「`KEYWORD OVERLAP`」とラベル付けされたスコアは、最初の処理で得られる決定的な値です。マッチとして提示する前には、「`get_jobs`」および「`submit_judgments`」を使用してください。
 
 ### `export_report`
 
@@ -348,51 +348,51 @@ MCPスウィープはコマンドラインと同じアーティファクト名�
 
 | パラメータ | タイプ | デフォルト値 | 説明 |
 |:----------|:-----|:--------|:------------|
-| `json_source` | 文字列 | `null` | スウィープ処理の実行パス（JSON）。これは`profile_stem`よりも優先される。|
-| `profile_stem` | 文字列 | `null` | 最新のマッチを見つけるために使用されるプロファイル識別子（JSON）。|
-| `results_dir` | 文字列 | `"results"` | 結果ファイルが保存されているフォルダー。|
-| `formats` | 文字列配列 | `["pdf"]` | 出力形式：`pdf`、`png`、`csv`、または`json`。|
-| `candidate_name` | 文字列 | `"Job Seeker"` | PDFヘッダー内の名前。|
-| `output_dir` | 文字列 | `null` | 出力フォルダー。デフォルトではソースファイル（JSON）が保存されているフォルダーが使用される。|
-| `job_tracking` | ブール値 | `null` | CSVエクスポートにジョブ追跡用の列を追加するかどうか。設定しない場合は、プロファイルの`export.tracking`設定に従う。|
+| `json_source` | 文字列 | `null` | スウィープデータのパス。`profile_stem`よりも優先される。 |
+| `profile_stem` | 文字列 | `null` | 最新のマッチングデータを検索するためのプロフィール識別子。 |
+| `results_dir` | 文字列 | `"results"` | 結果ファイルが保存されるフォルダ。 |
+| `formats` | 文字列配列 | `["pdf"]` | 出力形式：`pdf`、`png`、`csv`、または`json`。 |
+| `candidate_name` | 文字列 | `"Job Seeker"` | PDFヘッダー内の名前。 |
+| `output_dir` | 文字列 | `null` | 出力フォルダ。デフォルトではソースファイルが保存されているフォルダになる。 |
+| `job_tracking` | ブール値 | `null` | CSVエクスポートにジョブ追跡用の列を追加する。プロフィールの`export.tracking`設定に従う場合は未設定のままにする。 |
 
-`source_file`、`roles_exported`、`pdf_cards`、`pdf_limit`、`generated`、`errors`を返す。`generated`オブジェクトは、リクエストにこれらの形式が含まれる場合に`pdf`、`pdf_pages`、`png`、`csv`、`csv_rows`、`json`を保持する。`pdf_cards`はPDFが印刷したカード数を数え、`pdf_limit`は`report_limit`からのバウンドを名指す。PNGリクエストではPDFを先にレンダリングする。JSON出力は`{stem}_export.json`を書き込むため、それを供給するスウィープファイルを決して上書きしない。このツールは`profiles/<stem>.yaml`を読み取る。PDFはスウィープのマスヘッド、ポートフォリオルーティング、および上限を繰り返す。上限付きPDFは1ページ目に自身の制限を記載し、CSVは各行をすべて保持する。
+`source_file`、`roles_exported`、`pdf_cards`、`pdf_limit`、`generated`、`errors`を返します。リクエストにこれらのフォーマットが含まれている場合、`generated`オブジェクトには`pdf`、`pdf_pages`、`png`、`csv`、`csv_rows`、`json`が格納されます。`pdf_cards`はPDFに印刷されたカードの数をカウントし、`pdf_limit`は`report_limit`から取得したデータの名前を付けます。PNG形式のリクエストではPDFが先にレンダリングされます。JSONの出力結果は`{stem}_export.json`に書き込まれ、元のスウィープファイルを上書きすることはありません。このツールは`profiles/<stem>.yaml`を読み取ります。PDFにはスウィープのメインヘッド、ポートフォリオのルーティング情報、およびその上限値が記載されています。CSVファイルにはすべての行が保持されます。
 
 ### `clear_history`
 
-報告された投稿内容を破棄し、次のスウィープ処理で再度報告できるようにする。
+報告済みの投稿内容を削除し、次のスウィープで再度処理できるようにする。
 
 | パラメータ | タイプ | デフォルト値 | 説明 |
 |:----------|:-----|:--------|:------------|
-| `profile_path` | 文字列 | `null` | プロファイル（YAML）のパス。|
-| `profile_stem` | 文字列 | `null` | プロファイル識別子（例：`pedro_writer`）。|
+| `profile_path` | 文字列 | `null` | プロフィールのパス。 |
+| `profile_stem` | 文字列 | `null` | プロフィール識別子（例：`alex_rivera_paralegal`）。 |
 
-`scope`、`cleared`、`remaining`を返す。履歴データはプロファイルごとに管理される。スウィープ処理後に両方のパラメータを指定しない場合、使用されたプロファイルの情報がクリアされる。この場合は`profile_path`または`profile_stem`を指定する必要がある。
+リクエストに応じて`scope`、`cleared`、`remaining`が返される。スウィープ後にこれらのパラメータを指定しない場合、使用されたプロフィールの情報がクリアされる。再起動後は`profile_path`または`profile_stem`を指定する必要がある。
 
 ## ドキュメント変換ツール
 
 ### `convert_document`
 
-`.docx`、`.doc`、`.txt`、`.md`、`.pdf`をPDF形式に変換します。PDFソースファイルはそのまま変更されずに処理されます。レガシーな`.doc`ファイルにはMicrosoft Wordが必要です。
+`.docx`、`.doc`、`.txt`、`.md`、`.pdf`をPDF形式に変換します。PDFソースファイルはそのまま処理されます。レガシーな`.doc`形式のファイルにはMicrosoft Wordが必要です。
 
 | パラメータ | タイプ | デフォルト値 | 説明 |
 |:----------|:-----|:--------|:------------|
 | `document_path` | 文字列 | 必須 | 変換対象のファイルのパス。 |
-| `pdf_path` | 文字列 | `null` | 出力先のパス。デフォルトはソースフォルダ。 |
+| `pdf_path` | 文字列 | `null` | 出力ファイルのパス。デフォルトではソースフォルダになる。 |
 
-`pdf_path` および `source_path` を返す。
+`pdf_path`および`source_path`が返される。
 
 ### `convert_docx`
 
-`python-docx` と `reportlab` を使用して DOCX 形式の履歴書を PDF に変換する。Microsoft Word が利用可能な場合は `docx2pdf` を使用する。
+DOCX形式の履歴書を`python-docx`および`reportlab`を使用してPDFに変換する。Microsoft Wordが利用可能な場合は、`docx2pdf`を使用する。
 
 | パラメータ | タイプ | デフォルト値 | 説明 |
 |:----------|:-----|:--------|:------------|
-| `docx_path` | 文字列 | 必須 | `.docx` ファイルのパス。 |
-| `pdf_path` | 文字列 | `null` | 出力先のパス。デフォルトは DOCX フォルダ。 |
+| `docx_path` | 文字列 | 必須 | `.docx`ファイルのパス |
+| `pdf_path` | 文字列 | `null` | 出力パス。デフォルトではDOCXフォルダに保存される |
 
-`pdf_path` を返す。
+`pdf_path`を返す
 
-## パスの指定方法
+## パスの記述方法
 
-出力結果は必ず Sweepy フォルダ内に保存される。Sweepy フォルダ外に出力するには `SWEEPY_ALLOW_EXTERNAL_WRITES` を `1` に設定する必要がある。処理で開くことができる任意のパスを指定できる。
+出力結果はSweepyフォルダ内に保存される。`SWEEPY_ALLOW_EXTERNAL_WRITES`を`1`に設定しない限り、そのフォルダ外に保存すると失敗する。プロセスが開くことができる任意のパスを指定できる
