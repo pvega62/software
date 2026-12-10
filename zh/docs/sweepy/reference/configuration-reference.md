@@ -221,6 +221,23 @@ report:
   destinations: []        # extra folders for a copy of the PDF
   assessment: "agent"     # "keyword" accepts reports without agent judgments
   handoff: true           # one search link per blocked channel
+  currency_conversion:
+    enabled: true         # 在帖子旁边显示以您所在货币计价的薪资
+    target: ""            # 若为空，则采用该国家/地区的货币单位；或“USD”、“CAD”
+
+# ─── 可选搜索 API ──────────────────────────
+site_search:
+  enabled: true           # 如果没有存储的密钥，该层将不执行任何操作
+  provider: "brave"       # "brave", "tavily", or "searxng"
+  base_url: ""            # 仅用于搜索
+  cadence: "weekly"       # "every_sweep", "weekly", or "custom"
+  rotate_days: 7          # 仅当步频为“自定义”时使用
+  queries_per_sweep: 0    # 0 表示所选节奏下进行一次完整循环
+  cache_hours: 24
+
+# ─── 控制台输出 ───────────────────────────────
+log:
+  console: "grouped"      # "grouped", "verbose", or "quiet"
 
 # ─── Exports ──────────────────────────────────────
 export:
@@ -368,6 +385,16 @@ export:
 | `export` | `tracking` | 否 | `true` | 将这些用于跟踪工作进度的列添加到 CSV 文件中：`date_applied`、`status`、`interview_stage`、`offer_amount`、`offer_date`、`follow_up_date`、`contact` 和 `notes`。Sweepy 会保存您输入的数据，以便后续对同一用户资料进行再次处理。请将 `false` 设置为仅用于存储原始数据。 |
 | `export` | `description_chars` | 否 | `0` | CSV 文件中保存的帖子文本的字符数；`0` 保存整个帖子内容。如果该值为正数，则表示在句子边界处进行截断。 |
 | `export` | `timezone` | 否 | `"local"` | 每个报告文件的名称中都包含日期和时间信息；不过这些日期和时间的显示方式与实际时间不一致（即“时钟显示的时间比实际时间晚”）。 `local`表示该地区的时间设置；`UTC`表示该地区使用协调世界时（Coordinated Universal Time, UTC）作为标准时间；随后会跟随一个表示该时区的名称（例如`America/New_York`）；最后是一个用于调整时间的偏移值（`-05:00`），该偏移值可以在不依赖任何时区数据库的情况下直接使用。 在 Windows 系统中，使用 IANA 功能需要相应的 `tzdata` 包；Sweepy 会在安装过程中自动下载并安装该包及其所有依赖项。 |
+| `report` | `currency_conversion.enabled` | 不 | `true` | 在职位信息中显示的薪资数额旁边，请用您本国的货币单位标注该薪资数额。 |
+| `report` | `currency_conversion.target` | 不 | `""` | 转换后数值的货币代码。若留空，则使用配置文件所对应国家的货币；若表格中未列出该国的货币，则关闭该图层。 |
+| `site_search` | `enabled` | 不 | `true` | 将板级作用域的`site:` 继续搜索。如果没有存储的密钥，该层将不执行任何操作。 |
+| `site_search` | `provider` | 不 | `"brave"` | `brave`,`tavily`，或`searxng`. |
+| `site_search` | `base_url` | 不 | `""` | 您的 SearXNG 地址。仅在以下情况下为必填项：`searxng`，这不需要密钥：URL 本身就是凭证，因此它会保存在个人资料中，而 Brave 或 Tavily 的密钥则会存入密钥库。 |
+| `site_search` | `cadence` | 不 | `"weekly"` | 旋转的间隔时间：`every_sweep`,`weekly`，或`custom`. |
+| `site_search` | `rotate_days` | 不 | `7` | 各轮次之间的天数。仅在以下情况下使用：`cadence` 是`custom`. |
+| `site_search` | `queries_per_sweep` | 不 | `0` | 每次扫描的查询次数上限，`0` 到`200`.`0` 表示按所选节奏进行一次完整循环，而“cap”会报告被跳过的配对。 |
+| `site_search` | `cache_hours` | 不 | `24` | 搜索结果被重复使用的时间，`0` 到`168`. |
+| `log` | `console` | 不 | `"grouped"` | `grouped` 打印阶段标题，并对每组空源文件各打印一行，`verbose` 针对每个源、每个板和每个 URL 各打印一行，并且`quiet` 仅输出阶段标题和结束代码块。 |
 
 :::tip
 关于来源和平台支持的详细信息，请参阅[来源与平台](https://pvega62.github.io/software/zh/docs/sweepy/reference/sources-and-platforms.md)部分。其中的规则解释了`platforms.*`和`sources.*`是如何协同工作的。可选的`hirehunt`、`openroles`和`jobdrop`内容也属于`sources`的范畴；[命令参考](https://pvega62.github.io/software/zh/docs/sweepy/reference/cli-reference.md)列出了用于设置这些功能的参数（即键值对）。

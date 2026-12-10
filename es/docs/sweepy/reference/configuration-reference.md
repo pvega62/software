@@ -221,6 +221,23 @@ report:
   destinations: []        # extra folders for a copy of the PDF
   assessment: "agent"     # "keyword" accepts reports without agent judgments
   handoff: true           # one search link per blocked channel
+  currency_conversion:
+    enabled: true         # muestra el precio en tu moneda junto a la publicación
+    target: ""            # deja en blanco después del país del perfil; o «USD», «CAD»
+
+# ─── API de búsqueda opcional ──────────────────────────
+site_search:
+  enabled: true           # Si no hay ninguna clave guardada, la capa no hace nada
+  provider: "brave"       # "brave", "tavily", or "searxng"
+  base_url: ""            # solo es necesario para la búsqueda
+  cadence: "weekly"       # "every_sweep", "weekly", or "custom"
+  rotate_days: 7          # solo se usa cuando la cadencia es «personalizada»
+  queries_per_sweep: 0    # 0 significa una pasada completa para la cadencia elegida
+  cache_hours: 24
+
+# ─── Salida de la consola ───────────────────────────────
+log:
+  console: "grouped"      # "grouped", "verbose", or "quiet"
 
 # ─── Exports ──────────────────────────────────────
 export:
@@ -368,6 +385,16 @@ Cuando se omite algún parámetro de configuración en Sweepy, este utiliza los 
 | `export` | `tracking` | No | `true` | Agrega las columnas de seguimiento de empleos al archivo CSV: `date_applied`, `status`, `interview_stage`, `offer_amount`, `offer_date`, `follow_up_date`, `contact` y `notes`. Sweepy conserva los valores que ingresas para futuras actualizaciones del mismo perfil. Establece `false` solo para datos sin procesar. |
 | `export` | `description_chars` | No | `0` | Los caracteres del texto publicado se almacenan en el archivo CSV; `0` guarda todo el contenido de la publicación. Un número positivo indica el punto en el que debe cortarse la frase. |
 | `export` | `timezone` | No | `"local"` | La hora que aparece detrás de la fecha y la hora en el nombre de cada archivo de informe. `local` sigue la configuración del equipo, `UTC` indica el Tiempo Universal Coordinado (UTC), un nombre de la IANA como `America/New_York` sigue esa zona horaria, y un desfase como `-05:00` funciona sin necesidad de una base de datos de zonas horarias. En Windows, los nombres de la IANA necesitan el paquete `tzdata`, que Sweepy instala junto con sus requisitos. |
+| `report` | `currency_conversion.enabled` | No | `true` | Muestra el importe de la publicación en tu propia moneda junto a la cifra que aparece en la publicación. |
+| `report` | `currency_conversion.target` | No | `""` | Código de moneda para la cifra convertida. Si lo dejas en blanco, se usa la moneda del país del perfil, y si el país no aparece en la tabla, se desactiva la capa. |
+| `site_search` | `enabled` | No | `true` | Activa el ámbito de la placa `site:` Sigue buscando. Si no hay ninguna clave guardada, la capa no hace nada. |
+| `site_search` | `provider` | No | `"brave"` | `brave`, `tavily`, o `searxng`. |
+| `site_search` | `base_url` | No | `""` | Tu dirección de SearXNG. Solo es necesaria para `searxng`, que no necesita clave: la URL es la credencial, así que se queda en el perfil, mientras que una clave de Brave o Tavily se guarda en el almacén de secretos. |
+| `site_search` | `cadence` | No | `"weekly"` | Cada cuánto avanza la rotación: `every_sweep`, `weekly`, o `custom`. |
+| `site_search` | `rotate_days` | No | `7` | Días entre cada paso de rotación. Solo se usa cuando `cadence` es `custom`. |
+| `site_search` | `queries_per_sweep` | No | `0` | Límite de consultas por barrido, `0` a `200`. `0` significa una pasada completa para la cadencia elegida, y un «cap» indica los pares que se ha saltado. |
+| `site_search` | `cache_hours` | No | `24` | Cada vez que se reutiliza una respuesta de búsqueda, `0` a `168`. |
+| `log` | `console` | No | `"grouped"` | `grouped` muestra los encabezados de las etapas y una línea por cada grupo de fuentes vacías, `verbose` muestra una línea por fuente, foro y URL, y `quiet` muestra solo los encabezados de las etapas y el bloque de cierre. |
 
 :::tip
 Los detalles sobre las fuentes y el soporte de la plataforma se encuentran en [Fuentes y plataformas](https://pvega62.github.io/software/es/docs/sweepy/reference/sources-and-platforms.md). Las reglas de acceso explican cómo funcionan conjuntamente `platforms.*` y `sources.*`. Los bloques opcionales `hirehunt`, `openroles` y `jobdrop` también se incluyen bajo `sources`, y la [referencia de comandos](https://pvega62.github.io/software/es/docs/sweepy/reference/cli-reference.md) enumera los parámetros que configuran su funcionamiento.

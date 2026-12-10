@@ -81,7 +81,7 @@ Execution method: cli
 [5/5] Generating reports...
   -> Building PDF: 4 pages (24 roles)
   * PDF saved: results\paralegal_nyc_2026-10-21-010656.pdf
-  -> Building CSV: 137 rows, 41 columns
+  -> Building CSV: 137 rows, 48 columns
   * Tracking: ready to fill in Excel, Sheets, or Notion
   * CSV saved: results\paralegal_nyc_2026-10-21-010656.csv
 

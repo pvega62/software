@@ -23,19 +23,22 @@ Sweepy 是一个基于 Python 的小型项目，其核心运行引擎非常简�
 | 1. 1. 规划方案的名称（或标题） | `engine/sectors.py`, `engine/locales.py` | 它将输入内容（形式为 `search.sectors`）转换为查询语句以及相应的识别结果（即这些内容的名称），随后还会添加与该用户所在国家相关的本地化信息（即该国家特有的名称或描述）。 |
 | 2. 发现可用角色 | `engine/discovery.py` | 运行已启用的引擎，并对每个平台进行分类。 |
 | 2. 阅读雇主信息板块 | `engine/sources/` | 当 `sources.seed_lists.enabled` 为真时，会获取指定的雇主信息板块内容；否则会获取预设的列表。 |
-| 2. 阅读国家板块信息 | `engine/sources/locale_boards.py` | 当用户配置允许时，该功能会读取所选国家的国家板块内容。 |
+| 2. 阅读国家委员会文件 | `engine/sources/locale_boards.py` | 国家板注册表：国家规则、区域入口、各板的解析器，以及那个`LOCALE_SITES` 每位读者注册时填写的表格。 |
+| 2. 搜索论坛主持人 | `engine/site_search.py` | 将个人资料标题转换为`site:` 针对 Brave、Tavily 或您自己的 SearXNG 的查询，将按照您选择的频率进行，并缓存一天。它通过`engine/secrets.py`. |
 | 2. 2. 阅读与密钥相关的服务（即那些涉及密钥处理或管理的服务） | `engine/adapters/keyed_api_adapter.py` | 通过环境变量键来查询 Adzuna、Jooble、USAJobs 和 Findwork 这些招聘网站的相关信息。 |
 | 2. 去重处理 | `swee.py` | 将处理结果合并为每个职位链接对应的单独卡片。 |
 | 2. 按地点过滤 | `engine/locations.py` | 应用国家筛选和地区筛选功能。`unknown_location` 用于确定哪些行是“不可读的”（即需要进一步处理的行）。 |
-| 2. 获取缺失的职位信息 | `engine/backfill.py` | 读取那些未提供职位描述的顶级职位的发布文本，范围限定在 `backfill_limit` 内。 |
+| 2. 打捞失踪者的遗体 | `engine/backfill.py` | 读取未附带发布文本的热门职位列表中的发布文本，范围限定在`backfill_limit`. 它还会收集每个页面所指向的雇主ATS链接，供租户采集使用。 |
+| 2. 宣布主板已损坏 | `engine/board_health.py` | 记录下连续七天返回404或410响应的板卡，因此探针和扫描程序都不会再次尝试访问该板卡。返回403、429或超时的情况则不会导致该板卡被移除。 |
+| 2. 扩充董事会名单 | `engine/board_discovery.py` | 从Wayback CDX索引、urlscan.io、Ashby客户页面以及磁盘上的雇主名称中筛选潜在租户。`swee.py --discover-boards` 负责运行它。 |
 | 通过“shift”和“credential”进行过滤 | `engine/filters.py` | 仅当用户资料中设置了相关条款时，才会显示该招聘信息；如果过滤条件会导致招聘列表为空，则该信息会被隐藏。 |
 | 3. 3. 验证 URL 的有效性 | `engine/validator.py` | 它会使用 “HTTP `HEAD`” 的请求来检查每个链接，并在请求失败时使用 “`GET`” 作为备用方案。同时，该系统会自动删除那些已经失效（不再有效）的帖子。 |
 | 4. 根据简历进行评分 | `engine/scorer.py` | 从招聘信息中提取关键词和简历中的内容，然后对这些内容进行评分（`0.6 * job_cover + 0.4 * resume_cover`）。该系统会标记那些需要求职者提供书面回答的招聘信息。 |
 | 5. 路由简历信息 | `engine/enrich.py` | 选择与用户查询内容匹配度最高的简历，并为其分配相应的徽章颜色。 |
-| 5. 丰富卡片内容 | `engine/enrich.py` | 用于生成卡片摘要、薪酬信息以及定制的提示文本。 |
+| 5. 拓展卡片 | `engine/enrich.py` | 生成卡片摘要、报酬明细和定制的小费说明文本。它还会通过以下方式将外币价格转换为个人资料中的货币：`engine/currency.py`. |
 | 5. 默认卡片PDF格式 | `engine/report.py` | 默认每页显示6张卡片，并返回页面总数。|
 | 5. 旧版表格PDF格式 | `engine/pdf_builder.py` | 当您的配置设置为`report.style: legacy`时，会生成表格格式的输出。|
-| 5. 数据导出功能 | `engine/exporter.py` | 从相同的卡片列表中导出41列数据（CSV格式），并按照指定顺序保存；可根据需求将页面图像转换为PNG格式。|
+| 5. 数据导出功能 | `engine/exporter.py` | 从相同的卡片列表中导出48列数据（CSV格式），并按照指定顺序保存；可根据需求将页面图像转换为PNG格式。|
 | 5. 工作进度跟踪功能 | `engine/tracking.py` | 添加了8个用于跟踪进度的字段，并能读取之前的导出数据以确保输入信息的准确性。|
 | 5. 链接生成功能 | `engine/handoff.py` | 为每个被屏蔽的渠道生成一个预填充的搜索链接。|
 | 5. 报告文件命名规则 | `engine/timefmt.py` | 在报告文件名中应用`export.timezone`的命名规则。|
@@ -55,6 +58,10 @@ Sweepy 是一个基于 Python 的小型项目，其核心运行引擎非常简�
 | 匹配结果的评分方式 | `engine/scorer.py` |
 | 卡片上显示的内容 | `engine/enrich.py`，随后是`engine/report.py` |
 | 链接的验证方式 | `engine/validator.py` |
+| 搜索凭证的存储方式 | `engine/secrets.py` （该商店）和`engine/site_search.py` （服务提供商呼叫） |
+| 该`site:` 查询内容或论坛管理员 | `engine/site_search.py`, 然后`engine/config.py` 用于向导 |
+| 外币价格兑换成多少 | `engine/currency.py`; 快照是`data/fx/rates.json` |
+| 哪些版块被视为“在线”版块 | `engine/board_health.py`，以及`data/sources/<platform>_dead.txt` |
 | 命令行参数 | `swee.py` |
 | MCP工具的相关设置 | `server.py` |
 
@@ -128,7 +135,7 @@ Sweepy 是一个基于 Python 的小型项目，其核心运行引擎非常简�
 | `engine/sources/builtinnyc.py` | 用于抓取“Built In NYC”类别信息的工具。|
 | `engine/sources/computrabajo.py` | 用于从18个拉丁美洲网站获取职位信息的工具（Computrabajo）。|
 | `engine/sources/locale_boards.py` | 包含21个国家级招聘平台的信息、各平台的规则以及对应的解析器。|
-| `engine/sources/world_boards.py` | 其他国家级和州级招聘平台的列表，每个平台都有自己独特的页面结构；总共有14个平台。|
+| `engine/sources/world_boards.py` | 额外的国家及州级论坛，每个论坛都有各自的页面结构。共计十七个，包括Eluta、Alberta和Bandana。 |
 | `engine/sources/africa_boards.py` | MyJobMag的三个托管服务：CareerJunction和Tanitjobs。|
 
 ### 引擎适配器（Engine Adapters）

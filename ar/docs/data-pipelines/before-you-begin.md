@@ -10,9 +10,9 @@
 
 1. **استقبال وتوجيه السجلات التشغيلية باستخدام Datadog**:
 
-   - 2. تتبع وتقييم نماذج اللغة الكبيرة باستخدام Galileo:
+2. **تتبع وتقييم نماذج اللغة الكبيرة باستخدام Galileo**:
 
-2. اتبع الوثائق الموصى بها بالترتيب التالي:
+اتبع الوثائق الموصى بها بالترتيب التالي:
 
    - الأدوات المطلوبة
 
@@ -20,7 +20,7 @@
 
 1. **[تدفقات الأحداث وأنظمة المراقبة](https://pvega62.github.io/software/ar/docs/data-pipelines/concept-observability-pipelines.md)**: استكشف المعمارية المفاهيمية وكيفية عمل أداة Datadog بالتعاون مع أداة Galileo.
 2. **[إرسال الأحداث باستخدام واجهة برمجة التطبيقات لاستيعاب السجلات في Datadog](https://pvega62.github.io/software/ar/docs/data-pipelines/api-ingest-stream.md)**. تعرف على معاملات نقطة النهاية (endpoint parameters)، طرق المصادقة، ومخططات بيانات الحمولة (payload schemas).
-3. ٣. **[توجيه سجلات تطبيق السحابة إلى خط أنابيب المعالجة](https://pvega62.github.io/software/ar/docs/data-pipelines/route-cloud-app-logs-guide.md)**. اتبع دليلًا عمليًا لإرسال والتحقق من عينات سجلات التطبيق.
+3. **[توجيه سجلات تطبيق السحابة إلى خط أنابيب المعالجة](https://pvega62.github.io/software/ar/docs/data-pipelines/route-cloud-app-logs-guide.md)**. اتبع دليلًا عمليًا لإرسال والتحقق من عينات سجلات التطبيق.
 
 ## الأدوات التي ستحتاجها
 

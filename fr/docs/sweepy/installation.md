@@ -65,7 +65,7 @@ Si vous voyez un message d’erreur tel que `'python' is not recognized` ou une 
 **Windows**
 
 1. Visitez la [page de téléchargement de Python pour Windows](https://www.python.org/downloads/windows/).
-2. 3. Exécutez le fichier téléchargé.
+2. Exécutez le fichier téléchargé.
 3. Cette étape est cruciale. Sur la première page de l’installateur, cochez la case d’option intitulée “Ajouter python.exe à l’ PATH”. Cela permettra à Python d’être accessible depuis votre terminal.
 4. **Cette étape est cruciale.** Sur la première écran de l’installateur, cochez la case d’option intitulée **“Ajouter python.exe à PATH”** en bas de l’écran. Cette action permettra d’ajouter Python dans votre environnement de travail (représenté par PATH), afin que le terminal puisse l’y trouver et l’utiliser.
 5. Choisissez **Installer maintenant** et attendez la fin de l’installation.

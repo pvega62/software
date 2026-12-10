@@ -50,16 +50,16 @@ Une offre indiquant un pays autre que le vôtre ne correspondra jamais, quel que
 
 ## Couverture du conseil d’administration par pays
 
-| Source | Couverture hors des États-Unis |
+| Source | S'étendre au-delà des États-Unis |
 |:-------|:-------------------------------|
-| Indeed, via JobSpy | Un site national pour 71 des 252 pays. |
-| Glassdoor, ZipRecruiter | Seuls les États-Unis. Une étude à l’étranger inclurait ces deux plateformes. |
-| Adzuna | 19 pays avec une seule carte d'accès gratuite |
-| USAJobs | Seulement les États-Unis |
-| Jooble, Findwork | Tout pays |
-| Lecteurs natifs d'ATS | Des conseils d’employeurs désignés, ou des données optionnellement étiquetées par pays lorsque la valeur de `sources.seed_lists.enabled` est vraie. |
+| En effet, grâce à JobSpy | Un site consacré à 71 des 252 pays |
+| Glassdoor, ZipRecruiter | Rien qu'aux États-Unis. Une campagne à l'étranger ne concerne ni l'un ni l'autre |
+| Adzuna | 19 pays sous un seul identifiant gratuit |
+| USAJobs | Rien qu'aux États-Unis |
+| Jooble, Findwork | N'importe quel pays |
+| Lecteurs ATS natifs | Des listes d'employeurs spécifiques, ou des graines optionnelles associées à un pays, lorsque `sources.seed_lists.enabled` c'est vrai |
 | Computrabajo | 18 pays d'Amérique latine |
-| Conseils nationaux | 21 conseils dans 15 pays, y compris deux conseils d’État australiens |
+| Conseils nationaux | 24 conseils d'administration répartis sur 16 marchés, dont deux conseils d'État australiens et un conseil provincial canadien |
 
 Un pays qui n’a pas de connexion avec les plateformes Indeed, Glassdoor ou ZipRecruiter se prive donc de l’accès à ces services. Ce rapport enregistre l’écart dans les données de marché (indiqué par la valeur `skipped_sources`), au lieu de signaler un marché « vide » (c’est-à-dire sans aucune transaction). La République dominicaine, le Laos, le Mali et la Russie ne disposent pas de site Indeed, tout comme 177 autres pays.
 
@@ -67,7 +67,9 @@ En dehors de ses 19 pays couverts, Sweepy ignore Adzuna et enregistre la valeur 
 
 ## Monnaie
 
-Sweepy interprète la valeur représentée par `search.min_salary` en monnaie nationale. Sweepy ne tient pas compte des taux de change, car un taux fixe peut devenir obsolète et masquer ainsi les offres d’emploi réelles. Une offre tarifée dans une autre monnaie est préservée telle quelle.
+Les lectures de Sweepy `search.min_salary` dans la devise de ton pays. Le seuil n'est jamais converti, car un tarif forfaitaire perd de sa pertinence et masque alors les vraies offres d'emploi. Une annonce dont le prix est affiché dans une autre devise franchit le seuil sans être modifiée.
+
+Une fiche t'indique toujours à combien ça correspond en argent réel. `report.currency_conversion` affiche le montant converti à côté de celui de l'écriture, avec la date du taux de change, et l'enregistre dans les fichiers CSV et JSON sous la forme `converted_min_amount`, `fx_rate`, et `fx_as_of`. La conversion, c'est juste une couche d'affichage : ça ne change jamais `min_amount`, `max_amount`, ou `currency`, et il ne rate jamais une publication. Les taux proviennent du flux de référence de la Banque centrale européenne via `api.frankfurter.app`, qui ne nécessite pas de clé, et `data/fx/rates.json` C'est un instantané dédié à une exécution hors ligne. Définis `enabled: false` pour l'éteindre.
 
 Le parseur de salaires accepte moins de formats que les plateformes d’emploi.
 
@@ -150,6 +152,8 @@ Sweepy ne tient pas compte des jours fériés publics, des week-ends locaux ni d
 | `jbm:gh`, `jbm:ng`, `jwk` | Ghana, Nigeria, Kenya | La ligne des badges liste la ville, le type d’emploi et le salaire. |
 | `jobswa`, `qldjob` | Australie-Occidentale, Queensland | Les conseils d’administration des États. Une recherche en dehors de ces États les ignore. |
 | `ethical`, `nzgovt` | Australie, Nouvelle-Zélande | Conseils nationaux pour les secteurs non lucratifs et publics |
+| `eluta`, `alberta` | Canada, Alberta | Eluta affiche un tarif horaire sous la forme `/hr` et un chiffre annuel sans suffixe, donc la valeur correspond à l'unité. L'Alberta, c'est le conseil provincial : il ne rend des comptes qu'à `AB`, et ça n'indique aucun employeur parce que c'est la province qui est l'employeur |
+| `bandana` | États-Unis | Un index « local-first » qui répond à un cadre de sélection, et non à un nom de lieu. Ses lignes ne comportent pas de titre, donc chaque requête lit jusqu'à douze pages de posting. S'il ne parvient pas à localiser une ville, il ne renvoie rien, plutôt que des résultats américains provenant de n'importe où. |
 
 Les éléments `jobswa` et `ethical` correspondent chacun à un mot. Tous deux déclarent l’existence de l’élément `head_word: true` ; par conséquent, une recherche effectuée avec `Shop Assistant` cherche l’élément `shop` et conserve le résultat obtenu. Un profil qui définit l’élément `sources.locale_boards.queries` annule cette règle et envoie exactement ce qui y a été saisi.
 
@@ -159,7 +163,7 @@ Les champs `jobswa`, `mcf` et `bayt` rejettent une demande simple. Le champ `job
 
 - **Aucun filtre relatif à la nécessité de visas ou d’autorisations de travail.** Sweepy se contente de lire le contenu de l’annonce et ne connaît pas votre droit de travailler dans le pays concerné.
 - **Aucune conversion de monnaie n’est effectuée.** Une valeur minimale est appliquée à une monnaie spécifique, tandis que les plages de valeurs pour une autre monnaie ne sont pas prises en compte dans la comparaison.
-- **Aucune notation en langue locale.** Un CV rédigé en anglais obtient un faible score lorsqu’il est soumis dans une publication en langue étrangère.
+- **Pas de conversion de devise pour le prix plancher.** Une carte affiche ton montant à côté de celui de l'annonce, mais `min_salary` Ça compare toujours les chiffres dans une devise, et une fourchette dans une autre n'est pas prise en compte dans la comparaison.
 - **Aucune équivalence entre les identifiants d’accès.** Le symbole `credentials_required` correspond aux mots, et non aux licences. Le symbole `C+E` ne correspond pas à `CDL-A`.
 - **Aucun panneau d’information derrière un “mur de bots”.** SEEK, CareerOne, I Work for New South Wales, NEOGOV, hh.ru, Wuzzuf… et les autres sont délibérément exclus de cette liste.
 

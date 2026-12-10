@@ -14,6 +14,24 @@ Alex exécute `--run` chaque matin, et saisit `--logs` lorsqu'un exécution semb
 Exécutez chaque commande depuis le dossier `sweepy`. Si vous avez fermé votre terminal depuis la dernière étape, rouvrez-le et exécutez d’abord `cd sweepy`.
 :::
 
+### Découverte du plateau de jeu
+
+Aucun ATS ne publie d'annuaire des locataires ; ces indicateurs permettent donc d'enrichir les listes de sites à partir des données disponibles : les URL archivées des sites, urlscan.io et tous les locataires déjà confirmés lors d'un précédent balayage.
+
+| Drapeau | À quoi ça sert ? |
+|:-----|:-------------|
+| `--discover-boards` | Il passe en revue les locataires potentiels et ajoute ceux qui sont actifs à la liste établie par la plateforme. |
+| `--discover-boards --deep` | Ajoute la fonction « Wayback CDX walk » à cadence régulière, qui lit les URL archivées du forum à partir de plusieurs mois d'instantanés. |
+| `--limit <n>` | Limite le nombre de noms d'employeurs pris en compte lors d'une recherche. |
+| `--platforms <names>` | Limite l'exécution à certaines plateformes, comme `--platforms lever,greenhouse`. |
+| `--recheck-boards` | Ça ne tient pas compte du registre des cartes inactives depuis sept jours, donc une carte enregistrée comme inactive est à nouveau testée lors de ce balayage. |
+
+### API de recherche
+
+| Drapeau | À quoi ça sert ? |
+|:-----|:-------------|
+| `--forget-search-key` | Supprime les identifiants de recherche du magasin de secrets de ton système d'exploitation, puis se ferme. |
+
 ## Référence des commandes
 
 Exécutez `sweepy` sans aucune option pour ouvrir l’interface d’administration. Les tableaux ci-dessous regroupent toutes les options par tâche qu’elles effectuent.
@@ -78,6 +96,8 @@ Exécutez `pip install -e .` depuis le dossier `sweepy` ; les pages suivantes pr
 | `--debug` | Active le journal de débogage sous `logs/`. |
 | `--log-dir <dir>` | Déplace le dossier contenant les journaux de débogage. |
 | `--logs` | Affiche les entrées les plus récentes du journal de débogage. |
+| `-q`, `--quiet` | Affiche uniquement les en-têtes d'étape et le bloc de fermeture. C'est pareil que `log.console: quiet`. |
+| `--verbose-sources` | Affiche une ligne par source, carte et URL. C'est pareil que `log.console: verbose`. |
 
 ### Valeurs de configuration pour l’installation “headless”
 

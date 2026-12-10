@@ -221,6 +221,23 @@ report:
   destinations: []        # extra folders for a copy of the PDF
   assessment: "agent"     # "keyword" accepts reports without agent judgments
   handoff: true           # one search link per blocked channel
+  currency_conversion:
+    enabled: true         # पोस्टिंग के बगल में अपनी मुद्रा में वेतन दिखाएँ।
+    target: ""            # खाली स्थान प्रोफ़ाइल देश के बाद आता है; या "USD", "CAD"
+
+# ─── वैकल्पिक खोज एपीआई ──────────────────────────
+site_search:
+  enabled: true           # बिना संग्रहीत कुंजी के लेयर कुछ नहीं करता।
+  provider: "brave"       # "brave", "tavily", or "searxng"
+  base_url: ""            # केवल खोजने के लिए आवश्यक
+  cadence: "weekly"       # "every_sweep", "weekly", or "custom"
+  rotate_days: 7          # केवल तब उपयोग करें जब लय "कस्टम" हो।
+  queries_per_sweep: 0    # 0 का अर्थ है चयनित लय के लिए एक पूरा पास।
+  cache_hours: 24
+
+# ─── कंसोल आउटपुट ───────────────────────────────
+log:
+  console: "grouped"      # "grouped", "verbose", or "quiet"
 
 # ─── Exports ──────────────────────────────────────
 export:
@@ -368,6 +385,16 @@ export:
 | `export` | `tracking` | नहीं | `true` | CSV में जॉब-ट्रैकिंग कॉलम जोड़ें: `date_applied`, `status`, `interview_stage`, `offer_amount`, `offer_date`, `follow_up_date`, `contact`, और `notes`। Sweepy, आपके द्वारा दिए गए मानों को उसी प्रोफाइल की बाद की स्कैनिंगों के लिए संग्रहीत रखता है। `false` को केवल कच्चे डेटा के लिए सेट करें। |
 | `export` | `description_chars` | नहीं | `0` | CSV में संग्रहीत पोस्टिंग टेक्स्ट के अक्षर | `0` पूरी पोस्टिंग को संग्रहीत करता है। एक धनात्मक संख्या वाक्य की सीमा पर लगती है।
 | `export` | `timezone` | नहीं | `"local"` | प्रत्येक रिपोर्ट फ़ाइल के नाम में दिनांक एवं समय से अलग कोई अन्य जानकारी (जैसे: क्लॉक) है। `local` मशीन का प्रतिनिधित्व करता है; `UTC` “समन्वित वैश्विक समय” (Coordinated Universal Time) को दर्शाता है; IANA जैसे नाम, `America/New_York` उस क्षेत्र (टाइमज़ोन) का प्रतिनिधित्व करते हैं; तथा `-05:00` जैसे मान, बिना किसी टाइमज़ोन डेटाबेस के भी कार्य कर सकते हैं। विंडोज पर, IANA नामों के लिए `tzdata` पैकेज की आवश्यकता होती है, जिसे Sweepy अपनी आवश्यकताओं के साथ ही इंस्टॉल कर देता है। |
+| `report` | `currency_conversion.enabled` | नहीं | `true` | पोस्टिंग द्वारा मुद्रित आंकड़े के बगल में अपनी मुद्रा में पोस्टिंग का वेतन दिखाएँ। |
+| `report` | `currency_conversion.target` | नहीं | `""` | परिवर्तित आंकड़े के लिए मुद्रा कोड। Blank प्रोफ़ाइल देश की मुद्रा का उपयोग करता है, और तालिका में कोई मुद्रा न होने वाला देश परत को बंद कर देता है। |
+| `site_search` | `enabled` | नहीं | `true` | बोर्ड-स्कोप्ड को चालू करें `site:` खोज जारी रखें। संग्रहीत कुंजी न होने पर परत कुछ नहीं करती। |
+| `site_search` | `provider` | नहीं | `"brave"` | `brave`, `tavily`, या `searxng`. |
+| `site_search` | `base_url` | नहीं | `""` | आपका SearXNG पता। केवल के लिए आवश्यक `searxng`, जिसे किसी कुंजी की आवश्यकता नहीं है: URL ही प्रमाण-पत्र है, इसलिए यह प्रोफ़ाइल में रहता है जबकि एक Brave या Tavily कुंजी गुप्त भंडार में जाती है। |
+| `site_search` | `cadence` | नहीं | `"weekly"` | रोटेशन कितनी बार आगे बढ़ता है: `every_sweep`, `weekly`, या `custom`. |
+| `site_search` | `rotate_days` | नहीं | `7` | रोटेशन चरणों के बीच के दिन। केवल तब उपयोग करें जब `cadence` है `custom`. |
+| `site_search` | `queries_per_sweep` | नहीं | `0` | प्रति स्वीप क्वेरीज़ की सीमा `0` के लिए `200`. `0` चुने हुए लय के लिए एक पूरे चक्र को दर्शाता है, और एक कैप उन जोड़ों की रिपोर्ट करता है जिन्हें उसने छोड़ा। |
+| `site_search` | `cache_hours` | नहीं | `24` | घंटे एक खोज उत्तर का पुन: उपयोग किया जाता है, `0` के लिए `168`. |
+| `log` | `console` | नहीं | `"grouped"` | `grouped` स्टेज हेडर और खाली स्रोतों के प्रत्येक समूह की एक पंक्ति प्रिंट करता है, `verbose` प्रत्येक स्रोत, बोर्ड और URL के लिए एक पंक्ति प्रिंट करता है, और `quiet` केवल स्टेज हेडर और समापन ब्लॉक को प्रिंट करता है। |
 
 :::tip
 स्रोतों एवं प्लेटफॉर्म समर्थन के बारे में विवरण [Sources and Platforms](https://pvega62.github.io/software/hi/docs/sweepy/reference/sources-and-platforms.md) में उपलब्ध हैं। वहाँ दी गई नियमावली (gating rules) यह समझाती हैं कि `platforms.*` एवं `sources.*` कैसे एक साथ काम करते हैं। वैकल्पिक ब्लॉक्स `hirehunt`, `openroles`, एवं `jobdrop` भी `sources` के अंतर्गत हैं; [कमांड संदर्भ](https://pvega62.github.io/software/hi/docs/sweepy/reference/cli-reference.md) में उन ब्लॉक्स को नियंत्रित करने वाले फ्लैग्स (flags) सूचीबद्ध हैं।

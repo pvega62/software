@@ -24,18 +24,21 @@ Skip this page if you want to run sweeps. Start with [Installation](https://pveg
 | 2. Discovering roles | `engine/discovery.py` | Runs the enabled engines and classifies each platform. |
 | 2. Reading employer boards | `engine/sources/` | Fetches named employer boards, or optional seed-list boards when `sources.seed_lists.enabled` is true. |
 | 2. Reading national boards | `engine/sources/locale_boards.py` | Reads the national boards that serve the selected country when the profile enables them. |
+| 2. Searching board hosts | `engine/site_search.py` | Turns the profile titles into `site:` queries for Brave, Tavily, or your own SearXNG, paced by the cadence you chose and cached for a day. It reads its credential through `engine/secrets.py`. |
 | 2. Reading keyed services | `engine/adapters/keyed_api_adapter.py` | Queries Adzuna, Jooble, USAJobs, and Findwork from their environment-variable keys. |
 | 2. Deduplicating | `swee.py` | Merges results into one card per job link. |
 | 2. Filtering by place | `engine/locations.py` | Applies the country gate and the area filter. `unknown_location` decides the unreadable rows. |
-| 2. Fetching missing bodies | `engine/backfill.py` | Reads posting text for the top roles that arrived without one, bounded by `backfill_limit`. |
+| 2. Fetching missing bodies | `engine/backfill.py` | Reads posting text for the top roles that arrived without one, bounded by `backfill_limit`. It also collects the employer ATS links each page points at, for the tenant harvest. |
+| 2. Announcing a dead board | `engine/board_health.py` | Records a board that answered 404 or 410 for seven days, so neither the probes nor a sweep retries it. A 403, a 429, or a timeout never retires one. |
+| 2. Growing the board lists | `engine/board_discovery.py` | Probes candidate tenants from the Wayback CDX index, urlscan.io, the Ashby customers page, and the employer names on disk. `swee.py --discover-boards` runs it. |
 | 2. Filtering by shift and credential | `engine/filters.py` | Drops a posting only when the profile sets the terms, and backs out when the filter would empty the sweep. |
 | 3. Validating URLs | `engine/validator.py` | Checks every link with an HTTP `HEAD` request and a `GET` fallback. It prunes dead postings. |
 | 4. Scoring against resume | `engine/scorer.py` | Extracts posting and resume terms, then scores `0.6 * job_cover + 0.4 * resume_cover`. It tags postings that demand written answers. |
 | 5. Routing resume tracks | `engine/enrich.py` | Picks the track with the highest term overlap and assigns the matching badge color. |
-| 5. Enriching cards | `engine/enrich.py` | Builds card summaries, compensation lines, and tailored tip text. |
+| 5. Enriching cards | `engine/enrich.py` | Builds card summaries, compensation lines, and tailored tip text. It also converts a foreign price into the profile's currency through `engine/currency.py`. |
 | 5. Default card PDF | `engine/report.py` | Renders the card layout, six cards per page by default, and returns the page count. |
 | 5. Legacy table PDF | `engine/pdf_builder.py` | Renders the table layout when your profile sets `report.style: legacy`. |
-| 5. Data exports | `engine/exporter.py` | Writes the 41 CSV columns and the JSON file from the same ranked card list, in the same order. It rasterizes PNG page images on request. |
+| 5. Data exports | `engine/exporter.py` | Writes the 48 CSV columns and the JSON file from the same ranked card list, in the same order. It rasterizes PNG page images on request. |
 | 5. Job tracking | `engine/tracking.py` | Adds the eight tracking columns and reads earlier exports so the values you enter come back. |
 | 5. Handoff links | `engine/handoff.py` | Builds one pre-filled search link per blocked channel. |
 | 5. Report clock | `engine/timefmt.py` | Applies `export.timezone` to the report filename stamp. |
@@ -55,6 +58,10 @@ Skip this page if you want to run sweeps. Start with [Installation](https://pveg
 | How matches score | `engine/scorer.py` |
 | What a card shows | `engine/enrich.py`, then `engine/report.py` |
 | How links get checked | `engine/validator.py` |
+| How a search credential is stored | `engine/secrets.py` (the store) and `engine/site_search.py` (the provider call) |
+| The `site:` query text or the board hosts | `engine/site_search.py`, then `engine/config.py` for the wizard |
+| What a foreign price converts to | `engine/currency.py`; the snapshot is `data/fx/rates.json` |
+| Which boards are considered live | `engine/board_health.py`, and `data/sources/<platform>_dead.txt` |
 | A command-line flag | `swee.py` |
 | An MCP tool | `server.py` |
 
@@ -127,8 +134,8 @@ Skip this page if you want to run sweeps. Start with [Installation](https://pveg
 | `engine/sources/rippling.py` | Rippling board API fetcher. |
 | `engine/sources/builtinnyc.py` | Built In NYC category scraper. |
 | `engine/sources/computrabajo.py` | Computrabajo fetcher for 18 Latin American sites. |
-| `engine/sources/locale_boards.py` | The 21 national boards, the country rules, and the per-board parsers. |
-| `engine/sources/world_boards.py` | Extra national and state boards, each with its own page structure. Fourteen in all. |
+| `engine/sources/locale_boards.py` | The national board registry: the country rules, the region gate, the per-board parsers, and the one `LOCALE_SITES` table every reader registers in. |
+| `engine/sources/world_boards.py` | Extra national and state boards, each with its own page structure. Seventeen in all, including Eluta, Alberta, and Bandana. |
 | `engine/sources/africa_boards.py` | MyJobMag on three hosts, CareerJunction, and Tanitjobs. |
 
 ### Engine adapters

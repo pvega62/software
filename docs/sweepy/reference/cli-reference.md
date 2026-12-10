@@ -71,6 +71,24 @@ Run `pip install -e .` once in the `sweepy` folder. The pages below write the sh
 | `--check-update` | Reports whether a newer Sweepy version exists. |
 | `--version` | Shows the engine version and its dependencies. |
 
+### Board discovery
+
+No ATS publishes a tenant directory, so these flags grow the board lists from the evidence that exists: archived board URLs, urlscan.io, and every tenant a previous sweep already confirmed.
+
+| Flag | What it does |
+|:-----|:-------------|
+| `--discover-boards` | Probes candidate tenants and appends the live ones to the platform's discovered list. |
+| `--discover-boards --deep` | Adds the paced Wayback CDX walk, which reads archived board URLs across months of snapshots. |
+| `--limit <n>` | Caps how many employer names one discovery run considers. |
+| `--platforms <names>` | Restricts a run to named platforms, such as `--platforms lever,greenhouse`. |
+| `--recheck-boards` | Ignores the seven-day dead registry, so a board recorded dead is probed again on this sweep. |
+
+### Search API
+
+| Flag | What it does |
+|:-----|:-------------|
+| `--forget-search-key` | Deletes the search credential from your operating system's secret store, then exits. |
+
 ### Logging
 
 | Flag | What it does |
@@ -78,6 +96,8 @@ Run `pip install -e .` once in the `sweepy` folder. The pages below write the sh
 | `--debug` | Turns on debug logging under `logs/`. |
 | `--log-dir <dir>` | Moves the debug log folder. |
 | `--logs` | Prints the most recent debug log entries. |
+| `-q`, `--quiet` | Prints the stage headers and the closing block only. Same as `log.console: quiet`. |
+| `--verbose-sources` | Prints one line per source, board, and URL. Same as `log.console: verbose`. |
 
 ### Headless setup values
 

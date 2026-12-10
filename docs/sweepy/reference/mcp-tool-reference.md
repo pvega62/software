@@ -1,8 +1,8 @@
 # Sweepy MCP tool reference
 
-> Look up all seventeen Sweepy MCP tools, including every parameter, default, return payload, and MCP behavior hint.
+> Look up all eighteen Sweepy MCP tools, including every parameter, default, return payload, and MCP behavior hint.
 
-The MCP server in `server.py` exposes seventeen tools. The [MCP integration](https://pvega62.github.io/software/docs/sweepy/reference/mcp-integration.md) page covers registration and common workflows. This page lists every signature, so you can predict what a call does before an assistant runs it.
+The MCP server in `server.py` exposes eighteen tools. The [MCP integration](https://pvega62.github.io/software/docs/sweepy/reference/mcp-integration.md) page covers registration and common workflows. This page lists every signature, so you can predict what a call does before an assistant runs it.
 
 ## Response payload
 
@@ -98,6 +98,8 @@ Reports the evidence for choosing an engine and a board. It doesn't choose.
 | `country` | string | `null` | ISO code or country name, such as `"GB"`. Wins over `search.country`. |
 
 Returns `engines` (boards, capabilities, install state, preflight errors), `locale_boards` (one row per national board with `serves_country` and `serves_place`), `native_readers` (available seed counts for the country), `profile` when you pass a path, and `guidance`.
+
+Every `locale_boards` row also carries `currency`, `market`, `search`, and `regions`, so you can see what a board covers before choosing it. `regions` is how a provincial board declares its own scope: `alberta` answers only for `AB`, and `jobswa` only for `WA`. The `site_search` block reports whether a search credential is configured for the profile's provider, which provider that is, and the cadence the profile uses.
 
 Call it before `configure_engines` or `create_profile`. OpenRoles reports optional `seeded_boards`; the profile reads them only when `sources.seed_lists.enabled` is true. Otherwise, ask the user for company slugs.
 
@@ -255,6 +257,8 @@ Returns the card records held in the current session, ranked by keyword overlap 
 
 Returns `count`, `session_count`, `needs_description_count`, `jobs`, and the resume documents for the active profile. While a sweep runs, the payload adds `sweep_status`, `running_job_id`, `progress`, and a `message` that warns the cards predate that sweep.
 
+A card priced in a currency other than the profile's own also carries `converted_currency`, `converted_min_amount`, `converted_max_amount`, `converted_period`, `fx_rate`, `fx_as_of`, and `converted_comp`. `min_amount`, `max_amount`, and `currency` stay exactly as the posting printed them, so the converted figure is a display layer and never a filter.
+
 #### Resume documents
 
 `resume_documents` lists one entry per resume file. Each entry reports `path`, the `tracks` that use that file, and `text`, the parsed document. Tracks that share a file share one entry, so Sweepy never repeats the text. The payload also reports `resume_default_path`, `resume_configured`, and `resume_guidance`.
@@ -368,6 +372,27 @@ Forgets reported postings so the next sweep can report them again.
 | `profile_stem` | string | `null` | Profile identifier, such as `alex_rivera_paralegal`. |
 
 Returns `scope`, `cleared`, and `remaining`. Histories are per profile. Call the tool with neither parameter after a sweep to clear the profile that sweep used. That fallback reads state from the running server, so pass `profile_path` or `profile_stem` after a restart.
+
+## Search API tool
+
+### `site_search`
+
+Runs the profile's board-scoped `site:` search across ATS hosts. It is the answer to a thin sweep: a posting on a board host that no directory lists is otherwise invisible, and one query against a host covers every tenant on it.
+
+| Parameter | Type | Default | Description |
+|:----------|:-----|:--------|:------------|
+| `titles` | string | `""` | Comma-separated titles. Empty uses the profile's own titles. |
+| `location` | string | `""` | Place to include in the query. |
+| `hosts` | string | `""` | Comma-separated hosts: `greenhouse`, `lever`, `ashby`, `recruitee`, `personio`, `workday`, `rippling`. Empty queries all of them. |
+| `limit` | integer | `50` | Maximum postings to return. |
+
+Returns `postings`, `queries_spent`, `cache_hits`, `providers`, and `notes`. The tool is read-only: nothing enters the session until you pass what you verified to `import_jobs`.
+
+It needs a search key in the operating system's secret store, configured through `Sweepy's Toolbox → Set up API search`. Without one the tool returns `configured: false` and names the fallback rather than failing, so report that instead of treating it as an error. Sweepy stores the key with DPAPI on Windows, Keychain on macOS, and Secret Service on Linux, and never writes it to a profile. `SWEEPY_BRAVE_KEY`, `SWEEPY_TAVILY_KEY`, or `SWEEPY_SEARXNG_URL` in the environment take precedence over the store.
+
+The tool calls the provider the profile names, and `providers` in the answer says which one answered. A self-hosted SearXNG needs no key: the profile keeps its base URL, so `configured` is true for that provider without anything in the secret store.
+
+Report `queries_spent` when you relay the result: a Brave key carries $20 of monthly credit, a Tavily key 1,000 credits without a card, and a self-hosted SearXNG answers for free.
 
 ## Document conversion tools
 

@@ -14,6 +14,24 @@ Alex ejecuta `--run` cada mañana, y recurre a `--logs` cuando una ejecución pa
 Ejecuta cada comando desde la carpeta `sweepy`. Si cerraste el terminal desde el paso anterior, abrelo de nuevo y ejecuta primero `cd sweepy`.
 :::
 
+### Descubrimiento de tableros
+
+Ningún ATS publica un directorio de inquilinos, así que estas marcas amplían las listas de foros a partir de la información disponible: URL de foros archivadas, urlscan.io y todos los inquilinos que ya se hayan confirmado en un análisis anterior.
+
+| Opción | Para qué sirve |
+|:-----|:-------------|
+| `--discover-boards` | Analiza a los posibles inquilinos y añade a los activos a la lista de candidatos de la plataforma. |
+| `--discover-boards --deep` | Incorpora la función «Wayback CDX walk», que recorre las URL archivadas del foro a través de meses de instantáneas. |
+| `--limit <n>` | Limita el número de nombres de empresas que se tienen en cuenta en una búsqueda de información. |
+| `--platforms <names>` | Limita la ejecución a plataformas concretas, como `--platforms lever,greenhouse`. |
+| `--recheck-boards` | Ignora el registro de placas inactivas durante siete días, por lo que una placa que ya se haya registrado como inactiva se vuelve a comprobar en esta ronda. |
+
+### API de búsqueda
+
+| Opción | Para qué sirve |
+|:-----|:-------------|
+| `--forget-search-key` | Elimina las credenciales de búsqueda del almacén de secretos de tu sistema operativo y, a continuación, se cierra. |
+
 ## Referencia de comandos
 
 Ejecuta `sweepy` sin ninguna opción para abrir la interfaz de inicio. Las tablas siguientes agrupan las opciones según la función que desempeñan.
@@ -78,6 +96,8 @@ Ejecuta `pip install -e .` dentro de la carpeta `sweepy`; las páginas siguiente
 | `--debug` | Activa el registro de errores bajo la opción `logs/`. |
 | `--log-dir <dir>` | Cambia la ubicación de la carpeta de registros de errores. |
 | `--logs` | Imprime los últimos registros de errores. |
+| `-q`, `--quiet` | Muestra solo los encabezados de las etapas y el bloque de cierre. Es lo mismo que `log.console: quiet`. |
+| `--verbose-sources` | Muestra una línea por fuente, foro y URL. Es lo mismo que `log.console: verbose`. |
 
 ### Valores de configuración
 

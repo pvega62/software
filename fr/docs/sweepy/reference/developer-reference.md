@@ -23,19 +23,22 @@ Sautez cette page si vous souhaitez effectuer des opérations de nettoyage (swee
 | 1. 1. Titres de planification | `engine/sectors.py`, `engine/locales.py` | Il transforme les données de type `search.sectors` en requêtes et en titres de reconnaissance, puis ajoute les titres locaux correspondant au pays du profil concerné. |
 | 2. Découverte des rôles | `engine/discovery.py` | Exécute les moteurs activés et classe chaque plateforme. |
 | 2. Lecture des forums d’employeurs | `engine/sources/` | Récupère les forums d’employeurs spécifiés, ou une liste de forums préétablie si `sources.seed_lists.enabled` est activée. |
-| 2. Lecture des panneaux nationaux | `engine/sources/locale_boards.py` | Lise les panneaux nationaux qui sont disponibles pour le pays sélectionné lorsque le profil les autorise. |
+| 2. Lire les tableaux nationaux | `engine/sources/locale_boards.py` | Le registre national des conseils d'administration : les règles nationales, la passerelle régionale, les analyseurs par conseil d'administration, et celui-là `LOCALE_SITES` table dans laquelle chaque lecteur s'inscrit. |
+| 2. Rechercher des modérateurs de forum | `engine/site_search.py` | Transforme les titres des profils en `site:` les requêtes pour Brave, Tavily ou ton propre SearXNG, au rythme que tu as choisi et mises en cache pendant une journée. Il lit ses identifiants via `engine/secrets.py`. |
 | 2. Lire les services basés sur des clés d'accès | `engine/adapters/keyed_api_adapter.py` | Interroger Adzuna, Jooble, USAJobs et Findwork à partir de leurs clés de variable d'environnement. |
 | 2. Suppression des doublons | `swee.py` | Fusion des résultats en une seule carte par lien d’emploi. |
 | 2. Filtrage par lieu | `engine/locations.py` | Applique le filtre par pays et le filtre par région. `unknown_location` détermine les lignes qui ne peuvent pas être lues. |
-| 2. Récupération des informations manquantes | `engine/backfill.py` | Lecture du texte des annonces pour les postes les plus importants pour lesquels ces informations n’ont pas été fournies, dans la limite définie par `backfill_limit`. |
+| 2. Récupérer les corps qui manquent | `engine/backfill.py` | Lit le texte de l'annonce pour les postes les plus recherchés qui sont arrivés sans texte, délimité par `backfill_limit`. Il récupère aussi les liens ATS des employeurs vers lesquels chaque page renvoie, pour la collecte des données du tenant. |
+| 2. Signaler une carte défectueuse | `engine/board_health.py` | Enregistre une carte qui a renvoyé un code 404 ou 410 pendant sept jours, pour que ni les sondes ni le balayage ne la réessayent. Un code 403, un 429 ou un délai d'attente ne la retire jamais de la liste. |
+| 2. Élargir les listes de forums | `engine/board_discovery.py` | Recherche des locataires potentiels dans l'index Wayback CDX, sur urlscan.io, sur la page des clients d'Ashby et parmi les noms d'employeurs enregistrés sur le disque. `swee.py --discover-boards` c'est lui qui s'en charge. |
 | Filtrage par décalage horaire et informations d’identification | `engine/filters.py` | Une annonce n’est supprimée que si le profil spécifie les conditions requises ; elle est réintégrée si le filtre rendrait la liste vide. |
 | 3. 3. Validation des URL | `engine/validator.py` | Il vérifie chaque lien en utilisant une requête de type « HTTP `HEAD` » et un plan de secours (fallback) de type « `GET` ». Il supprime ensuite les publications obsolètes ou inutiles. |
 | 4. Évaluation des CV | `engine/scorer.py` | Extrait les termes présents dans les annonces et les CV, puis effectue une évaluation (`0.6 * job_cover + 0.4 * resume_cover`). Cette fonctionnalité met en évidence les annonces qui nécessitent des réponses écrites. |
 | 5. Gestion du routage des pistes audio | `engine/enrich.py` | Sélectionne la piste présentant le plus grand nombre de chevauchements de termes et attribue la couleur de badge correspondante. |
-| 5. Cartes enrichies | `engine/enrich.py` | Crée des résumés pour les cartes, des lignes relatives à la rémunération, et du texte personnalisé pour les pourboires. |
+| 5. Cartes d'enrichissement | `engine/enrich.py` | Crée des résumés de cartes, des lignes de rémunération et des textes de pourboire personnalisés. Ça convertit aussi un prix en devise étrangère dans la devise du profil grâce à `engine/currency.py`. |
 | 5. PDF des cartes par défaut | `engine/report.py` | Affiche le format des cartes (six cartes par page par défaut) et retourne le nombre de pages. |
 | 5. PDF de type tableau traditionnel | `engine/pdf_builder.py` | Affiche le format de tableau lorsque votre profil est configuré pour utiliser `report.style: legacy`. |
-| 5. Exportation de données | `engine/exporter.py` | Écrit les 41 colonnes du fichier CSV, ainsi que le fichier résultant du format JSON, dans le même ordre. Les images PNG des pages sont rasterisées sur demande. |
+| 5. Exportation de données | `engine/exporter.py` | Écrit les 48 colonnes du fichier CSV, ainsi que le fichier résultant du format JSON, dans le même ordre. Les images PNG des pages sont rasterisées sur demande. |
 | 5. Suivi des emplois | `engine/tracking.py` | Ajoute huit colonnes de suivi et lit les données exportées précédemment afin que les valeurs saisies soient conservées. |
 | 5. Liens de recherche pré-remplis | `engine/handoff.py` | Crée des liens de recherche pré-remplis pour chaque canal bloqué. |
 | 5. Nom du fichier de rapport | `engine/timefmt.py` | Applique la configuration `export.timezone` au nom du fichier de rapport. |
@@ -55,6 +58,10 @@ Sautez cette page si vous souhaitez effectuer des opérations de nettoyage (swee
 | Le critère de correspondance utilisé | `engine/scorer.py` |
 | Ce qu'affiche chaque carte | `engine/enrich.py`, puis `engine/report.py` |
 | La manière dont les liens sont vérifiés | `engine/validator.py` |
+| Comment un identifiant de recherche est stocké | `engine/secrets.py` (le magasin) et `engine/site_search.py` (l'appel du fournisseur) |
+| Le `site:` le texte de la requête ou les modérateurs du forum | `engine/site_search.py`, puis `engine/config.py` pour l'assistant |
+| À quoi correspond un prix en devise étrangère ? | `engine/currency.py`; l'instantané est `data/fx/rates.json` |
+| Quels forums sont considérés comme actifs ? | `engine/board_health.py`, et `data/sources/<platform>_dead.txt` |
 | Un paramètre de ligne de commande | `swee.py` |
 | Un outil MCP | `server.py` |
 
@@ -128,7 +135,7 @@ Sautez cette page si vous souhaitez effectuer des opérations de nettoyage (swee
 | `engine/sources/builtinnyc.py` | Scraper de la catégorie « Built In NYC ». |
 | `engine/sources/computrabajo.py` | Outil Computrabajo permettant d’accéder à 18 sites d’emploi en Amérique latine. |
 | `engine/sources/locale_boards.py` | Les 21 conseils nationaux, les règles du pays, et les analyseurs propres à chacun de ces conseils. |
-| `engine/sources/world_boards.py` | Les conseils nationaux et régionaux disposent chacun de leur propre structure de page ; au total, il y en a quatorze. |
+| `engine/sources/world_boards.py` | D'autres forums nationaux et régionaux, chacun avec sa propre structure de pages. Dix-sept au total, dont Eluta, Alberta et Bandana. |
 | `engine/sources/africa_boards.py` | MyJobMag est disponible sur trois hébergeurs : CareerJunction et Tanitjobs. |
 
 ### Adaptateurs de moteur

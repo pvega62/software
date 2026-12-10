@@ -68,6 +68,14 @@ Sweepyが給与データを見つけた場合、Compensationはフォーマッ�
 
 `search.min_salary`のフィルターは年俸を比較します。Sweepyは時給を2,080時間分に換算し、月給を12ヶ月分に換算します。年俸が`search.min_salary`未満の職種は表示されません。
 
+別の通貨で価格が記載されたカードには、自国通貨での金額も、為替レートの日付とともに表示される：
+
+```text title="Converted pay on a card"
+Comp & Benefits: CA$95,000 - CA$110,000 / year  ≈ 70K - 81K USD / year @ 2026-12-08  |  Not disclosed
+```
+
+`report.currency_conversion` がこれを制御する。ターゲットの通貨は、プロファイルの国に設定されている通貨がデフォルトとなり、次のように記述されたプロファイルでは`target: "USD"` ピン留めする。変換された数値は、CSVおよびJSON形式で次のように出力される。`converted_currency`,`converted_min_amount`,`converted_max_amount`,`fx_rate`,`fx_as_of`、および`converted_comp`. 金利は欧州中央銀行の参照データフィードを通じて提供されている`api.frankfurter.app`、これはキーを必要とせず、また`data/fx/rates.json` これは確定済みのスナップショットであるため、オフラインスイープでもレンダリングされる。レートがないペアは、架空の数値を表示するのではなく、元の数値を維持する。
+
 メリットに関する情報は常に`Not disclosed`から読み取られます。MCPを介して接続されたモデルは`submit_judgments`を通じて両方の情報を出力し、取締役会が決して公開しなかった支払いデータも提供することができます。
 
 ### アプリケーションのヒントとプレイブック
@@ -88,8 +96,7 @@ Tailor your cover letter to the core responsibilities listed in the role.
 
 MCPを通じて、アシスタントはその表を自分の戦略ノートで置き換えることができます。テキストを`render_report`にプレースホルダーとして渡すと、入力した内容に近い形で表示されます。アンパサンド（&）や角括弧（&lt;&gt;）はそのまま保持され、改行は新しい行になり、`**bold**`は強調表示に使用されます。Sweepyはそのノートをセッションデータとして保存し、後で再表示されます。
 
-### クリック可能なリンク
-各カードは求人そのものへリンクしている。ネイティブリーダーは雇用主のキャリアページを提供し、アグリゲーターはソースボードを提供する。`[Apply on <platform> Job Board]`を選択すると、そのページがブラウザで開く。SweepyはGreenhouse、Lever、Ashby、Workable、SmartRecruiters、Workdayを含む10の雇用主リーダーから役職をネイティブに読み取る。21の全国ボードおよび18のComputrabajoサイトは独自のリンクを提供する。スウィープで読み取れなかった求人は、そのチャネル向けの事前入力済み検索リンクとしてハンドオフブロックに表示される。
+各カードは求人情報そのものへのリンクとなっている。ネイティブの読者が雇用主の採用情報ページを提供し、アグリゲーターが情報源となる掲示板を提供している。選択すると`[Apply on <platform> Job Board]` そのページをブラウザで開く。Sweepyは、Greenhouse、Lever、Ashby、Workable、SmartRecruiters、Workdayなど、10社の採用管理システムから求人情報をネイティブに読み込む。 24の全国求人サイトと18のComputrabajoサイトは、独自のリンクを提供している。Sweepyが読み取れなかった求人情報は、ハンドオフブロックに、そのチャネル用の事前入力済みの検索リンクとして表示される。
 
 ## 求人情報のバッジと履歴書のトラック
 
@@ -106,7 +113,7 @@ Sweepyは各投稿をスキャンし、必要な作業量を示すバッジを�
 
 PDFに加えて、エンジンは関連するCSVファイルも作成します。CSVは「Comma Separated Values（カンマ区切り値）」の略で、このファイルには未加工の表形式データが格納されています。
 
-PDFは閲覧とリンクの開封に適している。CSVはパイプライン追跡をサポートする。各行には41列が含まれる。カードフィールド、求人の抜粋、および8つの追跡列でセットが構成される。`export.description_chars`はデフォルトで抜粋長を1,000文字に設定し、文境界で切り捨てる。全文にするには`0`に設定する。抜粋はNotionセルの2,000文字制限に収まり、Excelでも見やすく表示される。`badge`、`match_score`、`min_amount`、`max_amount`、`currency`、`key_matches`、`missing_skills`、`playbook`列は、PDFにバッジ、パーセンテージ、給与範囲、応募ヒントとして表示される値を繰り返す。
+PDFは閲覧とリンクの開封に適している。CSVはパイプライン追跡をサポートする。各行には48列が含まれる。カードフィールド、求人の抜粋、および8つの追跡列でセットが構成される。`export.description_chars`はデフォルトで抜粋長を1,000文字に設定し、文境界で切り捨てる。全文にするには`0`に設定する。抜粋はNotionセルの2,000文字制限に収まり、Excelでも見やすく表示される。`badge`、`match_score`、`min_amount`、`max_amount`、`currency`、`key_matches`、`missing_skills`、`playbook`列は、PDFにバッジ、パーセンテージ、給与範囲、応募ヒントとして表示される値を繰り返す。
 
 ### フォーマット別カバレッジ
 

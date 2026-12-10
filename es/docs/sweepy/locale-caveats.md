@@ -50,16 +50,16 @@ Una publicación que menciona un país distinto al tuyo nunca coincidirá, indep
 
 ## Cobertura de los servicios por país
 
-| Fuente | Alcance fuera de los Estados Unidos |
+| Fuente | Amplía tu alcance más allá de Estados Unidos |
 |:-------|:-------------------------------|
-| Indeed, a través de JobSpy | Un sitio web que cubre 71 de los 252 países. |
-| Glassdoor, ZipRecruiter | Solo en los Estados Unidos. Una búsqueda internacional incluiría ambos. |
+| De hecho, a través de JobSpy | Una página web dedicada a 71 de los 252 países |
+| Glassdoor, ZipRecruiter | Solo en Estados Unidos. Una campaña en el extranjero se salta ambos |
 | Adzuna | 19 países con una única credencial gratuita |
-| USAJobs | Solo para los Estados Unidos |
+| USAJobs | Solo en Estados Unidos |
 | Jooble, Findwork | Cualquier país |
-| Lectores nativos de ATS | Listas de empleadores específicos, o datos opcionalmente etiquetados por país cuando “`sources.seed_lists.enabled`” es verdadero |
-| Computrabajo | 18 países de América Latina |
-| Juntas nacionales | 21 organismos de certificación en 15 países, incluidos dos organismos de certificación de estados australianos. |
+| Lectores nativos de ATS | Las tablas de empresas específicas, o las entradas predeterminadas opcionales con código de país cuando `sources.seed_lists.enabled` es cierto |
+| Computrabajo | 18 países latinoamericanos |
+| Consejos nacionales | 24 organismos reguladores repartidos por 16 mercados, entre los que se incluyen dos organismos estatales australianos y un organismo provincial canadiense |
 
 Un país que no cuenta con una página web de Indeed pierde el acceso a servicios como Indeed, Glassdoor y ZipRecruiter. El sistema de análisis registra esta información en el marcador `skipped_sources` en lugar de indicar que el mercado laboral está “vacío”. La República Dominicana, Laos, Malí y Rusia no disponen de página web de Indeed, al igual que otras 177 países.
 
@@ -67,7 +67,9 @@ Fuera de sus 19 países de operación, Sweepy omite Adzuna y registra el valor `
 
 ## Moneda
 
-En tu país, Sweepy interpreta el valor representado por `search.min_salary` en la moneda local. Sweepy no incluye tipos de cambio, ya que un tipo de cambio fijo puede quedar desactualizado y ocultar así las oportunidades laborales reales. Los anuncios cotizados en otra moneda se mantienen sin modificaciones.
+Lecturas de Sweepy `search.min_salary` en la moneda de tu país. El límite mínimo nunca se convierte, porque una tarifa combinada pierde vigencia y acaba ocultando los trabajos reales. Una oferta con el precio en otra moneda supera el límite mínimo sin que se vea afectada.
+
+La tarjeta te sigue mostrando a cuánto equivale el pago en tu propio dinero. `report.currency_conversion` muestra la cifra convertida junto a la de la entrada, con la fecha del tipo de cambio, y la guarda en los archivos CSV y JSON como `converted_min_amount`, `fx_rate`, y `fx_as_of`. La conversión es una capa de visualización: nunca cambia `min_amount`, `max_amount`, o `currency`, y nunca se le pasa por alto ninguna publicación. Los tipos de interés proceden de la fuente de referencia del Banco Central Europeo a través de `api.frankfurter.app`, que no necesita clave, y `data/fx/rates.json` es una instantánea fija para una ejecución sin conexión. Establece `enabled: false` para apagarlo.
 
 El analizador de salarios acepta menos formatos que las plataformas de gestión de datos laborales.
 
@@ -150,6 +152,8 @@ Sweepy no tiene en cuenta los días festivos públicos, los fines de semana loca
 | `jbm:gh`, `jbm:ng`, `jwk` | Ghana, Nigeria, Kenia | La fila de insignias muestra la ciudad, el tipo de empleo y el salario. |
 | `jobswa`, `qldjob` | Australia Occidental, Queensland | Juntas estatales. Una búsqueda fuera de esos estados las ignora. |
 | `ethical`, `nzgovt` | Australia, Nueva Zelanda | Juntas nacionales para los sectores sin ánimo de lucro y público |
+| `eluta`, `alberta` | Canadá, Alberta | Eluta muestra una tarifa por hora como `/hr` y una cifra anual sin sufijo, así que la magnitud es la unidad. Alberta es la junta provincial: solo responde ante `AB`, y no aparece ningún nombre de empresa porque la provincia es la empresa |
+| `bandana` | Estados Unidos | Un índice que da prioridad a los resultados locales y que responde a un rectángulo delimitador, no a un nombre de lugar. Sus filas no tienen título, así que cada consulta lee hasta doce páginas de indexación. Si no puede localizar una ciudad, no muestra nada, en lugar de mostrar resultados de cualquier lugar de EE. UU. |
 
 `jobswa` y `ethical` se corresponden una palabra a la vez. Ambos indican el valor de `head_word: true`; por lo tanto, una búsqueda realizada con `Shop Assistant` busca por `shop` y muestra ese resultado. Un perfil que establece el valor de `sources.locale_boards.queries` anula esta configuración y envía exactamente lo que ha sido ingresado.
 
@@ -159,7 +163,7 @@ Sweepy no tiene en cuenta los días festivos públicos, los fines de semana loca
 
 - **Sin filtro de visa ni autorización laboral.** Sweepy lee lo que indica el anuncio y no conoce si tienes derecho a trabajar en ese país.
 - **No se realiza conversión de divisas.** Se aplica un umbral fijo para una moneda en particular, mientras que los rangos de otra moneda no se incluyen en el cálculo comparativo.
-- **No se aplica puntuación en el idioma local.** Un currículo en inglés obtiene una puntuación baja en un anuncio publicado en otro idioma.
+- **No hay conversión de moneda para el piso.** En una tarjeta aparece tu dinero junto al de la publicación, pero `min_salary` Sigue comparando cifras en una moneda, y el rango en la otra queda fuera de la comparación. Te informo de que...
 - **No hay equivalencia de credenciales.** `credentials_required` corresponde a palabras, no a licencias. `C+E` no coincide con `CDL-A`.
 - **No hay paneles de control detrás de un “muro de bots”**. SEEK, CareerOne, I Work for New South Wales, NEOGOV, hh.ru, Wuzzuf… y el resto están excluidos por diseño.
 

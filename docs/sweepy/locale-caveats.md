@@ -59,7 +59,7 @@ A posting that lists a country other than yours never matches, whatever its work
 | Jooble, Findwork | Any country |
 | Native ATS readers | Named employer boards, or optional country-tagged seeds when `sources.seed_lists.enabled` is true |
 | Computrabajo | 18 Latin American countries |
-| National boards | 21 boards in 15 countries, including two Australian state boards |
+| National boards | 24 boards across 16 markets, including two Australian state boards and one Canadian provincial board |
 
 A country with no Indeed route loses Indeed, Glassdoor, and ZipRecruiter. The sweep records the gap in `skipped_sources` instead of reporting an empty market. The Dominican Republic, Laos, Mali, and Russia have no Indeed site, along with 177 others.
 
@@ -67,7 +67,9 @@ Outside its 19 countries, Sweepy skips Adzuna and records `no site for NG`. It d
 
 ## Currency
 
-Sweepy reads `search.min_salary` in your country's currency. Sweepy doesn't include exchange rates, because a bundled rate goes stale and then hides real jobs. A posting priced in another currency passes the floor untouched.
+Sweepy reads `search.min_salary` in your country's currency. The floor never converts, because a bundled rate goes stale and then hides real jobs. A posting priced in another currency passes the floor untouched.
+
+A card still shows what the pay means in your own money. `report.currency_conversion` prints the converted figure beside the posting's own, with the date of the exchange rate, and writes it to the CSV and JSON as `converted_min_amount`, `fx_rate`, and `fx_as_of`. Conversion is a display layer: it never changes `min_amount`, `max_amount`, or `currency`, and it never drops a posting. Rates come from the European Central Bank reference feed through `api.frankfurter.app`, which needs no key, and `data/fx/rates.json` is a committed snapshot for an offline run. Set `enabled: false` to turn it off.
 
 The pay parser accepts fewer formats than the boards:
 
@@ -144,6 +146,8 @@ Sweepy doesn't model public holidays, local weekends, or business hours. A sweep
 | `mcf` | Singapore | Singapore law requires structured pay. Each answer runs to 253 KB and can take 13 seconds |
 | `bayt` | United Arab Emirates | 30 cards a page, 22 seconds an answer. The board declares a 45-second timeout |
 | `jobbank`, `talentca` | Canada | Federal and commercial boards with 25 and 20 cards a page |
+| `eluta`, `alberta` | Canada, Alberta | Eluta prints an hourly rate as `/hr` and an annual figure with no suffix, so the magnitude is the unit. Alberta is the provincial board: it answers only for `AB`, and it prints no employer because the province is the employer |
+| `bandana` | United States | A local-first index that answers a bounding box, not a place name. Its rows carry no title, so each query reads up to twelve posting pages. A city it cannot place returns nothing rather than US results from anywhere |
 | `elempleo`, `empregos` | Colombia, Brazil | 20 cards a page, each naming the employer |
 | `mjm:ng`, `mjm:ke`, `mjm:za` | Nigeria, Kenya, South Africa | One reader on three hosts, priced in naira, shillings, and rand |
 | `cj`, `tnj` | South Africa, Tunisia | Rand ranges and French-language cards |
@@ -158,7 +162,7 @@ Sweepy doesn't model public holidays, local weekends, or business hours. A sweep
 ## What Sweepy can't do abroad
 
 - **No visa or work-authorization filter.** Sweepy reads what the posting says and doesn't know your right to work.
-- **No currency conversion.** A floor applies to one currency, and a range in another stays out of the comparison.
+- **No currency conversion for the floor.** A card shows your money beside the posting's, but `min_salary` still compares figures in one currency, and a range in another stays out of the comparison.
 - **No local-language scoring.** An English resume scores low on a posting in another language.
 - **No credential equivalence.** `credentials_required` matches words, not licences. `C+E` doesn't match `CDL-A`.
 - **No board behind a bot wall.** SEEK, CareerOne, I Work for New South Wales, NEOGOV, hh.ru, Wuzzuf, and the rest stay out by design.

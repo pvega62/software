@@ -221,6 +221,23 @@ report:
   destinations: []        # extra folders for a copy of the PDF
   assessment: "agent"     # "keyword" accepts reports without agent judgments
   handoff: true           # one search link per blocked channel
+  currency_conversion:
+    enabled: true         # affiche le montant dans ta devise à côté de la publication
+    target: ""            # « blank » suit le pays du profil ; ou « USD », « CAD »
+
+# ─── API de recherche facultative ──────────────────────────
+site_search:
+  enabled: true           # s'il n'y a pas de clé enregistrée, la couche ne fait rien
+  provider: "brave"       # "brave", "tavily", or "searxng"
+  base_url: ""            # obligatoire uniquement pour la recherche
+  cadence: "weekly"       # "every_sweep", "weekly", or "custom"
+  rotate_days: 7          # utilisé uniquement lorsque la cadence est « personnalisée »
+  queries_per_sweep: 0    # 0, ça veut dire un passage complet pour la cadence choisie
+  cache_hours: 24
+
+# ─── Sortie console ───────────────────────────────
+log:
+  console: "grouped"      # "grouped", "verbose", or "quiet"
 
 # ─── Exports ──────────────────────────────────────
 export:
@@ -368,6 +385,16 @@ La ligne « | `search` | `unknown_location` | Non | `"keep"` | `keep` » conserv
 | `export` | `tracking` | Non | `true` | Ajoutez les colonnes de suivi des emplois au fichier CSV : `date_applied`, `status`, `interview_stage`, `offer_amount`, `offer_date`, `follow_up_date`, `contact` et `notes`. Sweepy conserve les valeurs que vous saisissez pour les futures analyses du même profil. Définissez `false` pour les données brutes uniquement. |
 | `export` | `description_chars` | Non | `0` | Les caractères du texte publié sont enregistrés dans le fichier CSV (à l’index JSON) ; `0` enregistre l’intégralité de la publication. Un nombre positif indique la position d’une fin de phrase. |
 | `export` | `timezone` | Non | `"local"` | L’heure affichée dans chaque fichier de rapport est en retard par rapport à l’heure réelle. La lettre `local` indique le modèle d’appareil utilisé ; `UTC` correspond à l’heure universelle coordonnée (Coordinated Universal Time). Le nom du fichier (représenté par `America/New_York`) correspond à la zone horaire concernée, tandis que l’offset (représenté par `-05:00`) permet de fonctionner sans recourir à une base de données de zones horaires. Sur Windows, les noms des fichiers nécessitent l’utilisation du paquet `tzdata`, qui est installé par Sweepy avec ses dépendances. |
+| `report` | `currency_conversion.enabled` | Non | `true` | Affiche le montant du salaire indiqué dans l'annonce dans ta propre devise, à côté du montant indiqué dans l'annonce. |
+| `report` | `currency_conversion.target` | Non | `""` | Code de devise pour le montant converti. Si tu laisses ce champ vide, c'est la devise du pays du profil qui est utilisée ; si le pays n'apparaît pas dans le tableau, la couche est désactivée. |
+| `site_search` | `enabled` | Non | `true` | Active la portée « board » `site:` Continue la recherche. S'il n'y a pas de clé enregistrée, la couche ne fait rien. |
+| `site_search` | `provider` | Non | `"brave"` | `brave`, `tavily`, ou `searxng`. |
+| `site_search` | `base_url` | Non | `""` | Ton adresse SearXNG. Obligatoire uniquement pour `searxng`, qui ne nécessite aucune clé : l'URL fait office d'identifiant, elle reste donc dans le profil, tandis qu'une clé Brave ou Tavily est stockée dans le coffre-fort. |
+| `site_search` | `cadence` | Non | `"weekly"` | À quelle fréquence la rotation avance-t-elle ? : `every_sweep`, `weekly`, ou `custom`. |
+| `site_search` | `rotate_days` | Non | `7` | Nombre de jours entre chaque étape de rotation. Utilisé uniquement lorsque `cadence` c'est `custom`. |
+| `site_search` | `queries_per_sweep` | Non | `0` | Limite du nombre de requêtes par balayage, `0` à `200`. `0` ça veut dire un passage complet à la cadence choisie, et un « cap » indique les paires qu'il a sautées. |
+| `site_search` | `cache_hours` | Non | `24` | Le nombre d'heures pendant lesquelles une réponse à une recherche est réutilisée, `0` à `168`. |
+| `log` | `console` | Non | `"grouped"` | `grouped` affiche les en-têtes d'étape et une ligne par groupe de sources vides, `verbose` affiche une ligne par source, carte et URL, et `quiet` affiche uniquement les en-têtes d'étape et le bloc de fermeture. |
 
 :::tip
 Les détails concernant les sources et les plateformes prises en charge figurent dans [Sources et plateformes](https://pvega62.github.io/software/fr/docs/sweepy/reference/sources-and-platforms.md). Les règles de déclenchement qui y sont décrites expliquent comment `platforms.*` et `sources.*` fonctionnent ensemble. Les blocs optionnels `hirehunt`, `openroles` et `jobdrop` se trouvent également sous `sources`, et la [référence des commandes](https://pvega62.github.io/software/fr/docs/sweepy/reference/cli-reference.md) répertorie les indicateurs qui définissent leurs clés.

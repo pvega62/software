@@ -1,8 +1,8 @@
 # Referencia del herramienta Sweepy MCP
 
-> Consulte los diecisiete herramientas de Sweepy MCP, incluyendo todos sus parámetros, valores por defecto, datos devueltos y sugerencias sobre el comportamiento de cada una.
+> Consulte los dieciocho herramientas de Sweepy MCP, incluyendo todos sus parámetros, valores por defecto, datos devueltos y sugerencias sobre el comportamiento de cada una.
 
-El servidor MCP en `server.py` ofrece diecisiete herramientas. La página de [integración con MCP](https://pvega62.github.io/software/es/docs/sweepy/reference/mcp-integration.md) explica el proceso de registro y los flujos de trabajo comunes. Esta página enumera todas las opciones disponibles, lo que permite predecir el funcionamiento de cada herramienta antes de que un asistente la ejecute.
+El servidor MCP en `server.py` ofrece dieciocho herramientas. La página de [integración con MCP](https://pvega62.github.io/software/es/docs/sweepy/reference/mcp-integration.md) explica el proceso de registro y los flujos de trabajo comunes. Esta página enumera todas las opciones disponibles, lo que permite predecir el funcionamiento de cada herramienta antes de que un asistente la ejecute.
 
 ## Carga útil de la respuesta
 
@@ -54,6 +54,27 @@ Un asistente invoca una herramienta mediante una solicitud identificada por el c
 
 El contenido completo del payload también incluye los valores `top_roles`, `job_ids`, `skipped_sources` y `debug_log`.
 
+## Herramienta de la API de búsqueda
+
+### `site_search`
+
+Ejecuta el código del perfil en el ámbito del tablero `site:` Buscar en todos los servidores de ATS. Es la solución a un barrido superficial: una publicación en un servidor de foros que no aparece en ningún directorio es, de otro modo, invisible, y una sola consulta en un servidor abarca a todos los usuarios que hay en él.
+
+| Parámetro | Tipo | Valor por defecto | Descripción |
+|:----------|:-----|:--------|:------------|
+| `titles` | cadena | `""` | Títulos separados por comas. Si se deja en blanco, se usan los títulos del propio perfil. |
+| `location` | cadena | `""` | Lugar que hay que incluir en la consulta. |
+| `hosts` | cadena | `""` | Hosts separados por comas: `greenhouse`, `lever`, `ashby`, `recruitee`, `personio`, `workday`, `rippling`. Borra todas las consultas. |
+| `limit` | entero | `50` | Número máximo de publicaciones que se pueden mostrar. |
+
+Devoluciones `postings`, `queries_spent`, `cache_hits`, `providers`, y `notes`. La herramienta es de solo lectura: no entra nada en la sesión hasta que pases lo que has verificado a `import_jobs`.
+
+Necesita una clave de búsqueda en el almacén de secretos del sistema operativo, que se configura a través de `Sweepy's Toolbox → Set up API search`. Si no lo tienes, la herramienta devuelve `configured: false` y especifica la opción alternativa en lugar de dar un error, así que informa de ello en lugar de tratarlo como un error. Sweepy guarda la clave con DPAPI en Windows, Keychain en macOS y Secret Service en Linux, y nunca la guarda en un perfil. `SWEEPY_BRAVE_KEY`, `SWEEPY_TAVILY_KEY`, o `SWEEPY_SEARXNG_URL` en el entorno tienen prioridad sobre la tienda. Te informo de que...
+
+La herramienta llama al proveedor con los nombres de los perfiles, y `providers` En la respuesta se indica quién la ha dado. Un SearXNG autohospedado no necesita clave: el perfil mantiene su URL base, así que `configured` eso es así para ese proveedor si no hay nada en el almacén de secretos.
+
+Informe `queries_spent` Cuando comuniques el resultado: una clave de Brave te da 20 $ de crédito mensual, una clave de Tavily te da 1.000 créditos sin necesidad de tarjeta, y una SearXNG autohospedada te da respuestas gratis.
+
 ## Indicaciones de comportamiento
 
 Sweepy incluye cuatro anotaciones de tipo MCP para cada herramienta. Un servidor compatible lee estas indicaciones antes de invocar la herramienta correspondiente.
@@ -98,6 +119,7 @@ Informa sobre las razones para elegir un motor y una plataforma. No realiza la s
 | `country` | cadena de texto | `null` | Código ISO o nombre del país, como `"GB"`. Gana sobre `search.country`. |
 
 Devuelve `engines` (tableros, capacidades, estado de instalación, errores de comprobación previa), `locale_boards` (una fila por tablero nacional con `serves_country` y `serves_place`), `native_readers` (número de semillas disponibles para el país), `profile` cuando se pasa una ruta, y `guidance`.
+Cada `locale_boards` row también incluye `currency`, `market`, `search`, y `regions`, para que puedas ver qué incluye cada tabla antes de elegirla. `regions` Así es como una junta provincial define su ámbito de actuación: `alberta` respuestas solo para `AB`, y `jobswa` solo para `WA`. El `site_search` El bloque indica si hay alguna credencial de búsqueda configurada para el proveedor del perfil, de qué proveedor se trata y la cadencia que usa el perfil.
 
 Se llama antes de ejecutar `configure_engines` o `create_profile`. OpenRoles muestra las opciones de `seeded_boards` solo si `sources.seed_lists.enabled` es verdadero; de lo contrario, pide al usuario los nombres de las empresas.
 
@@ -254,6 +276,7 @@ Devuelve los registros almacenados en la sesión actual, clasificados según la 
 | `needs_description` | booleano | `null` | `true` solo devuelve registros sin contenido textual; `false` solo devuelve registros con contenido textual. |
 
 Devuelve los valores `count`, `session_count`, `needs_description_count` y `jobs`, así como los documentos del currículo (resume) correspondientes al perfil activo. Mientras se realiza una limpieza (sweep) de datos, el contenido enviado incluye también los valores `sweep_status`, `running_job_id` y `progress`, además de un aviso (`message`) que indica que dichos datos son anteriores a la limpieza en curso.
+Una carta cuyo precio esté en una moneda distinta a la del perfil también conlleva `converted_currency`, `converted_min_amount`, `converted_max_amount`, `converted_period`, `fx_rate`, `fx_as_of`, y `converted_comp`. `min_amount`, `max_amount`, y `currency` se mantienen tal y como aparecieron en la publicación, así que la cifra convertida es una capa de visualización y nunca un filtro.
 
 #### Documentos de currículo
 

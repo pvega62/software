@@ -32,7 +32,7 @@ sources:
 | アシュビー | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | タグ付けされていないシードデータがすべてのプロフィールに対して回答を返す |
 | レバー | `sources.lever` | `data/sources/lever_companies.txt` (8) | `api.lever.co/v0/postings/{company}?mode=json` | タグ付けされていないシードデータがすべてのプロフィールに対して回答を返す |
 | 実行可能 | `sources.workable` | `data/sources/workable_slugs.txt` (9) | `apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | タグ付けされていないシードデータがすべてのプロフィールに対応している |
-| SmartRecruiters | `sources.smartrecruiters` | `data/sources/smartrecruiters_slugs.txt` | `api.smartrecruiters.com/v1/companies/{slug}/postings` | `country` | ボディの取得前にフィルタリングを行う
+| SmartRecruiters | `sources.smartrecruiters` | `data/sources/smartrecruiters_slugs.txt` (11) | `api.smartrecruiters.com/v1/companies/{slug}/postings` | `country` ボディの取得前にフィルターを適用し、`sectors` 雇用主の範囲を狭める |
 | Personio | `sources.personio` | `data/sources/personio_tenants.txt` (6) | `{tenant}.jobs.personio.de/xml?language=en` | 自社が保有するデータセットに含まれる国名のみを読み取る |
 | 採用対象者 | `sources.recruitee` | `data/sources/recruitee_tenants.txt` (3) | `{tenant}.recruitee.com/api/offers/` | 自分の「シード名」に含まれる国名のみを読み取る |
 | Rippling | `sources.rippling` | `data/sources/rippling_slugs.txt` (1) | `api.rippling.com/platform/api/ats/v1/board/{slug}/jobs` | 自分のシード名が含まれる国々のみを読み取る |
@@ -55,6 +55,7 @@ sources:
     slugs: ["SGS", "Aramark"]
     country: us
     max_details: 40
+    sectors: ["53"]       # セクター53にタグ付けされた雇用主のみを読み込む
   builtinnyc:
     enabled: true
     categories: ["jobs/legal", "jobs/legal/search/paralegal"]
@@ -107,31 +108,34 @@ sources:
 
 ## 国家委員会
 
-21人の読者が15カ国を対象としています。各ボードは自分の市場についてのみ情報を提供します。暗黙のATS（Application Tracking System）設定により、検索対象国で利用可能なボードが表示されます。もし`sources.enabled`を自分で設定する場合は、`ats`も含めてください。また`sources.locale_boards.enabled: true`を設定すると、全国のボードが読めるようになります。
+24人のリーダーが16の市場をカバーしている。各ボードは、自身の市場についてのみ回答する。暗黙のATS設定により、検索対象の国で利用可能なボードが有効になる。もし設定すれば`sources.enabled` 自分自身を含め、`ats` そして設定する`sources.locale_boards.enabled: true` 全米資格試験の解説を読む。
 
-| キー | ボード | マーケット |
-|:----|:------|:-------|
-| `reed` | リード | イギリス |
-| `ba` | アルバイト求人サービス | ドイツ |
-| `jobtech` | Arbetsformedlingen | スウェーデン |
-| `mcf` | MyCareersFuture | シンガポール |
-| `bayt` | Bayt | アラブ首長国連邦 |
-| `jobbank` | Job Bank Canada | カナダ |
-| `talentca` | Talent.com Canada | カナダ |
-| `elempleo` | Elempleo | コロンビア |
-| `empregos` | Empregos.com.br | ブラジル |
-| `mjm:ng` | MyJobMag | ナイジェリア |
-| `mjm:ke` | MyJobMag | ケニア |
-| `mjm:za` | MyJobMag | 南アフリカ |
-| `jbm:ng` | Jobberman | ナイジェリア |
-| `jbm:gh` | Jobberman | ガーナ |
-| `jwk` | Jobweb Kenya | ケニア |
-| `cj` | CareerJunction | 南アフリカ |
-| `tnj` | Tanitjobs | チュニジア |
-| `jobswa` | Jobs WA | 西オーストラリア |
-| `qldjob` | SmartJobs Queensland | クイーンズランド |
-| `ethical` | Ethical Jobs | オーストラリア |
-| `nzgovt` | NZ Government Jobs | ニュージーランド |
+| キー | ボード | マーケット | 対象範囲 |
+|:----|:------|:------- |:------|
+| `reed` | リード | イギリス | 国 |
+| `ba` | アルバイト求人サービス | ドイツ | 国 |
+| `jobtech` | Arbetsformedlingen | スウェーデン | 国 |
+| `mcf` | MyCareersFuture | シンガポール | 国 |
+| `bayt` | Bayt | アラブ首長国連邦 | 国 |
+| `jobbank` | Job Bank Canada | カナダ | 国 |
+| `talentca` | Talent.com Canada | カナダ | 国 |
+| `eluta` | Eluta | カナダ | 国 |
+| `alberta` | Alberta Job Postings | アルバータ州 | 州：`AB` ただ |
+| `bandana` | Bandana | アメリカ合衆国 | 国、および特定可能な都市が必要だ |
+| `elempleo` | Elempleo | コロンビア | 国 |
+| `empregos` | Empregos.com.br | ブラジル | 国 |
+| `mjm:ng` | MyJobMag | ナイジェリア | 国 |
+| `mjm:ke` | MyJobMag | ケニア | 国 |
+| `mjm:za` | MyJobMag | 南アフリカ | 国 |
+| `jbm:ng` | Jobberman | ナイジェリア | 国 |
+| `jbm:gh` | Jobberman | ガーナ | 国 |
+| `jwk` | Jobweb Kenya | ケニア | 国 |
+| `cj` | CareerJunction | 南アフリカ | 国 |
+| `tnj` | Tanitjobs | チュニジア | 国 |
+| `jobswa` | Jobs WA | 西オーストラリア | 状態：`WA` ただ |
+| `qldjob` | SmartJobs Queensland | クイーンズランド | 状態：`QLD` ただ |
+| `ethical` | Ethical Jobs | オーストラリア | 国 |
+| `nzgovt` | NZ Government Jobs | ニュージーランド | 国 |
 
 ```yaml title="profiles/london.yaml"
 sources:
@@ -155,6 +159,12 @@ Locale board MyCareersFuture serves SG; set sources.locale_boards.enabled: true 
 ![ウィザードが表示するオーストラリアの求人サイト一覧：Jobs WA（西オーストラリア）、Ethical Jobs（オーストラリア）、SmartJobs Queensland（クイーンズランド）](../screenshots/sweepy-13-national-boards.png)
 
 `mcf`、`bayt`、`nzgovt`、`jobswa`には特別な処理が必要であり、各読者がそれぞれのケースを処理します。`mcf`、`bayt`、`nzgovt`ではタイムアウトが延長され、`jobswa`では5つの隠しフィールドが表示され、Turbo Streamを使用して回答が送信されます。ボットチェックを返す求人サイトはエラーとして扱われ、市場がないというメッセージは表示されません。[ロケールに関する注意事項](https://pvega62.github.io/software/ja/docs/sweepy/locale-caveats.md)には各サイトの特異な動作が記載されています。
+
+最新のボードのうち3つには、そのカードを読む前に知っておくべき特徴がある：
+
+- **`eluta`** は、時間単価を`/hr` 接尾辞が付いた値と、接尾辞が全くない年間数値があるため、読者はその数値を単位として解釈してしまう。ボードはPythonが最初に提案するDHE暗号スイートを拒否するため、読者はセキュリティレベルを下げる代わりに、DHEを使用しないTLSコンテキストを確立する。
+- **`alberta`** 雇用主の記載はない。というのも、雇用主は州だからだ。トロントのプロフィールには決してその記載はない。委員会は次のように宣言している`regions: ("AB",)`、そして地域ゲートは、シドニーのプロフィールでジョブズWAが除外されるのと同じように、これを除外する。
+- **`bandana`** は地名ではなく境界ボックスを返すものであり、その行にはタイトルが含まれていない。読者は米国の都市中心部を特定し、その周囲のボックスを求め、最大12ページの投稿ページを読み込んでタイトルを把握する。位置を特定できない都市については、米国内のどこからでも得られる結果ではなく、何も返さない。そのため、カナダのプロフィールからはこの機能による行が得られないのだ。
 
 ## 無料のデータフィード
 
@@ -263,7 +273,7 @@ sources:
 両方のスイッチがオンの状態になると、リーダーが起動します。
 
 1. `sources.enabled`はそのエンジンの名称を示しており、プロファイルではそのキーが省略されている。Sweepyは`jobspy`と`ats`を実行する。
-2. 2. `sources.<reader>.enabled`が真であり、`platforms.<reader>`も真である場合（両方が存在する場合）。
+2. `sources.<reader>.enabled`が真であり、`platforms.<reader>`も真である場合（両方が存在する場合）。
 
 両方の読者用設定（reader gates）はデフォルトで「true」になっていますが、雇用主を選択する機能はありません。`sources.seed_lists.enabled`は厳選された雇用主リストを制御します。`platforms`ブロックは`sources`がシードリストを拡充する前に作成されたプロフィールに引き続き使用されますが、新しいプロフィールでは`sources`を使用する必要があります。
 

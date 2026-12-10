@@ -20,7 +20,7 @@ sweepy --setup
 
 The wizard prints its banner, then the launchpad. The status line under the tiles shows the loaded profile, such as `Current profile: Alex Rivera  /  4 titles  /  Ready`. With nothing loaded yet, it reads `Current profile: none loaded  /  build one to start`.
 
-The launchpad shows six tiles. **Start Sweep** runs the loaded profile. **Load Profile** opens a saved search. **Build Profile** starts a new search and asks plain-English questions. **Sweep Settings** controls ranking, cards, and history. **Sweepy's Toolbox** holds profile editing, engine management, aggregator management, the debug toggle, help, recent logs, document conversion, and updates. **Exit Sweepy** saves your changes and closes the wizard.
+The launchpad shows six tiles. **Start Sweep** runs the loaded profile. **Load Profile** opens a saved search. **Build Profile** starts a new search and asks plain-English questions. **Sweep Settings** controls ranking, cards, pay currency, and history. **Sweepy's Toolbox** holds profile editing, engine management, aggregator management, the API-search key, the console output detail, the debug toggle, help, recent logs, document conversion, and updates. **Exit Sweepy** saves your changes and closes the wizard.
 
 The [command reference](https://pvega62.github.io/software/docs/sweepy/reference/cli-reference.md) lists the flags behind each entry.
 
@@ -315,6 +315,23 @@ sweepy --profile profiles/frontend_developer.yaml
 You can create as many profiles as you want. Store a different one for each job title variation or city you target. Switch between them instantly using the `--profile` flag.
 :::
 
+## Sweepy's Toolbox
+
+Two entries in the toolbox change how much Sweepy spends and how much it prints.
+
+**Set up API search** stores a search-provider key so Sweepy can look for postings on job-board domains that no directory lists. The wizard asks for the provider, takes the key in a hidden prompt, spends one live query validating it, and only then stores it in your operating system's secret store. It never writes the key into the profile. The last question is the cadence, shown with its cost:
+
+```text
+How often should each job board be checked?
+  > Every sweep      all 7 boards each run   ~84 queries/sweep, ~2,520/month
+    Weekly rotation  ~1 board each run       ~12 queries/sweep,   ~360/month
+    Custom interval  every N days            shown once N is entered
+```
+
+Pick the cadence you can pay for. A weekly rotation on a daily profile checks every board inside a week for about a seventh of the queries. `sweepy --forget-search-key` deletes the stored key.
+
+**Sweep output detail** sets how much a sweep prints. `Grouped` writes the stage headers and one line for the sources that returned nothing, `Verbose` writes one line per source, board, and link, and `Quiet` writes the stage headers and the closing block only. The same choice is available per run as `--verbose-sources` or `-q`.
+
 ## Option C: Automate with the Antigravity desktop app
 
 Google Antigravity is a free desktop app for AI agents. It connects to Sweepy using the Model Context Protocol (MCP). This setup lets you search for jobs in chat without opening a terminal.
@@ -380,7 +397,7 @@ Sweepy does not require employer seed files. A profile can name Greenhouse, Ashb
 
 Optional engines add boards. HireHunt, OpenRoles, and JobDrop each need a download. OpenRoles requires a company list before it runs, and JobDrop conflicts with JobSpy's dependency pin. The setup wizard's **Download job engines** option installs them.
 
-A profile outside the United States can use 21 national boards, 18 Computrabajo sites, and the Adzuna index for 19 countries. Sweepy routes each source only to markets it serves. You can enable Computrabajo or keyed feeds when they fit your search.
+A profile outside the United States can use 24 national boards, 18 Computrabajo sites, and the Adzuna index for 19 countries. Sweepy routes each source only to markets it serves. You can enable Computrabajo or keyed feeds when they fit your search.
 
 The [sources and platforms](https://pvega62.github.io/software/docs/sweepy/reference/sources-and-platforms.md) page covers optional engines, seed files, custom platform entries, and compatibility caveats.
 

@@ -221,6 +221,23 @@ report:
   destinations: []        # extra folders for a copy of the PDF
   assessment: "agent"     # "keyword" accepts reports without agent judgments
   handoff: true           # one search link per blocked channel
+  currency_conversion:
+    enabled: true         # show the pay in your currency beside the posting's
+    target: ""            # blank follows the profile country; or "USD", "CAD"
+
+# ─── Optional search API ──────────────────────────
+site_search:
+  enabled: true           # with no stored key the layer does nothing
+  provider: "brave"       # "brave", "tavily", or "searxng"
+  base_url: ""            # required only for searxng
+  cadence: "weekly"       # "every_sweep", "weekly", or "custom"
+  rotate_days: 7          # used only when cadence is "custom"
+  queries_per_sweep: 0    # 0 means one full pass for the chosen cadence
+  cache_hours: 24
+
+# ─── Console output ───────────────────────────────
+log:
+  console: "grouped"      # "grouped", "verbose", or "quiet"
 
 # ─── Exports ──────────────────────────────────────
 export:
@@ -363,6 +380,16 @@ Sweepy falls back to the defaults below for any setting you leave out. A useful 
 | `report` | `assessment` | No | `"agent"` | `agent` blocks a report while any card has keyword overlap alone. `keyword` permits reports without agent judgments. |
 | `report` | `handoff` | No | `true` | Add one pre-filled search link per blocked channel to the PDF. |
 | `report` | `handoff_titles` | No | `2` | Titles written into each handoff link. |
+| `report` | `currency_conversion.enabled` | No | `true` | Show the posting's pay in your own currency beside the figure the posting printed. |
+| `report` | `currency_conversion.target` | No | `""` | Currency code for the converted figure. Blank uses the profile country's currency, and a country with no currency in the table turns the layer off. |
+| `site_search` | `enabled` | No | `true` | Turn the board-scoped `site:` search on. With no stored key the layer does nothing. |
+| `site_search` | `provider` | No | `"brave"` | `brave`, `tavily`, or `searxng`. |
+| `site_search` | `base_url` | No | `""` | Your SearXNG address. Required only for `searxng`, which needs no key: the URL is the credential, so it stays in the profile while a Brave or Tavily key goes to the secret store. |
+| `site_search` | `cadence` | No | `"weekly"` | How often the rotation advances: `every_sweep`, `weekly`, or `custom`. |
+| `site_search` | `rotate_days` | No | `7` | Days between rotation steps. Used only when `cadence` is `custom`. |
+| `site_search` | `queries_per_sweep` | No | `0` | Cap on queries per sweep, `0` to `200`. `0` means one full pass for the chosen cadence, and a cap reports the pairs it skipped. |
+| `site_search` | `cache_hours` | No | `24` | Hours a search answer is reused, `0` to `168`. |
+| `log` | `console` | No | `"grouped"` | `grouped` prints stage headers and one line per group of empty sources, `verbose` prints one line per source, board, and URL, and `quiet` prints the stage headers and the closing block only. |
 | `export` | `format` | No | `"pdf,csv"` | Any mix of `pdf`, `csv`, `json`, and `png`, separated by commas. |
 | `export` | `output_dir` | No | `"results"` | Folder for your report files. Sweepy creates it when missing. |
 | `export` | `tracking` | No | `true` | Add the job-tracking columns to the CSV: `date_applied`, `status`, `interview_stage`, `offer_amount`, `offer_date`, `follow_up_date`, `contact`, and `notes`. Sweepy keeps the values you enter for later sweeps of the same profile. Set `false` for raw data only. |

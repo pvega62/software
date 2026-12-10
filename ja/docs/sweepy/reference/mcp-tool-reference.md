@@ -1,6 +1,6 @@
 # Sweepy MCPツールリファレンス
 
-> Sweepy MCPの17個のツールすべてを参照できます。各ツールのパラメータ、デフォルト値、返されるペイロード、およびMCPの動作に関するヒントが記載されています。
+> Sweepy MCPの18個のツールすべてを参照できます。各ツールのパラメータ、デフォルト値、返されるペイロード、およびMCPの動作に関するヒントが記載されています。
 
 `server.py`に記載されているMCPサーバーは17個のツールを提供しています。[MCP統合](https://pvega62.github.io/software/ja/docs/sweepy/reference/mcp-integration.md)ページでは登録方法や一般的なワークフローについて説明しています。このページでは各ツールの処理内容が一覧表示されているため、アシスタントが実行する前にその動作を予測できます。
 
@@ -54,6 +54,27 @@
 
 完全なペイロードには`top_roles`、`job_ids`、`skipped_sources`、`debug_log`が含まれます。
 
+## 検索APIツール
+
+###`site_search`
+
+プロファイルのボードスコープの`site:` ATSホスト全体を検索する。これは「シン・スイープ」に対する解決策だ。ディレクトリに掲載されていない掲示板ホストへの投稿は、それ以外では見つけられないが、そのホストに対して1回のクエリを実行するだけで、そのホスト上のすべてのテナントを網羅できる。
+
+| パラメータ | 種類 | デフォルト | 説明 |
+|:----------|:-----|:--------|:------------|
+| `titles` | 文字列 | `""` | タイトルはコンマで区切る。空欄の場合は、プロファイル自身のタイトルが使用される。 |
+| `location` | 文字列 | `""` | クエリに含める箇所。 |
+| `hosts` | 文字列 | `""` | カンマ区切りのホスト名：`greenhouse`,`lever`,`ashby`,`recruitee`,`personio`,`workday`,`rippling`. それらすべてを空のクエリにする。 |
+| `limit` | 整数 | `50` | 表示される投稿の最大数。 |
+
+返品`postings`,`queries_spent`,`cache_hits`,`providers`、および`notes`. このツールは読み取り専用だ。検証済みの内容を`import_jobs`.
+
+オペレーティングシステムのシークレットストア内に検索キーが必要であり、これは`Sweepy's Toolbox → Set up API search`. それがなければ、ツールは`configured: false` また、失敗するのではなくフォールバックに名前を付けるため、エラーとして扱うのではなく、そのことを報告する。Sweepyは、WindowsではDPAPI、macOSではKeychain、LinuxではSecret Serviceを使用してキーを保存し、プロファイルには決して書き込まない。`SWEEPY_BRAVE_KEY`,`SWEEPY_TAVILY_KEY`、または`SWEEPY_SEARXNG_URL` 環境設定はストアの設定よりも優先される。
+
+このツールは、プロバイダをプロファイル名と呼び、そして`providers` 回答には、誰が答えたかが記載されている。セルフホスト型のSearXNGにはキーは必要ない。プロファイルはベースURLを保持しているため、`configured` シークレットストアに何も格納されていない場合、そのプロバイダーについてはこれが当てはまる。
+
+レポート`queries_spent` 結果を伝える際：Braveキーには月額20ドルのクレジットが付与され、Tavilyキーにはカードなしで1,000クレジットが付与され、セルフホスト型のSearXNGは無料で回答が得られる。
+
 ## 動作ヒント
 
 Sweepyは各ツールに対して4つのMCPアノテーションを定義しています。互換性のあるホストはこれらのヒントを読んだ後にツールを実行します。
@@ -98,6 +119,7 @@ Sweepyは各ツールに対して4つのMCPアノテーションを定義して�
 | `country` | 文字列 | `null` | ISOコードまたは国名（例：`"GB"`）。`search.country`よりも優先される。 |
 
 `engines` を返す（ボード情報、機能、インストール状況、事前チェック結果）；`locale_boards`（各国のボードごとに1行で`serves_country`および`serves_place`を表示）、`native_readers`（その国で利用可能なシード数）、`profile`（パスを指定した場合）、`guidance`。
+すべての`locale_boards` rowにはまた、`currency`,`market`,`search`、および`regions`, そうすれば、選ぶ前にそのボードがどのような内容を扱っているか確認できる。`regions` 地方教育委員会が自らの管轄範囲を次のように定めている：`alberta` 回答は以下のものに限る`AB`、および`jobswa` ～専用`WA`. その`site_search` このブロックは、プロファイルのプロバイダーに対して検索認証情報が設定されているかどうか、どのプロバイダーか、およびプロファイルが使用する実行間隔を報告する。
 
 `configure_engines` または `create_profile` の前に呼び出す。OpenRolesは`seeded_boards`をオプションで返す。プロフィールは`sources.seed_lists.enabled`がtrueの場合のみこれらを読み取る。そうでない場合は、ユーザーに会社名を入力してもらう。
 
@@ -254,6 +276,7 @@ MCPスウィープ（Sweep）はコマンドラインと同じアーティファ
 | `needs_description` | ブール値 | `null` | `true`は投稿内容のないカードのみを返す。`false`は投稿内容のあるカードのみを返す。 |
 
 アクティブなプロフィールの`count`、`session_count`、`needs_description_count`、`jobs`、および履歴書文書を返します。スウィープが実行中は、ペイロードに`sweep_status`、`running_job_id`、`progress`、およびそのスウィープ以前のカードを警告する`message`が追加されます。
+プロフィールとは異なる通貨で価格が設定されているカードには、さらに`converted_currency`,`converted_min_amount`,`converted_max_amount`,`converted_period`,`fx_rate`,`fx_as_of`、および`converted_comp`.`min_amount`,`max_amount`、および`currency` 投稿された通りのまま表示されるため、変換された数値は表示レイヤーであり、決してフィルターにはならない。
 
 #### 履歴書文書
 

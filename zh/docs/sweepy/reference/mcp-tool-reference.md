@@ -2,7 +2,7 @@
 
 > 查找所有十七种 Sweepy MCP 工具的信息，包括每个工具的参数、默认值、返回的数据格式（payload），以及该工具的具体行为说明。
 
-如`server.py`所示，MCP服务器提供了十七种工具。关于[MCP集成](https://pvega62.github.io/software/zh/docs/sweepy/reference/mcp-integration.md)的页面介绍了注册流程及常见工作流程。该页面列出了所有可用的功能/工具，因此您可以在助手执行某项操作之前预测其具体功能。
+如`server.py`所示，MCP服务器提供了十八种工具。关于[MCP集成](https://pvega62.github.io/software/zh/docs/sweepy/reference/mcp-integration.md)的页面介绍了注册流程及常见工作流程。该页面列出了所有可用的功能/工具，因此您可以在助手执行某项操作之前预测其具体功能。
 
 ## 响应数据（Response payload）
 
@@ -54,6 +54,27 @@
 
 完整的数据包中还包含了`top_roles`、`job_ids`、`skipped_sources`和`debug_log`这些信息。
 
+## 搜索 API 工具
+
+###`site_search`
+
+运行配置文件的板级作用域`site:` 在所有 ATS 主机上进行搜索。这是解决“浅扫”问题的方案：发布在某块板主机上的帖子若未被任何目录收录，则原本不可见；而对该主机进行一次查询，即可覆盖其上的所有租户。
+
+| 参数 | 类型 | 默认 | 描述 |
+|:----------|:-----|:--------|:------------|
+| `titles` | 字符串 | `""` | 用逗号分隔的标题。若为空，则使用个人资料中的原始标题。 |
+| `location` | 字符串 | `""` | 查询中应包含的位置。 |
+| `hosts` | 字符串 | `""` | 以逗号分隔的主机：`greenhouse`,`lever`,`ashby`,`recruitee`,`personio`,`workday`,`rippling`. 清空所有查询。 |
+| `limit` | 整数 | `50` | 要返回的帖子数量上限。 |
+
+退货`postings`,`queries_spent`,`cache_hits`,`providers`，以及`notes`. 该工具为只读模式：在您将已验证的内容传递给`import_jobs`.
+
+它需要在操作系统的密钥库中有一个搜索密钥，该密钥需通过以下方式配置：`Sweepy's Toolbox → Set up API search`. 如果没有该参数，该工具将返回`configured: false` 并指定备用方案而非报错，因此应报告该情况，而非将其视为错误。Sweepy 会将密钥存储在 Windows 系统的 DPAPI、macOS 系统的 Keychain 以及 Linux 系统的 Secret Service 中，且绝不会将其写入配置文件。`SWEEPY_BRAVE_KEY`,`SWEEPY_TAVILY_KEY`，或`SWEEPY_SEARXNG_URL` 环境中的设置优先于商店中的设置。
+
+该工具将提供商称为“配置文件名称”，并且`providers` 答案中注明了是谁作答的。自托管的 SearXNG 不需要密钥：配置文件会保留其基础 URL，因此`configured` 对于该提供商而言，当密钥库中没有任何内容时，此条件成立。
+
+报告`queries_spent` 在传达结果时请说明：Brave密钥每月提供20美元的信用额度，Tavily密钥无需卡片即可获得1,000个信用点，而自托管的SearXNG则提供免费答案。
+
 ## 行为提示
 
 Sweepy 为每个工具都定义了四个 MCP 注解（MCP annotations）。兼容的主机在调用这些工具之前会先读取这些注释。
@@ -98,6 +119,7 @@ Sweepy 为每个工具都定义了四个 MCP 注解（MCP annotations）。兼�
 | `country` | 字符串 | `null` | ISO代码或国家名称（例如 `"GB"`）；优先于 `search.country` 的设置。 |
 
 返回结果：`engines`（面试平台、功能、安装状态、预检查错误）；`locale_boards`（每个国家/地区的面试平台信息，包含 `serves_country` 和 `serves_place`）；`native_readers`（该国家的可用面试平台数量）；当传递路径时返回 `profile` 的结果；`guidance` 的结果。
+每个`locale_boards` row 还包含`currency`,`market`,`search`，以及`regions`，这样你就可以在选择之前了解该论坛涵盖的内容。`regions` 以下是省级委员会对其职权范围的界定：`alberta` 仅回答以下问题：`AB`，以及`jobswa` 仅限`WA`. 该`site_search` 该代码块会报告：该配置文件的提供商是否配置了搜索凭据、具体是哪个提供商，以及该配置文件使用的频率。
 
 在调用 `configure_engines` 或 `create_profile` 之前执行此函数。OpenRoles 会返回可选的 `seeded_boards` 数据；只有当 `sources.seed_lists.enabled` 为真时，配置文件才会读取这些数据。否则，系统会要求用户输入公司名称。
 
@@ -254,6 +276,7 @@ Sweepy 为每个工具都定义了四个 MCP 注解（MCP annotations）。兼�
 | `needs_description` | boolean | `null` | `true` 仅返回那些没有发布内容的卡片；`false` 仅返回那些包含发布内容的卡片。 |
 
 系统会返回 `count`、`session_count`、`needs_description_count`、`jobs`，以及当前活跃用户对应的简历文件。在数据扫描（sweep）进行期间，系统还会添加 `sweep_status`、`running_job_id`、`progress` 和 `message`；这些内容用于提示用户某些卡片的数据早于此次扫描的更新时间。
+一张以个人资料所用货币以外的货币定价的卡牌，也会带有`converted_currency`,`converted_min_amount`,`converted_max_amount`,`converted_period`,`fx_rate`,`fx_as_of`，以及`converted_comp`.`min_amount`,`max_amount`，以及`currency` 完全按照帖子中显示的样式保留，因此转换后的图形是一个显示图层，绝非滤镜。
 
 #### 简历文件
 

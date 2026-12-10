@@ -20,7 +20,7 @@ sweepy --setup
 
 向导会先显示其提示信息，随后打开搜索界面。界面下方的状态栏会显示当前加载的配置文件内容（例如 `Current profile: Alex Rivera  /  4 titles  /  Ready`）。如果尚未加载任何资料，界面会显示 `Current profile: none loaded  /  build one to start`。
 
-界面上有六个功能按钮：**开始搜索**（Start Sweep）会使用已加载的资料进行搜索；**加载资料**（Load Profile）会打开已保存的搜索记录；**创建新资料**（Build Profile）会启动新的搜索并询问相关问题；**搜索设置**（Sweep Settings）用于调整搜索规则、显示结果的方式及查看历史记录；**Sweepy 工具箱**（Sweepy’s Toolbox）包含资料编辑、引擎管理、数据源管理、调试开关、帮助文档、最近日志、文档转换等功能；**退出 Sweepy**（Exit Sweepy）会保存您的更改并关闭向导。
+启动面板上显示六个图标。**开始扫描**可运行已加载的配置文件。**加载配置文件**可打开已保存的搜索。**创建配置文件**可启动新的搜索，并以通俗易懂的语言提出问题。**扫描设置**用于控制排名、卡片、支付货币和历史记录。 **Sweepy 工具箱**包含配置文件编辑、引擎管理、聚合器管理、API 搜索密钥、控制台输出详情、调试开关、帮助、最近日志、文档转换和更新等功能。**退出 Sweepy** 会保存您的更改并关闭向导。
 
 [命令参考](https://pvega62.github.io/software/zh/docs/sweepy/reference/cli-reference.md) 中列出了每个功能的详细参数说明。
 
@@ -315,6 +315,23 @@ sweepy --profile profiles/frontend_developer.yaml
 您可以根据需要创建任意数量的职业资料模板；为不同的职位名称或目标城市分别保存不同的模板，并通过 `--profile` 标志快速切换它们。
 :::
 
+## Sweepy 的工具箱
+
+工具箱中的两项设置会改变 Sweepy 的耗电量和打印量。
+
+**设置 API 搜索** 会存储一个搜索提供商密钥，以便 Sweepy 能够查找那些未被任何目录收录的招聘网站域名上的职位发布。 向导会询问提供商名称，通过隐藏提示框获取密钥，执行一次实时查询进行验证，确认无误后才将其存储在操作系统的密钥库中。该密钥绝不会写入用户配置文件。最后一个问题是查询频率，并会显示其成本：
+
+```text
+How often should each job board be checked?
+  > Every sweep      all 7 boards each run   ~84 queries/sweep, ~2,520/month
+    Weekly rotation  ~1 board each run       ~12 queries/sweep,   ~360/month
+    Custom interval  every N days            shown once N is entered
+```
+
+选择您能负担得起的更新频率。在“每日”配置文件下，每周轮换一次，会在一周内检查每个论坛中约1/7的查询。`sweepy --forget-search-key` 删除已存储的键。
+
+**“扫描输出详细程度”** 用于设置扫描的打印范围。`Grouped` 写入阶段标题，并为未返回任何结果的源写入一行，`Verbose` 针对每个源、板和链接各写一行，并且`Quiet` 仅写入阶段头和结束块。每次运行时均可选择此选项，具体方式为`--verbose-sources` 或`-q`.
+
 ## 选项 C：使用 Antigravity 桌面应用自动化搜索
 
 Google Antigravity 是一款免费的桌面应用程序，专为 AI 代理设计。它通过 Model Context Protocol (MCP) 与 Sweepy 连接，让您无需打开终端即可进行求职搜索。
@@ -362,14 +379,14 @@ Google Antigravity 是一款免费的桌面应用程序，专为 AI 代理设计
      - **命令**: `python`
      - **参数**：`["<PATH_TO_SWEEPY>/server.py"]`
 
-2. 2. **安装该技能。** 该技能文件会启用 `/sweepy` 菜单快捷方式。
+2. **安装该技能。** 该技能文件会启用 `/sweepy` 菜单快捷方式。
    - 打开您电脑上的“技能”文件夹：
      - 在 **Windows** 系统上，按下 <kbd>Win</kbd>+<kbd>R</kbd>，然后输入 `%USERPROFILE%\.gemini\config\skills`。
      - 在 macOS 的 Finder 中，按下 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>，然后输入 `~/.gemini/config/skills`。
    - 将 `sweepy` 文件夹直接从 `sweepy/skills/sweepy` 目录复制到 `skills` 目录中。
    - 重启 Antigravity 桌面应用程序。
 
-3. 3. **开始搜索。** 在聊天框中输入 `/sweepy`，或直接提问：
+3. **开始搜索。** 在聊天框中输入 `/sweepy`，或直接提问：
    > 从地址 `C:/path/to/resume.pdf` 使用我的简历创建一个个人资料，搜索远程兼职律师职位，并执行我的第一次职位搜索。
 
 如需配置其他客户端（如 VS Code），请参阅[MCP 集成参考文档](https://pvega62.github.io/software/zh/docs/sweepy/reference/mcp-integration.md)。
@@ -380,7 +397,7 @@ Sweepy 不需要使用雇主的种子文件（即预先提供的员工信息文�
 
 可选的工具/引擎（engines）可用于添加招聘信息板（boards）。HireHunt、OpenRoles 和 JobDrop 需要分别下载相应的软件。OpenRoles 在使用前需要先获取公司列表；而 JobDrop 与 JobSpy 的依赖关系存在冲突。通过设置向导中的 “Download job engines” 选项可以完成这些工具的安装。
 
-非美国地区的用户可以使用 21 个国家级招聘平台、18 个 Computrabajo 网站，以及针对 19 个国家的 Adzuna 招聘信息库。Sweepy 会将求职信息仅发送到其覆盖的市场区域。您可以根据自己的搜索需求启用相应的招聘平台或数据源。
+美国境外的个人资料可使用24个国家版块、18个Computrabajo网站以及覆盖19个国家的Adzuna索引。Sweepy会将每个信息源仅定向至其所覆盖的市场。当Computrabajo或键值数据源符合您的搜索条件时，您可以启用它们。
 
 [“来源与平台”](https://pvega62.github.io/software/zh/docs/sweepy/reference/sources-and-platforms.md)页面介绍了可选的引擎、种子文件、自定义平台信息以及兼容性注意事项。
 

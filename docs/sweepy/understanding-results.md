@@ -64,6 +64,14 @@ Compensation prints a formatted range when Sweepy finds pay data. Greenhouse met
 
 Cards keep the unit the posting used. Hourly roles read `$45 - $55 / hour`, monthly roles read `$8K - $10K / month`, and annual roles read `$85K - $110K`. Sweepy skips numbers tied to bonuses, equity, funding rounds, and stipends. Set `search.salary_from_description: false` in your profile to read structured fields only.
 
+A card priced in another currency also prints the figure in yours, with the date of the exchange rate:
+
+```text title="Converted pay on a card"
+Comp & Benefits: CA$95,000 - CA$110,000 / year  ≈ 70K - 81K USD / year @ 2026-12-08  |  Not disclosed
+```
+
+`report.currency_conversion` controls it. The target defaults to your profile country's currency, and a profile that writes `target: "USD"` pins it. The converted figure arrives in the CSV and JSON as `converted_currency`, `converted_min_amount`, `converted_max_amount`, `fx_rate`, `fx_as_of`, and `converted_comp`. Rates come from the European Central Bank reference feed through `api.frankfurter.app`, which needs no key, and `data/fx/rates.json` is a committed snapshot so an offline sweep still renders. A pair with no rate keeps its original figure rather than showing an invented one.
+
 [![Cards two through four with match scores, an hourly rate, a salary range, and a card where Sweepy didn't find pay data](./sample_report_cards.png)](./sample_report_cards.png "Open the full-resolution image")
 
 The `search.min_salary` filter compares annual pay. Sweepy converts an hourly rate at 2,080 hours and a monthly rate at 12 months. It then drops any role whose top annual figure stays below `search.min_salary`.
@@ -89,7 +97,7 @@ A model can replace the line through `submit_judgments` with the `alignment` fie
 Through MCP, an assistant can replace that table with its own strategy note. Pass the text to `render_report` as plain prose, and it prints close to what you typed. Ampersands and angle brackets stay the same, while newlines become line breaks and `**bold**` adds emphasis. Sweepy saves the note with the session. A later render keeps it.
 
 ### Clickable links
-Each card links to the posting itself. A native reader supplies the employer's careers page, while an aggregator supplies the source board. Selecting `[Apply on <platform> Job Board]` opens that page in your browser. Sweepy reads roles natively from ten employer readers, including Greenhouse, Lever, Ashby, Workable, SmartRecruiters, and Workday. The 21 national boards and 18 Computrabajo sites supply their own links. A posting the sweep couldn't read appears in the handoff block as a pre-filled search link for that channel.
+Each card links to the posting itself. A native reader supplies the employer's careers page, while an aggregator supplies the source board. Selecting `[Apply on <platform> Job Board]` opens that page in your browser. Sweepy reads roles natively from ten employer readers, including Greenhouse, Lever, Ashby, Workable, SmartRecruiters, and Workday. The 24 national boards and 18 Computrabajo sites supply their own links. A posting the sweep couldn't read appears in the handoff block as a pre-filled search link for that channel.
 
 ## Posting badges and resume tracks
 
@@ -106,7 +114,7 @@ Use the badges to pace yourself. Submit five to ten Slate applications during a 
 
 Alongside the PDF, the engine writes a companion CSV file. CSV stands for Comma Separated Values, and the file holds raw tabular data.
 
-The PDF suits reading and opening links. The CSV supports pipeline tracking. Each row contains 41 columns. The card fields, a posting excerpt, and the eight tracking columns make up the set. `export.description_chars` sets the excerpt length at 1,000 characters by default and cuts on a sentence boundary. Set it to `0` for the whole body. The excerpt fits the 2,000-character limit of a Notion cell and reads cleanly in Excel. The `badge`, `match_score`, `min_amount`, `max_amount`, `currency`, `key_matches`, `missing_skills`, and `playbook` columns repeat the values the PDF shows as badges, percentages, pay ranges, and application tips.
+The PDF suits reading and opening links. The CSV supports pipeline tracking. Each row contains 48 columns. The card fields, a posting excerpt, and the eight tracking columns make up the set. `export.description_chars` sets the excerpt length at 1,000 characters by default and cuts on a sentence boundary. Set it to `0` for the whole body. The excerpt fits the 2,000-character limit of a Notion cell and reads cleanly in Excel. The `badge`, `match_score`, `min_amount`, `max_amount`, `currency`, `key_matches`, `missing_skills`, and `playbook` columns repeat the values the PDF shows as badges, percentages, pay ranges, and application tips.
 
 ### Coverage by format
 

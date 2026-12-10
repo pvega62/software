@@ -18,7 +18,7 @@ El uso de MCP es opcional. Sweepy funciona completamente a través de comandos d
 
 ## Herramientas disponibles
 
-Sweepy pone a disposición de tu asistente diecisiete herramientas. Cada una de ellas devuelve un contenido en formato JSON y especifica cuatro características: solo lectura (read-only), destructiva (destructive), idéntica si se ejecuta varias veces (idempotent) y compatible con entornos de tipo “mundo abierto” (open-world).
+Sweepy pone a disposición de tu asistente dieciocho herramientas. Cada una de ellas devuelve un contenido en formato JSON y especifica cuatro características: solo lectura (read-only), destructiva (destructive), idéntica si se ejecuta varias veces (idempotent) y compatible con entornos de tipo “mundo abierto” (open-world).
 
 | Herramienta | Para qué sirve |
 | :--- | :--- |
@@ -33,6 +33,7 @@ Sweepy pone a disposición de tu asistente diecisiete herramientas. Cada una de 
 | `get_jobs` | Muestra las cartas que se encuentran en la sesión actual, ordenadas por puntuación. |
 | `submit_judgments` | Reemplaza los campos determinísticos de una tarjeta con el juicio de tu asistente. |
 | `import_jobs` | Agrega los empleos que tu asistente ha verificado en otros lugares. |
+| `site_search` | Ejecuta la búsqueda `site:` de los portales en los hosts de los ATS y devuelve las ofertas que encuentra. |
 | `render_report` | Renderiza las tarjetas en formato PDF de la sesión actual. |
 | `get_results` | Lee el resultado más reciente del análisis de datos del disco. |
 | `export_report` | Reconstruye archivos PDF, PNG, CSV o JSON a partir de un análisis (sweep) existente. |
@@ -156,7 +157,7 @@ VS Code se conecta a los servidores MCP sin necesidad de ninguna extensión adic
 1. Abra la Paleta de Comandos y ejecute `MCP: Add Server`.
 2. Elija **Comando (stdio)** y luego introduzca `python` como comando. Agregue la ruta absoluta a `server.py` como su argumento.
 3. Den nombre al servidor `sweepy` y luego elige el destino de configuración.
-4. 4. Confirme que las herramientas de Sweepy aparecen en el panel de chat y luego llévelas a cabo desde allí.
+4. Confirme que las herramientas de Sweepy aparecen en el panel de chat y luego llévelas a cabo desde allí.
 
 Para un archivo de ámbito de espacio de trabajo, añada `.vscode/mcp.json` a su proyecto. El formato de VS Code utiliza un objeto de nivel superior `servers`:
 

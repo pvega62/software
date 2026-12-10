@@ -32,7 +32,7 @@ sources:
 | Ashby | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | 未标记的“种子”数据会用于回答所有用户的资料信息。 |
 | 杠杆 | `sources.lever` | `data/sources/lever_companies.txt` (8) | `api.lever.co/v0/postings/{company}?mode=json` | 未标记的种子数据会用于回答所有用户资料的问题。 |
 | 可行性 | `sources.workable` | `data/sources/workable_slugs.txt` (9) | `apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | 未标记的“种子数据”会用于回答所有用户资料的问题。 |
-| SmartRecruiters | `sources.smartrecruiters` | `data/sources/smartrecruiters_slugs.txt` | `api.smartrecruiters.com/v1/companies/{slug}/postings` | `country`：在获取数据主体之前进行过滤操作。 |
+| SmartRecruiters | `sources.smartrecruiters` | `data/sources/smartrecruiters_slugs.txt` (11) | `api.smartrecruiters.com/v1/companies/{slug}/postings` | `country` 在获取正文之前进行过滤，以及`sectors` 缩小了雇主范围 |
 | Personio | `sources.personio` | `data/sources/personio_tenants.txt` (6) | `{tenant}.jobs.personio.de/xml?language=en` | 仅读取其种子数据中指定的国家名称 |
 | 应聘者 | `sources.recruitee` | `data/sources/recruitee_tenants.txt` (3) | `{tenant}.recruitee.com/api/offers/` | 仅读取其“种子名称”所对应的国家信息 |
 | Rippling | `sources.rippling` | `data/sources/rippling_slugs.txt` | `api.rippling.com/platform/api/ats/v1/board/{slug}/jobs` | 仅读取其种子名称所对应的国家信息。 |
@@ -55,6 +55,7 @@ sources:
     slugs: ["SGS", "Aramark"]
     country: us
     max_details: 40
+    sectors: ["53"]       # 仅显示被标记为第53行业类别的雇主
   builtinnyc:
     enabled: true
     categories: ["jobs/legal", "jobs/legal/search/paralegal"]
@@ -107,31 +108,34 @@ sources:
 
 ## 国家委员会
 
-共有21位读者来自15个国家。每个招聘平台仅负责其所在市场的招聘信息展示。系统会自动根据用户的搜索国家来显示相应的招聘平台；如果用户自行设置`sources.enabled`，则需要同时设置`ats`和`sources.locale_boards.enabled: true`以查看全国范围内的招聘平台。
+24个读取器覆盖16个市场。每个板仅对其所属市场负责。隐式ATS配置会启用该搜索国家/地区可用的板。如果您设置`sources.enabled` 你自己，包括`ats` 并设置`sources.locale_boards.enabled: true` 阅读国家考试大纲。
 
-| 关键字 | 股票代码 | 市场 |
-|:----|:------|:-------|
-| `reed` | 里德（Reed）| 英国 |
-| `ba` | 求职服务（通过职业介绍机构） | 德国 |
-| `jobtech` | Arbetsformedlingen | 瑞典 |
-| `mcf` | MyCareersFuture | 新加坡 |
-| `bayt` | Bayt | 阿联酋 |
-| `jobbank` | 加拿大就业银行（Job Bank Canada） | 加拿大 |
-| `talentca` | Talent.com Canada | 加拿大 |
-| `elempleo` | Elempleo | 哥伦比亚 |
-| `empregos` | Empregos.com.br | 巴西 |
-| `mjm:ng` | MyJobMag | 尼日利亚 |
-| `mjm:ke` | MyJobMag | 肯尼亚 |
-| `mjm:za` | MyJobMag | 南非 |
-| `jbm:ng` | Jobberman | 尼日利亚 |
-| `jbm:gh` | Jobberman | 加纳 |
-| `jwk` | Jobweb Kenya | 肯尼亚 |
-| `cj` | CareerJunction | 南非 |
-| `tnj` | Tanitjobs | 突尼斯 |
-| `jobswa` | Jobs WA | 西澳大利亚州 |
-| `qldjob` | 智能招聘平台（SmartJobs Queensland） | 昆士兰州 |
-| `ethical` | 道德合规的职位 | 澳大利亚 |
-| `nzgovt` | 新西兰政府职位 | 新西兰 |
+| 关键字 | 股票代码 | 市场 | 覆盖范围 |
+|:----|:------|:------- |:------|
+| `reed` | 里德（Reed）| 英国 | 国家 |
+| `ba` | 求职服务（通过职业介绍机构） | 德国 | 国家 |
+| `jobtech` | Arbetsformedlingen | 瑞典 | 国家 |
+| `mcf` | MyCareersFuture | 新加坡 | 国家 |
+| `bayt` | Bayt | 阿联酋 | 国家 |
+| `jobbank` | 加拿大就业银行（Job Bank Canada） | 加拿大 | 国家 |
+| `talentca` | Talent.com Canada | 加拿大 | 国家 |
+| `eluta` | Eluta | 加拿大 | 国家 |
+| `alberta` | Alberta Job Postings | 阿尔伯塔省 | 省：`AB` 仅 |
+| `bandana` | Bandana | 美国 | 国家，且需要一个可解析的城市 |
+| `elempleo` | Elempleo | 哥伦比亚 | 国家 |
+| `empregos` | Empregos.com.br | 巴西 | 国家 |
+| `mjm:ng` | MyJobMag | 尼日利亚 | 国家 |
+| `mjm:ke` | MyJobMag | 肯尼亚 | 国家 |
+| `mjm:za` | MyJobMag | 南非 | 国家 |
+| `jbm:ng` | Jobberman | 尼日利亚 | 国家 |
+| `jbm:gh` | Jobberman | 加纳 | 国家 |
+| `jwk` | Jobweb Kenya | 肯尼亚 | 国家 |
+| `cj` | CareerJunction | 南非 | 国家 |
+| `tnj` | Tanitjobs | 突尼斯 | 国家 |
+| `jobswa` | Jobs WA | 西澳大利亚州 | 州：`WA` 仅 |
+| `qldjob` | 智能招聘平台（SmartJobs Queensland） | 昆士兰州 | 州：`QLD` 仅 |
+| `ethical` | 道德合规的职位 | 澳大利亚 | 国家 |
+| `nzgovt` | 新西兰政府职位 | 新西兰 | 国家 |
 
 ```yaml title="profiles/london.yaml"
 sources:
@@ -155,6 +159,12 @@ Locale board MyCareersFuture serves SG; set sources.locale_boards.enabled: true 
 ![澳大利亚的全国性职业信息平台，其中 “Jobs WA” 被标记为 “WA”，“Ethical Jobs” 被标记为 “AU”，“SmartJobs Queensland” 被标记为 “QLD”。](../screenshots/sweepy-13-national-boards.png)
 
 `mcf`、`bayt`、`nzgovt` 和 `jobswa` 需要特殊处理，每个阅读器（reader）会自行处理它们各自的情况。`mcf`、`bayt` 和 `nzgovt` 会延长超时时间；`jobswa` 会显示五个隐藏字段，并通过 Turbo Stream 返回答案。如果某个系统返回“机器人检测结果”（bot check），则会抛出一个具体的错误信息，而不会简单地报告“市场为空”（empty market）。[地区相关注意事项](https://pvega62.github.io/software/zh/docs/sweepy/locale-caveats.md) 列出了各个系统/平台的独特特性或差异。
+
+在阅读这三款最新主板的规格表之前，有几点值得注意的细节：
+
+- **`eluta`** 打印每小时费率，后跟一个`/hr` 带有后缀的数值和一个完全没有后缀的年度数值，因此读者会将数值本身误认为单位。由于服务器拒绝了Python首先提供的DHE密码套件，因此读者选择建立一个不包含DHE的TLS连接，而不是降低安全级别。
+- **`alberta`** 不会显示雇主信息，因为该省就是雇主。多伦多的个人资料中从未出现过这一信息：委员会声明`regions: ("AB",)`，而区域筛选条件会将其排除，就像在筛选悉尼用户画像时会排除西澳大利亚州的乔布斯一样。
+- **`bandana`** 返回的是一个边界框，而非地名，且其各行均无标题。读者确定一个美国市中心的位置后，会请求获取该市中心的边界框，并阅读多达十二个发布页面以了解标题。对于无法定位的城市，系统会返回空结果，而非来自任何地方的美国搜索结果，这就是为什么加拿大用户档案无法从中获取任何行数据的原因。
 
 ## 免费数据源
 

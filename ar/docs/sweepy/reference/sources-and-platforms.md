@@ -32,7 +32,7 @@ sources:
 | آشبي | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | البذور غير المصنفة تستجيب لكل ملف شخصي |
 | المقبض | `sources.lever` | `data/sources/lever_companies.txt` (8) | `api.lever.co/v0/postings/{company}?mode=json` | البذور غير المصنفة تجيب على كل ملف شخصي |
 | قابل للتطبيق | `sources.workable` | `data/sources/workable_slugs.txt` (9) | `apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | البذور غير المصنفة تستجيب لكل ملف شخصيات |
-| SmartRecruiters | `sources.smartrecruiters` | `data/sources/smartrecruiters_slugs.txt` (11) | `api.smartrecruiters.com/v1/companies/{slug}/postings` | `country` تُستخدم لتطبيق عوامل التصفية قبل استرجاع المحتوى الرئيسي. |
+| SmartRecruiters | `sources.smartrecruiters` | `data/sources/smartrecruiters_slugs.txt` (11) | `api.smartrecruiters.com/v1/companies/{slug}/postings` | `country` المرشحات قبل عملية استرداد النص الأساسي، و `sectors` يحد من عدد أرباب العمل |
 | Personio | `sources.personio` | `data/sources/personio_tenants.txt` (6) | `{tenant}.jobs.personio.de/xml?language=en` | يقرأ فقط أسماء الدول المتوفرة في قاعدة البيانات. |
 | المرشح للتوظيف | `sources.recruitee` | `data/sources/recruitee_tenants.txt` (3) | `{tenant}.recruitee.com/api/offers/` | يقرأ فقط أسماء الدول المذكورة في بياناته |
 | Rippling | `sources.rippling` | `data/sources/rippling_slugs.txt` | `api.rippling.com/platform/api/ats/v1/board/{slug}/jobs` | يقرأ فقط أسماء الدول المذكورة في بيانات البذور. |
@@ -55,6 +55,7 @@ sources:
     slugs: ["SGS", "Aramark"]
     country: us
     max_details: 40
+    sectors: ["53"]       # يقتصر العرض على أصحاب العمل المصنفين ضمن القطاع 53
   builtinnyc:
     enabled: true
     categories: ["jobs/legal", "jobs/legal/search/paralegal"]
@@ -107,31 +108,34 @@ sources:
 
 ## المجالس الوطنية
 
-٢١ قارئاً يمثلون ١٥ دولة. كل لوحة إدارية مسؤولة فقط عن سوقها الخاص. يتيح إعداد نظام البحث عن اللوحات الإلكترونية (ATS) بشكل ضمني استخدام جميع اللوحات المتاحة في البلد المراد البحث فيه. إذا حددت قيمة `sources.enabled` بنفسك، فقم أيضًا بتضمين قيمة `ats`، وحدد قيمة `sources.locale_boards.enabled: true` لتمثل المعايير الوطنية.
+يغطي 24 قارئًا 16 سوقًا. كل لوحة مسؤولة فقط عن سوقها الخاص. يعمل إعداد نظام التداول الآلي (ATS) الضمني على تمكين اللوحات المتاحة لبلد البحث. إذا قمت بتعيين `sources.enabled` أنتَ نفسك، قم بتضمين `ats` ووضع `sources.locale_boards.enabled: true` للاطلاع على لجان الامتحانات الوطنية.
 
-| المفتاح | اللوحة | السوق |
-|:----|:------|:-------|
-| `reed` | ريد | بريطانيا |
-| `ba` | وكالة توظيف للبحث عن عمل | ألمانيا |
-| `jobtech` | Arbetsformedlingen | السويد |
-| `mcf` | MyCareersFuture | سنغافورة |
-| `bayt` | بايت | الإمارات العربية المتحدة |
-| `jobbank` | بنك الوظائف في كندا | كندا |
-| `talentca` | Talent.com كندا | كندا |
-| `elempleo` | إليمپليو | كولومبيا |
-| `empregos` | Empregos.com.br | البرازيل |
-| `mjm:ng` | MyJobMag | نيجيريا |
-| `mjm:ke` | MyJobMag | كينيا |
-| `mjm:za` | MyJobMag | جنوب أفريقيا |
-| `jbm:ng` | Jobberman | نيجيريا |
-| `jbm:gh` | Jobberman | غانا |
-| `jwk` | Jobweb Kenya | كينيا |
-| `cj` | CareerJunction | جنوب أفريقيا |
-| `tnj` | Tanitjobs | تونس |
-| `jobswa` | وظائف في غرب أستراليا | غرب أستراليا |
-| `qldjob` | SmartJobs Queensland | كوينزلاند |
-| `ethical` | وظائف أخلاقية | أستراليا |
-| `nzgovt` | وظائف حكومية في نيوزيلندا | نيوزيلندا |
+| المفتاح | اللوحة | السوق | النطاق |
+|:----|:------|:------- |:------|
+| `reed` | ريد | بريطانيا | البلد |
+| `ba` | وكالة توظيف للبحث عن عمل | ألمانيا | البلد |
+| `jobtech` | Arbetsformedlingen | السويد | البلد |
+| `mcf` | MyCareersFuture | سنغافورة | البلد |
+| `bayt` | بايت | الإمارات العربية المتحدة | البلد |
+| `jobbank` | بنك الوظائف في كندا | كندا | البلد |
+| `talentca` | Talent.com كندا | كندا | البلد |
+| `eluta` | Eluta | كندا | البلد |
+| `alberta` | Alberta Job Postings | ألبرتا | المقاطعة: `AB` فقط |
+| `bandana` | Bandana | الولايات المتحدة | البلد، ويجب تحديد مدينة يمكن تحديدها |
+| `elempleo` | إليمپليو | كولومبيا | البلد |
+| `empregos` | Empregos.com.br | البرازيل | البلد |
+| `mjm:ng` | MyJobMag | نيجيريا | البلد |
+| `mjm:ke` | MyJobMag | كينيا | البلد |
+| `mjm:za` | MyJobMag | جنوب أفريقيا | البلد |
+| `jbm:ng` | Jobberman | نيجيريا | البلد |
+| `jbm:gh` | Jobberman | غانا | البلد |
+| `jwk` | Jobweb Kenya | كينيا | البلد |
+| `cj` | CareerJunction | جنوب أفريقيا | البلد |
+| `tnj` | Tanitjobs | تونس | البلد |
+| `jobswa` | وظائف في غرب أستراليا | غرب أستراليا | الولاية: `WA` فقط |
+| `qldjob` | SmartJobs Queensland | كوينزلاند | الولاية: `QLD` فقط |
+| `ethical` | وظائف أخلاقية | أستراليا | البلد |
+| `nzgovt` | وظائف حكومية في نيوزيلندا | نيوزيلندا | البلد |
 
 ```yaml title="profiles/london.yaml"
 sources:
@@ -155,6 +159,12 @@ Locale board MyCareersFuture serves SG; set sources.locale_boards.enabled: true 
 ![مجموعة اللوحات الوطنية الخاصة بالمعالج لأستراليا، والتي تضم Jobs WA مع علامة WA، وEthical Jobs مع علامة AU، وSmartJobs كوينزلاند مع علامة QLD](../screenshots/sweepy-13-national-boards.png)
 
 تحتاج العناصر `mcf`، `bayt`، `nzgovt`، و`jobswa` إلى معالجة خاصة، وكل قارئ يتعامل مع حالتها بشكل منفصل. أما العناصر `mcf`، `bayt`، و`nzgovt` فإنها تزيد من مدة انتظار التنفيذ (timeout)، بينما يقوم العنصر `jobswa` بعرض خمسة حقول مخفية ويقدم الإجابات باستخدام تقنية Turbo Stream. اللوحة التي تُرجع نتائج فحص الروبوت (bot check) تُظهر رسالة خطأ محددة بدلاً من إعلان أن السوق فارغ. تحتوي قائمة [التنبيهات المتعلقة بالإعدادات المحلية](https://pvega62.github.io/software/ar/docs/sweepy/locale-caveats.md) على معلومات حول الخصائص الفريدة لكل لوحة.
+
+تتميز ثلاث من أحدث اللوحات بخاصية فريدة يجدر بك معرفتها قبل قراءة بطاقاتها:
+
+- **`eluta`** يُظهر سعر الساعة مع `/hr` لاحقة ورقم سنوي بدون أي لاحقة على الإطلاق، لذا يقرأ القارئ القيمة على أنها الوحدة. يرفض المجلس مجموعة تشفير DHE التي يقدمها لغة Python أولاً، لذا يقوم القارئ بإنشاء سياق TLS بدون DHE بدلاً من خفض مستوى الأمان.
+- **`alberta`** لا يُذكر فيها اسم صاحب العمل، لأن المقاطعة هي صاحب العمل. ولا يرد ذلك أبدًا في ملف تعريف تورونتو: حيث تعلن الهيئة `regions: ("AB",)`، وبوابة المنطقة تستبعده بنفس الطريقة التي تستبعد بها وظيفة «جوبس» في ولاية أستراليا الغربية عند تحديد معايير البحث في سيدني.
+- **`bandana`** يُشير إلى مربع محيط، وليس إلى اسم مكان، ولا تحمل صفوفه أي عناوين. يقوم القارئ بتحديد موقع مركز مدينة أمريكية، ويطلب المربع المحيط بها، ويقرأ ما يصل إلى اثنتي عشرة صفحة من المنشورات لمعرفة العناوين. أما المدينة التي لا يستطيع تحديد موقعها، فلا تُرجع أي نتائج، بدلاً من عرض نتائج أمريكية من أي مكان آخر، ولهذا السبب لا يحصل الملف الشخصي الكندي على أي صفوف منها.
 
 ## المصادر المجانية
 
@@ -263,7 +273,7 @@ sources:
 يتم تشغيل القارئ عندما يتم الضغط على كلا المفاتيح في نفس الوقت:
 
 1. يُطلق اسم “`sources.enabled`” على محرك Sweepy، بينما يتضمن البروفيل المستخدم في Sweepy كل من الأمرين “`jobspy`” و“`ats`”.
-2. 2. إذا كانت قيمة `sources.<reader>.enabled` صحيحة وقيمة `platforms.<reader>` صحيحة، فإن النتيجة هي صحيحة.
+2. إذا كانت قيمة `sources.<reader>.enabled` صحيحة وقيمة `platforms.<reader>` صحيحة، فإن النتيجة هي صحيحة.
 
 كلا بوابتي القراءة مضبوطتان افتراضيًا على القيمة “true”، لكنهما لا تختاران أصحاب العمل. يتحكم المؤشر `sources.seed_lists.enabled` في قوائم أصحاب العمل المُعدة مسبقًا. يظل الكود `platforms` ساريًا للملفات التي تم إنشاؤها قبل أن يتم توسيع قوائم أصحاب العمل في المؤشر `sources`، ويجب على الملفات الجديدة استخدام المؤشر `sources`.
 

@@ -23,19 +23,22 @@ Sweepyのコードを変更したり、新しい求人情報のソースを追�
 | 1. プランニングタイトル | `engine/sectors.py`, `engine/locales.py` | 「`search.sectors`」をクエリや認識用のタイトルに変換し、その後プロフィールの国別のローカルタイトルを追加する。 |
 | 2. ロールの検索 | `engine/discovery.py` | 有効になっているエンジンを実行し、各プラットフォームを分類する。 |
 | 2. 雇用主情報の閲覧 | `engine/sources/` | `sources.seed_lists.enabled`がtrueの場合、指定された雇用主情報の掲示板を取得するか、オプションで指定された初期リストの掲示板を取得する。 |
-| 2. 国内の掲示板の閲覧 | `engine/sources/locale_boards.py` | プロフィール設定により有効になっている場合、選択した国の国内掲示板を読み取ります。 |
+| 2. 各州の試験問題の読み方 | `engine/sources/locale_boards.py` | 全国ボード登録システム：国のルール、地域のゲート、ボードごとのパーサー、そしてその一つ`LOCALE_SITES` すべての読者が登録するテーブルだ。 |
+| 2. 掲示板のホストの検索 | `engine/site_search.py` | プロファイルのタイトルを次のように変換する`site:` Brave、Tavily、あるいは独自のSearXNGへのクエリは、選択した間隔で実行され、1日間キャッシュされる。認証情報は`engine/secrets.py`. |
 | 2. リーディングキー付きサービス | `engine/adapters/keyed_api_adapter.py` | Adzuna、Jooble、USAJobs、Findworkといったサービスについて、環境変数に設定されたキーを使って情報を取得する。 |
 | 2. 重複データの削除 | `swee.py` | 各ジョブリンクの結果を1つのカードに統合する。 |
 | 2. 地域別フィルタリング | `engine/locations.py` | 国家や地域の条件を適用します。`unknown_location` を使用して、読み取れない行を除外します。 |
-| 2. 不足している情報の取得 | `engine/backfill.py` | `backfill_limit`で指定された範囲内にある、情報が不足しているトップレベルの求人内容を読み取る。 |
+| 2. 行方不明者の遺体の回収 | `engine/backfill.py` | 投稿テキストが指定されていない上位の役割について、そのテキストを読み取る。範囲は`backfill_limit`. また、各ページがリンクしている雇用主のATSリンクも収集し、テナントのデータ収集に活用する。 |
+| 2. 故障した基板の報告 | `engine/board_health.py` | 7日間、404または410を返したボードを記録し、プローブもスイープもそのボードを再試行しない。403、429、またはタイムアウトの場合は、ボードは削除されない。 |
+| 2. ボードリストの拡充 | `engine/board_discovery.py` | Wayback CDXインデックス、urlscan.io、Ashbyの顧客ページ、およびディスク上の雇用主名から、入居候補者を調査する。`swee.py --discover-boards` それを実行する。 |
 | シフトと認証情報によるフィルタリング | `engine/filters.py` | プロフィールで指定された条件に合致する場合のみ投稿を表示し、フィルターによって表示内容が空になる場合はその投稿を非表示にする。 |
 | 3. 3. URLの有効性の確認 | `engine/validator.py` | すべてのリンクをHTTP `HEAD`のリクエストと`GET`のフォールバックを用いてチェックし、不要な投稿を削除する。 |
 | 4. 経歴書の評価 | `engine/scorer.py` | 掲載内容と経歴書の情報を抽出し、その後評価を行う（`0.6 * job_cover + 0.4 * resume_cover`）。書面による回答が求められる求人情報にはタグを付ける。 |
 | 5. レジュメのルーティング処理 | `engine/enrich.py` | 最も一致度の高いトラックを選択し、それに合ったバッジの色を割り当てる。 |
-| 5. カードの内容を充実させる | `engine/enrich.py` | カードの要約、給与情報、およびカスタマイズされたヒントテキストを生成する。 |
+| 5. カードを充実させる | `engine/enrich.py` | カードの概要、報酬項目、およびカスタマイズされたヒント文を作成する。また、外国の価格をプロフィールの通貨に換算する。`engine/currency.py`. |
 | 5. デフォルトカードPDF | `engine/report.py` | デフォルトではページあたり6枚のカードをレンダリングし、ページ数を返します。 |
 | 5. レガシーテーブルPDF | `engine/pdf_builder.py` | プロフィールで`report.style: legacy`が設定されている場合、テーブルのレイアウトが表示されます。 |
-| 5. データのエクスポート | `engine/exporter.py` | 同じランク付けされたカードリストから、41列分のCSVデータおよびJSONファイルを同じ順序で出力します。リクエストに応じてPNG形式のページ画像もレンダリングします。 |
+| 5. データのエクスポート | `engine/exporter.py` | 同じランク付けされたカードリストから、48列分のCSVデータおよびJSONファイルを同じ順序で出力します。リクエストに応じてPNG形式のページ画像もレンダリングします。 |
 | 5. ジョブ追跡 | `engine/tracking.py` | 8つの追跡用列を追加し、以前にエクスポートしたデータを読み込むことで、入力した値が再び表示される。 |
 | 5. ハンドオフリンク | `engine/handoff.py` | ブロックされた各チャンネルごとに、事前に入力された検索リンクを1つ生成する。 |
 | 5. レポートの日時情報 | `engine/timefmt.py` | レポートファイル名に日時情報を表示するかどうか（`export.timezone`）。 |
@@ -55,6 +58,10 @@ Sweepyのコードを変更したり、新しい求人情報のソースを追�
 | スコアのマッチ方法 | `engine/scorer.py` |
 | カードに表示されている内容 | `engine/enrich.py`、その後 `engine/report.py` |
 | リンクのチェック方法 | `engine/validator.py` |
+| 検索認証情報の保存方法 | `engine/secrets.py` （その店）と`engine/site_search.py` （プロバイダーへの呼び出し） |
+| その`site:` クエリのテキスト、または掲示板の管理者 | `engine/site_search.py`, それから`engine/config.py` ウィザード用 |
+| 外国の価格がいくらに換算されるか | `engine/currency.py`; スナップショットは`data/fx/rates.json` |
+| どの掲示板が「ライブ」とみなされるか | `engine/board_health.py`、および`data/sources/<platform>_dead.txt` |
 | コマンドラインフラグ | `swee.py` |
 | MCPツール | `server.py` |
 
@@ -128,7 +135,7 @@ Sweepyのコードを変更したり、新しい求人情報のソースを追�
 | `engine/sources/builtinnyc.py` | 「Built In NYC」カテゴリのスクレイパー。 |
 | `engine/sources/computrabajo.py` | 18のラテンアメリカのサイト向けのComputrabajoフェッチャー。 |
 | `engine/sources/locale_boards.py` | 21の国内取引所、各国の規制、および各取引所専用のパーサー。 |
-| `engine/sources/world_boards.py` | 各国および各州の管理委員会（ボード）はそれぞれ独自のページ構造を持っています。合計で14あります。 |
+| `engine/sources/world_boards.py` | その他の国や州の掲示板で、それぞれ独自のページ構成となっている。Eluta、Alberta、Bandanaを含め、計17ある。 |
 | `engine/sources/africa_boards.py` | MyJobMagは3つのホスト（CareerJunction、Tanitjobs）で提供されています。 |
 
 ### エンジンアダプター

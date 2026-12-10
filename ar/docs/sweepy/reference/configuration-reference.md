@@ -221,6 +221,23 @@ report:
   destinations: []        # extra folders for a copy of the PDF
   assessment: "agent"     # "keyword" accepts reports without agent judgments
   handoff: true           # one search link per blocked channel
+  currency_conversion:
+    enabled: true         # اعرض الراتب بعملتك بجانب المنشور
+    target: ""            # يُلي اسم البلد في الملف التعريفي فراغ؛ أو "USD" أو "CAD"
+
+# ─── واجهة برمجة تطبيقات البحث الاختيارية ──────────────────────────
+site_search:
+  enabled: true           # في حالة عدم وجود مفتاح مخزّن، لا تقوم الطبقة بأي شيء
+  provider: "brave"       # "brave", "tavily", or "searxng"
+  base_url: ""            # مطلوب فقط لأغراض البحث
+  cadence: "weekly"       # "every_sweep", "weekly", or "custom"
+  rotate_days: 7          # يُستخدم فقط عندما يكون الإيقاع «مخصصًا»
+  queries_per_sweep: 0    # 0 تعني دورة كاملة واحدة للإيقاع المختار
+  cache_hours: 24
+
+# ─── إخراج وحدة التحكم ───────────────────────────────
+log:
+  console: "grouped"      # "grouped", "verbose", or "quiet"
 
 # ─── Exports ──────────────────────────────────────
 export:
@@ -368,6 +385,16 @@ export:
 | `export` | `tracking` | لا | `true` | أضف أعمدة تتبع الوظائف إلى ملف CSV: `date_applied`, `status`, `interview_stage`, `offer_amount`, `offer_date`, `follow_up_date`, `contact`, و`notes`. يحتفظ برنامج Sweepy بالقيم التي تدخلها لاستخدامها في عمليات المسح اللاحقة لنفس الملف. حدد `false` للبيانات الخام فقط. |
 | `export` | `description_chars` | لا | `0` | أحرف نص المنشور مخزنة في ملف CSV، و`0` تقوم بحفظ المنشور بأكمله. الرقم الموجب يشير إلى نقطة انتهاء الجملة. |
 | `export` | `timezone` | لا | `"local"` | التوقيت المعروض في ملفات التقارير متأخر عن التوقيت الفعلي. يتبع الرمز “`local`” أداء الآلة، بينما يشير الرمز “`UTC`” إلى التوقيت العالمي المنسق (Coordinated Universal Time). يلي ذلك اسم المنطقة الزمنية، مثل الرمز “`America/New_York`”، ويتم استخدام قيمة تعديل زمني (offset) مثل الرمز “`-05:00`” دون الحاجة إلى قاعدة بيانات للمناطق الزمنية. في نظام ويندوز، تحتاج أسماء الملفات من النوع IANA إلى حزمة البرمجيات `tzdata`، وتقوم أداة Sweepy بتثبيت هذه الحزمة مع جميع المكونات اللازمة لتشغيلها. |
+| `report` | `currency_conversion.enabled` | لا | `true` | اعرض راتب الوظيفة بعملتك المحلية بجانب الرقم المطبوع في إعلان الوظيفة. |
+| `report` | `currency_conversion.target` | لا | `""` | رمز العملة للرقم المحوَّل. إذا تُرك الحقل فارغًا، تُستخدم عملة البلد المحدد في ملف التعريف، أما إذا كان البلد غير مدرج في الجدول، فسيتم إيقاف تشغيل الطبقة. |
+| `site_search` | `enabled` | لا | `true` | قم بتحويل نطاق اللوحة إلى `site:` استمر في البحث. في حالة عدم وجود مفتاح مخزّن، لا تقوم الطبقة بأي إجراء. |
+| `site_search` | `provider` | لا | `"brave"` | `brave`، `tavily`، أو `searxng`. |
+| `site_search` | `base_url` | لا | `""` | عنوان SearXNG الخاص بك. مطلوب فقط من أجل `searxng`، وهو ما لا يحتاج إلى مفتاح: فعنوان URL هو بيانات الاعتماد نفسها، لذا يبقى في الملف الشخصي بينما يُخزَّن مفتاح Brave أو Tavily في مخزن السر. |
+| `site_search` | `cadence` | لا | `"weekly"` | كم مرة يتقدم الدوران: `every_sweep`، `weekly`، أو `custom`. |
+| `site_search` | `rotate_days` | لا | `7` | عدد الأيام الفاصلة بين خطوات الدوران. تُستخدم فقط عندما `cadence` هو `custom`. |
+| `site_search` | `queries_per_sweep` | لا | `0` | الحد الأقصى لعدد الاستعلامات في كل عملية مسح، `0` إلى `200`. `0` يعني تمريرة كاملة واحدة للإيقاع المختار، ويُشير الحد الأقصى إلى الأزواج التي تم تخطيها. |
+| `site_search` | `cache_hours` | لا | `24` | عدد المرات التي يتم فيها إعادة استخدام إجابة البحث، `0` إلى `168`. |
+| `log` | `console` | لا | `"grouped"` | `grouped` تطبع عناوين المراحل وسطرًا واحدًا لكل مجموعة من المصادر الفارغة، `verbose` تطبع سطراً واحداً لكل مصدر ولوحة وعنوان URL، و `quiet` تقوم بطباعة عناوين المراحل والكتلة الختامية فقط. |
 
 :::tip
 تفاصيل المصادر ودعم المنصات موجودة في قسم [المصادر والمنصات](https://pvega62.github.io/software/ar/docs/sweepy/reference/sources-and-platforms.md). تشرح قواعد التحكم هناك كيفية عمل المكونات `platforms.*` و`sources.*` معًا. الأقسام الاختيارية `hirehunt`، `openroles`، و`jobdrop` موجودة أيضًا تحت قسم `sources`، وتحتوي [مرجع الأوامر](https://pvega62.github.io/software/ar/docs/sweepy/reference/cli-reference.md) على قائمة بالخيارات (flags) التي تحدد وظائف هذه المكونات.

@@ -30,7 +30,7 @@
 
 1. クライアントは検証器を生成し、その検証器のSHA-256ハッシュと共に`code_challenge`を`https://sandbox.bludhaven-pets.workers.dev/oauth/authorize`へ送信する。
 2. 担当者は、同意画面で申請された範囲を承認します。
-3. 2. スタッフメンバーが同意画面で要求された権限範囲を承認します。
+3. スタッフメンバーが同意画面で要求された権限範囲を承認します。
 4. クライアントはコードと元の検証器を`https://sandbox.bludhaven-pets.workers.dev/oauth/token`に投稿します。
 5. レスポンスには`access_token`、`token_type`、`expires_in`、付与された`scope`、および`refresh_token`が含まれます。
 

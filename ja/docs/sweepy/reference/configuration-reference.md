@@ -221,6 +221,23 @@ report:
   destinations: []        # extra folders for a copy of the PDF
   assessment: "agent"     # "keyword" accepts reports without agent judgments
   handoff: true           # one search link per blocked channel
+  currency_conversion:
+    enabled: true         # 投稿の横に、自分の通貨での金額を表示する
+    target: ""            # プロファイル対象国の後に空白が続くか、あるいは「USD」、「CAD」
+
+# ─── オプションの検索API ──────────────────────────
+site_search:
+  enabled: true           # 保存されたキーがない場合、このレイヤーは何も行わない
+  provider: "brave"       # "brave", "tavily", or "searxng"
+  base_url: ""            # 検索時のみ必要
+  cadence: "weekly"       # "every_sweep", "weekly", or "custom"
+  rotate_days: 7          # ケイデンスが「カスタム」の場合にのみ使用される
+  queries_per_sweep: 0    # 0は、選択したケイデンスで1回のフルパスを意味する
+  cache_hours: 24
+
+# ─── コンソール出力 ───────────────────────────────
+log:
+  console: "grouped"      # "grouped", "verbose", or "quiet"
 
 # ─── Exports ──────────────────────────────────────
 export:
@@ -368,6 +385,16 @@ Sweepyでは、設定を省略した場合にはデフォルト値が適用さ�
 | `export` | `tracking` | いいえ | `true` | CSVにジョブ追跡用の列（`date_applied`、`status`、`interview_stage`、`offer_amount`、`offer_date`、`follow_up_date`、`contact`、`notes`）を追加してください。Sweepyは、同じプロフィールに対する後続のスキャン時に入力した値を保持します。`false`は生データ専用に設定してください。 |
 | `export` | `description_chars` | いいえ | `0` | CSVに保存された投稿テキストの文字列。`0`は投稿内容全体を保存する。正の数値は文の境界で使用される。 |
 | `export` | `timezone` | いいえ | `"local"` | 各レポートファイル名内の日時情報よりも時計の表示が遅れている。 `local`はマシンに続き、`UTC`は協定世界時（Coordinated Universal Time）を示します。そのタイムゾーンに属する地域には`America/New_York`のような名称が付けられ、また`-05:00`のようなオフセット値も存在します。このようなオフセット値はタイムゾーンデータベースなしで使用することができます。 Windowsでは、IANAという名前のコンポーネントを使用するには`tzdata`というパッケージが必要です。Sweepyはそのインストール時に必要なパッケージも一緒に自動的にインストールしてくれます。 |
+| `report` | `currency_conversion.enabled` | いいえ | `true` | 投稿に記載された金額の横に、自分の通貨での金額を表示する。 |
+| `report` | `currency_conversion.target` | いいえ | `""` | 変換後の数値の通貨コード。空欄の場合はプロファイルの国の通貨が使用され、テーブルに通貨がない国については、そのレイヤーが非表示になる。 |
+| `site_search` | `enabled` | いいえ | `true` | ボードスコープの`site:` 検索を続ける。保存されたキーがない場合、レイヤーは何も行わない。 |
+| `site_search` | `provider` | いいえ | `"brave"` | `brave`,`tavily`、または`searxng`. |
+| `site_search` | `base_url` | いいえ | `""` | SearXNGのアドレス。以下の場合にのみ必須だ`searxng`、これはキーを必要としない。URL自体が認証情報となるため、BraveやTavilyのキーがシークレットストアに保存されるのに対し、これはプロファイル内に残される。 |
+| `site_search` | `cadence` | いいえ | `"weekly"` | ローテーションがどれくらいの頻度で進むか：`every_sweep`,`weekly`、または`custom`. |
+| `site_search` | `rotate_days` | いいえ | `7` | ローテーションステップ間の日数。以下の場合にのみ使用される。`cadence` は`custom`. |
+| `site_search` | `queries_per_sweep` | いいえ | `0` | 1回のスイープあたりのクエリ数の上限、`0` ～へ`200`.`0` これは、選択されたケイデンスでの1回の完全なパスを意味し、capはスキップされたペアを報告する。 |
+| `site_search` | `cache_hours` | いいえ | `24` | 検索結果が再利用される時間、`0` ～へ`168`. |
+| `log` | `console` | いいえ | `"grouped"` | `grouped` ステージヘッダーと、空のソースのグループごとに1行ずつを出力し、`verbose` ソース、ボード、URLごとに1行ずつ出力し、`quiet` ステージヘッダーと終了ブロックのみを表示する。 |
 
 :::tip
 ソースおよびプラットフォームのサポートに関する詳細は[Sources and platforms](https://pvega62.github.io/software/ja/docs/sweepy/reference/sources-and-platforms.md)に記載されています。そこにあるガーティングルールにより、`platforms.*`と`sources.*`がどのように連携するかが説明されています。オプションの`hirehunt`、`openroles`、`jobdrop`ブロックも`sources`の下にあり、[コマンドリファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/cli-reference.md)にはそれらの設定フラグが一覧されています。

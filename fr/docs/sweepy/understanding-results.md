@@ -68,6 +68,14 @@ Les fiches indiquent l’unité de temps de travail utilisée : les postes à te
 
 Le filtre `search.min_salary` compare les salaires annuels. Sweepy convertit un taux horaire en fonction de 2 080 heures de travail par an, ainsi qu’un taux mensuel en fonction de 12 mois. Il supprime ensuite tous les postes dont le salaire annuel maximal est inférieur à `search.min_salary`.
 
+Une carte dont le prix est indiqué dans une autre devise affiche aussi le montant dans ta devise, avec la date du taux de change :
+
+```text title="Converted pay on a card"
+Comp & Benefits: CA$95,000 - CA$110,000 / year  ≈ 70K - 81K USD / year @ 2026-12-08  |  Not disclosed
+```
+
+`report.currency_conversion` le contrôle. La devise par défaut est celle de ton pays de profil, et un profil qui écrit `target: "USD"` l'enregistre. La valeur convertie apparaît dans les fichiers CSV et JSON sous la forme `converted_currency`, `converted_min_amount`, `converted_max_amount`, `fx_rate`, `fx_as_of`, et `converted_comp`. Les taux proviennent du flux de données de référence de la Banque centrale européenne via `api.frankfurter.app`, qui ne nécessite pas de clé, et `data/fx/rates.json` C'est un instantané figé, donc un balayage hors ligne s'affiche quand même. Une paire sans cours conserve sa valeur d'origine au lieu d'en afficher une inventée.
+
 Les avantages sont toujours affichés sous la forme `Not disclosed`, sans modèle. Un modèle connecté via MCP écrit les deux lignes via `submit_judgments` et peut fournir des données de paiement qui n’ont jamais été publiées par le conseil d’administration.
 
 ### Conseils d’application et guide pratique
@@ -88,8 +96,7 @@ Le guide pratique (Playbook) apparaît une fois par rapport, après la dernière
 
 Via le MCP, un assistant peut remplacer ces informations par sa propre note stratégique. Transmettez ce texte à la fonctionnalité « `render_report` » sous forme de texte normal ; il sera affiché de manière similaire à ce que vous avez saisi. Les symboles & et < seront conservés tels quels, les sauts de ligne seront transformés en nouveaux paragraphes, et l’indication « `**bold**` » servira à mettre en évidence certains éléments. La fonctionnalité « Sweepy » enregistre cette note avec les données de la session de recherche. Les futures versions du rapport conserveront cette information.
 
-### Liens cliquables
-Chaque carte renvoie vers la publication elle-même. Un lecteur natif fournit la page carrières de l'employeur, tandis qu'un agrégateur fournit le tableau source. Sélectionner `[Apply on <platform> Job Board]` ouvre cette page dans votre navigateur. Sweepy lit les postes nativement depuis dix lecteurs employeurs, dont Greenhouse, Lever, Ashby, Workable, SmartRecruiters et Workday. Les 21 tableaux nationaux et les 18 sites Computrabajo fournissent leurs propres liens. Une publication que le balayage n'a pas pu lire apparaît dans le bloc de transfert sous forme d'un lien de recherche prérempli pour ce canal.
+Chaque fiche renvoie vers l'annonce elle-même. Un lecteur local te redirige vers la page « Carrières » de l'employeur, tandis qu'un agrégateur te redirige vers le site d'annonces d'origine. En cliquant sur `[Apply on <platform> Job Board]` ça ouvre cette page dans ton navigateur. Sweepy lit les offres d'emploi directement depuis dix plateformes d'employeurs, dont Greenhouse, Lever, Ashby, Workable, SmartRecruiters et Workday. Les 24 sites nationaux et les 18 sites Computrabajo fournissent leurs propres liens. Une offre que Sweepy n’a pas pu lire apparaît dans le bloc de transfert sous la forme d’un lien de recherche prérempli pour ce canal.
 
 ## Badges liés aux annonces d’emploi et parcours de CV
 
@@ -108,7 +115,7 @@ Outre le fichier PDF, l’application génère également un fichier CSV contena
 
 Le fichier PDF est conçu pour la lecture et l’ouverture en ligne, tandis que le fichier CSV facilite le suivi des candidatures dans des outils comme Microsoft Excel ou Google Sheets. Chaque ligne du fichier CSV contient les mêmes informations que les badges affichés sur l’interface, ainsi que des extraits des postulations (jusqu’à 1 000 caractères).
 
-Le PDF convient à la lecture et à l'ouverture de liens. Le CSV prend en charge le suivi du pipeline. Chaque ligne contient 41 colonnes. Les champs de la carte, un extrait de la publication et les huit colonnes de suivi composent l'ensemble. `export.description_chars` fixe par défaut la longueur de l'extrait à 1 000 caractères et coupe au point de fin de phrase. Définissez-le sur `0` pour tout le corps du texte. L'extrait respecte la limite de 2 000 caractères d'une cellule Notion et se lit clairement dans Excel. Les colonnes `badge`, `match_score`, `min_amount`, `max_amount`, `currency`, `key_matches`, `missing_skills` et `playbook` répètent les valeurs que le PDF affiche sous forme de badges, de pourcentages, de plages salariales et de conseils de candidature.
+Le PDF convient à la lecture et à l'ouverture de liens. Le CSV prend en charge le suivi du pipeline. Chaque ligne contient 48 colonnes. Les champs de la carte, un extrait de la publication et les huit colonnes de suivi composent l'ensemble. `export.description_chars` fixe par défaut la longueur de l'extrait à 1 000 caractères et coupe au point de fin de phrase. Définissez-le sur `0` pour tout le corps du texte. L'extrait respecte la limite de 2 000 caractères d'une cellule Notion et se lit clairement dans Excel. Les colonnes `badge`, `match_score`, `min_amount`, `max_amount`, `currency`, `key_matches`, `missing_skills` et `playbook` répètent les valeurs que le PDF affiche sous forme de badges, de pourcentages, de plages salariales et de conseils de candidature.
 
 ### Couverture par format
 

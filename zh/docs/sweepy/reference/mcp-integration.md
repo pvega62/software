@@ -18,7 +18,7 @@ MCP（Microsoft Configuration Platform）是可选的。Sweepy完全可以仅通
 
 ## 可用的工具
 
-“Sweepy”向您的助手提供了十七种工具；每种工具都会返回一个值为 JSON 的数据包（payload），并会提供四种功能说明：只读（read-only）、具有破坏性（destructive）、可重复执行（idempotent）以及适用于“开放世界”环境（open-world）。
+“Sweepy”向您的助手提供了十八种工具；每种工具都会返回一个值为 JSON 的数据包（payload），并会提供四种功能说明：只读（read-only）、具有破坏性（destructive）、可重复执行（idempotent）以及适用于“开放世界”环境（open-world）。
 
 | 工具 | 功能/用途 |
 | :--- | :--- |
@@ -33,6 +33,7 @@ MCP（Microsoft Configuration Platform）是可选的。Sweepy完全可以仅通
 | `get_jobs` | 显示当前会话中持有的卡片，并按分数进行排序。 |
 | `submit_judgments` | 用您的助手的判断来替换卡片中的固定字段内容。 |
 | `import_jobs` | 用于添加您的助手在其他地方已验证的工作信息。 |
+| `site_search` | 在 ATS 主机上运行 `site:` 搜索，并返回找到的职位。 |
 | `render_report` | 从当前会话中生成这些卡片的 PDF 文件。 |
 | `get_results` | 从磁盘读取最新的扫描结果。 |
 | `export_report` | 从现有的数据文件中重新生成 PDF、PNG 或 CSV 格式的文件。 |

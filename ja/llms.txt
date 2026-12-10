@@ -62,7 +62,7 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [プロファイル設定リファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/configuration-reference.md): Sweepyのプロフィールが受け入れるすべての設定項目を調べてください。これには検索フィルター、履歴書の記載内容、求人情報の入手元、レポートのレイアウト、エクスポート形式などが含まれます。
 - [Sweepy開発者リファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/developer-reference.md): Sweepyの各パイプラインステージをそれを実行するモジュールにマッピングし、そのモジュールの一覧、依存関係、およびサポートされているPythonバージョンを確認してください。
 - [MCPを使用したAIアシスタントからSweepyを実行する](https://pvega62.github.io/software/ja/docs/sweepy/reference/mcp-integration.md): Sweepyの内蔵MCPサーバーをAntigravity、Claude Desktop、またはVS Codeに接続し、会話からスウィープ処理を実行できます。
-- [Sweepy MCPツールリファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/mcp-tool-reference.md): Sweepy MCPの17個のツールすべてを参照できます。各ツールのパラメータ、デフォルト値、返されるペイロード、およびMCPの動作に関するヒントが記載されています。
+- [Sweepy MCPツールリファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/mcp-tool-reference.md): Sweepy MCPの18個のツールすべてを参照できます。各ツールのパラメータ、デフォルト値、返されるペイロード、およびMCPの動作に関するヒントが記載されています。
 - [職種セクター](https://pvega62.github.io/software/ja/docs/sweepy/reference/sectors.md): タイトルリストを作成する代わりに標準職業分類（SOC）の主要グループを選択し、各セクターが提供するクエリ、ロール名、フィルターを確認してください。
 - [スクレイピングソースとプラットフォームサポート](https://pvega62.github.io/software/ja/docs/sweepy/reference/sources-and-platforms.md): Sweepyの検索エンジン、雇用主情報掲載板の設定、オプションとなるシードリスト、およびリクエストにかかる費用について説明します。
 - [Sweepyの設定方法](https://pvega62.github.io/software/ja/docs/sweepy/setup.md): YAML形式の設定ファイルまたはインタラクティブな設定ウィザードを使用して、検索プロフィールを作成してください。

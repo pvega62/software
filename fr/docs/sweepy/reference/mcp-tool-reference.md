@@ -1,8 +1,8 @@
 # Référence sur l'outil Sweepy MCP
 
-> Consultez les dix-sept outils Sweepy MCP, y compris tous les paramètres, valeurs par défaut, données de retour et conseils d'utilisation MCP.
+> Consultez les dix-huit outils Sweepy MCP, y compris tous les paramètres, valeurs par défaut, données de retour et conseils d'utilisation MCP.
 
-Le serveur MCP présenté à la ligne `server.py` propose dix-sept outils. La page [Intégration MCP](https://pvega62.github.io/software/fr/docs/sweepy/reference/mcp-integration.md) explique la procédure d’enregistrement ainsi que les workflows courants. Cette page liste toutes les fonctionnalités disponibles, ce qui vous permet de prévoir l’action effectuée par un assistant avant qu’il ne l’exécute.
+Le serveur MCP présenté à la ligne `server.py` propose dix-huit outils. La page [Intégration MCP](https://pvega62.github.io/software/fr/docs/sweepy/reference/mcp-integration.md) explique la procédure d’enregistrement ainsi que les workflows courants. Cette page liste toutes les fonctionnalités disponibles, ce qui vous permet de prévoir l’action effectuée par un assistant avant qu’il ne l’exécute.
 
 ## Contenu de la réponse
 
@@ -54,6 +54,27 @@ Un assistant utilise une demande de type `tools/call` pour lancer un outil. Cet 
 
 Le contenu complet du payload inclut également les éléments `top_roles`, `job_ids`, `skipped_sources` et `debug_log`.
 
+## Outil API de recherche
+
+### `site_search`
+
+Exécute les commandes du profil au niveau du forum `site:` Recherche sur tous les serveurs ATS. C'est la solution idéale pour un balayage rapide : une annonce publiée sur un serveur de forum qui n'apparaît dans aucun annuaire est normalement invisible, mais une seule requête sur ce serveur permet de couvrir tous les locataires qui s'y trouvent.
+
+| Paramètre | Type | Par défaut | Description |
+|:----------|:-----|:--------|:------------|
+| `titles` | chaîne de caractères | `""` | Titres séparés par des virgules. Si ce champ est vide, ce sont les titres du profil qui sont utilisés. |
+| `location` | chaîne de caractères | `""` | Lieu à inclure dans la recherche. |
+| `hosts` | chaîne de caractères | `""` | Hôtes séparés par des virgules : `greenhouse`, `lever`, `ashby`, `recruitee`, `personio`, `workday`, `rippling`. Vide-les toutes. |
+| `limit` | entier | `50` | Nombre maximal de messages à afficher. |
+
+Retours `postings`, `queries_spent`, `cache_hits`, `providers`, et `notes`. L'outil est en lecture seule : rien n'est enregistré dans la session tant que tu n'as pas transmis ce que tu as vérifié à `import_jobs`.
+
+Il faut une clé de recherche dans le magasin de secrets du système d'exploitation, configurée via `Sweepy's Toolbox → Set up API search`. Sans ça, l'outil renvoie `configured: false` et indique la solution de secours au lieu de renvoyer une erreur, donc signale ça au lieu de le considérer comme une erreur. Sweepy stocke la clé avec DPAPI sous Windows, Keychain sous macOS et Secret Service sous Linux, et ne l'écrit jamais dans un profil. `SWEEPY_BRAVE_KEY`, `SWEEPY_TAVILY_KEY`, ou `SWEEPY_SEARXNG_URL` dans l'environnement ont la priorité sur le magasin.
+
+L'outil appelle le fournisseur par les noms de profil, et `providers` Dans la réponse, on voit qui a répondu. Un SearXNG auto-hébergé n'a pas besoin de clé : le profil garde son URL de base, donc `configured` c'est vrai pour ce fournisseur quand il n'y a rien dans le magasin de secrets.
+
+Rapport `queries_spent` Quand tu communiques le résultat : une clé Brave te donne droit à 20 $ de crédit mensuel, une clé Tavily à 1 000 crédits sans carte, et un SearXNG auto-hébergé te donne accès à des réponses gratuites.
+
 ## Conseils sur le comportement
 
 Sweepy indique quatre annotations MCP pour chaque outil. Un hôte compatible lit ces informations avant d’appeler l’outil correspondant.
@@ -98,6 +119,7 @@ Rend compte des critères à prendre en compte pour choisir un engine et une pla
 | `country` | string | `null` | Code ISO ou nom du pays, par exemple `"GB"`. Léger avantage sur `search.country`. |
 
 Retourne : `engines` (listes des plateformes, fonctionnalités, état d’installation, erreurs de préparation), `locale_boards` (une ligne par plateforme nationale avec les informations `serves_country` et `serves_place`), `native_readers` (nombre de données disponibles pour le pays), `profile` lorsque vous fournissez un chemin d’accès), et `guidance`.
+Chaque `locale_boards` row propose également `currency`, `market`, `search`, et `regions`, pour que tu puisses voir ce que couvre une carte avant de la choisir. `regions` Voilà comment un conseil provincial définit son champ d'action : `alberta` réponses uniquement pour `AB`, et `jobswa` uniquement pour `WA`. Le `site_search` Ce bloc indique si des identifiants de recherche sont configurés pour le fournisseur du profil, de quel fournisseur il s'agit, et la fréquence utilisée par le profil.
 
 Appelé avant `configure_engines` ou `create_profile`. La fonction OpenRoles affiche les informations `seeded_boards` de manière optionnelle ; le profil ne les lit que si `sources.seed_lists.enabled` est vrai. Dans le cas contraire, l’utilisateur doit saisir les noms des entreprises concernées.
 
@@ -254,6 +276,7 @@ Retourne les enregistrements de cartes stockés dans la session actuelle, class�
 | `needs_description` | boolean | `null` | `true` ne retourne que les cartes qui ne contiennent aucun texte (aucun « corps de publication »). `false` ne retourne que les cartes qui contiennent un texte (un « corps de publication »). |
 
 Les valeurs `count`, `session_count`, `needs_description_count` et `jobs` ainsi que les documents de résumé du profil actif sont retournés. Pendant l’exécution d’une opération de balayage (sweep), le contenu transmis ajoute les valeurs `sweep_status`, `running_job_id`, `progress` et `message`, qui indiquent que ces cartes existaient déjà avant cette opération de balayage.
+Une carte dont le prix est indiqué dans une devise autre que celle du profil comporte également `converted_currency`, `converted_min_amount`, `converted_max_amount`, `converted_period`, `fx_rate`, `fx_as_of`, et `converted_comp`. `min_amount`, `max_amount`, et `currency` restent exactement comme ils ont été affichés, donc la valeur convertie est un calque d'affichage et jamais un filtre.
 
 #### Documents de résumé
 

@@ -32,7 +32,7 @@ Los nueve lectores de sistemas de gestión de carreras (ATS) abren directamente 
 | Ashby | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | Las “semillas” no etiquetadas responden a cada perfil. |
 | Palanca | `sources.lever` | `data/sources/lever_companies.txt` (8) | `api.lever.co/v0/postings/{company}?mode=json` | Las “semillas” no etiquetadas responden a cada perfil. |
 | Viable | `sources.workable` | `data/sources/workable_slugs.txt` (9) | `apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | Las respuestas generadas automáticamente („semillas“) se aplican a todos los perfiles. |
-| SmartRecruiters | `sources.smartrecruiters` | `data/sources/smartrecruiters_slugs.txt` | `api.smartrecruiters.com/v1/companies/{slug}/postings` | `country` Filtros antes de obtener el contenido del cuerpo de la solicitud. |
+| SmartRecruiters | `sources.smartrecruiters` | `data/sources/smartrecruiters_slugs.txt` (11) | `api.smartrecruiters.com/v1/companies/{slug}/postings` | `country` filtros antes de recuperar el cuerpo, y `sectors` reduce el número de empresas |
 | Personio | `sources.personio` | `data/sources/personio_tenants.txt` (6) | `{tenant}.jobs.personio.de/xml?language=en` | Solo lee los nombres de los países que están almacenados en sus datos. |
 | Candidato | `sources.recruitee` | `data/sources/recruitee_tenants.txt` (3) | `{tenant}.recruitee.com/api/offers/` | Solo lee los nombres de los países que se indican. |
 | Rippling | `sources.rippling` | `data/sources/rippling_slugs.txt` (1) | `api.rippling.com/platform/api/ats/v1/board/{slug}/jobs` | Solo lee los nombres de los países que se indican como “semillas”. |
@@ -55,6 +55,7 @@ sources:
     slugs: ["SGS", "Aramark"]
     country: us
     max_details: 40
+    sectors: ["53"]       # muestra solo las empresas etiquetadas para el sector 53
   builtinnyc:
     enabled: true
     categories: ["jobs/legal", "jobs/legal/search/paralegal"]
@@ -107,31 +108,34 @@ sources:
 
 ## Juntas nacionales
 
-Los 21 lectores cubren 15 países. Cada panel responde a las necesidades de su mercado. Sweepy activa automáticamente los paneles disponibles según el país de búsqueda. Si configuras `sources.enabled`, incluye también `ats`; para activar los paneles nacionales, establece `sources.locale_boards.enabled: true`.
+24 lectores cubren 16 mercados. Cada tablero solo responde de su propio mercado. Una configuración implícita del ATS habilita los tableros disponibles para el país de búsqueda. Si configuras `sources.enabled` tú mismo, incluye `ats` y configura `sources.locale_boards.enabled: true` para consultar los exámenes nacionales.
 
-| Clave | Junta Directiva | Mercado |
-|:----|:------|:-------|
-| `reed` | Reed | Gran Bretaña |
-| `ba` | Busca de empleo en agencias de trabajo | Alemania |
-| `jobtech` | Arbetsformedlingen | Suecia |
-| `mcf` | MyCareersFuture | Singapur |
-| `bayt` | Bayt | Emiratos Árabes Unidos |
-| `jobbank` | Banco de Empleo de Canadá | Canadá |
-| `talentca` | Talent.com Canadá | Canadá |
-| `elempleo` | Empleo | Colombia |
-| `empregos` | Empregos.com.br | Brasil |
-| `mjm:ng` | MyJobMag | Nigeria |
-| `mjm:ke` | MyJobMag | Kenia |
-| `mjm:za` | MyJobMag | Sudáfrica |
-| `jbm:ng` | Jobberman | Nigeria |
-| `jbm:gh` | Jobberman | Ghana |
-| `jwk` | Jobweb Kenia | Kenia |
-| `cj` | CareerJunction | Sudáfrica |
-| `tnj` | Tanitjobs | Túnez |
-| `jobswa` | Empleos en Australia Occidental | Australia Occidental |
-| `qldjob` | SmartJobs Queensland | Queensland |
-| `ethical` | Empleos éticos | Australia |
-| `nzgovt` | Empleos del Gobierno de Nueva Zelanda | Nueva Zelanda |
+| Clave | Junta Directiva | Mercado | Ámbito |
+|:----|:------|:------- |:------|
+| `reed` | Reed | Gran Bretaña | País |
+| `ba` | Busca de empleo en agencias de trabajo | Alemania | País |
+| `jobtech` | Arbetsformedlingen | Suecia | País |
+| `mcf` | MyCareersFuture | Singapur | País |
+| `bayt` | Bayt | Emiratos Árabes Unidos | País |
+| `jobbank` | Banco de Empleo de Canadá | Canadá | País |
+| `talentca` | Talent.com Canadá | Canadá | País |
+| `eluta` | Eluta | Canadá | País |
+| `alberta` | Alberta Job Postings | Alberta | Provincia: `AB` solo |
+| `bandana` | Bandana | Estados Unidos | País, y hace falta una ciudad que se pueda identificar |
+| `elempleo` | Empleo | Colombia | País |
+| `empregos` | Empregos.com.br | Brasil | País |
+| `mjm:ng` | MyJobMag | Nigeria | País |
+| `mjm:ke` | MyJobMag | Kenia | País |
+| `mjm:za` | MyJobMag | Sudáfrica | País |
+| `jbm:ng` | Jobberman | Nigeria | País |
+| `jbm:gh` | Jobberman | Ghana | País |
+| `jwk` | Jobweb Kenia | Kenia | País |
+| `cj` | CareerJunction | Sudáfrica | País |
+| `tnj` | Tanitjobs | Túnez | País |
+| `jobswa` | Empleos en Australia Occidental | Australia Occidental | Estado: `WA` solo |
+| `qldjob` | SmartJobs Queensland | Queensland | Estado: `QLD` solo |
+| `ethical` | Empleos éticos | Australia | País |
+| `nzgovt` | Empleos del Gobierno de Nueva Zelanda | Nueva Zelanda | País |
 
 ```yaml title="profiles/london.yaml"
 sources:
@@ -155,6 +159,12 @@ El asistente enumera todos los organismos nacionales de empleo correspondientes 
 ![El grupo de portales nacionales del asistente para Australia, que incluye Jobs WA con la etiqueta WA, Ethical Jobs con la etiqueta AU y SmartJobs (Queensland) con la etiqueta QLD](../screenshots/sweepy-13-national-boards.png)
 
 `mcf`, `bayt`, `nzgovt` y `jobswa` requieren un manejo especial; cada lector debe interpretarlos según corresponda. `mcf`, `bayt` y `nzgovt` extienden el tiempo de espera (timeout). `jobswa` publica cinco campos ocultos y responde mediante un flujo de datos (stream) acelerado (Turbo Stream). Una tabla que devuelve un resultado de verificación del bot genera un error específico en lugar de indicar que el mercado está vacío. Las [advertencias relativas al entorno local](https://pvega62.github.io/software/es/docs/sweepy/locale-caveats.md) detallan las peculiaridades de cada tabla.
+
+Tres de los tableros más nuevos tienen una particularidad que conviene conocer antes de leer sus fichas:
+
+- **`eluta`** muestra una tarifa por hora con un `/hr` un sufijo y una cifra anual sin ningún sufijo, por lo que el lector interpreta el valor como la unidad. El servidor rechaza el conjunto de cifrado DHE que Python propone en primer lugar, así que el lector establece un contexto TLS sin DHE en lugar de reducir el nivel de seguridad.
+- **`alberta`** No aparece ningún empleador, porque el empleador es la provincia. En un perfil de Toronto nunca aparece esto: la junta declara `regions: ("AB",)`, y la selección regional lo descarta igual que descarta a Jobs WA para un perfil de Sídney.
+- **`bandana`** devuelve un rectángulo delimitador, no el nombre de un lugar, y sus filas no incluyen ningún título. El lector identifica el centro de una ciudad de EE. UU., solicita el rectángulo que lo rodea y revisa hasta doce páginas de publicaciones para averiguar los títulos. Si no puede localizar una ciudad, no devuelve ningún resultado en lugar de mostrar resultados de EE. UU. de cualquier lugar, y por eso un perfil canadiense no obtiene ninguna fila de ahí.
 
 ## Feeds gratuitos
 
@@ -263,7 +273,7 @@ sources:
 Un lector se ejecuta cuando ambos interruptores están activados.
 
 1. `sources.enabled` nombra su motor; si el perfil omite la clave, Sweepy ejecuta tanto `jobspy` como `ats`.
-2. 2. Si `sources.<reader>.enabled` es verdadero y `platforms.<reader>` también es verdadero, entonces…
+2. Si `sources.<reader>.enabled` es verdadero y `platforms.<reader>` también es verdadero, entonces…
 
 Ambas opciones (“reader gates”) están configuradas por defecto en “true”, pero no eligen directamente al empleador. La opción `sources.seed_lists.enabled` controla las listas de empleadores seleccionados cuidadosamente. El bloque `platforms` se mantiene para los perfiles creados antes de que la opción `sources` ampliara sus listas de empleadores; los nuevos perfiles deben utilizar la opción `sources`.
 

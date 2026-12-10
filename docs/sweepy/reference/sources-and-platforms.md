@@ -32,7 +32,7 @@ The nine ATS readers open a careers system directly, and each one calls a public
 | Ashby | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | Untagged seeds answer every profile |
 | Lever | `sources.lever` | `data/sources/lever_companies.txt` (8) | `api.lever.co/v0/postings/{company}?mode=json` | Untagged seeds answer every profile |
 | Workable | `sources.workable` | `data/sources/workable_slugs.txt` (9) | `apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | Untagged seeds answer every profile |
-| SmartRecruiters | `sources.smartrecruiters` | `data/sources/smartrecruiters_slugs.txt` (11) | `api.smartrecruiters.com/v1/companies/{slug}/postings` | `country` filters before a body fetch |
+| SmartRecruiters | `sources.smartrecruiters` | `data/sources/smartrecruiters_slugs.txt` (11) | `api.smartrecruiters.com/v1/companies/{slug}/postings` | `country` filters before a body fetch, and `sectors` narrows the employers |
 | Personio | `sources.personio` | `data/sources/personio_tenants.txt` (6) | `{tenant}.jobs.personio.de/xml?language=en` | Reads only the countries its seeds name |
 | Recruitee | `sources.recruitee` | `data/sources/recruitee_tenants.txt` (3) | `{tenant}.recruitee.com/api/offers/` | Reads only the countries its seeds name |
 | Rippling | `sources.rippling` | `data/sources/rippling_slugs.txt` (1) | `api.rippling.com/platform/api/ats/v1/board/{slug}/jobs` | Reads only the countries its seeds name |
@@ -54,6 +54,7 @@ sources:
     enabled: true
     slugs: ["SGS", "Aramark"]
     country: us
+    sectors: ["53"]       # reads only the employers tagged for sector 53
     max_details: 40
   builtinnyc:
     enabled: true
@@ -107,31 +108,34 @@ sources:
 
 ## National boards
 
-21 readers cover 15 countries. Each board answers only for its own market. An implicit ATS setup enables the available boards for its search country. If you set `sources.enabled` yourself, include `ats` and set `sources.locale_boards.enabled: true` to read national boards.
+24 readers cover 16 markets. Each board answers only for its own market. An implicit ATS setup enables the available boards for its search country. If you set `sources.enabled` yourself, include `ats` and set `sources.locale_boards.enabled: true` to read national boards.
 
-| Key | Board | Market |
-|:----|:------|:-------|
-| `reed` | Reed | Britain |
-| `ba` | Arbeitsagentur Jobsuche | Germany |
-| `jobtech` | Arbetsformedlingen | Sweden |
-| `mcf` | MyCareersFuture | Singapore |
-| `bayt` | Bayt | United Arab Emirates |
-| `jobbank` | Job Bank Canada | Canada |
-| `talentca` | Talent.com Canada | Canada |
-| `elempleo` | Elempleo | Colombia |
-| `empregos` | Empregos.com.br | Brazil |
-| `mjm:ng` | MyJobMag | Nigeria |
-| `mjm:ke` | MyJobMag | Kenya |
-| `mjm:za` | MyJobMag | South Africa |
-| `jbm:ng` | Jobberman | Nigeria |
-| `jbm:gh` | Jobberman | Ghana |
-| `jwk` | Jobweb Kenya | Kenya |
-| `cj` | CareerJunction | South Africa |
-| `tnj` | Tanitjobs | Tunisia |
-| `jobswa` | Jobs WA | Western Australia |
-| `qldjob` | SmartJobs Queensland | Queensland |
-| `ethical` | Ethical Jobs | Australia |
-| `nzgovt` | NZ Government Jobs | New Zealand |
+| Key | Board | Market | Scope |
+|:----|:------|:------|:------|
+| `reed` | Reed | Britain | Country |
+| `ba` | Arbeitsagentur Jobsuche | Germany | Country |
+| `jobtech` | Arbetsformedlingen | Sweden | Country |
+| `mcf` | MyCareersFuture | Singapore | Country |
+| `bayt` | Bayt | United Arab Emirates | Country |
+| `jobbank` | Job Bank Canada | Canada | Country |
+| `talentca` | Talent.com Canada | Canada | Country |
+| `eluta` | Eluta | Canada | Country |
+| `alberta` | Alberta Job Postings | Alberta | Province: `AB` only |
+| `bandana` | Bandana | United States | Country, and needs a resolvable city |
+| `elempleo` | Elempleo | Colombia | Country |
+| `empregos` | Empregos.com.br | Brazil | Country |
+| `mjm:ng` | MyJobMag | Nigeria | Country |
+| `mjm:ke` | MyJobMag | Kenya | Country |
+| `mjm:za` | MyJobMag | South Africa | Country |
+| `jbm:ng` | Jobberman | Nigeria | Country |
+| `jbm:gh` | Jobberman | Ghana | Country |
+| `jwk` | Jobweb Kenya | Kenya | Country |
+| `cj` | CareerJunction | South Africa | Country |
+| `tnj` | Tanitjobs | Tunisia | Country |
+| `jobswa` | Jobs WA | Western Australia | State: `WA` only |
+| `qldjob` | SmartJobs Queensland | Queensland | State: `QLD` only |
+| `ethical` | Ethical Jobs | Australia | Country |
+| `nzgovt` | NZ Government Jobs | New Zealand | Country |
 
 ```yaml title="profiles/london.yaml"
 sources:
@@ -155,6 +159,12 @@ The wizard lists every national board for the profile's country, each tagged wit
 ![The wizard's national-board group for Australia, listing Jobs WA with the WA tag, Ethical Jobs with the AU tag, and SmartJobs Queensland with the QLD tag](../screenshots/sweepy-13-national-boards.png)
 
 `mcf`, `bayt`, `nzgovt`, and `jobswa` need special handling, and each reader handles its own case. `mcf`, `bayt`, and `nzgovt` extend the timeout, and `jobswa` posts five hidden fields and answers with a Turbo Stream. A board that returns a bot check raises a named error rather than reporting an empty market. [Locale caveats](https://pvega62.github.io/software/docs/sweepy/locale-caveats.md) lists the per-board quirks.
+
+Three of the newest boards carry a quirk worth knowing before you read their cards:
+
+- **`eluta`** prints an hourly rate with a `/hr` suffix and an annual figure with no suffix at all, so the reader reads the magnitude as the unit. The board refuses the DHE cipher suite Python offers first, so the reader mounts a TLS context without DHE rather than lowering the security level.
+- **`alberta`** prints no employer, because the province is the employer. A Toronto profile never reads it: the board declares `regions: ("AB",)`, and the region gate drops it the way it drops Jobs WA for a Sydney profile.
+- **`bandana`** answers a bounding box, not a place name, and its rows carry no title. The reader resolves a US city centre, asks for the box around it, and reads up to twelve posting pages to learn the titles. A city it cannot place returns nothing rather than US results from anywhere, which is why a Canadian profile gets no rows from it.
 
 ## Free feeds
 

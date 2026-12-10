@@ -68,6 +68,14 @@
 
 `search.min_salary`过滤器比较年度薪资。Sweepy会将时薪按2,080小时换算，将月薪按12个月换算。随后它会剔除任何最高年度数值仍低于`search.min_salary`的职位。
 
+以其他货币计价的卡片上也会印有以您本国货币计算的金额，并注明汇率生效日期：
+
+```text title="Converted pay on a card"
+Comp & Benefits: CA$95,000 - CA$110,000 / year  ≈ 70K - 81K USD / year @ 2026-12-08  |  Not disclosed
+```
+
+`report.currency_conversion` 控制它。目标默认使用您的个人资料所在国家的货币，而一个会写入`target: "USD"` 将其固定。转换后的数值在 CSV 和 JSON 文件中显示为`converted_currency`,`converted_min_amount`,`converted_max_amount`,`fx_rate`,`fx_as_of`，以及`converted_comp`. 汇率数据来源于欧洲中央银行的参考数据源`api.frankfurter.app`，这不需要密钥，而且`data/fx/rates.json` 这是一个已锁定的快照，因此离线扫描仍会正常渲染。没有费率的交易对会保留其原始数值，而非显示一个虚构的数值。
+
 “Benefits”部分始终通过`Not disclosed`显示（即不包含模型生成的内容）；而通过MCP连接的模型则会同时将这两部分内容都写入`submit_judgments`中，并可能提供董事会从未公开过的薪酬数据。
 
 ### 应用技巧与操作指南
@@ -88,8 +96,7 @@ Tailor your cover letter to the core responsibilities listed in the role.
 
 通过MCP，助手可以将该策略表格替换为自己的提示信息；只需将文本以纯文本形式传递给`render_report`，系统就会按照您输入的内容进行显示。其中，&和&lt;&gt;符号会保持原样，换行符会被转换为实际的换行，而`**bold**`会用于强调某些内容。Sweepy会将这些提示信息保存在会话数据中，后续渲染时仍会保留这些信息。
 
-### 可点击链接
-每张卡片均链接至该招聘信息本身。原生读取器提供雇主的职业页面，而聚合器则提供来源招聘板块。选择`[Apply on <platform> Job Board]`会在您的浏览器中打开该页面。Sweepy直接从十个雇主读取器中读取职位，包括Greenhouse、Lever、Ashby、Workable、SmartRecruiters和Workday。21个全国性招聘板块和18个Computrabajo站点提供各自的链接。扫描无法读取的招聘信息会以预填搜索链接的形式出现在交接区块中，对应该渠道。
+每张卡片都链接到该职位发布本身。原发布者提供了雇主的招聘页面，而聚合平台则提供了来源招聘网站。选择`[Apply on <platform> Job Board]` 会在您的浏览器中打开该页面。Sweepy 原生读取来自十家招聘平台（包括 Greenhouse、Lever、Ashby、Workable、SmartRecruiters 和 Workday）的职位信息。 24个全国性招聘平台和18个Computrabajo站点均提供各自的链接。对于Sweepy无法读取的职位发布，系统会在交接区块中显示该渠道的预填搜索链接。
 
 ## 职位发布徽章与简历分类
 
@@ -106,7 +113,7 @@ Sweepy会扫描每份求职申请中的详细信息，并为每张卡片添加�
 
 除了 PDF 文件外，该引擎还会生成一个配套的 CSV 文件。CSV（Comma Separated Values）表示“逗号分隔的值”，该文件包含原始的表格数据。
 
-PDF适合阅读和打开链接。CSV支持流水线追踪。每行包含41列。卡片字段、招聘信息摘录以及八列追踪字段构成该集合。`export.description_chars`默认将摘录长度设为1,000字符，并在句子边界处截断。将其设为`0`则获取完整正文。该摘录符合Notion单元格2,000字符的限制，在Excel中也能清晰显示。`badge`、`match_score`、`min_amount`、`max_amount`、`currency`、`key_matches`、`missing_skills`和`playbook`列重复PDF中以徽章、百分比、薪资范围和应用提示形式展示的值。
+PDF适合阅读和打开链接。CSV支持流水线追踪。每行包含48列。卡片字段、招聘信息摘录以及八列追踪字段构成该集合。`export.description_chars`默认将摘录长度设为1,000字符，并在句子边界处截断。将其设为`0`则获取完整正文。该摘录符合Notion单元格2,000字符的限制，在Excel中也能清晰显示。`badge`、`match_score`、`min_amount`、`max_amount`、`currency`、`key_matches`、`missing_skills`和`playbook`列重复PDF中以徽章、百分比、薪资范围和应用提示形式展示的值。
 
 ### 按格式划分的覆盖率
 

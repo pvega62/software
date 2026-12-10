@@ -18,7 +18,7 @@ MCP is optional. Sweepy works fully from terminal commands without any AI assist
 
 ## Available tools
 
-Sweepy exposes seventeen tools to your assistant. Each returns a JSON payload. Each declares four hints: read-only, destructive, idempotent, and open-world.
+Sweepy exposes eighteen tools to your assistant. Each returns a JSON payload. Each declares four hints: read-only, destructive, idempotent, and open-world.
 
 | Tool | What it does |
 | :--- | :--- |
@@ -33,6 +33,7 @@ Sweepy exposes seventeen tools to your assistant. Each returns a JSON payload. E
 | `get_jobs` | Returns the cards held in the current session, ranked by score. |
 | `submit_judgments` | Replaces a card's deterministic fields with your assistant's judgment. |
 | `import_jobs` | Appends jobs your assistant verified elsewhere. |
+| `site_search` | Runs the board-scoped `site:` search across ATS hosts and returns the postings it names. |
 | `render_report` | Renders the cards PDF from the current session. |
 | `get_results` | Reads the most recent sweep result from disk. |
 | `export_report` | Rebuilds PDF, PNG, CSV, or JSON files from an existing sweep. |

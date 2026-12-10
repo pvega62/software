@@ -6,13 +6,13 @@
 
 ## स्वीप चलाएँ
 
-1. 1. अपने `sweepy` क्लोन वाले फ़ोल्डर में अपना टर्मिनल खोलें। यदि आपने पिछले चरण के बाद टर्मिनल बंद कर दिया है, तो इसे फिर से खोलें और `sweepy` पर वापस जाएँ:
+1. अपने `sweepy` क्लोन वाले फ़ोल्डर में अपना टर्मिनल खोलें। यदि आपने पिछले चरण के बाद टर्मिनल बंद कर दिया है, तो इसे फिर से खोलें और `sweepy` पर वापस जाएँ:
 
     ```powershell title="टर्मिनल"
     cd sweepy
     ```
 
-2. 2. अपने प्रोफ़ाइल के साथ इंजन चलाएँ:
+2. अपने प्रोफ़ाइल के साथ इंजन चलाएँ:
 
     ```powershell title="टर्मिनल"
     sweepy --profile profiles/paralegal_nyc.yaml
@@ -81,7 +81,7 @@ Execution method: cli
 [5/5] Generating reports...
   -> Building PDF: 4 pages (24 roles)
   * PDF saved: results\paralegal_nyc_2026-10-21-010656.pdf
-  -> Building CSV: 137 rows, 41 columns
+  -> Building CSV: 137 rows, 48 columns
   * Tracking: ready to fill in Excel, Sheets, or Notion
   * CSV saved: results\paralegal_nyc_2026-10-21-010656.csv
 

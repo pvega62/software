@@ -70,6 +70,14 @@ Las tarjetas (cards) utilizan la unidad de medida indicada en el texto original.
 
 El filtro `search.min_salary` compara los salarios anuales. Sweepy convierte una tarifa horaria en una tarifa mensual. A continuación, elimina cualquier puesto cuyo salario anual máximo sea inferior a `search.min_salary`.
 
+Las tarjetas cuyo precio está en otra moneda también muestran la cantidad en la tuya, junto con la fecha del tipo de cambio:
+
+```text title="Converted pay on a card"
+Comp & Benefits: CA$95,000 - CA$110,000 / year  ≈ 70K - 81K USD / year @ 2026-12-08  |  Not disclosed
+```
+
+`report.currency_conversion` lo controla. El valor predeterminado del destino es la moneda del país de tu perfil, y un perfil que escribe `target: "USD"` lo fija. La cifra convertida aparece en los archivos CSV y JSON como `converted_currency`, `converted_min_amount`, `converted_max_amount`, `fx_rate`, `fx_as_of`, y `converted_comp`. Los tipos de interés proceden de la fuente de referencia del Banco Central Europeo a través de `api.frankfurter.app`, que no necesita clave, y `data/fx/rates.json` Es una instantánea fija, así que el barrido sin conexión sigue mostrándose. Un par sin cotización mantiene su cifra original en lugar de mostrar una inventada.
+
 Los beneficios siempre se indican con `Not disclosed`, sin hacer referencia a ningún modelo en particular. Un modelo conectado a través de MCP escribe ambas líneas mediante `submit_judgments`, y puede proporcionar información sobre los pagos que el consejo directivo nunca ha hecho pública.
 
 ### Consejos para la solicitud y el “playbook”
@@ -90,8 +98,7 @@ El texto “Playbook” aparece una vez en el informe, después de la última ta
 
 A través de MCP, un asistente puede reemplazar esa tabla por su propia nota estratégica. Pasa el texto a `render_report` en prosa sencilla, y se imprime casi exactamente como lo escribiste. Los signos de ampersand y los corchetes angulares se mantienen sin cambios; las nuevas líneas se convierten en saltos de línea, y `**bold**` añade énfasis al texto. Sweepy guarda la nota junto con la sesión actual; una posterior renderización la mantiene intacta.
 
-### Enlaces clicables
-Cada tarjeta enlaza a la propia publicación. Un lector nativo proporciona la página de carreras del empleador, mientras que un agregador proporciona el tablón de origen. Seleccionar `[Apply on <platform> Job Board]` abre esa página en tu navegador. Sweepy lee los roles de forma nativa desde diez lectores de empleadores, incluidos Greenhouse, Lever, Ashby, Workable, SmartRecruiters y Workday. Los 21 tablones nacionales y los 18 sitios de Computrabajo proporcionan sus propios enlaces. Una publicación que el barrido no pudo leer aparece en el bloque de transferencia como un enlace de búsqueda prellenado para ese canal.
+Cada ficha lleva directamente a la propia oferta de empleo. Un lector nativo te da el enlace a la página de empleo de la empresa, mientras que un agregador te da el enlace al portal de empleo de origen. Al seleccionar `[Apply on <platform> Job Board]` abre esa página en tu navegador. Sweepy lee las ofertas de empleo de forma nativa desde diez plataformas de empleo, entre las que se incluyen Greenhouse, Lever, Ashby, Workable, SmartRecruiters y Workday. Las 24 bolsas de empleo nacionales y los 18 sitios de Computrabajo proporcionan sus propios enlaces. Si hay una oferta que Sweepy no ha podido leer, aparece en el bloque de transferencia como un enlace de búsqueda ya rellenado para ese canal.
 
 ## Insignias de las publicaciones de empleo y rutas del currículo
 
@@ -108,7 +115,7 @@ Junto con el archivo PDF, el sistema genera un archivo CSV que contiene datos ta
 
 Además del PDF, el motor genera un archivo CSV complementario. CSV son las siglas de «Comma Separated Values» (valores separados por comas), y el archivo contiene datos tabulares sin procesar.
 
-El PDF sirve para la lectura y los enlaces de apertura. El CSV admite el seguimiento de pipelines. Cada fila contiene 41 columnas. Los campos de las tarjetas, un extracto de la publicación y las ocho columnas de seguimiento conforman el conjunto. `export.description_chars` establece la longitud del extracto en 1.000 caracteres de forma predeterminada y corta en un límite de oración. Establecelo en `0` para todo el cuerpo. El extracto se ajusta al límite de 2.000 caracteres de una celda de Notion y se lee con claridad en Excel. Las columnas `badge`, `match_score`, `min_amount`, `max_amount`, `currency`, `key_matches`, `missing_skills` y `playbook` repiten los valores que el PDF muestra como insignias, porcentajes, rangos salariales y consejos de postulación.
+El PDF sirve para la lectura y los enlaces de apertura. El CSV admite el seguimiento de pipelines. Cada fila contiene 48 columnas. Los campos de las tarjetas, un extracto de la publicación y las ocho columnas de seguimiento conforman el conjunto. `export.description_chars` establece la longitud del extracto en 1.000 caracteres de forma predeterminada y corta en un límite de oración. Establecelo en `0` para todo el cuerpo. El extracto se ajusta al límite de 2.000 caracteres de una celda de Notion y se lee con claridad en Excel. Las columnas `badge`, `match_score`, `min_amount`, `max_amount`, `currency`, `key_matches`, `missing_skills` y `playbook` repiten los valores que el PDF muestra como insignias, porcentajes, rangos salariales y consejos de postulación.
 
 ### Cobertura por formato
 

@@ -20,7 +20,7 @@ sweepy --setup
 
 El mago imprime su bandera y, a continuación, la plataforma de lanzamiento. La línea de estado que se muestra debajo de las tiles indica el perfil que ha sido cargado; por ejemplo, «`Current profile: Alex Rivera  /  4 titles  /  Ready`». Si aún no se ha cargado ningún perfil, la línea de estado muestra «`Current profile: none loaded  /  build one to start`».
 
-La plataforma muestra seis paneles. “Start Sweep” ejecuta el perfil cargado. “Load Profile” abre una búsqueda guardada. “Build Profile” inicia una nueva búsqueda y formula preguntas en español sencillo. “Sweep Settings” controla el ranking, las tarjetas de información y el historial de búsquedas. “Sweepy’s Toolbox” incluye herramientas para editar perfiles, administrar motores de búsqueda, gestionar datos recopilados, activar/desactivar funciones de depuración, obtener ayuda, ver registros recientes, convertir documentos y recibir actualizaciones. “Exit Sweepy” guarda los cambios realizados y cierra el asistente de configuración.
+La pantalla de inicio muestra seis iconos. **Iniciar Sweep** ejecuta el perfil cargado. **Cargar perfil** abre una búsqueda guardada. **Crear perfil** inicia una nueva búsqueda y te hace preguntas en lenguaje sencillo. **Configuración de Sweep** controla la clasificación, las tarjetas, la moneda de pago y el historial. **Caja de herramientas de Sweepy** incluye la edición de perfiles, la gestión del motor, la gestión del agregador, la clave de búsqueda de la API, los detalles de salida de la consola, el botón de depuración, la ayuda, los registros recientes, la conversión de documentos y las actualizaciones. **Salir de Sweepy** guarda tus cambios y cierra el asistente.
 
 La [referencia de comando](https://pvega62.github.io/software/es/docs/sweepy/reference/cli-reference.md) enumera las opciones disponibles («flags») para cada entrada.
 
@@ -315,6 +315,23 @@ sweepy --profile profiles/frontend_developer.yaml
 Puedes crear tantos perfiles como quieras; guarda uno diferente para cada variante de título de trabajo o ciudad objetivo. Cambia entre ellos al instante utilizando la opción `--profile`.
 :::
 
+## La caja de herramientas de Sweepy
+
+Hay dos opciones en la caja de herramientas que determinan cuánto gasta Sweepy y cuánto imprime.
+
+**Configurar la búsqueda por API** guarda una clave de proveedor de búsqueda para que Sweepy pueda buscar ofertas en dominios de bolsas de empleo que no aparecen en ningún directorio. El asistente te pide el proveedor, recoge la clave en un cuadro de diálogo oculto, realiza una consulta en tiempo real para validarla y, solo entonces, la guarda en el almacén de secretos de tu sistema operativo. Nunca guarda la clave en el perfil. La última pregunta es la frecuencia, que se muestra junto con su coste:
+
+```text
+How often should each job board be checked?
+  > Every sweep      all 7 boards each run   ~84 queries/sweep, ~2,520/month
+    Weekly rotation  ~1 board each run       ~12 queries/sweep,   ~360/month
+    Custom interval  every N days            shown once N is entered
+```
+
+Elige la frecuencia que te puedas permitir. Una rotación semanal en un perfil diario revisa todos los foros en el plazo de una semana, cubriendo aproximadamente 1/7 de las consultas. `sweepy --forget-search-key` elimina la clave guardada.
+
+**Detalles de salida del barrido** determina la cantidad de información que se imprime en un barrido. `Grouped` escribe los encabezados de cada etapa y una línea para las fuentes que no han devuelto nada, `Verbose` escribe una línea por fuente, placa y enlace, y `Quiet` escribe solo los encabezados de etapa y el bloque de cierre. Esta misma opción está disponible en cada ejecución como `--verbose-sources` o `-q`.
+
 ## Opción C: Automatización con la aplicación de escritorio Antigravity
 
 Google Antigravity es una aplicación gratuita para agentes de IA que se conecta a Sweepy mediante el Protocolo de Contexto de Modelo. Esta opción te permite buscar empleos directamente desde la ventana de chat, sin abrir un terminal.
@@ -362,14 +379,14 @@ Sigue estos pasos para configurar la app tú mismo:
      - **Comando**: `python`
      - **Argumentos**: `["<PATH_TO_SWEEPY>/server.py"]`
 
-2. 2. **Instale la habilidad.** El archivo de la habilidad habilita la función de acceso rápido del menú `/sweepy`.
+2. **Instale la habilidad.** El archivo de la habilidad habilita la función de acceso rápido del menú `/sweepy`.
    - Abra la carpeta de habilidades de su ordenador:
      - **Windows**: Presione <kbd>Win</kbd>+<kbd>R</kbd> y luego introduzca `%USERPROFILE%\.gemini\config\skills`.
      - **macOS**: En el Finder, presione <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> y luego introduzca `~/.gemini/config/skills`.
    - Copia la carpeta `sweepy` directamente desde la carpeta `sweepy/skills/sweepy` al directorio `skills`.
    - Reinicie la aplicación de escritorio Antigravity.
 
-3. 3. **Realiza tu búsqueda.** Escribe `/sweepy` en el chat, o pregunta directamente:
+3. **Realiza tu búsqueda.** Escribe `/sweepy` en el chat, o pregunta directamente:
    > Crear un perfil a partir de mi currículo en `C:/path/to/resume.pdf` buscando puestos de asistente legal a distancia, y realizar mi primera búsqueda de empleos.
 
 Para configurar otros clientes como VS Code, consulte la [referencia de integración con MCP](https://pvega62.github.io/software/es/docs/sweepy/reference/mcp-integration.md).
@@ -380,7 +397,7 @@ Sweepy no requiere archivos de inicio proporcionados por los empleadores. Un per
 
 Los motores de búsqueda opcionales necesitan ser descargados antes de su uso; OpenRoles también requiere una lista de empresas. La opción “Descargar motores de búsqueda” del asistente de configuración los instala automáticamente.
 
-Un perfil ubicado fuera de los Estados Unidos puede acceder a 21 plataformas nacionales, 18 sitios de empleo (Computrabajo) y el índice de Adzuna en 19 países. Sweepy dirige las búsquedas únicamente hacia los mercados a los que sirve cada fuente de datos. Puedes activar la función de búsqueda en Computrabajo o otras fuentes según tus necesidades.
+Si tu perfil está fuera de Estados Unidos, puedes usar 24 bolsas de empleo nacionales, 18 sitios web de Computrabajo y el índice de Adzuna para 19 países. Sweepy dirige cada fuente únicamente a los mercados en los que opera. Puedes activar Computrabajo o los feeds personalizados cuando se ajusten a tu búsqueda.
 
 La página “[Fuentes y plataformas](https://pvega62.github.io/software/es/docs/sweepy/reference/sources-and-platforms.md)” proporciona información sobre los motores de búsqueda disponibles, los archivos de inicio y las consideraciones de compatibilidad.
 

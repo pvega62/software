@@ -20,7 +20,7 @@ sweepy --setup
 
 ウィザードはバナーを表示した後、検索画面を開きます。タイルの下にあるステータス行には読み込まれたプロフィールが表示されます（例：`Current profile: Alex Rivera  /  4 titles  /  Ready`）。まだ何も読み込まれていない場合は`Current profile: none loaded  /  build one to start`と表示されます。
 
-検索画面には6つのタイルが表示されます。「**Start Sweep**」をクリックすると読み込まれたプロフィールで検索が開始されます。「**Load Profile**」をクリックすると保存された検索内容が再利用されます。「**Build Profile**」をクリックすると新しい検索が開始され、平易な英語で質問がされます。「**Sweep Settings**」ではランキングや表示内容、履歴の設定ができます。「**Sweepy’s Toolbox**」ではプロフィールの編集、エンジンの管理、アグリゲーターの管理、デバッグ機能のオン/オフ、ヘルプ、最近のログの確認、ドキュメントの変換、アップデートなどができます。「**Exit Sweepy**」をクリックすると変更内容が保存され、ウィザードが閉じます。
+ランチャーには6つのタイルが表示される。**Start Sweep**は読み込まれたプロファイルを実行する。**Load Profile**は保存された検索を開く。**Build Profile**は新しい検索を開始し、平易な言葉で質問を投げかける。**Sweep Settings**はランキング、カード、支払い通貨、履歴を制御する。 **Sweepyのツールボックス**には、プロファイルの編集、エンジンの管理、アグリゲーターの管理、API検索キー、コンソール出力の詳細、デバッグの切り替え、ヘルプ、最近のログ、ドキュメントの変換、およびアップデートが含まれている。**Sweepyを終了**すると、変更内容が保存され、ウィザードが閉じられる。
 
 [コマンドリファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/cli-reference.md)では、各エントリの後に記載されているフラグが一覧表示されています。
 
@@ -315,6 +315,23 @@ sweepy --profile profiles/frontend_developer.yaml
 好きなだけプロフィールを作成できます。対象とする職務タイトルや都市ごとに異なるプロフィールを用意し、`--profile`フラグを使って瞬時に切り替えることができます。
 :::
 
+## スウィーピーのツールボックス
+
+ツールボックス内の2つの項目は、Sweepyの消費量と印刷量を変更する。
+
+**API検索の設定**では、検索プロバイダーのキーが保存される。これにより、Sweepyはどのディレクトリにも掲載されていない求人サイトのドメイン上の求人情報を検索できるようになる。 ウィザードはプロバイダーを尋ね、非表示のプロンプトでキーを入力させ、1回のライブクエリでその有効性を検証した後、初めてオペレーティングシステムのシークレットストアに保存する。キーがプロファイルに書き込まれることは決してない。最後の質問は検索頻度であり、そのコストと共に表示される：
+
+```text
+How often should each job board be checked?
+  > Every sweep      all 7 boards each run   ~84 queries/sweep, ~2,520/month
+    Weekly rotation  ~1 board each run       ~12 queries/sweep,   ~360/month
+    Custom interval  every N days            shown once N is entered
+```
+
+予算に合わせて頻度を選ぼう。デイリープロファイルでの週次ローテーションでは、1週間以内にすべての掲示板を、クエリの約1/7分だけチェックする。`sweepy --forget-search-key` 保存されているキーを削除する。
+
+**スイープ出力の詳細**では、スイープの印刷範囲を設定する。`Grouped` ステージヘッダーと、何も返さなかったソースについて1行を書き出し、`Verbose` ソース、ボード、リンクごとに1行ずつ書き出し、`Quiet` ステージヘッダーと終了ブロックのみを書き出す。実行ごとに、次のような選択肢が利用可能だ。`--verbose-sources` または`-q`.
+
 ## オプションC：Antigravityデスクトップアプリを使用して自動化する
 
 Google AntigravityはAIエージェント向けの無料デスクトップアプリです。Model Context Protocol（MCP）を使用してSweepyに接続し、端末を開かずにチャット内で求人を検索することができます。
@@ -355,21 +372,21 @@ Antigravityが設定情報を書き出し、スキルファイルをシステム
 
 アプリを自分で設定するには以下の手順に従ってください：
 
-1. 1. **MCPサーバーを追加する**：
+1. **MCPサーバーを追加する**：
    - Antigravityデスクトップで**設定**（ギアアイコン）> **MCPサーバー**を開きます。
    - Sweepyサーバーを追加します：
      - **名前**：`sweepy`
      - **コマンド**：`python`
      - **引数**：`["<PATH_TO_SWEEPY>/server.py"]`
 
-2. 2. **スキルをインストールする**。スキルファイルにより`/sweepy`メニューショートカットが利用可能になります。
+2. **スキルをインストールする**。スキルファイルにより`/sweepy`メニューショートカットが利用可能になります。
    - コンピュータのスキルフォルダを開きます：
      - **Windows**：<kbd>Win</kbd>+<kbd>R</kbd>を押し、`%USERPROFILE%\.gemini\config\skills`と入力します。
      - **macOS**：Finderで<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>を押し、`~/.gemini/config/skills`と入力します。
    - `sweepy`フォルダを`sweepy/skills/sweepy`からその`skills`ディレクトリに直接コピーします。
    - Antigravityデスクトップアプリを再起動します。
 
-3. 3. **検索を実行する**。チャットで`/sweepy`と入力するか、直接以下のように依頼します：
+3. **検索を実行する**。チャットで`/sweepy`と入力するか、直接以下のように依頼します：
    > > 「`C:/path/to/resume.pdf`にある私の履歴書からプロフィールを作成し、リモートパラリーガルの求人を検索してください。」*
 
 VS Codeなどの他のクライアントの設定方法については、[MCP統合リファレンス](https://pvega62.github.io/software/ja/docs/sweepy/reference/mcp-integration.md)を参照してください。
@@ -380,7 +397,7 @@ Sweepyでは雇用主側のシードファイルは不要です。プロフィ�
 
 オプションとして利用可能なエンジンには「Boards」があります。「HireHunt」、「OpenRoles」、および「JobDrop」はそれぞれダウンロードが必要です。「OpenRoles」を使用するには事前に企業リストが必要であり、「JobDrop」は「JobSpy」の依存関係と競合します。セットアップウィザードの「Job Enginesをダウンロード」オプションを使うとこれらのエンジンがインストールされます。
 
-アメリカ国外のプロフィールは、21の国内求人サイト、18のComputrabajoサイト、および19カ国向けのAdzunaインデックスを利用できます。Sweepyは各情報源を、それが対応する市場にのみルーティングします。検索に合致する場合は、Computrabajoやキーベースのフィード機能を有効にすることができます。
+米国外のプロフィールでは、24の国内掲示板、18のComputrabajoサイト、および19カ国を対象としたAdzunaインデックスを利用できる。Sweepyは、各情報源を、そのサービス対象市場にのみ振り分ける。検索条件に合致する場合は、Computrabajoやキー指定フィードを有効にすることができる。
 
 「[ソースとプラットフォーム](https://pvega62.github.io/software/ja/docs/sweepy/reference/sources-and-platforms.md)」ページでは、オプションとなるエンジン、シードファイル、カスタムプラットフォームの情報、および互換性に関する注意事項が記載されています。
 
