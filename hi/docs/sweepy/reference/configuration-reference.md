@@ -312,7 +312,8 @@ export:
 | `sources` | `jobspy.glassdoor` | नहीं | `true` | `python-jobspy` के माध्यम से Glassdoor पर क्वेरी करें। |
 | `sources` | `jobspy.zip_recruiter` | नहीं | `true` | `python-jobspy` के माध्यम से ZipRecruiter पर क्वेरी करें। |
 | `sources` | `jobspy.sites` | नहीं | `["linkedin", "indeed", "glassdoor", "zip_recruiter"]` | JobSpy को एक सूची के रूप में प्रदर्शित किया जाता है। यह `jobspy.linkedin` शैली के बूलियन (boolean) मूल्यों की तुलना में प्राथमिकता रखता है। |
-| `sources` | `jobspy.fetch_descriptions` | नहीं | `true` | स्कोरिंग के लिए पूरा पोस्टिंग टेक्स्ट प्राप्त करें। कम स्कोर वाले मामलों में `false` को तेज़ स्कैनिंग के लिए सेट करें। |
+| `sources` | `jobspy.fetch_descriptions` | नहीं | `true` | JobSpy के भीतर पूरा पोस्टिंग टेक्स्ट प्राप्त करें। जब `search.backfill` चलता है, तो Sweepy इसे रनटाइम पर अक्षम कर देता है। |
+| `sources` | `routing.enabled` | नहीं | `false` | सीखी गई यील्ड का उपयोग करके प्रत्येक साझा बोर्ड को एक इंजन (`jobspy` या `jobdrop`) पर रूट करें और खाली या `429`-थ्रॉटल किए गए बोर्डों को टॉप अप करें। |
 | `sources` | `jobspy.proxies` | नहीं | `[]` | प्रॉक्सी लक्ष्य `user:pass@host:port` के रूप में लिखे जाते हैं। प्रॉक्सी क्रेडेंशियल आपके कंप्यूटर पर ही रहते हैं। |
 | `sources` | `jobspy.user_agent` | नहीं | `null` | JobSpy अनुरोधों के लिए यूजर एजेंट। बिल्ट-इन Chrome मान का उपयोग करने के लिए इसे छोड़ दें। |
 | `sources` | `greenhouse.enabled` | नहीं | `true` | ग्रीनहाउस स्रोत को चालू या बंद करें। |
@@ -370,6 +371,8 @@ export:
 | `history` | `match` | नहीं | `"url+role"` | `url` केवल एक ही पोस्टिंग पते से मेल खाता है। | `url+role` एक ही शीर्षक, कंपनी, एवं अन्य बोर्ड पर स्थिति से भी मेल खाता है।
 | `history` | `path` | नहीं | `null` | इतिहास डेटाबेस का स्थान। | `null` का उपयोग `~/.sweepy/history.db` के साथ किया जाता है, और `SWEEPY_HISTORY_PATH` दोनों को ओवरराइड करता है।
 | `orchestrator` | `timeout_per_source_seconds` | नहीं | `180` | Sweepy द्वारा इसे रोके जाने से पहले एक स्रोत कुछ सेकंड तक चल सकता है। |
+| `orchestrator` | `parallel_engines` | नहीं | `true` | नेटिव ATS डिस्कवरी और वैकल्पिक इंजनों को एक साथ चलाएँ। |
+| `orchestrator` | `engine_stagger_seconds` | नहीं | `3` | नेटिव डिस्कवरी के साथ वैकल्पिक इंजन शुरू करने से पहले देरी। |
 | `orchestrator` | `circuit_breaker.failure_threshold` | नहीं | `5` | “Sweepy” उस स्रोत को छोड़ देता है यदि कई बार विफलताएँ (Failures) हो जाती हैं। |
 | `orchestrator` | `circuit_breaker.cooldown_seconds` | नहीं | `30` | “Sweepy” द्वारा किसी छूटे हुए स्रोत (source) को पुनः प्रयास करने से पहले प्रतीक्षित समय (seconds)। |
 | `report` | `style` | नहीं | `"cards"` | रिपोर्ट लेआउट: `cards` या `legacy`. |

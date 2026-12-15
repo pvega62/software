@@ -28,7 +28,7 @@ sources:
 
 | 读取器 | 配置键 | 可选种子列表 | 端点 | 国家行为 |
 |:-------|:-----------|:----------|:---------|:-----------------|
-| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true` | 未标记的种子数据会用于回答所有用户资料的问题。 |
+| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs` | 先读取列表，仅对匹配的职位标题抓取 `/jobs/{id}` |
 | Ashby | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | 未标记的“种子”数据会用于回答所有用户的资料信息。 |
 | 杠杆 | `sources.lever` | `data/sources/lever_companies.txt` (8) | `api.lever.co/v0/postings/{company}?mode=json` | 未标记的种子数据会用于回答所有用户资料的问题。 |
 | 可行性 | `sources.workable` | `data/sources/workable_slugs.txt` (9) | `apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | 未标记的“种子数据”会用于回答所有用户资料的问题。 |
@@ -160,11 +160,11 @@ Locale board MyCareersFuture serves SG; set sources.locale_boards.enabled: true 
 
 `mcf`、`bayt`、`nzgovt` 和 `jobswa` 需要特殊处理，每个阅读器（reader）会自行处理它们各自的情况。`mcf`、`bayt` 和 `nzgovt` 会延长超时时间；`jobswa` 会显示五个隐藏字段，并通过 Turbo Stream 返回答案。如果某个系统返回“机器人检测结果”（bot check），则会抛出一个具体的错误信息，而不会简单地报告“市场为空”（empty market）。[地区相关注意事项](https://pvega62.github.io/software/zh/docs/sweepy/locale-caveats.md) 列出了各个系统/平台的独特特性或差异。
 
-在阅读这三款最新主板的规格表之前，有几点值得注意的细节：
+各招聘板的解析器与传输特殊行为：
 
-- **`eluta`** 打印每小时费率，后跟一个`/hr` 带有后缀的数值和一个完全没有后缀的年度数值，因此读者会将数值本身误认为单位。由于服务器拒绝了Python首先提供的DHE密码套件，因此读者选择建立一个不包含DHE的TLS连接，而不是降低安全级别。
-- **`alberta`** 不会显示雇主信息，因为该省就是雇主。多伦多的个人资料中从未出现过这一信息：委员会声明`regions: ("AB",)`，而区域筛选条件会将其排除，就像在筛选悉尼用户画像时会排除西澳大利亚州的乔布斯一样。
-- **`bandana`** 返回的是一个边界框，而非地名，且其各行均无标题。读者确定一个美国市中心的位置后，会请求获取该市中心的边界框，并阅读多达十二个发布页面以了解标题。对于无法定位的城市，系统会返回空结果，而非来自任何地方的美国搜索结果，这就是为什么加拿大用户档案无法从中获取任何行数据的原因。
+- **`eluta`** 在时薪后输出 `/hr`，并省略年薪的单位。读取器根据数值大小推断单位。该服务器还拒绝 Python 默认的 DHE 密码套件。Sweepy 会挂载不带 DHE 的 TLS 上下文，而不会降低安全级别。
+- **`alberta`** 省略雇主字段，因为该省本身就是雇主。它声明了 `regions: ("AB",)`。Toronto 配置文件会跳过它，就像 Jobs WA 针对 Sydney 时一样。
+- **`bandana`** 按地理边界框查询，搜索行中不包含职位标题。读取器会对美国城市中心进行地理编码，并最多读取十二个职位页面以提取标题。无法定位或非美国的城市返回零行。
 
 ## 免费数据源
 
@@ -229,14 +229,15 @@ Adzuna会从索引中查询用户的国籍信息。如果用户所在的国家�
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 sources:
+  routing:
+    enabled: true
   jobspy:
-    linkedin: true
-    indeed: true
-    glassdoor: true
-    zip_recruiter: true
+    sites: [linkedin, indeed, glassdoor, zip_recruiter]
     proxies: []          # opt-in, read from this file only
-    fetch_descriptions: true
+    fetch_descriptions: false
 ```
+
+设置 `sources.routing.enabled: true` 后，会依据 `data/sources/routing_yields.json` 中学习到的产出率，在 `jobspy` 和 `jobdrop` 之间为每个共享招聘板指定一个负责引擎。当负责引擎无结果或遇到 HTTP `429` 时，Sweepy 会在同级引擎上补抓该招聘板。每次补抓最多 3 个标题，每个标题限时 30 秒，并跳过在同一轮扫描中已遇到 `429` 的同级引擎。
 
 ### 可选引擎 \{#optional-engines\}
 
@@ -326,7 +327,7 @@ platforms:
 
 | 平台类型 | 示例 | 兼容性 | 注意事项 |
 |:--------------|:---------|:--------------|:--------|
-| **公共ATS（Application Tracking System）JSON** | Greenhouse、Ashby、Lever、Workable、SmartRecruiters、Personio、Recuritee、Rippling、Workday | **完全支持** | 单个数据包即可提供职位名称和招聘地点信息。Greenhouse、Ashby、Lever、Workable、Personio 和 Recuritee 还会返回职位描述内容；SmartRecruiters 和 Workday 则需要单独获取该内容（相关数据由 `max_details` 标识）。Rippling 会根据职位名称进行初步筛选，直到有新的数据更新为止。 |
+| **公共ATS（Application Tracking System）JSON** | Greenhouse、Ashby、Lever、Workable、SmartRecruiters、Personio、Recuritee、Rippling、Workday | **完全支持** | 一个载荷提供标题和地点。Ashby、Lever、Workable、Personio 和 Recruitee 还会返回正文。Greenhouse 会为匹配的标题抓取 `/jobs/{id}`。SmartRecruiters 和 Workday 会单独抓取正文，受 `max_details` 限制。Rippling 在回填读取页面之前仅根据标题评分。 |
 | **由服务器生成的HTML** | Built In NYC、Reed、Bayt、CareerJunction | **支持** | 帖子内容可能需要第二次请求（该请求的边界由`max_details`标识） |
 | **受身份验证保护的门户网站** | 企业内网系统 | **不支持** | 这些系统需要会话cookie或单点登录（SSO）凭证才能访问。 |
 | **被“机器人防护系统”屏蔽的招聘平台** | SEEK、CareerOne、I Work for NSW、NEOGOV、hh.ru、Wuzzuf | **被拒绝访问** | 系统会用具体的错误信息来替代空白的搜索结果；这些招聘平台被设计为无法被访问（即用户无法通过正常方式查看它们的信息）。 |

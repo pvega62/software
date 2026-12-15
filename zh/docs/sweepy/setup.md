@@ -234,16 +234,19 @@ resume:
 # The wizard writes `sources`, which names the engines and the boards.
 sources:
   enabled: [jobspy, ats]
+  seed_lists:
+    enabled: false
+  routing:
+    enabled: true
 
   jobspy:
-    linkedin: true
-    indeed: true
-    glassdoor: true
-    zip_recruiter: true
+    sites: [linkedin, indeed, glassdoor, zip_recruiter]
+    request_delay_seconds: 1
+    fetch_descriptions: false
 
   greenhouse:
     enabled: true
-    boards: []           # empty reads data/sources/greenhouse_boards.txt
+    boards: []           # e.g. ["relativity", "rocketlawyer"]; empty requires seed_lists.enabled: true
   ashby:
     enabled: true
     orgs: []

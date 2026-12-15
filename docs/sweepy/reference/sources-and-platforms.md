@@ -28,7 +28,7 @@ The nine ATS readers open a careers system directly, and each one calls a public
 
 | Reader | Config key | Optional seed list | Endpoint | Country behavior |
 |:-------|:-----------|:----------|:---------|:-----------------|
-| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true` | Untagged seeds answer every profile |
+| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs` | Reads the listing first and fetches `/jobs/{id}` only for matching titles |
 | Ashby | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | Untagged seeds answer every profile |
 | Lever | `sources.lever` | `data/sources/lever_companies.txt` (8) | `api.lever.co/v0/postings/{company}?mode=json` | Untagged seeds answer every profile |
 | Workable | `sources.workable` | `data/sources/workable_slugs.txt` (9) | `apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | Untagged seeds answer every profile |
@@ -160,11 +160,11 @@ The wizard lists every national board for the profile's country, each tagged wit
 
 `mcf`, `bayt`, `nzgovt`, and `jobswa` need special handling, and each reader handles its own case. `mcf`, `bayt`, and `nzgovt` extend the timeout, and `jobswa` posts five hidden fields and answers with a Turbo Stream. A board that returns a bot check raises a named error rather than reporting an empty market. [Locale caveats](https://pvega62.github.io/software/docs/sweepy/locale-caveats.md) lists the per-board quirks.
 
-Three of the newest boards carry a quirk worth knowing before you read their cards:
+Board-specific parser and transport quirks:
 
-- **`eluta`** prints an hourly rate with a `/hr` suffix and an annual figure with no suffix at all, so the reader reads the magnitude as the unit. The board refuses the DHE cipher suite Python offers first, so the reader mounts a TLS context without DHE rather than lowering the security level.
-- **`alberta`** prints no employer, because the province is the employer. A Toronto profile never reads it: the board declares `regions: ("AB",)`, and the region gate drops it the way it drops Jobs WA for a Sydney profile.
-- **`bandana`** answers a bounding box, not a place name, and its rows carry no title. The reader resolves a US city centre, asks for the box around it, and reads up to twelve posting pages to learn the titles. A city it cannot place returns nothing rather than US results from anywhere, which is why a Canadian profile gets no rows from it.
+- **`eluta`** prints `/hr` on hourly rates and omits units on annual salaries. The reader infers the unit from magnitude. The server also refuses Python's default DHE cipher suite. Sweepy mounts a TLS context without DHE instead of lowering the security level.
+- **`alberta`** omits the employer field because the province is the employer. It declares `regions: ("AB",)`. A Toronto profile skips it just like Jobs WA for Sydney.
+- **`bandana`** queries by geographic bounding box and omits titles from search rows. The reader geocodes a US city center and reads up to twelve posting pages to extract titles. Unplaced or non-US cities return zero rows.
 
 ## Free feeds
 
@@ -229,14 +229,15 @@ Adzuna queries the index for the profile country. Outside its 19 countries, the 
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 sources:
+  routing:
+    enabled: true
   jobspy:
-    linkedin: true
-    indeed: true
-    glassdoor: true
-    zip_recruiter: true
+    sites: [linkedin, indeed, glassdoor, zip_recruiter]
     proxies: []          # opt-in, read from this file only
-    fetch_descriptions: true
+    fetch_descriptions: false
 ```
+
+Setting `sources.routing.enabled: true` gives each shared board one owner between `jobspy` and `jobdrop`, using learned yields in `data/sources/routing_yields.json`. When an owner returns nothing or hits HTTP `429`, Sweepy tops up that board on the sibling. Each top-up caps at 3 titles and 30 seconds per title, and skips siblings that already hit `429` in the same sweep.
 
 ### Optional engines
 
@@ -326,7 +327,7 @@ Sweepy reads HTML and JSON without a headless browser.
 
 | Platform type | Examples | Compatibility | Caveats |
 |:--------------|:---------|:--------------|:--------|
-| **Public ATS JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **Fully supported** | One payload supplies the title and place. Greenhouse, Ashby, Lever, Workable, Personio, and Recruitee also return the body. SmartRecruiters and Workday fetch it separately, bounded by `max_details`. Rippling scores on the title until a backfill reads the page |
+| **Public ATS JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **Fully supported** | One payload supplies the title and place. Ashby, Lever, Workable, Personio, and Recruitee also return the body. Greenhouse fetches `/jobs/{id}` for matching titles. SmartRecruiters and Workday fetch bodies separately, bounded by `max_details`. Rippling scores on the title until backfill reads the page |
 | **Server-rendered HTML** | Built In NYC, Reed, Bayt, CareerJunction | **Supported** | A posting body may need a second request, bounded by `max_details` |
 | **Auth-walled portals** | Handshake, corporate intranets | **Unsupported** | These need session cookies or SSO credentials |
 | **Bot-walled boards** | SEEK, CareerOne, I Work for NSW, NEOGOV, hh.ru, Wuzzuf | **Refused** | A named error replaces an empty result, and the board stays out by design |

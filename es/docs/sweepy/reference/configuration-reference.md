@@ -312,7 +312,8 @@ Cuando se omite algún parámetro de configuración en Sweepy, este utiliza los 
 | `sources` | `jobspy.glassdoor` | No | `true` | Realizar una consulta en Glassdoor a través de `python-jobspy`. |
 | `sources` | `jobspy.zip_recruiter` | No | `true` | Realiza una consulta a ZipRecruiter a través de `python-jobspy`. |
 | `sources` | `jobspy.sites` | No | `["linkedin", "indeed", "glassdoor", "zip_recruiter"]` | JobSpy muestra los datos en forma de lista. Tiene prioridad sobre los valores booleanos del estilo `jobspy.linkedin`. |
-| `sources` | `jobspy.fetch_descriptions` | No | `true` | Obtener el texto completo del anuncio para la puntuación. Establecer `false` para realizar búsquedas más rápidas con puntuaciones más bajas. |
+| `sources` | `jobspy.fetch_descriptions` | No | `true` | Obtén el texto completo de la publicación dentro de JobSpy. Sweepy desactiva esto en tiempo de ejecución cuando se ejecuta `search.backfill`. |
+| `sources` | `routing.enabled` | No | `false` | Enruta cada tablero compartido a un solo motor (`jobspy` o `jobdrop`) usando rendimientos aprendidos y completa los tableros vacíos o limitados por `429`. |
 | `sources` | `jobspy.proxies` | No | `[]` | Los destinos de los proxies se escriben como `user:pass@host:port`. Las credenciales del proxy permanecen en su ordenador. |
 | `sources` | `jobspy.user_agent` | No | `null` | Agente de usuario para las solicitudes de JobSpy. Omita este campo para utilizar el valor predeterminado de Chrome. |
 | `sources` | `greenhouse.enabled` | No | `true` | Activa o desactiva la fuente de la estufa de invernadero. |
@@ -370,6 +371,8 @@ Cuando se omite algún parámetro de configuración en Sweepy, este utiliza los 
 “| `history` | `match` | No | `"url+role"` | `url`” solo coincide con una dirección de publicación idéntica. “| `url+role`” también coincide con el mismo título, empresa y ubicación en otra plataforma.
 | `history` | `path` | No | `null` | Ubicación de la base de datos de historial. `null` usa `~/.sweepy/history.db`, y `SWEEPY_HISTORY_PATH` anula a ambos. |
 | `orchestrator` | `timeout_per_source_seconds` | No | `180` | Un segundo es el tiempo máximo que puede ejecutarse una fuente antes de que Sweepy la detenga. |
+| `orchestrator` | `parallel_engines` | No | `true` | Ejecuta el descubrimiento nativo de ATS y los motores opcionales de forma concurrente. |
+| `orchestrator` | `engine_stagger_seconds` | No | `3` | Retraso antes de iniciar los motores opcionales junto al descubrimiento nativo. |
 | `orchestrator` | `circuit_breaker.failure_threshold` | No | `5` | Si ocurren fallos consecutivos, Sweepy ignora esa fuente de datos. |
 | `orchestrator` | `circuit_breaker.cooldown_seconds` | No | `30` | Los segundos que Sweepy espera antes de intentar de nuevo una fuente que se omitió. |
 | `report` | `style` | No | `"cards"` | Diseño del informe: `cards` o `legacy`. |

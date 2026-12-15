@@ -312,7 +312,8 @@ Sweepy falls back to the defaults below for any setting you leave out. A useful 
 | `sources` | `jobspy.glassdoor` | No | `true` | Query Glassdoor through `python-jobspy`. |
 | `sources` | `jobspy.zip_recruiter` | No | `true` | Query ZipRecruiter through `python-jobspy`. |
 | `sources` | `jobspy.sites` | No | `["linkedin", "indeed", "glassdoor", "zip_recruiter"]` | JobSpy boards as a list. Takes precedence over the `jobspy.linkedin` style booleans. |
-| `sources` | `jobspy.fetch_descriptions` | No | `true` | Fetch full posting text for scoring. Set `false` for faster sweeps with weaker scores. |
+| `sources` | `jobspy.fetch_descriptions` | No | `true` | Fetch full posting text inside JobSpy. Sweepy disables this at runtime when `search.backfill` runs. |
+| `sources` | `routing.enabled` | No | `false` | Route each shared board to one engine (`jobspy` or `jobdrop`) using learned yields and top up empty or `429`-throttled boards. |
 | `sources` | `jobspy.proxies` | No | `[]` | Proxy targets written as `user:pass@host:port`. Proxy credentials stay on your machine. |
 | `sources` | `jobspy.user_agent` | No | `null` | User agent for JobSpy requests. Leave it out to use the built-in Chrome value. |
 | `sources` | `greenhouse.enabled` | No | `true` | Gate the Greenhouse source on or off. |
@@ -370,6 +371,8 @@ Sweepy falls back to the defaults below for any setting you leave out. A useful 
 | `history` | `match` | No | `"url+role"` | `url` matches only an identical posting address. `url+role` also matches the same title, company, and location on another board. |
 | `history` | `path` | No | `null` | History database location. `null` uses `~/.sweepy/history.db`, and `SWEEPY_HISTORY_PATH` overrides both. |
 | `orchestrator` | `timeout_per_source_seconds` | No | `180` | Seconds one source may run before Sweepy stops it. |
+| `orchestrator` | `parallel_engines` | No | `true` | Run native ATS discovery and optional engines concurrently. |
+| `orchestrator` | `engine_stagger_seconds` | No | `3` | Delay before starting optional engines alongside native discovery. |
 | `orchestrator` | `circuit_breaker.failure_threshold` | No | `5` | Failures in a row before Sweepy skips that source. |
 | `orchestrator` | `circuit_breaker.cooldown_seconds` | No | `30` | Seconds Sweepy waits before it retries a skipped source. |
 | `report` | `style` | No | `"cards"` | Report layout: `cards` or `legacy`. |

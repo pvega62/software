@@ -8390,7 +8390,8 @@ La ligne « | `search` | `unknown_location` | Non | `"keep"` | `keep` » conserv
 | `sources` | `jobspy.glassdoor` | Non | `true` | Effectuer une requête sur Glassdoor via `python-jobspy`. |
 | `sources` | `jobspy.zip_recruiter` | Non | `true` | Effectuer une requête à ZipRecruiter via `python-jobspy`. |
 | `sources` | `jobspy.sites` | Non | `["linkedin", "indeed", "glassdoor", "zip_recruiter"]` | JobSpy affiche les données sous forme de liste. Cela a la priorité par rapport aux valeurs booléennes définies par le style `jobspy.linkedin`. |
-| `sources` | `jobspy.fetch_descriptions` | Non | `true` | Récupérer le texte complet de l’annonce pour l’évaluation. Définir `false` pour des analyses plus rapides avec des scores plus bas. |
+| `sources` | `jobspy.fetch_descriptions` | Non | `true` | Récupère le texte complet de l'offre dans JobSpy. Sweepy désactive cette option au moment de l'exécution de `search.backfill`. |
+| `sources` | `routing.enabled` | Non | `false` | Oriente chaque site partagé vers un seul moteur (`jobspy` ou `jobdrop`) selon les rendements appris et complète les sites vides ou bridés par un `429`. |
 | `sources` | `jobspy.proxies` | Non | `[]` | Les cibles des proxy sont écrites sous la forme de `user:pass@host:port`. Les informations d’authentification du proxy restent sur votre ordinateur. |
 | `sources` | `jobspy.user_agent` | Non | `null` | Agent utilisateur pour les demandes JobSpy. Oubliez cette information pour utiliser la valeur prédefinie par Chrome. |
 | `sources` | `greenhouse.enabled` | Non | `true` | Activer ou désactiver la source du système Greenhouse. |
@@ -8448,6 +8449,8 @@ La ligne « | `search` | `unknown_location` | Non | `"keep"` | `keep` » conserv
 | `history` | `match` | No | `"url+role"` | `url` ne correspond qu’à une adresse de publication identique. `url+role` correspond également au même titre, à la même entreprise et à la même localisation, mais sur un autre forum. |
 | `history` | `path` | Non | `null` | Emplacement de la base de données historiques. `null` utilise `~/.sweepy/history.db`. et `SWEEPY_HISTORY_PATH` annule les deux. |
 | `orchestrator` | `timeout_per_source_seconds` | Non | `180` | Une seconde peut s’écouler avant que Sweepy ne l’arrête. |
+| `orchestrator` | `parallel_engines` | Non | `true` | Exécute la découverte ATS native et les moteurs optionnels en parallèle. |
+| `orchestrator` | `engine_stagger_seconds` | Non | `3` | Délai avant le démarrage des moteurs optionnels en parallèle de la découverte native. |
 | `orchestrator` | `circuit_breaker.failure_threshold` | Non | `5` | Si les échecs se produisent à plusieurs reprises consécutives, Sweepy ignore cette source. |
 | `orchestrator` | `circuit_breaker.cooldown_seconds` | Non | `30` | Le temps en secondes que Sweepy attend avant de réessayer une source qui a été ignorée. |
 | `report` | `style` | Non | `"cards"` | Layout du rapport : `cards` ou `legacy`. |
@@ -8600,7 +8603,8 @@ Sautez cette page si vous souhaitez effectuer des opérations de nettoyage (swee
 | 2. Suppression des doublons | `swee.py` | Fusion des résultats en une seule carte par lien d’emploi. |
 | 2. Filtrage par lieu | `engine/locations.py` | Applique le filtre par pays et le filtre par région. `unknown_location` détermine les lignes qui ne peuvent pas être lues. |
 | 2. Récupérer les corps qui manquent | `engine/backfill.py` | Lit le texte de l'annonce pour les postes les plus recherchés qui sont arrivés sans texte, délimité par `backfill_limit`. Il récupère aussi les liens ATS des employeurs vers lesquels chaque page renvoie, pour la collecte des données du tenant. |
-| 2. Signaler une carte défectueuse | `engine/board_health.py` | Enregistre une carte qui a renvoyé un code 404 ou 410 pendant sept jours, pour que ni les sondes ni le balayage ne la réessayent. Un code 403, un 429 ou un délai d'attente ne la retire jamais de la liste. |
+| 2. Signaler une carte défectueuse | `engine/board_health.py` | Consigne pendant sept jours un site ayant répondu 404 ou 410, et stocke les rendements de routage par site (`routing_yields.json`). Un 403, un 429 ou un délai d'expiration ne met jamais un site hors service. |
+| 2. Routage des sites partagés | `engine/routing.py` | Attribue à chaque site partagé un propriétaire d'après les rendements appris et planifie des compléments limités lorsqu'un propriétaire ne renvoie rien ou reçoit un 429. |
 | 2. Élargir les listes de forums | `engine/board_discovery.py` | Recherche des locataires potentiels dans l'index Wayback CDX, sur urlscan.io, sur la page des clients d'Ashby et parmi les noms d'employeurs enregistrés sur le disque. `swee.py --discover-boards` c'est lui qui s'en charge. |
 | Filtrage par décalage horaire et informations d’identification | `engine/filters.py` | Une annonce n’est supprimée que si le profil spécifie les conditions requises ; elle est réintégrée si le filtre rendrait la liste vide. |
 | 3. 3. Validation des URL | `engine/validator.py` | Il vérifie chaque lien en utilisant une requête de type « HTTP `HEAD` » et un plan de secours (fallback) de type « `GET` ». Il supprime ensuite les publications obsolètes ou inutiles. |
@@ -8632,7 +8636,7 @@ Sautez cette page si vous souhaitez effectuer des opérations de nettoyage (swee
 | Comment un identifiant de recherche est stocké | `engine/secrets.py` (le magasin) et `engine/site_search.py` (l'appel du fournisseur) |
 | Le `site:` le texte de la requête ou les modérateurs du forum | `engine/site_search.py`, puis `engine/config.py` pour l'assistant |
 | À quoi correspond un prix en devise étrangère ? | `engine/currency.py`; l'instantané est `data/fx/rates.json` |
-| Quels forums sont considérés comme actifs ? | `engine/board_health.py`, et `data/sources/<platform>_dead.txt` |
+| Quels forums sont considérés comme actifs ? | `engine/board_health.py`, `data/sources/<platform>_dead.txt` et `data/sources/routing_yields.json` |
 | Un paramètre de ligne de commande | `swee.py` |
 | Un outil MCP | `server.py` |
 
@@ -8687,6 +8691,7 @@ Sautez cette page si vous souhaitez effectuer des opérations de nettoyage (swee
 | `engine/timefmt.py` | Résolution de l’heure zone pour les noms de fichiers de rapport. |
 | `engine/portfolio.py` | Sources du portefeuille, extraction de données et recherche par piste. |
 | `engine/resolve.py` | Outils d’alignement des titres et des noms d’entreprises partagés par les adaptateurs de lecture. |
+| `engine/routing.py` | Attribution des sites, surcharges de rendement apprises et planification de compléments limités entre `jobspy` et `jobdrop`. |
 
 #### Sources déterministes
 
@@ -9108,7 +9113,7 @@ Le contenu complet du payload inclut également les éléments `top_roles`, `job
 
 #### `site_search`
 
-Exécute les commandes du profil au niveau du forum `site:` Recherche sur tous les serveurs ATS. C'est la solution idéale pour un balayage rapide : une annonce publiée sur un serveur de forum qui n'apparaît dans aucun annuaire est normalement invisible, mais une seule requête sur ce serveur permet de couvrir tous les locataires qui s'y trouvent.
+Exécute la recherche `site:` limitée aux sites d'emploi du profil sur les hôtes ATS. Une requête sur un domaine ATS trouve des offres d'employeurs omis par les annuaires.
 
 | Paramètre | Type | Par défaut | Description |
 |:----------|:-----|:--------|:------------|
@@ -9186,7 +9191,7 @@ Applique le choix d’engine et de plateforme à un profil enregistré. Les vér
 | `sources_config` | Objet | `null` | Paramètres supplémentaires `sources` à fusionner en premier ; par exemple, les informations `{"keyed_api": {"providers": ["adzuna"]}}`. |
 | `dry_run` | booléen | `false` | Vérifie la validité du plan et en rapporte les résultats sans écrire le fichier. |
 
-Retourne `profile_path`, `enabled_engines`, `boards_in_use`, `locale_boards`, `engines_not_enabled`, le bloc écrit `sources`, et `dry_run`.
+Renvoie `profile_path`, `enabled_engines`, `boards_in_use`, `locale_boards`, `engines_not_enabled`, `routing`, le bloc `sources` écrit et `dry_run`.
 
 #### `profile_interview_questions`
 
@@ -9247,7 +9252,7 @@ Vérifie la compatibilité de chaque moteur activé, puis crée le fichier de pr
 | `assessment` | Chaîne de caractères | `"agent"` | Porte de contrôle des rapports. La case `agent` bloque la publication d’un rapport tant que au moins une carte contient une correspondance de mots-clés. La case `keyword` autorise la publication de rapports contenant uniquement des mots-clés. |
 | `output_filename` | chaîne de caractères | `null` | Chemin personnalisé. La valeur par défaut est `profiles/{name}_{title}.yaml`. Sweepy convertit en minuscules les deux parties du chemin et remplace chaque caractère non alphanumérique par `_`. |
 
-`orchestrator_config` prend l’objet `timeout_per_source_seconds` ainsi que les objets `circuit_breaker` et `failure_threshold`, et les combine avec `cooldown_seconds`.
+`orchestrator_config` accepte `timeout_per_source_seconds`, `parallel_engines`, `engine_stagger_seconds` et un objet `circuit_breaker` avec `failure_threshold` et `cooldown_seconds`. Les nouveaux profils MCP activent `sources.routing.enabled: true` par défaut.
 
 `history_config` prend en entrée `enabled`, `retention_days`, `match` et `path`. La valeur par défaut pour `retention_days` est `4` ; `match` accepte les valeurs `url` ou `url+role` ; la valeur par défaut pour `path` est `~/.sweepy/history.db`.
 
@@ -9290,7 +9295,7 @@ Une seconde appel avec le même profil et les mêmes paramètres s’ajoute à l
 Retourne l’un des trois types de données (payloads).
 
 - Lancement : `sweep_status`, `job_id`, `progress` avec `step`, `total` et `label`, ainsi que `elapsed_seconds`, `debug_log` et `message`.
-- Achèvés : `sweep_status`, `job_id`, `discovered_count`, `new_count`, `previously_seen_count`, `active_count`, `top_match`, `top_roles`, `reports`, `job_ids`, `card_count`, `assessed_count`, `assessment_mode`, `assessment_required`, `skipped_sources`, `elapsed_seconds`, `debug_log` et `message`. La ligne `top_roles` contient les cinq premiers rôles.
+- Achèvés : `sweep_status`, `job_id`, `discovered_count`, `new_count`, `previously_seen_count`, `active_count`, `top_match`, `top_roles`, `reports`, `job_ids`, `card_count`, `assessed_count`, `assessment_mode`, `assessment_required`, `skipped_sources`, `refusals`, `routing`, `elapsed_seconds`, `debug_log` et `message`. La ligne `top_roles` contient les cinq premiers rôles.
 - Échec : `status: "error"`, `message`, `job_id` et `sweep_status: "failed"`.
 
 Si le chemin du profil est manquant ou illisible, la tâche ne peut pas commencer. Cette erreur n’est pas marquée par le symbole `job_id`.
@@ -9674,7 +9679,7 @@ Les neuf lecteurs ATS ouvrent directement le système de recrutement, et chacun 
 
 | Lecteur | Clé de configuration | Liste de points de départ optionnelle | Point de terminaison | Comportement par pays |
 |:-------|:-----------|:----------|:---------|:-----------------|
-| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true` | Les “seeds” non étiquetés répondent à chaque profil. |
+| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs` | Lit d'abord l'annonce et récupère `/jobs/{id}` uniquement pour les titres correspondants |
 | Ashby | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | Les “seeds” non étiquetés répondent à chaque profil. |
 | Levier | `sources.lever` | `data/sources/lever_companies.txt` (8) | `api.lever.co/v0/postings/{company}?mode=json` | Les “seeds” non étiquetés répondent à chaque profil. |
 | Facile à utiliser | `sources.workable` | `data/sources/workable_slugs.txt` (9) | `apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | Les réponses générées par le système répondent à chaque profil |
@@ -9806,11 +9811,11 @@ Le guide liste tous les organismes nationaux de recrutement pour le pays du prof
 
 Les éléments `mcf`, `bayt`, `nzgovt` et `jobswa` nécessitent un traitement spécial ; chaque lecteur interprète ces éléments selon ses propres règles. Les éléments `mcf`, `bayt` et `nzgovt` prolongent la durée d’attente (timeout). L’élément `jobswa` affiche cinq champs cachés et fournit des réponses via un flux de données rapide (Turbo Stream). Un tableau qui retourne un résultat de vérification par bot génère une erreur spécifique au lieu de signaler un marché vide. Les [précautions relatives aux paramètres régionaux](https://pvega62.github.io/software/fr/docs/sweepy/locale-caveats.md) décrivent les particularités de chaque tableau.
 
-Trois des tout nouveaux plateaux ont une particularité qu'il faut connaître avant de lire leurs cartes :
+Particularités de l'analyseur et du transport propres à chaque site :
 
-- **`eluta`** affiche un tarif horaire avec un `/hr` un suffixe et un chiffre annuel sans aucun suffixe, ce qui fait que le lecteur interprète la valeur comme étant l'unité. Le serveur refuse la suite de chiffrement DHE proposée en premier par Python, alors le lecteur établit une connexion TLS sans DHE plutôt que de baisser le niveau de sécurité.
-- **`alberta`** n'indique aucun employeur, car c'est la province qui est l'employeur. Un profil de Toronto ne le mentionne jamais : le conseil précise `regions: ("AB",)`, et le filtre régional l'écarte, tout comme il écarte les offres d'emploi en Australie-Occidentale pour un profil à Sydney.
-- **`bandana`** renvoie un cadre de sélection, pas un nom de lieu, et ses lignes ne comportent aucun titre. Le lecteur identifie le centre-ville d'une ville américaine, demande le cadre qui l'entoure, puis consulte jusqu'à douze pages de résultats pour en connaître les titres. Une ville qu'il ne parvient pas à localiser ne renvoie aucun résultat, plutôt que des résultats américains provenant de n'importe où ; c'est pour ça qu'un profil canadien n'obtient aucune ligne de cette source.
+- **`eluta`** affiche `/hr` pour les taux horaires et omet l'unité des salaires annuels. Le lecteur déduit l'unité de l'ordre de grandeur. Le serveur refuse aussi la suite de chiffrement DHE par défaut de Python. Sweepy monte un contexte TLS sans DHE plutôt que d'abaisser le niveau de sécurité.
+- **`alberta`** omet le champ employeur car la province est l'employeur. Il déclare `regions: ("AB",)`. Un profil Toronto l'ignore, tout comme Jobs WA pour Sydney.
+- **`bandana`** interroge par boîte englobante géographique et omet les titres des lignes de recherche. Le lecteur géocode le centre d'une ville américaine et parcourt jusqu'à douze pages d'offres pour extraire les titres. Les villes non localisées ou hors États-Unis renvoient zéro ligne.
 
 ### Feuilles de données gratuites
 
@@ -9875,14 +9880,15 @@ Adzuna consulte l’index pour déterminer le pays associé au profil ; si le pa
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 sources:
+  routing:
+    enabled: true
   jobspy:
-    linkedin: true
-    indeed: true
-    glassdoor: true
-    zip_recruiter: true
+    sites: [linkedin, indeed, glassdoor, zip_recruiter]
     proxies: []          # opt-in, read from this file only
-    fetch_descriptions: true
+    fetch_descriptions: false
 ```
+
+Définir `sources.routing.enabled: true` attribue à chaque site partagé un propriétaire unique entre `jobspy` et `jobdrop`, en utilisant les rendements appris dans `data/sources/routing_yields.json`. Lorsqu'un propriétaire ne renvoie rien ou rencontre le code HTTP `429`, Sweepy complète ce site sur le site frère. Chaque complément est plafonné à 3 titres et 30 secondes par titre, et ignore les sites frères ayant déjà rencontré `429` lors de la même passe.
 
 #### Moteurs optionnels \{#optional-engines\}
 
@@ -9972,7 +9978,7 @@ Sweepy interprète les valeurs HTML et JSON sans utiliser de navigateur dépourv
 
 | Type de plateforme | Exemples | Compatibilité | Mises en garde |
 |:--------------|:---------|:--------------|:--------|
-| **Systèmes de gestion des candidatures (ATS) JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **Entièrement pris en charge** | Un seul envoi de données fournit le titre et l’adresse du poste. Greenhouse, Ashby, Lever, Workable, Personio et Recruitee retournent également le contenu détaillé du poste. SmartRecruiters et Workday récupèrent ce contenu séparément, à partir des données délimitées par `max_details`. Rippling affiche uniquement le titre du poste jusqu’à ce que les données complètes soient chargées. |
+| **Systèmes de gestion des candidatures (ATS) JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **Entièrement pris en charge** | Une seule charge utile fournit le titre et le lieu. Ashby, Lever, Workable, Personio et Recruitee renvoient aussi le corps. Greenhouse récupère `/jobs/{id}` pour les titres correspondants. SmartRecruiters et Workday récupèrent les corps séparément, limités par `max_details`. Rippling note selon le titre jusqu'à ce que le backfill lise la page |
 | **Affiché par le serveur** | Built In NYC, Reed, Bayt, CareerJunction | **Prisé** | Le corps d’une annonce peut nécessiter une seconde demande, délimitée par `max_details` |
 | **Portails protégés par authentification** | Intranets d’entreprise | **Non pris en charge** | Ces portails nécessitent des cookies de session ou des informations d’authentification SSO. |
 | **Boards protégés par des bots** | SEEK, CareerOne, I Work for NSW, NEOGOV, hh.ru, Wuzzuf | **Refusé** | Une erreur spécifique remplace le résultat vide, et ces plateformes sont délibérément exclues de la liste. |
@@ -10215,16 +10221,19 @@ resume:
 # The wizard writes `sources`, which names the engines and the boards.
 sources:
   enabled: [jobspy, ats]
+  seed_lists:
+    enabled: false
+  routing:
+    enabled: true
 
   jobspy:
-    linkedin: true
-    indeed: true
-    glassdoor: true
-    zip_recruiter: true
+    sites: [linkedin, indeed, glassdoor, zip_recruiter]
+    request_delay_seconds: 1
+    fetch_descriptions: false
 
   greenhouse:
     enabled: true
-    boards: []           # empty reads data/sources/greenhouse_boards.txt
+    boards: []           # e.g. ["relativity", "rocketlawyer"]; empty requires seed_lists.enabled: true
   ashby:
     enabled: true
     orgs: []

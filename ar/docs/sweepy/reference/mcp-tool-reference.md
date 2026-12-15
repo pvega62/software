@@ -58,7 +58,7 @@
 
 ### `site_search`
 
-يُشغّل العناصر التي تنطبق على نطاق اللوحة في الملف الشخصي `site:` البحث عبر خوادم أنظمة تتبع المرشحين (ATS). وهذا هو الحل لمشكلة «البحث المحدود»: فإعلان منشور على خادم لوحة إعلانات لا يدرجه أي دليل يظل غير مرئي بخلاف ذلك، ويكفي إجراء استعلام واحد على الخادم لتغطية جميع المستأجرين الموجودين عليه.
+يشغّل بحث `site:` الخاص بالملف والمقيّد باللوحات عبر مضيفات ATS. استعلام واحد على نطاق ATS يعثر على إعلانات من أصحاب عمل تستبعدهم الأدلة.
 
 | المعلمة | النوع | الافتراضي | الوصف |
 |:----------|:-----|:--------|:------------|
@@ -136,7 +136,7 @@
 | `sources_config` | الكائن | `null` | تم دمج الإعدادات الإضافية (`sources`) أولاً، مثل الإعدادات الموجودة في `{"keyed_api": {"providers": ["adzuna"]}}`. |
 | `dry_run` | منطقي (boolean) | `false` | يقوم بالتحقق من صحة الخطة ويقدم تقريرًا عنها دون كتابة الملف. |
 
-يُرجع الكود الأرقام `profile_path`، `enabled_engines`، `boards_in_use`، `locale_boards`، `engines_not_enabled`، والكتلة المكتوبة `sources`، بالإضافة إلى الكود `dry_run`.
+يُرجع `profile_path` و`enabled_engines` و`boards_in_use` و`locale_boards` و`engines_not_enabled` و`routing`، وكتلة `sources` المكتوبة، و`dry_run`.
 
 ### `profile_interview_questions`
 
@@ -197,7 +197,7 @@
 | `assessment` | string | `"agent"` | بوابة التقارير. `agent` يحظر التقرير طالما توجد أي بطاقة تتداخل فيها الكلمات المفتاحية وحدها. `keyword` يسمح بالتقارير التي تعتمد على الكلمات المفتاحية فقط. |
 | `output_filename` | سلسلة نصية | `null` | مسار مخصص. القيمة الافتراضية هي `profiles/{name}_{title}.yaml`. يقوم Sweepy بتحويل كلا الجزأين إلى أحرف صغيرة ويستبدل كل حرف غير رقمي أو أبجدي بـ `_`. |
 
-يأخذ `orchestrator_config` الكائن `timeout_per_source_seconds` والكائن `circuit_breaker` مع القيم `failure_threshold` و`cooldown_seconds`.
+يستقبل `orchestrator_config` القيم `timeout_per_source_seconds` و`parallel_engines` و`engine_stagger_seconds`، وكائن `circuit_breaker` يتضمن `failure_threshold` و`cooldown_seconds`. تُفعّل ملفات تعريف MCP الجديدة `sources.routing.enabled: true` افتراضيًا.
 
 `history_config` يأخذ القيم `enabled`، `retention_days`، `match`، و`path`.`retention_days` يستخدم القيمة الافتراضية `4`، `match` يقبل القيمة `url` أو `url+role`، و`path` يستخدم القيمة الافتراضية `~/.sweepy/history.db`.
 
@@ -240,7 +240,7 @@
 يُرجع واحدًا من ثلاثة أنواع من البيانات (payloads):
 
 - التشغيل: باستخدام `sweep_status`، `job_id`، `progress`، بالإضافة إلى `step`، `total`، و`label`، و`elapsed_seconds`، و`debug_log`، و`message`.
-- تم الانتهاء منها: `sweep_status`، `job_id`، `discovered_count`، `new_count`، `previously_seen_count`، `active_count`، `top_match`، `top_roles`، `reports`، `job_ids`، `card_count`، `assessed_count`، `assessment_mode`، `assessment_required`، `skipped_sources`، `elapsed_seconds`، `debug_log`، و`message`. يحتوي `top_roles` على أول خمسة مناصب.
+- تم الانتهاء منها: `sweep_status`، `job_id`، `discovered_count`، `new_count`، `previously_seen_count`، `active_count`، `top_match`، `top_roles`، `reports`، `job_ids`، `card_count`، `assessed_count`، `assessment_mode`، `assessment_required`، `skipped_sources`، `refusals`، `routing`، `elapsed_seconds`، `debug_log`، و`message`. يحتوي `top_roles` على أول خمسة مناصب.
 - فشل: `status: "error"`, `message`, `job_id`, و`sweep_status: "failed"`.
 
 يفشل عملية التسجيل لوظيفة إذا كان مسار الملف الشخصي غير متوفر أو غير قابل للقراءة؛ هذا الخطأ لا يحتوي على أي رمز مثل `job_id`.

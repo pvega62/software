@@ -29,7 +29,8 @@ Sweepyのコードを変更したり、新しい求人情報のソースを追�
 | 2. 重複データの削除 | `swee.py` | 各ジョブリンクの結果を1つのカードに統合する。 |
 | 2. 地域別フィルタリング | `engine/locations.py` | 国家や地域の条件を適用します。`unknown_location` を使用して、読み取れない行を除外します。 |
 | 2. 行方不明者の遺体の回収 | `engine/backfill.py` | 投稿テキストが指定されていない上位の役割について、そのテキストを読み取る。範囲は`backfill_limit`. また、各ページがリンクしている雇用主のATSリンクも収集し、テナントのデータ収集に活用する。 |
-| 2. 故障した基板の報告 | `engine/board_health.py` | 7日間、404または410を返したボードを記録し、プローブもスイープもそのボードを再試行しない。403、429、またはタイムアウトの場合は、ボードは削除されない。 |
+| 2. 故障した基板の報告 | `engine/board_health.py` | 404 または 410 を返したボードを 7 日間記録し、ボードごとのルーティング歩留まり（`routing_yields.json`）を保存します。403、429、またはタイムアウトではボードを廃止しません。 |
+| 2. 共有ボードのルーティング | `engine/routing.py` | 学習した歩留まりに基づいて各共有ボードに 1 つの所有者を割り当て、所有者が何も返さない場合や 429 に達した場合に、上限付きの追加取得を計画します。 |
 | 2. ボードリストの拡充 | `engine/board_discovery.py` | Wayback CDXインデックス、urlscan.io、Ashbyの顧客ページ、およびディスク上の雇用主名から、入居候補者を調査する。`swee.py --discover-boards` それを実行する。 |
 | シフトと認証情報によるフィルタリング | `engine/filters.py` | プロフィールで指定された条件に合致する場合のみ投稿を表示し、フィルターによって表示内容が空になる場合はその投稿を非表示にする。 |
 | 3. 3. URLの有効性の確認 | `engine/validator.py` | すべてのリンクをHTTP `HEAD`のリクエストと`GET`のフォールバックを用いてチェックし、不要な投稿を削除する。 |
@@ -61,7 +62,7 @@ Sweepyのコードを変更したり、新しい求人情報のソースを追�
 | 検索認証情報の保存方法 | `engine/secrets.py` （その店）と`engine/site_search.py` （プロバイダーへの呼び出し） |
 | その`site:` クエリのテキスト、または掲示板の管理者 | `engine/site_search.py`, それから`engine/config.py` ウィザード用 |
 | 外国の価格がいくらに換算されるか | `engine/currency.py`; スナップショットは`data/fx/rates.json` |
-| どの掲示板が「ライブ」とみなされるか | `engine/board_health.py`、および`data/sources/<platform>_dead.txt` |
+| どの掲示板が「ライブ」とみなされるか | `engine/board_health.py`、`data/sources/<platform>_dead.txt`、および `data/sources/routing_yields.json` |
 | コマンドラインフラグ | `swee.py` |
 | MCPツール | `server.py` |
 
@@ -116,6 +117,7 @@ Sweepyのコードを変更したり、新しい求人情報のソースを追�
 | `engine/timefmt.py` | レポートファイル名のタイムゾーン設定。 |
 | `engine/portfolio.py` | ポートフォリオのソース情報、データの抽出、および各トラックごとの照会処理。 |
 | `engine/resolve.py` | 読者アダプター間で共有される、タイトルと企業名のマッチングを支援するツール。 |
+| `engine/routing.py` | `jobspy` と `jobdrop` にわたるボードの所有権、学習した歩留まりの上書き、および上限付きの追加取得計画です。 |
 
 ### 確定的なソース
 

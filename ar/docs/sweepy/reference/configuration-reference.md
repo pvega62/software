@@ -312,7 +312,8 @@ export:
 | `sources` | `jobspy.glassdoor` | لا | `true` | استعلام Glassdoor عبر `python-jobspy`. |
 | `sources` | `jobspy.zip_recruiter` | لا | `true` | استعلام ZipRecruiter عبر `python-jobspy`. |
 | `sources` | `jobspy.sites` | لا | `["linkedin", "indeed", "glassdoor", "zip_recruiter"]` | يعرض JobSpy البيانات كقائمة، وله الأولوية على صيغة القيم المنطقية المكتوبة باستخدام `jobspy.linkedin`. |
-| `sources` | `jobspy.fetch_descriptions` | لا | `true` | استرجاع نص الإعلان الكامل للتقييم. ضبط قيمة `false` لتسريع عمليات المسح في حالات الدرجات المنخفضة. |
+| `sources` | `jobspy.fetch_descriptions` | لا | `true` | جلب نص الإعلان الكامل داخل JobSpy. يُعطّل Sweepy ذلك وقت التشغيل عند تشغيل `search.backfill`. |
+| `sources` | `routing.enabled` | لا | `false` | توجيه كل لوحة مشتركة إلى محرك واحد (`jobspy` أو `jobdrop`) باستخدام العوائد المتعلّمة، واستكمال اللوحات الفارغة أو المقيّدة بـ `429`. |
 | `sources` | `jobspy.proxies` | لا | `[]` | تُكتب أهداف البروكسي على الشكل `user:pass@host:port`. بيانات اعتماد البروكسي تبقى على جهازك. |
 | `sources` | `jobspy.user_agent` | لا | `null` | وكيل المستخدم لطلبات JobSpy؛ يتم تجاهله لاستخدام القيمة الافتراضية الخاصة بمتصفح Chrome. |
 | `sources` | `greenhouse.enabled` | لا | `true` | تشغيل أو إيقاف مصدر البيانات في “الصوبة” (Greenhouse). |
@@ -370,6 +371,8 @@ export:
 | `history` | `match` | لا | `"url+role"` | `url` يتطابق فقط مع عنوان الإعلان نفسه. | `url+role` يتطابق أيضًا مع نفس العنوان والشركة والموقع المذكورين في لوحة إعلانات أخرى.
 | `history` | `path` | لا | `null` | موقع قاعدة بيانات التاريخ. | `null` يستخدم `~/.sweepy/history.db`، و`SWEEPY_HISTORY_PATH` يغير كلاهما.
 | `orchestrator` | `timeout_per_source_seconds` | لا | `180` | يمكن أن تعمل المصدر لثوانٍ قبل أن يتوقف برنامج Sweepy عنه. |
+| `orchestrator` | `parallel_engines` | لا | `true` | تشغيل الاكتشاف الأصلي لـ ATS والمحركات الاختيارية بالتوازي. |
+| `orchestrator` | `engine_stagger_seconds` | لا | `3` | تأخير قبل تشغيل المحركات الاختيارية بالتوازي مع الاكتشاف الأصلي. |
 | `orchestrator` | `circuit_breaker.failure_threshold` | لا | `5` | في حالة حدوث عدة أخطاء متتالية، يتوقف برنامج Sweepy عن استخدام هذا المصدر. |
 | `orchestrator` | `circuit_breaker.cooldown_seconds` | لا | `30` | عدد الثواني التي ينتظرها برنامج Sweepy قبل أن يحاول مرة أخرى تنفيذ الطلب من المصدر الذي تم تخطيه. |
 | `report` | `style` | لا | `"cards"` | تنسيق التقرير: `cards` أو `legacy`. |

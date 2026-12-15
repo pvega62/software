@@ -312,7 +312,8 @@ export:
 | `sources` | `jobspy.glassdoor` | 否 | `true` | 通过 `python-jobspy` 访问 Glassdoor 网站。 |
 | `sources` | `jobspy.zip_recruiter` | 否 | `true` | 通过 `python-jobspy` 查询 ZipRecruiter。 |
 | `sources` | `jobspy.sites` | 否 | `["linkedin", "indeed", "glassdoor", "zip_recruiter"]` | JobSpy 以列表形式显示数据；其优先级高于使用 `jobspy.linkedin` 格式的布尔值。 |
-| `sources` | `jobspy.fetch_descriptions` | 否 | `true` | 获取完整的招聘信息文本以进行评分。设置 `false` 可以加快评分速度（但评分结果可能较低）。 |
+| `sources` | `jobspy.fetch_descriptions` | 否 | `true` | 在 JobSpy 内抓取完整职位文本。当 `search.backfill` 运行时，Sweepy 会禁用此功能。 |
+| `sources` | `routing.enabled` | 否 | `false` | 根据学习到的产出率，将每个共享招聘板路由到一个引擎（`jobspy` 或 `jobdrop`），并对无结果或受 `429` 限流的招聘板进行补抓。 |
 | `sources` | `jobspy.proxies` | 否 | `[]` | 代理目标被写为 `user:pass@host:port` 的形式。代理凭据会保存在您的机器上。 |
 | `sources` | `jobspy.user_agent` | 否 | `null` | JobSpy 请求的用户代理（User Agent）。如果使用内置的 Chrome 值，可以忽略此字段。 |
 | `sources` | `greenhouse.enabled` | 否 | `true` | 控制 Greenhouse 源代码的开启或关闭状态。 |
@@ -370,6 +371,8 @@ export:
 | `history` | `match` | No | `"url+role"` | `url` 仅匹配完全相同的发布地址。`url+role` 除了匹配相同的标题和公司信息外，还会匹配该帖子在另一个论坛上的位置信息。 |
 | `history` | `path` | 否 | `null` | 历史数据数据库的位置。`null` 使用 `~/.sweepy/history.db`，而 `SWEEPY_HISTORY_PATH` 会覆盖这两者的设置。 |
 | `orchestrator` | `timeout_per_source_seconds` | 否 | `180` | Sweepy 在停止之前，允许某个源代码运行最多几秒钟。 |
+| `orchestrator` | `parallel_engines` | 否 | `true` | 并发运行原生 ATS 发现和可选引擎。 |
+| `orchestrator` | `engine_stagger_seconds` | 否 | `3` | 在原生发现的同时启动可选引擎前的延迟。 |
 | `orchestrator` | `circuit_breaker.failure_threshold` | 否 | `5` | 如果连续出现多次失败，Sweepy 将跳过该数据源。 |
 | `orchestrator` | `circuit_breaker.cooldown_seconds` | 否 | `30` | Sweepy在重试被跳过的源之前会等待的秒数。 |
 | `report` | `style` | 否 | `"cards"` | 报告布局：`cards` 或 `legacy`。 |

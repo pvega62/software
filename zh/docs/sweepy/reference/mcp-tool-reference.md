@@ -58,7 +58,7 @@
 
 ###`site_search`
 
-运行配置文件的板级作用域`site:` 在所有 ATS 主机上进行搜索。这是解决“浅扫”问题的方案：发布在某块板主机上的帖子若未被任何目录收录，则原本不可见；而对该主机进行一次查询，即可覆盖其上的所有租户。
+在 ATS 主机上运行配置文件中按招聘板限定的 `site:` 搜索。针对某个 ATS 域名的一次查询，即可找到目录遗漏的雇主发布的职位。
 
 | 参数 | 类型 | 默认 | 描述 |
 |:----------|:-----|:--------|:------------|
@@ -136,7 +136,7 @@ Sweepy 为每个工具都定义了四个 MCP 注解（MCP annotations）。兼�
 | `sources_config` | object | `null` | 首先合并了那些额外的设置（标记为 `sources`），例如 `{"keyed_api": {"providers": ["adzuna"]}}`。 |
 | `dry_run` | 布尔值 | `false` | 验证计划内容并生成报告，但不会写入文件。 |
 
-返回 `profile_path`、`enabled_engines`、`boards_in_use`、`locale_boards`、`engines_not_enabled`、已生成的 `sources` 内容以及 `dry_run`。
+返回 `profile_path`、`enabled_engines`、`boards_in_use`、`locale_boards`、`engines_not_enabled`、`routing`、已写入的 `sources` 块以及 `dry_run`。
 
 ### `profile_interview_questions`
 
@@ -197,7 +197,7 @@ Sweepy 为每个工具都定义了四个 MCP 注解（MCP annotations）。兼�
 | `assessment` | 字符串 | `"agent"` | 报告门（Report Gate）。 只要任何一张卡片中包含与目标关键词重叠的文字，`agent`就会阻止该报告的生成。 `keyword` 允许仅使用关键词来生成报告。 |
 | `output_filename` | 字符串 | `null` | 自定义路径（Custom Path）。默认值为 `profiles/{name}_{title}.yaml`。Sweepy 会将路径的两部分都转换为小写，并将所有非字母数字字符替换为 `_`。 |
 
-`orchestrator_config` 接收一个包含 `timeout_per_source_seconds` 和一个包含 `circuit_breaker` 的对象，以及 `failure_threshold` 和 `cooldown_seconds` 的值。
+`orchestrator_config` 接受 `timeout_per_source_seconds`、`parallel_engines`、`engine_stagger_seconds`，以及包含 `failure_threshold` 和 `cooldown_seconds` 的 `circuit_breaker` 对象。新的 MCP 配置文件默认启用 `sources.routing.enabled: true`。
 
 `history_config` 会接收`enabled`、`retention_days`、`match`和`path`这三个输入值；`retention_days`的默认值为`4`；`match`可以接受`url`或`url+role`这两个输入值；`path`的默认值为`~/.sweepy/history.db`。
 
@@ -240,7 +240,7 @@ Sweepy 为每个工具都定义了四个 MCP 注解（MCP annotations）。兼�
 返回以下三种数据之一：
 
 - 运行：包括`sweep_status`、`job_id`、`progress`，以及`step`、`total`、`label`、`elapsed_seconds`、`debug_log`和`message`。
-- 已完成的任务：`sweep_status`、`job_id`、`discovered_count`、`new_count`、`previously_seen_count`、`active_count`、`top_match`、`top_roles`、`reports`、`job_ids`、`card_count`、`assessed_count`、`assessment_mode`、`assessment_required`、`skipped_sources`、`elapsed_seconds`、`debug_log` 和 `message`。`top_roles` 对应前五个角色。
+- 已完成的任务：`sweep_status`、`job_id`、`discovered_count`、`new_count`、`previously_seen_count`、`active_count`、`top_match`、`top_roles`、`reports`、`job_ids`、`card_count`、`assessed_count`、`assessment_mode`、`assessment_required`、`skipped_sources`、`refusals`、`routing`、`elapsed_seconds`、`debug_log` 和 `message`。`top_roles` 对应前五个角色。
 - 失败：`status: "error"`、`message`、`job_id` 和 `sweep_status: "failed"`。
 
 如果缺少或无法读取求职者的个人资料路径（profile path），招聘流程将无法继续进行。该错误信息中不包含任何占位符（`job_id`）。

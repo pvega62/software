@@ -312,7 +312,8 @@ Sweepyでは、設定を省略した場合にはデフォルト値が適用さ�
 | `sources` | `jobspy.glassdoor` | いいえ | `true` | `python-jobspy`を通じてGlassdoorにクエリを送信します。 |
 | `sources` | `jobspy.zip_recruiter` | いいえ | `true` | `python-jobspy` を通じてZipRecruiterにクエリを送信します。 |
 | `sources` | `jobspy.sites` | いいえ | `["linkedin", "indeed", "glassdoor", "zip_recruiter"]` | JobSpyはリストとして扱われます。これは`jobspy.linkedin`スタイルのブール値よりも優先されます。 |
-| `sources` | `jobspy.fetch_descriptions` | いいえ | `true` | スコアングのために投稿内容全体を取得します。スコアが低い場合には、`false`を設定してより迅速に処理を行います。 |
+| `sources` | `jobspy.fetch_descriptions` | いいえ | `true` | JobSpy 内で求人本文全体を取得します。`search.backfill` が実行されると、Sweepy は実行時にこの取得を無効にします。 |
+| `sources` | `routing.enabled` | いいえ | `false` | 学習した歩留まりを使用して各共有ボードを 1 つのエンジン（`jobspy` または `jobdrop`）にルーティングし、空のボードや `429` でスロットルされたボードを補完します。 |
 | `sources` | `jobspy.proxies` | いいえ | `[]` | プロキシのターゲットは`user:pass@host:port`として記述されます。プロキシの認証情報はお使いのマシンに残ります。 |
 | `sources` | `jobspy.user_agent` | なし | `null` | JobSpyのリクエストに使用されるユーザーエージェントです。内蔵のChromeの値を使用する場合はこれを省略してください。 |
 | `sources` | `greenhouse.enabled` | いいえ | `true` | Greenhouseのソースをオンまたはオフにします。 |
@@ -370,6 +371,8 @@ Sweepyでは、設定を省略した場合にはデフォルト値が適用さ�
 | `history` | `match` | No | `"url+role"` | `url`は、投稿アドレスが完全に一致する場合のみマッチします。`url+role`は、別の掲示板にある同じタイトル、会社、所在地もマッチします。 |
 | `history` | `path` | なし | `null` | ヒストリーデータベースの保存場所。| `null` は `~/.sweepy/history.db` を使用し、`SWEEPY_HISTORY_PATH` はその両方を上書きする。
 | `orchestrator` | `timeout_per_source_seconds` | いいえ | `180` | Sweepyが実行を停止するまでに、1つのソースが実行される秒数。 |
+| `orchestrator` | `parallel_engines` | いいえ | `true` | ネイティブ ATS ディスカバリーとオプションのエンジンを同時に実行します。 |
+| `orchestrator` | `engine_stagger_seconds` | いいえ | `3` | ネイティブディスカバリーと並行してオプションエンジンを開始するまでの遅延です。 |
 | `orchestrator` | `circuit_breaker.failure_threshold` | いいえ | `5` | Sweepyがそのソースをスキップする前に連続して発生した失敗回数。 |
 | `orchestrator` | `circuit_breaker.cooldown_seconds` | いいえ | `30` | Sweepyがスキップしたソースの再試行を行うまでの待機時間（秒） |
 | `report` | `style` | いいえ | `"cards"` | レポートのレイアウト：`cards` または `legacy`。 |

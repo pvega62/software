@@ -29,7 +29,8 @@ Sautez cette page si vous souhaitez effectuer des opérations de nettoyage (swee
 | 2. Suppression des doublons | `swee.py` | Fusion des résultats en une seule carte par lien d’emploi. |
 | 2. Filtrage par lieu | `engine/locations.py` | Applique le filtre par pays et le filtre par région. `unknown_location` détermine les lignes qui ne peuvent pas être lues. |
 | 2. Récupérer les corps qui manquent | `engine/backfill.py` | Lit le texte de l'annonce pour les postes les plus recherchés qui sont arrivés sans texte, délimité par `backfill_limit`. Il récupère aussi les liens ATS des employeurs vers lesquels chaque page renvoie, pour la collecte des données du tenant. |
-| 2. Signaler une carte défectueuse | `engine/board_health.py` | Enregistre une carte qui a renvoyé un code 404 ou 410 pendant sept jours, pour que ni les sondes ni le balayage ne la réessayent. Un code 403, un 429 ou un délai d'attente ne la retire jamais de la liste. |
+| 2. Signaler une carte défectueuse | `engine/board_health.py` | Consigne pendant sept jours un site ayant répondu 404 ou 410, et stocke les rendements de routage par site (`routing_yields.json`). Un 403, un 429 ou un délai d'expiration ne met jamais un site hors service. |
+| 2. Routage des sites partagés | `engine/routing.py` | Attribue à chaque site partagé un propriétaire d'après les rendements appris et planifie des compléments limités lorsqu'un propriétaire ne renvoie rien ou reçoit un 429. |
 | 2. Élargir les listes de forums | `engine/board_discovery.py` | Recherche des locataires potentiels dans l'index Wayback CDX, sur urlscan.io, sur la page des clients d'Ashby et parmi les noms d'employeurs enregistrés sur le disque. `swee.py --discover-boards` c'est lui qui s'en charge. |
 | Filtrage par décalage horaire et informations d’identification | `engine/filters.py` | Une annonce n’est supprimée que si le profil spécifie les conditions requises ; elle est réintégrée si le filtre rendrait la liste vide. |
 | 3. 3. Validation des URL | `engine/validator.py` | Il vérifie chaque lien en utilisant une requête de type « HTTP `HEAD` » et un plan de secours (fallback) de type « `GET` ». Il supprime ensuite les publications obsolètes ou inutiles. |
@@ -61,7 +62,7 @@ Sautez cette page si vous souhaitez effectuer des opérations de nettoyage (swee
 | Comment un identifiant de recherche est stocké | `engine/secrets.py` (le magasin) et `engine/site_search.py` (l'appel du fournisseur) |
 | Le `site:` le texte de la requête ou les modérateurs du forum | `engine/site_search.py`, puis `engine/config.py` pour l'assistant |
 | À quoi correspond un prix en devise étrangère ? | `engine/currency.py`; l'instantané est `data/fx/rates.json` |
-| Quels forums sont considérés comme actifs ? | `engine/board_health.py`, et `data/sources/<platform>_dead.txt` |
+| Quels forums sont considérés comme actifs ? | `engine/board_health.py`, `data/sources/<platform>_dead.txt` et `data/sources/routing_yields.json` |
 | Un paramètre de ligne de commande | `swee.py` |
 | Un outil MCP | `server.py` |
 
@@ -116,6 +117,7 @@ Sautez cette page si vous souhaitez effectuer des opérations de nettoyage (swee
 | `engine/timefmt.py` | Résolution de l’heure zone pour les noms de fichiers de rapport. |
 | `engine/portfolio.py` | Sources du portefeuille, extraction de données et recherche par piste. |
 | `engine/resolve.py` | Outils d’alignement des titres et des noms d’entreprises partagés par les adaptateurs de lecture. |
+| `engine/routing.py` | Attribution des sites, surcharges de rendement apprises et planification de compléments limités entre `jobspy` et `jobdrop`. |
 
 ### Sources déterministes
 

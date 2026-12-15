@@ -28,7 +28,7 @@ sources:
 
 | اسم الأداة | مفتاح التكوين | قوائم البيانات الأولية الاختيارية | نقطة النهاية (endpoint) | سلوك النظام حسب البلد |
 |:-------|:-----------|:----------|:---------|:-----------------|
-| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true` | البذور غير المصنفة تستجيب لكل ملف شخصي |
+| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs` | يقرأ القائمة أولًا ويجلب `/jobs/{id}` فقط للعناوين المطابقة |
 | آشبي | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | البذور غير المصنفة تستجيب لكل ملف شخصي |
 | المقبض | `sources.lever` | `data/sources/lever_companies.txt` (8) | `api.lever.co/v0/postings/{company}?mode=json` | البذور غير المصنفة تجيب على كل ملف شخصي |
 | قابل للتطبيق | `sources.workable` | `data/sources/workable_slugs.txt` (9) | `apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | البذور غير المصنفة تستجيب لكل ملف شخصيات |
@@ -160,11 +160,11 @@ Locale board MyCareersFuture serves SG; set sources.locale_boards.enabled: true 
 
 تحتاج العناصر `mcf`، `bayt`، `nzgovt`، و`jobswa` إلى معالجة خاصة، وكل قارئ يتعامل مع حالتها بشكل منفصل. أما العناصر `mcf`، `bayt`، و`nzgovt` فإنها تزيد من مدة انتظار التنفيذ (timeout)، بينما يقوم العنصر `jobswa` بعرض خمسة حقول مخفية ويقدم الإجابات باستخدام تقنية Turbo Stream. اللوحة التي تُرجع نتائج فحص الروبوت (bot check) تُظهر رسالة خطأ محددة بدلاً من إعلان أن السوق فارغ. تحتوي قائمة [التنبيهات المتعلقة بالإعدادات المحلية](https://pvega62.github.io/software/ar/docs/sweepy/locale-caveats.md) على معلومات حول الخصائص الفريدة لكل لوحة.
 
-تتميز ثلاث من أحدث اللوحات بخاصية فريدة يجدر بك معرفتها قبل قراءة بطاقاتها:
+خصوصيات المحلل والنقل الخاصة بكل لوحة:
 
-- **`eluta`** يُظهر سعر الساعة مع `/hr` لاحقة ورقم سنوي بدون أي لاحقة على الإطلاق، لذا يقرأ القارئ القيمة على أنها الوحدة. يرفض المجلس مجموعة تشفير DHE التي يقدمها لغة Python أولاً، لذا يقوم القارئ بإنشاء سياق TLS بدون DHE بدلاً من خفض مستوى الأمان.
-- **`alberta`** لا يُذكر فيها اسم صاحب العمل، لأن المقاطعة هي صاحب العمل. ولا يرد ذلك أبدًا في ملف تعريف تورونتو: حيث تعلن الهيئة `regions: ("AB",)`، وبوابة المنطقة تستبعده بنفس الطريقة التي تستبعد بها وظيفة «جوبس» في ولاية أستراليا الغربية عند تحديد معايير البحث في سيدني.
-- **`bandana`** يُشير إلى مربع محيط، وليس إلى اسم مكان، ولا تحمل صفوفه أي عناوين. يقوم القارئ بتحديد موقع مركز مدينة أمريكية، ويطلب المربع المحيط بها، ويقرأ ما يصل إلى اثنتي عشرة صفحة من المنشورات لمعرفة العناوين. أما المدينة التي لا يستطيع تحديد موقعها، فلا تُرجع أي نتائج، بدلاً من عرض نتائج أمريكية من أي مكان آخر، ولهذا السبب لا يحصل الملف الشخصي الكندي على أي صفوف منها.
+- **`eluta`** يطبع `/hr` على الأجور بالساعة ويحذف الوحدات من الرواتب السنوية. يستنتج القارئ الوحدة من المقدار. كما يرفض الخادم مجموعة تشفير DHE الافتراضية في Python. يُهيّئ Sweepy سياق TLS بدون DHE بدلًا من خفض مستوى الأمان.
+- **`alberta`** يحذف حقل صاحب العمل لأن المقاطعة هي صاحب العمل. يعلن `regions: ("AB",)`. يتخطاه ملف تعريف Toronto تمامًا كما يتخطى Jobs WA حالة Sydney.
+- **`bandana`** يستعلم حسب المربع المحيط الجغرافي ويحذف العناوين من صفوف البحث. يحدد القارئ الموقع الجغرافي لمركز مدينة أمريكية ويقرأ حتى اثنتي عشرة صفحة إعلان لاستخراج العناوين. المدن التي تعذّر تحديد موقعها أو المدن غير الأمريكية تُرجع صفر صفوف.
 
 ## المصادر المجانية
 
@@ -229,14 +229,15 @@ sources:
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 sources:
+  routing:
+    enabled: true
   jobspy:
-    linkedin: true
-    indeed: true
-    glassdoor: true
-    zip_recruiter: true
+    sites: [linkedin, indeed, glassdoor, zip_recruiter]
     proxies: []          # opt-in, read from this file only
-    fetch_descriptions: true
+    fetch_descriptions: false
 ```
+
+يؤدي تعيين `sources.routing.enabled: true` إلى منح كل لوحة مشتركة مالكًا واحدًا بين `jobspy` و`jobdrop`، باستخدام العوائد المتعلّمة في `data/sources/routing_yields.json`. عندما لا يعيد المالك شيئًا أو يتلقى HTTP `429`، يستكمل Sweepy تلك اللوحة على المحرك الشقيق. يقتصر كل استكمال على 3 عناوين و30 ثانية لكل عنوان، ويتخطى المحركات الشقيقة التي تلقّت `429` بالفعل في الجولة نفسها.
 
 ### المحركات الاختيارية \{#optional-engines\}
 
@@ -326,7 +327,7 @@ platforms:
 
 | نوع المنصة | أمثلة | التوافق | ملاحظات |
 |:--------------|:---------|:--------------|:--------|
-| **نظام إدارة التوظيف العام (ATS) JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **مدعوم بشكل كامل** | يوفر حزمة البيانات الواحدة عنوان الوظيفة ومكانها. كما تقوم Greenhouse، Ashby، Lever، Workable، Personio، وRecruitee بإرجاع محتوى الوظيفة أيضًا. أما SmartRecruiters وWorkday فإنهما يقومان باسترجاع المحتوى بشكل منفصل، وذلك ضمن حدود المعلومات المحددة بـ `max_details`. يقوم Rippling بتقييم الوظيفة بناءً على عنوانها حتى يتم قراءة صفحة التفاصيل الكاملة. |
+| **نظام إدارة التوظيف العام (ATS) JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **مدعوم بشكل كامل** | توفّر حمولة واحدة العنوان والمكان. تعيد Ashby وLever وWorkable وPersonio وRecruitee أيضًا نص الإعلان. يجلب Greenhouse المسار `/jobs/{id}` للعناوين المطابقة. يجلب SmartRecruiters وWorkday نصوص الإعلانات بشكل منفصل، بحدّ تحدده `max_details`. يمنح Rippling درجات بناءً على العنوان إلى أن يقرأ الاستكمال الصفحة |
 | **تم تقديمه بواسطة الخادمHTML** | مدمج في نيويورك (Built In NYC)، ريد (Reed)، بايت (Bayt)، كاريرجانكشن (CareerJunction) | **مدعوم** | قد يحتاج جسم الإعلان إلى طلب ثانٍ، ويتم تحديده بواسطة `max_details` |
 | **البوابات المحمية بأنظمة أمان (Auth-walled portals)** | شبكات الشركات الداخلية (corporate intranets) | **غير مدعومة** | تتطلب ملفات تعريف الدورة (session cookies) أو بيانات اعتماد موحدة (SSO credentials). |
 | **لوحات محمية بالروبوتات (Bot-walled boards)** | SEEK, CareerOne, I Work for NSW, NEOGOV, hh.ru, Wuzzuf | **تم رفض الوصول** | يتم استبدال النتيجة الفارغة برسالة خطأ محددة، وتظل هذه اللوحات غير متاحة للعامة بشكل متعمد. |

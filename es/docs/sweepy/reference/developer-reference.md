@@ -29,7 +29,8 @@ Si deseas ejecutar las operaciones de limpieza (sweep), ignora esta página. Com
 | 2. Procesamiento de datos para eliminar duplicaciones | `swee.py` | Fusiona los resultados en una única información por cada enlace de empleo. |
 | 2. Filtrado por lugar | `engine/locations.py` | Aplica el filtro de país y el filtro de área. `unknown_location` determina las filas que no se pueden leer. |
 | 2. Recuperación de los cadáveres que faltan | `engine/backfill.py` | Lee el texto de la publicación de los roles principales que llegaron sin él, delimitado por `backfill_limit`. Además, recopila los enlaces a los ATS de las empresas a los que apunta cada página, para la recopilación de datos del inquilino. |
-| 2. Cómo anunciar que una placa ha dejado de funcionar | `engine/board_health.py` | Marca como inactiva una placa que haya devuelto un 404 o un 410 durante siete días, para que ni las sondas ni el barrido vuelvan a intentarlo. Un 403, un 429 o un tiempo de espera nunca la marcan como inactiva. |
+| 2. Cómo anunciar que una placa ha dejado de funcionar | `engine/board_health.py` | Registra un tablero que respondió 404 o 410 durante siete días y almacena los rendimientos de enrutamiento por tablero (`routing_yields.json`). Un 403, un 429 o un tiempo de espera agotado nunca retira un tablero. |
+| 2. Enrutamiento de tableros compartidos | `engine/routing.py` | Asigna a cada tablero compartido un propietario a partir de rendimientos aprendidos y planifica complementos acotados cuando un propietario no devuelve nada o alcanza un 429. |
 | 2. Ampliar las listas de la junta | `engine/board_discovery.py` | Busca posibles inquilinos en el índice Wayback CDX, en urlscan.io, en la página de clientes de Ashby y entre los nombres de las empresas que hay en el disco. `swee.py --discover-boards` lo lleva. |
 | 2. Filtrado por turno y credenciales | `engine/filters.py` | Se elimina un anuncio solo cuando el perfil establece los términos requeridos; se retira el filtro si este haría que la lista de anuncios quedara vacía. |
 | 3. 3. Validación de URL | `engine/validator.py` | Comprueba cada enlace mediante una solicitud de tipo HTTP `HEAD` y, como alternativa, utiliza una solicitud de tipo `GET`. Además, elimina los contenidos que ya no son relevantes (es decir, los “postings” obsoletos). |
@@ -61,7 +62,7 @@ Si deseas ejecutar las operaciones de limpieza (sweep), ignora esta página. Com
 | Cómo se almacena una credencial de búsqueda | `engine/secrets.py` (la tienda) y `engine/site_search.py` (la llamada del proveedor) |
 | El `site:` texto de la consulta o los administradores del foro | `engine/site_search.py`, y luego `engine/config.py` para el asistente |
 | A qué equivale un precio en moneda extranjera | `engine/currency.py`; la instantánea es `data/fx/rates.json` |
-| ¿Qué foros se consideran activos? | `engine/board_health.py`, y `data/sources/<platform>_dead.txt` |
+| ¿Qué foros se consideran activos? | `engine/board_health.py`, `data/sources/<platform>_dead.txt` y `data/sources/routing_yields.json` |
 | Una opción de línea de comandos | `swee.py` |
 | Una herramienta basada en MCP | `server.py` |
 
@@ -116,6 +117,7 @@ Si deseas ejecutar las operaciones de limpieza (sweep), ignora esta página. Com
 | `engine/timefmt.py` | Definición de la zona horaria para nombres de archivos de informes. |
 | `engine/portfolio.py` | Fuentes de información sobre portafolios profesionales y búsqueda de detalles específicos por puesto. |
 | `engine/resolve.py` | Herramientas de comparación de títulos y empresas, utilizadas por los adaptadores de visualización. |
+| `engine/routing.py` | Propiedad de tableros, anulaciones de rendimientos aprendidos y planificación de complementos acotados entre `jobspy` y `jobdrop`. |
 
 ### Fuentes determinísticas
 

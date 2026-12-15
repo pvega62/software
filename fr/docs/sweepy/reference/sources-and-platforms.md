@@ -28,7 +28,7 @@ Les neuf lecteurs ATS ouvrent directement le système de recrutement, et chacun 
 
 | Lecteur | Clé de configuration | Liste de points de départ optionnelle | Point de terminaison | Comportement par pays |
 |:-------|:-----------|:----------|:---------|:-----------------|
-| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true` | Les “seeds” non étiquetés répondent à chaque profil. |
+| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs` | Lit d'abord l'annonce et récupère `/jobs/{id}` uniquement pour les titres correspondants |
 | Ashby | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | Les “seeds” non étiquetés répondent à chaque profil. |
 | Levier | `sources.lever` | `data/sources/lever_companies.txt` (8) | `api.lever.co/v0/postings/{company}?mode=json` | Les “seeds” non étiquetés répondent à chaque profil. |
 | Facile à utiliser | `sources.workable` | `data/sources/workable_slugs.txt` (9) | `apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | Les réponses générées par le système répondent à chaque profil |
@@ -160,11 +160,11 @@ Le guide liste tous les organismes nationaux de recrutement pour le pays du prof
 
 Les éléments `mcf`, `bayt`, `nzgovt` et `jobswa` nécessitent un traitement spécial ; chaque lecteur interprète ces éléments selon ses propres règles. Les éléments `mcf`, `bayt` et `nzgovt` prolongent la durée d’attente (timeout). L’élément `jobswa` affiche cinq champs cachés et fournit des réponses via un flux de données rapide (Turbo Stream). Un tableau qui retourne un résultat de vérification par bot génère une erreur spécifique au lieu de signaler un marché vide. Les [précautions relatives aux paramètres régionaux](https://pvega62.github.io/software/fr/docs/sweepy/locale-caveats.md) décrivent les particularités de chaque tableau.
 
-Trois des tout nouveaux plateaux ont une particularité qu'il faut connaître avant de lire leurs cartes :
+Particularités de l'analyseur et du transport propres à chaque site :
 
-- **`eluta`** affiche un tarif horaire avec un `/hr` un suffixe et un chiffre annuel sans aucun suffixe, ce qui fait que le lecteur interprète la valeur comme étant l'unité. Le serveur refuse la suite de chiffrement DHE proposée en premier par Python, alors le lecteur établit une connexion TLS sans DHE plutôt que de baisser le niveau de sécurité.
-- **`alberta`** n'indique aucun employeur, car c'est la province qui est l'employeur. Un profil de Toronto ne le mentionne jamais : le conseil précise `regions: ("AB",)`, et le filtre régional l'écarte, tout comme il écarte les offres d'emploi en Australie-Occidentale pour un profil à Sydney.
-- **`bandana`** renvoie un cadre de sélection, pas un nom de lieu, et ses lignes ne comportent aucun titre. Le lecteur identifie le centre-ville d'une ville américaine, demande le cadre qui l'entoure, puis consulte jusqu'à douze pages de résultats pour en connaître les titres. Une ville qu'il ne parvient pas à localiser ne renvoie aucun résultat, plutôt que des résultats américains provenant de n'importe où ; c'est pour ça qu'un profil canadien n'obtient aucune ligne de cette source.
+- **`eluta`** affiche `/hr` pour les taux horaires et omet l'unité des salaires annuels. Le lecteur déduit l'unité de l'ordre de grandeur. Le serveur refuse aussi la suite de chiffrement DHE par défaut de Python. Sweepy monte un contexte TLS sans DHE plutôt que d'abaisser le niveau de sécurité.
+- **`alberta`** omet le champ employeur car la province est l'employeur. Il déclare `regions: ("AB",)`. Un profil Toronto l'ignore, tout comme Jobs WA pour Sydney.
+- **`bandana`** interroge par boîte englobante géographique et omet les titres des lignes de recherche. Le lecteur géocode le centre d'une ville américaine et parcourt jusqu'à douze pages d'offres pour extraire les titres. Les villes non localisées ou hors États-Unis renvoient zéro ligne.
 
 ## Feuilles de données gratuites
 
@@ -229,14 +229,15 @@ Adzuna consulte l’index pour déterminer le pays associé au profil ; si le pa
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 sources:
+  routing:
+    enabled: true
   jobspy:
-    linkedin: true
-    indeed: true
-    glassdoor: true
-    zip_recruiter: true
+    sites: [linkedin, indeed, glassdoor, zip_recruiter]
     proxies: []          # opt-in, read from this file only
-    fetch_descriptions: true
+    fetch_descriptions: false
 ```
+
+Définir `sources.routing.enabled: true` attribue à chaque site partagé un propriétaire unique entre `jobspy` et `jobdrop`, en utilisant les rendements appris dans `data/sources/routing_yields.json`. Lorsqu'un propriétaire ne renvoie rien ou rencontre le code HTTP `429`, Sweepy complète ce site sur le site frère. Chaque complément est plafonné à 3 titres et 30 secondes par titre, et ignore les sites frères ayant déjà rencontré `429` lors de la même passe.
 
 ### Moteurs optionnels \{#optional-engines\}
 
@@ -326,7 +327,7 @@ Sweepy interprète les valeurs HTML et JSON sans utiliser de navigateur dépourv
 
 | Type de plateforme | Exemples | Compatibilité | Mises en garde |
 |:--------------|:---------|:--------------|:--------|
-| **Systèmes de gestion des candidatures (ATS) JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **Entièrement pris en charge** | Un seul envoi de données fournit le titre et l’adresse du poste. Greenhouse, Ashby, Lever, Workable, Personio et Recruitee retournent également le contenu détaillé du poste. SmartRecruiters et Workday récupèrent ce contenu séparément, à partir des données délimitées par `max_details`. Rippling affiche uniquement le titre du poste jusqu’à ce que les données complètes soient chargées. |
+| **Systèmes de gestion des candidatures (ATS) JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **Entièrement pris en charge** | Une seule charge utile fournit le titre et le lieu. Ashby, Lever, Workable, Personio et Recruitee renvoient aussi le corps. Greenhouse récupère `/jobs/{id}` pour les titres correspondants. SmartRecruiters et Workday récupèrent les corps séparément, limités par `max_details`. Rippling note selon le titre jusqu'à ce que le backfill lise la page |
 | **Affiché par le serveur** | Built In NYC, Reed, Bayt, CareerJunction | **Prisé** | Le corps d’une annonce peut nécessiter une seconde demande, délimitée par `max_details` |
 | **Portails protégés par authentification** | Intranets d’entreprise | **Non pris en charge** | Ces portails nécessitent des cookies de session ou des informations d’authentification SSO. |
 | **Boards protégés par des bots** | SEEK, CareerOne, I Work for NSW, NEOGOV, hh.ru, Wuzzuf | **Refusé** | Une erreur spécifique remplace le résultat vide, et ces plateformes sont délibérément exclues de la liste. |

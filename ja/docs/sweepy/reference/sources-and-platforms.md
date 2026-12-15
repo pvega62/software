@@ -28,7 +28,7 @@ sources:
 
 | リーダー | コンフィギュレーションキー | オプションのシードリスト | エンドポイント | 国別動作 |
 |:-------|:-----------|:----------|:---------|:-----------------|
-| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true` | タグ付けされていないシードデータがすべてのプロフィールに対して返答される |
+| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs` | まず一覧を読み取り、一致するタイトルについてのみ `/jobs/{id}` を取得します。 |
 | アシュビー | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | タグ付けされていないシードデータがすべてのプロフィールに対して回答を返す |
 | レバー | `sources.lever` | `data/sources/lever_companies.txt` (8) | `api.lever.co/v0/postings/{company}?mode=json` | タグ付けされていないシードデータがすべてのプロフィールに対して回答を返す |
 | 実行可能 | `sources.workable` | `data/sources/workable_slugs.txt` (9) | `apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | タグ付けされていないシードデータがすべてのプロフィールに対応している |
@@ -160,11 +160,11 @@ Locale board MyCareersFuture serves SG; set sources.locale_boards.enabled: true 
 
 `mcf`、`bayt`、`nzgovt`、`jobswa`には特別な処理が必要であり、各読者がそれぞれのケースを処理します。`mcf`、`bayt`、`nzgovt`ではタイムアウトが延長され、`jobswa`では5つの隠しフィールドが表示され、Turbo Streamを使用して回答が送信されます。ボットチェックを返す求人サイトはエラーとして扱われ、市場がないというメッセージは表示されません。[ロケールに関する注意事項](https://pvega62.github.io/software/ja/docs/sweepy/locale-caveats.md)には各サイトの特異な動作が記載されています。
 
-最新のボードのうち3つには、そのカードを読む前に知っておくべき特徴がある：
+ボード固有のパーサーとトランスポートの癖：
 
-- **`eluta`** は、時間単価を`/hr` 接尾辞が付いた値と、接尾辞が全くない年間数値があるため、読者はその数値を単位として解釈してしまう。ボードはPythonが最初に提案するDHE暗号スイートを拒否するため、読者はセキュリティレベルを下げる代わりに、DHEを使用しないTLSコンテキストを確立する。
-- **`alberta`** 雇用主の記載はない。というのも、雇用主は州だからだ。トロントのプロフィールには決してその記載はない。委員会は次のように宣言している`regions: ("AB",)`、そして地域ゲートは、シドニーのプロフィールでジョブズWAが除外されるのと同じように、これを除外する。
-- **`bandana`** は地名ではなく境界ボックスを返すものであり、その行にはタイトルが含まれていない。読者は米国の都市中心部を特定し、その周囲のボックスを求め、最大12ページの投稿ページを読み込んでタイトルを把握する。位置を特定できない都市については、米国内のどこからでも得られる結果ではなく、何も返さない。そのため、カナダのプロフィールからはこの機能による行が得られないのだ。
+- **`eluta`** は時給に `/hr` を表示し、年収の単位を省略します。リーダーは値の大きさから単位を推測します。サーバーは Python のデフォルトの DHE 暗号スイートも拒否します。Sweepy はセキュリティレベルを下げる代わりに、DHE なしの TLS コンテキストをマウントします。
+- **`alberta`** は州が雇用主であるため、雇用主フィールドを省略します。`regions: ("AB",)` を宣言します。Toronto のプロファイルは、Sydney の Jobs WA と同じようにこれをスキップします。
+- **`bandana`** は地理的な境界ボックスでクエリし、検索結果の行からタイトルを省略します。リーダーは米国の都市中心部をジオコーディングし、最大 12 件の求人ページを読み取ってタイトルを抽出します。位置を特定できない都市や米国外の都市は 0 行を返します。
 
 ## 無料のデータフィード
 
@@ -229,14 +229,15 @@ Adzunaはプロフィール情報の国別インデックスを照会します�
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 sources:
+  routing:
+    enabled: true
   jobspy:
-    linkedin: true
-    indeed: true
-    glassdoor: true
-    zip_recruiter: true
+    sites: [linkedin, indeed, glassdoor, zip_recruiter]
     proxies: []          # opt-in, read from this file only
-    fetch_descriptions: true
+    fetch_descriptions: false
 ```
+
+`sources.routing.enabled: true` を設定すると、`data/sources/routing_yields.json` の学習済み歩留まりを使用して、`jobspy` と `jobdrop` の間で各共有ボードに 1 つの所有者が割り当てられます。所有者が何も返さない場合や HTTP `429` に達した場合、Sweepy は兄弟エンジンでそのボードを補完します。各補完は最大 3 タイトル、1 タイトルあたり 30 秒に制限され、同じスイープで既に `429` に達した兄弟はスキップします。
 
 ### オプションのエンジン \{#optional-engines\}
 
@@ -326,7 +327,7 @@ Sweepyは、ヘッドレスブラウザを使用せずにHTMLおよびJSONを読
 
 | プラットフォームの種類 | 例 | 互換性 | 注意事項 |
 |:--------------|:---------|:--------------|:--------|
-| **公開ATS（Public ATS）JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **完全にサポートされている** | 1つのペイロードでタイトルと勤務地が提供される。Greenhouse、Ashby、Lever、Workable、Personio、Recruiteeでは本文も返される。SmartRecruitersとWorkdayでは`max_details`で区切られた形で本文を取得する。Ripplingはタイトルの情報のみを取得し、後でページ全体が読み込まれる。 |
+| **公開ATS（Public ATS）JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **完全にサポートされている** | 1 つのペイロードがタイトルと場所を提供します。Ashby、Lever、Workable、Personio、Recruitee は本文も返します。Greenhouse は一致するタイトルについて `/jobs/{id}` を取得します。SmartRecruiters と Workday は本文を個別に取得し、`max_details` で制限されます。Rippling は、バックフィルがページを読み取るまでタイトルでスコアリングします。 |
 | **サーバーによってレンダリングされたHTML** | Built In NYC, Reed, Bayt, CareerJunction | **対応** | ポストの本文には`max_details`で区切られた別のリクエストが必要になる場合があります。 |
 | **認証が必要なポータルサイト** | 企業内ネットワーク | **非対応** | セッションクッキーやSSO（シングルサインオン）の認証情報が必要 |
 | **ボットによって保護された掲示板** | SEEK, CareerOne, I Work for NSW, NEOGOV, hh.ru, Wuzzuf | **拒否** | 名前付きのエラーメッセージが空の結果に代わって表示され、その掲示板は設計上アクセス不能となっている |

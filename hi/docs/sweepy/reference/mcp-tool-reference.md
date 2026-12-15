@@ -58,7 +58,7 @@
 
 ### `site_search`
 
-प्रोफ़ाइल के बोर्ड-व्यापी चलाता है `site:` ATS होस्ट्स में खोज। यह थिन स्वीप का उत्तर है: एक बोर्ड होस्ट पर की गई पोस्टिंग जिसे कोई डायरेक्टरी सूचीबद्ध नहीं करती, अन्यथा अदृश्य रहती है, और एक होस्ट के खिलाफ की गई क्वेरी उस पर मौजूद हर टेनेंट को कवर करती है।
+ATS होस्ट पर प्रोफ़ाइल की बोर्ड-स्कोप्ड `site:` खोज चलाता है। एक ATS डोमेन पर एक क्वेरी ऐसे नियोक्ताओं की पोस्टिंग ढूँढती है जो डायरेक्टरियों में शामिल नहीं हैं।
 
 | पैरामीटर | प्रकार | डिफ़ॉल्ट | विवरण |
 |:----------|:-----|:--------|:------------|
@@ -136,7 +136,7 @@ Sweepy हर उपकरण पर चार MCP टिप्पणिया�
 | `sources_config` | ऑब्जेक्ट | `null` | अतिरिक्त | `sources` सेटिंग्स पहले ही मर्ज कर दी गईं, जैसे कि `{"keyed_api": {"providers": ["adzuna"]}}`।
 | `dry_run` | बूलियन | `false` | योजना की पुष्टि करता है एवं उसकी रिपोर्ट बिना फ़ाइल लिखे करता है। |
 
-`profile_path`, `enabled_engines`, `boards_in_use`, `locale_boards`, `engines_not_enabled`, `sources`, `dry_run` को वापस करता है।
+`profile_path`, `enabled_engines`, `boards_in_use`, `locale_boards`, `engines_not_enabled`, `routing`, लिखे गए `sources` ब्लॉक और `dry_run` लौटाता है।
 
 ### `profile_interview_questions`
 
@@ -197,7 +197,7 @@ Sweepy हर उपकरण पर चार MCP टिप्पणिया�
 | `assessment` | स्ट्रिंग | `"agent"` | रिपोर्ट गेट (Report Gate). यदि किसी भी कार्ड में केवल कीवर्डों का ओवरलैप (overlap) है, तो `agent` उस रिपोर्ट को अवरुद्ध (block) कर देता है। `keyword` केवल कीवर्ड-आधारित रिपोर्टों (keyword-only reports) की अनुमति देता है। |
 | `output_filename` | स्ट्रिंग | `null` | कस्टम पथ। डिफ़ॉल्ट रूप से `profiles/{name}_{title}.yaml` होता है। “Sweepy” दोनों हिस्सों को लोअरकेस में बदल देता है एवं प्रत्येक गैर-अल्फान्यूमेरिक अक्षर को `_` से बदल देता है। |
 
-`orchestrator_config`, `timeout_per_source_seconds`, एक `circuit_breaker` ऑब्जेक्ट को `failure_threshold` और `cooldown_seconds` के साथ लेता है.
+`orchestrator_config` `timeout_per_source_seconds`, `parallel_engines`, `engine_stagger_seconds`, और `failure_threshold` तथा `cooldown_seconds` वाला `circuit_breaker` ऑब्जेक्ट लेता है। नए MCP प्रोफ़ाइल डिफ़ॉल्ट रूप से `sources.routing.enabled: true` सक्षम करते हैं।
 
 `history_config`, `enabled`, `retention_days`, `match`, और `path` को लेता है। `retention_days` का मान डिफ़ॉल्ट रूप से `4` होता है; `match` `url` या `url+role` को स्वीकार करता है; और `path` का मान डिफ़ॉल्ट रूप से `~/.sweepy/history.db` होता है।
 
@@ -240,7 +240,7 @@ Sweepy हर उपकरण पर चार MCP टिप्पणिया�
 तीन पेलोडों में से एक को वापस करता है:
 
 - चल रहा है: `sweep_status`, `job_id`, `progress`, `step`, `total`, `label`, `elapsed_seconds`, `debug_log`, और `message` के साथ.
-- पूरा किया गया: `sweep_status`, `job_id`, `discovered_count`, `new_count`, `previously_seen_count`, `active_count`, `top_match`, `top_roles`, `reports`, `job_ids`, `card_count`, `assessed_count`, `assessment_mode`, `assessment_required`, `skipped_sources`, `elapsed_seconds`, `debug_log`, और `message`. `top_roles` में पहले पाँच भूमिकाएँ शामिल हैं.
+- पूरा किया गया: `sweep_status`, `job_id`, `discovered_count`, `new_count`, `previously_seen_count`, `active_count`, `top_match`, `top_roles`, `reports`, `job_ids`, `card_count`, `assessed_count`, `assessment_mode`, `assessment_required`, `skipped_sources`, `refusals`, `routing`, `elapsed_seconds`, `debug_log`, और `message`. `top_roles` में पहले पाँच भूमिकाएँ शामिल हैं.
 - विफल: `status: "error"`, `message`, `job_id`, और `sweep_status: "failed"`.
 
 नौकरी शुरू होने से पहले, यदि प्रोफाइल पथ गायब हो जाता है या पढ़ा नहीं जा सकता, तो प्रक्रिया विफल हो जाती है। इस त्रुटि में कोई “`job_id`” चिह्न नहीं होता।

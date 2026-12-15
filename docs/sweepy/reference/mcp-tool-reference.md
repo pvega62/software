@@ -116,7 +116,7 @@ Applies an engine and board choice to a saved profile. The adapters' preflight c
 | `sources_config` | object | `null` | Extra `sources` settings merged first, such as `{"keyed_api": {"providers": ["adzuna"]}}`. |
 | `dry_run` | boolean | `false` | Validates the plan and reports it without writing the file. |
 
-Returns `profile_path`, `enabled_engines`, `boards_in_use`, `locale_boards`, `engines_not_enabled`, the written `sources` block, and `dry_run`.
+Returns `profile_path`, `enabled_engines`, `boards_in_use`, `locale_boards`, `engines_not_enabled`, `routing`, the written `sources` block, and `dry_run`.
 
 ### `profile_interview_questions`
 
@@ -177,7 +177,7 @@ Validates each enabled engine, then writes the profile YAML file.
 | `assessment` | string | `"agent"` | Report gate. `agent` blocks a report while any card has keyword overlap alone. `keyword` permits keyword-only reports. |
 | `output_filename` | string | `null` | Custom YAML path. Defaults to `profiles/{name}_{title}.yaml`. Sweepy lowercases both parts and replaces every non-alphanumeric character with `_`. |
 
-`orchestrator_config` takes `timeout_per_source_seconds` and a `circuit_breaker` object with `failure_threshold` and `cooldown_seconds`.
+`orchestrator_config` takes `timeout_per_source_seconds`, `parallel_engines`, `engine_stagger_seconds`, and a `circuit_breaker` object with `failure_threshold` and `cooldown_seconds`. New MCP profiles enable `sources.routing.enabled: true` by default.
 
 `history_config` takes `enabled`, `retention_days`, `match`, and `path`. `retention_days` defaults to `4`, `match` accepts `url` or `url+role`, and `path` defaults to `~/.sweepy/history.db`.
 
@@ -220,7 +220,7 @@ A second call with the same profile and flags attaches to the running job instea
 Returns one of three payloads:
 
 - Running: `sweep_status`, `job_id`, `progress` with `step`, `total`, and `label`, plus `elapsed_seconds`, `debug_log`, and `message`.
-- Completed: `sweep_status`, `job_id`, `discovered_count`, `new_count`, `previously_seen_count`, `active_count`, `top_match`, `top_roles`, `reports`, `job_ids`, `card_count`, `assessed_count`, `assessment_mode`, `assessment_required`, `skipped_sources`, `elapsed_seconds`, `debug_log`, and `message`. `top_roles` holds the first five roles.
+- Completed: `sweep_status`, `job_id`, `discovered_count`, `new_count`, `previously_seen_count`, `active_count`, `top_match`, `top_roles`, `reports`, `job_ids`, `card_count`, `assessed_count`, `assessment_mode`, `assessment_required`, `skipped_sources`, `refusals`, `routing`, `elapsed_seconds`, `debug_log`, and `message`. `top_roles` holds the first five roles.
 - Failed: `status: "error"`, `message`, `job_id`, and `sweep_status: "failed"`.
 
 A missing or unreadable profile path fails before a job starts. That error has no `job_id`.
@@ -377,7 +377,7 @@ Returns `scope`, `cleared`, and `remaining`. Histories are per profile. Call the
 
 ### `site_search`
 
-Runs the profile's board-scoped `site:` search across ATS hosts. It is the answer to a thin sweep: a posting on a board host that no directory lists is otherwise invisible, and one query against a host covers every tenant on it.
+Runs the profile's board-scoped `site:` search across ATS hosts. One query against an ATS domain finds postings from employers omitted by directories.
 
 | Parameter | Type | Default | Description |
 |:----------|:-----|:--------|:------------|

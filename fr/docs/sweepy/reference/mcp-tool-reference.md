@@ -58,7 +58,7 @@ Le contenu complet du payload inclut également les éléments `top_roles`, `job
 
 ### `site_search`
 
-Exécute les commandes du profil au niveau du forum `site:` Recherche sur tous les serveurs ATS. C'est la solution idéale pour un balayage rapide : une annonce publiée sur un serveur de forum qui n'apparaît dans aucun annuaire est normalement invisible, mais une seule requête sur ce serveur permet de couvrir tous les locataires qui s'y trouvent.
+Exécute la recherche `site:` limitée aux sites d'emploi du profil sur les hôtes ATS. Une requête sur un domaine ATS trouve des offres d'employeurs omis par les annuaires.
 
 | Paramètre | Type | Par défaut | Description |
 |:----------|:-----|:--------|:------------|
@@ -136,7 +136,7 @@ Applique le choix d’engine et de plateforme à un profil enregistré. Les vér
 | `sources_config` | Objet | `null` | Paramètres supplémentaires `sources` à fusionner en premier ; par exemple, les informations `{"keyed_api": {"providers": ["adzuna"]}}`. |
 | `dry_run` | booléen | `false` | Vérifie la validité du plan et en rapporte les résultats sans écrire le fichier. |
 
-Retourne `profile_path`, `enabled_engines`, `boards_in_use`, `locale_boards`, `engines_not_enabled`, le bloc écrit `sources`, et `dry_run`.
+Renvoie `profile_path`, `enabled_engines`, `boards_in_use`, `locale_boards`, `engines_not_enabled`, `routing`, le bloc `sources` écrit et `dry_run`.
 
 ### `profile_interview_questions`
 
@@ -197,7 +197,7 @@ Vérifie la compatibilité de chaque moteur activé, puis crée le fichier de pr
 | `assessment` | Chaîne de caractères | `"agent"` | Porte de contrôle des rapports. La case `agent` bloque la publication d’un rapport tant que au moins une carte contient une correspondance de mots-clés. La case `keyword` autorise la publication de rapports contenant uniquement des mots-clés. |
 | `output_filename` | chaîne de caractères | `null` | Chemin personnalisé. La valeur par défaut est `profiles/{name}_{title}.yaml`. Sweepy convertit en minuscules les deux parties du chemin et remplace chaque caractère non alphanumérique par `_`. |
 
-`orchestrator_config` prend l’objet `timeout_per_source_seconds` ainsi que les objets `circuit_breaker` et `failure_threshold`, et les combine avec `cooldown_seconds`.
+`orchestrator_config` accepte `timeout_per_source_seconds`, `parallel_engines`, `engine_stagger_seconds` et un objet `circuit_breaker` avec `failure_threshold` et `cooldown_seconds`. Les nouveaux profils MCP activent `sources.routing.enabled: true` par défaut.
 
 `history_config` prend en entrée `enabled`, `retention_days`, `match` et `path`. La valeur par défaut pour `retention_days` est `4` ; `match` accepte les valeurs `url` ou `url+role` ; la valeur par défaut pour `path` est `~/.sweepy/history.db`.
 
@@ -240,7 +240,7 @@ Une seconde appel avec le même profil et les mêmes paramètres s’ajoute à l
 Retourne l’un des trois types de données (payloads).
 
 - Lancement : `sweep_status`, `job_id`, `progress` avec `step`, `total` et `label`, ainsi que `elapsed_seconds`, `debug_log` et `message`.
-- Achèvés : `sweep_status`, `job_id`, `discovered_count`, `new_count`, `previously_seen_count`, `active_count`, `top_match`, `top_roles`, `reports`, `job_ids`, `card_count`, `assessed_count`, `assessment_mode`, `assessment_required`, `skipped_sources`, `elapsed_seconds`, `debug_log` et `message`. La ligne `top_roles` contient les cinq premiers rôles.
+- Achèvés : `sweep_status`, `job_id`, `discovered_count`, `new_count`, `previously_seen_count`, `active_count`, `top_match`, `top_roles`, `reports`, `job_ids`, `card_count`, `assessed_count`, `assessment_mode`, `assessment_required`, `skipped_sources`, `refusals`, `routing`, `elapsed_seconds`, `debug_log` et `message`. La ligne `top_roles` contient les cinq premiers rôles.
 - Échec : `status: "error"`, `message`, `job_id` et `sweep_status: "failed"`.
 
 Si le chemin du profil est manquant ou illisible, la tâche ne peut pas commencer. Cette erreur n’est pas marquée par le symbole `job_id`.

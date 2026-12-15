@@ -29,7 +29,8 @@ Sweepy 是一个基于 Python 的小型项目，其核心运行引擎非常简�
 | 2. 去重处理 | `swee.py` | 将处理结果合并为每个职位链接对应的单独卡片。 |
 | 2. 按地点过滤 | `engine/locations.py` | 应用国家筛选和地区筛选功能。`unknown_location` 用于确定哪些行是“不可读的”（即需要进一步处理的行）。 |
 | 2. 打捞失踪者的遗体 | `engine/backfill.py` | 读取未附带发布文本的热门职位列表中的发布文本，范围限定在`backfill_limit`. 它还会收集每个页面所指向的雇主ATS链接，供租户采集使用。 |
-| 2. 宣布主板已损坏 | `engine/board_health.py` | 记录下连续七天返回404或410响应的板卡，因此探针和扫描程序都不会再次尝试访问该板卡。返回403、429或超时的情况则不会导致该板卡被移除。 |
+| 2. 宣布主板已损坏 | `engine/board_health.py` | 将返回 404 或 410 的招聘板记录七天，并存储每个招聘板的路由产出率（`routing_yields.json`）。403、429 或超时绝不会淘汰招聘板。 |
+| 2. 路由共享招聘板 | `engine/routing.py` | 根据学习到的产出率为每个共享招聘板指定一个负责引擎，并在负责引擎无结果或遇到 429 时规划有界补抓。 |
 | 2. 扩充董事会名单 | `engine/board_discovery.py` | 从Wayback CDX索引、urlscan.io、Ashby客户页面以及磁盘上的雇主名称中筛选潜在租户。`swee.py --discover-boards` 负责运行它。 |
 | 通过“shift”和“credential”进行过滤 | `engine/filters.py` | 仅当用户资料中设置了相关条款时，才会显示该招聘信息；如果过滤条件会导致招聘列表为空，则该信息会被隐藏。 |
 | 3. 3. 验证 URL 的有效性 | `engine/validator.py` | 它会使用 “HTTP `HEAD`” 的请求来检查每个链接，并在请求失败时使用 “`GET`” 作为备用方案。同时，该系统会自动删除那些已经失效（不再有效）的帖子。 |
@@ -61,7 +62,7 @@ Sweepy 是一个基于 Python 的小型项目，其核心运行引擎非常简�
 | 搜索凭证的存储方式 | `engine/secrets.py` （该商店）和`engine/site_search.py` （服务提供商呼叫） |
 | 该`site:` 查询内容或论坛管理员 | `engine/site_search.py`, 然后`engine/config.py` 用于向导 |
 | 外币价格兑换成多少 | `engine/currency.py`; 快照是`data/fx/rates.json` |
-| 哪些版块被视为“在线”版块 | `engine/board_health.py`，以及`data/sources/<platform>_dead.txt` |
+| 哪些版块被视为“在线”版块 | `engine/board_health.py`、`data/sources/<platform>_dead.txt` 和 `data/sources/routing_yields.json` |
 | 命令行参数 | `swee.py` |
 | MCP工具的相关设置 | `server.py` |
 
@@ -116,6 +117,7 @@ Sweepy 是一个基于 Python 的小型项目，其核心运行引擎非常简�
 | `engine/timefmt.py` | 报告文件名的时区处理规则。 |
 | `engine/portfolio.py` | 用于获取个人作品集信息的来源以及针对不同项目的信息检索功能。 |
 | `engine/resolve.py` | 用于匹配职位标题和公司名称的辅助工具，这些工具被多个阅读器组件共享使用。 |
+| `engine/routing.py` | 跨 `jobspy` 和 `jobdrop` 的招聘板归属、学习到的产出率覆盖以及有界补抓规划。 |
 
 ### 确定性数据源（Deterministic Sources）
 

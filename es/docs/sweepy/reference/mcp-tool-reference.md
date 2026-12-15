@@ -58,7 +58,7 @@ El contenido completo del payload también incluye los valores `top_roles`, `job
 
 ### `site_search`
 
-Ejecuta el código del perfil en el ámbito del tablero `site:` Buscar en todos los servidores de ATS. Es la solución a un barrido superficial: una publicación en un servidor de foros que no aparece en ningún directorio es, de otro modo, invisible, y una sola consulta en un servidor abarca a todos los usuarios que hay en él.
+Ejecuta la búsqueda `site:` del perfil acotada a tableros en hosts de ATS. Una consulta a un dominio de ATS encuentra publicaciones de empleadores omitidos por los directorios.
 
 | Parámetro | Tipo | Valor por defecto | Descripción |
 |:----------|:-----|:--------|:------------|
@@ -136,7 +136,7 @@ Aplica la elección de motor y plataforma a un perfil guardado. Las comprobacion
 | `sources_config` | Objeto | `null` | Los ajustes adicionales (Extra `sources`) se fusionan primero, como `{"keyed_api": {"providers": ["adzuna"]}}`. |
 | `dry_run` | boolean | `false` | Valida el plan y lo informa sin escribir el archivo. |
 
-Devuelve los valores `profile_path`, `enabled_engines`, `boards_in_use`, `locale_boards`, `engines_not_enabled`, el bloque de texto escrito `sources` y el resultado `dry_run`.
+Devuelve `profile_path`, `enabled_engines`, `boards_in_use`, `locale_boards`, `engines_not_enabled`, `routing`, el bloque `sources` escrito y `dry_run`.
 
 ### `profile_interview_questions`
 
@@ -197,7 +197,7 @@ Valida cada motor de procesamiento de datos activado y, a continuación, guarda 
 | `assessment` | string | `"agent"` | Filtro de informes. `agent` bloquea un informe si alguna de las fichas tiene solo coincidencia de palabras clave. `keyword` permite los informes basados únicamente en palabras clave. |
 | `output_filename` | cadena de texto | `null` | Ruta personalizada. El valor por defecto es `profiles/{name}_{title}.yaml`. Sweepy convierte ambas partes de la ruta a minúsculas y reemplaza cualquier carácter no alfanumérico por `_`. |
 
-`orchestrator_config` toma el objeto `timeout_per_source_seconds` y los objetos `circuit_breaker` y `failure_threshold` y `cooldown_seconds`.
+`orchestrator_config` acepta `timeout_per_source_seconds`, `parallel_engines`, `engine_stagger_seconds` y un objeto `circuit_breaker` con `failure_threshold` y `cooldown_seconds`. Los nuevos perfiles MCP habilitan `sources.routing.enabled: true` de forma predeterminada.
 
 `history_config` recibe los valores de `enabled`, `retention_days`, `match` y `path`. `retention_days` utiliza por defecto el valor de `4`; `match` acepta los valores de `url` o `url+role`; y `path` utiliza por defecto el valor de `~/.sweepy/history.db`.
 
@@ -240,7 +240,7 @@ Una segunda llamada con el mismo perfil y parámetros se une al trabajo en ejecu
 Devuelve uno de tres tipos de datos (cargas útiles):
 
 - Ejecución: `sweep_status`, `job_id`, `progress` junto con `step`, `total` y `label`, además de `elapsed_seconds`, `debug_log` y `message`.
-- Completado: `sweep_status`, `job_id`, `discovered_count`, `new_count`, `previously_seen_count`, `active_count`, `top_match`, `top_roles`, `reports`, `job_ids`, `card_count`, `assessed_count`, `assessment_mode`, `assessment_required`, `skipped_sources`, `elapsed_seconds`, `debug_log` y `message`. `top_roles` corresponde a los primeros cinco roles.
+- Completado: `sweep_status`, `job_id`, `discovered_count`, `new_count`, `previously_seen_count`, `active_count`, `top_match`, `top_roles`, `reports`, `job_ids`, `card_count`, `assessed_count`, `assessment_mode`, `assessment_required`, `skipped_sources`, `refusals`, `routing`, `elapsed_seconds`, `debug_log` y `message`. `top_roles` corresponde a los primeros cinco roles.
 - Fallido: `status: "error"`, `message`, `job_id` y `sweep_status: "failed"`.
 
 Una ruta de perfil faltante o ilegible provoca el fracaso antes de que comience un trabajo. Ese error no contiene ningún marcador como `job_id`.

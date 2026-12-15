@@ -8386,7 +8386,8 @@ Sweepyでは、設定を省略した場合にはデフォルト値が適用さ�
 | `sources` | `jobspy.glassdoor` | いいえ | `true` | `python-jobspy`を通じてGlassdoorにクエリを送信します。 |
 | `sources` | `jobspy.zip_recruiter` | いいえ | `true` | `python-jobspy` を通じてZipRecruiterにクエリを送信します。 |
 | `sources` | `jobspy.sites` | いいえ | `["linkedin", "indeed", "glassdoor", "zip_recruiter"]` | JobSpyはリストとして扱われます。これは`jobspy.linkedin`スタイルのブール値よりも優先されます。 |
-| `sources` | `jobspy.fetch_descriptions` | いいえ | `true` | スコアングのために投稿内容全体を取得します。スコアが低い場合には、`false`を設定してより迅速に処理を行います。 |
+| `sources` | `jobspy.fetch_descriptions` | いいえ | `true` | JobSpy 内で求人本文全体を取得します。`search.backfill` が実行されると、Sweepy は実行時にこの取得を無効にします。 |
+| `sources` | `routing.enabled` | いいえ | `false` | 学習した歩留まりを使用して各共有ボードを 1 つのエンジン（`jobspy` または `jobdrop`）にルーティングし、空のボードや `429` でスロットルされたボードを補完します。 |
 | `sources` | `jobspy.proxies` | いいえ | `[]` | プロキシのターゲットは`user:pass@host:port`として記述されます。プロキシの認証情報はお使いのマシンに残ります。 |
 | `sources` | `jobspy.user_agent` | なし | `null` | JobSpyのリクエストに使用されるユーザーエージェントです。内蔵のChromeの値を使用する場合はこれを省略してください。 |
 | `sources` | `greenhouse.enabled` | いいえ | `true` | Greenhouseのソースをオンまたはオフにします。 |
@@ -8444,6 +8445,8 @@ Sweepyでは、設定を省略した場合にはデフォルト値が適用さ�
 | `history` | `match` | No | `"url+role"` | `url`は、投稿アドレスが完全に一致する場合のみマッチします。`url+role`は、別の掲示板にある同じタイトル、会社、所在地もマッチします。 |
 | `history` | `path` | なし | `null` | ヒストリーデータベースの保存場所。| `null` は `~/.sweepy/history.db` を使用し、`SWEEPY_HISTORY_PATH` はその両方を上書きする。
 | `orchestrator` | `timeout_per_source_seconds` | いいえ | `180` | Sweepyが実行を停止するまでに、1つのソースが実行される秒数。 |
+| `orchestrator` | `parallel_engines` | いいえ | `true` | ネイティブ ATS ディスカバリーとオプションのエンジンを同時に実行します。 |
+| `orchestrator` | `engine_stagger_seconds` | いいえ | `3` | ネイティブディスカバリーと並行してオプションエンジンを開始するまでの遅延です。 |
 | `orchestrator` | `circuit_breaker.failure_threshold` | いいえ | `5` | Sweepyがそのソースをスキップする前に連続して発生した失敗回数。 |
 | `orchestrator` | `circuit_breaker.cooldown_seconds` | いいえ | `30` | Sweepyがスキップしたソースの再試行を行うまでの待機時間（秒） |
 | `report` | `style` | いいえ | `"cards"` | レポートのレイアウト：`cards` または `legacy`。 |
@@ -8596,7 +8599,8 @@ Sweepyのコードを変更したり、新しい求人情報のソースを追�
 | 2. 重複データの削除 | `swee.py` | 各ジョブリンクの結果を1つのカードに統合する。 |
 | 2. 地域別フィルタリング | `engine/locations.py` | 国家や地域の条件を適用します。`unknown_location` を使用して、読み取れない行を除外します。 |
 | 2. 行方不明者の遺体の回収 | `engine/backfill.py` | 投稿テキストが指定されていない上位の役割について、そのテキストを読み取る。範囲は`backfill_limit`. また、各ページがリンクしている雇用主のATSリンクも収集し、テナントのデータ収集に活用する。 |
-| 2. 故障した基板の報告 | `engine/board_health.py` | 7日間、404または410を返したボードを記録し、プローブもスイープもそのボードを再試行しない。403、429、またはタイムアウトの場合は、ボードは削除されない。 |
+| 2. 故障した基板の報告 | `engine/board_health.py` | 404 または 410 を返したボードを 7 日間記録し、ボードごとのルーティング歩留まり（`routing_yields.json`）を保存します。403、429、またはタイムアウトではボードを廃止しません。 |
+| 2. 共有ボードのルーティング | `engine/routing.py` | 学習した歩留まりに基づいて各共有ボードに 1 つの所有者を割り当て、所有者が何も返さない場合や 429 に達した場合に、上限付きの追加取得を計画します。 |
 | 2. ボードリストの拡充 | `engine/board_discovery.py` | Wayback CDXインデックス、urlscan.io、Ashbyの顧客ページ、およびディスク上の雇用主名から、入居候補者を調査する。`swee.py --discover-boards` それを実行する。 |
 | シフトと認証情報によるフィルタリング | `engine/filters.py` | プロフィールで指定された条件に合致する場合のみ投稿を表示し、フィルターによって表示内容が空になる場合はその投稿を非表示にする。 |
 | 3. 3. URLの有効性の確認 | `engine/validator.py` | すべてのリンクをHTTP `HEAD`のリクエストと`GET`のフォールバックを用いてチェックし、不要な投稿を削除する。 |
@@ -8628,7 +8632,7 @@ Sweepyのコードを変更したり、新しい求人情報のソースを追�
 | 検索認証情報の保存方法 | `engine/secrets.py` （その店）と`engine/site_search.py` （プロバイダーへの呼び出し） |
 | その`site:` クエリのテキスト、または掲示板の管理者 | `engine/site_search.py`, それから`engine/config.py` ウィザード用 |
 | 外国の価格がいくらに換算されるか | `engine/currency.py`; スナップショットは`data/fx/rates.json` |
-| どの掲示板が「ライブ」とみなされるか | `engine/board_health.py`、および`data/sources/<platform>_dead.txt` |
+| どの掲示板が「ライブ」とみなされるか | `engine/board_health.py`、`data/sources/<platform>_dead.txt`、および `data/sources/routing_yields.json` |
 | コマンドラインフラグ | `swee.py` |
 | MCPツール | `server.py` |
 
@@ -8683,6 +8687,7 @@ Sweepyのコードを変更したり、新しい求人情報のソースを追�
 | `engine/timefmt.py` | レポートファイル名のタイムゾーン設定。 |
 | `engine/portfolio.py` | ポートフォリオのソース情報、データの抽出、および各トラックごとの照会処理。 |
 | `engine/resolve.py` | 読者アダプター間で共有される、タイトルと企業名のマッチングを支援するツール。 |
+| `engine/routing.py` | `jobspy` と `jobdrop` にわたるボードの所有権、学習した歩留まりの上書き、および上限付きの追加取得計画です。 |
 
 #### 確定的なソース
 
@@ -9104,7 +9109,7 @@ Set up Sweepy on this machine. Complete these steps in order:
 
 ###`site_search`
 
-プロファイルのボードスコープの`site:` ATSホスト全体を検索する。これは「シン・スイープ」に対する解決策だ。ディレクトリに掲載されていない掲示板ホストへの投稿は、それ以外では見つけられないが、そのホストに対して1回のクエリを実行するだけで、そのホスト上のすべてのテナントを網羅できる。
+プロファイルのボードスコープ `site:` 検索を ATS ホスト全体で実行します。ATS ドメインに対する 1 回のクエリで、ディレクトリから漏れた雇用主の求人を検出できます。
 
 | パラメータ | 種類 | デフォルト | 説明 |
 |:----------|:-----|:--------|:------------|
@@ -9182,7 +9187,7 @@ Sweepyは各ツールに対して4つのMCPアノテーションを定義して�
 | `sources_config` | オブジェクト | `null` | その他の`sources`設定。`{"keyed_api": {"providers": ["adzuna"]}}`のような値を優先してマージされる。 |
 | `dry_run` | ブール値 | `false` | プランを検証し、ファイルを書き込まずにその結果を報告する。|
 
-`profile_path`、`enabled_engines`、`boards_in_use`、`locale_boards`、`engines_not_enabled`、`sources`というブロック、および`dry_run`を返す。
+`profile_path`、`enabled_engines`、`boards_in_use`、`locale_boards`、`engines_not_enabled`、`routing`、書き込まれた `sources` ブロック、および `dry_run` を返します。
 
 #### `profile_interview_questions`
 
@@ -9243,7 +9248,7 @@ Sweepyは各ツールに対して4つのMCPアノテーションを定義して�
 | `assessment` | ストリング | `"agent"` | レポートゲート（Report Gate） `agent`は、いずれかのカードが単独でキーワードと重複している場合にレポートの表示をブロックします。 `keyword`は、キーワードのみを使用したレポートの作成を許可します。 |
 | `output_filename` | 文字列 | `null` | カスタムのパス（Custom path）。デフォルトは`profiles/{name}_{title}.yaml`です。Sweepyは両方の部分を小文字に変換し、英数字以外のすべての文字を`_`で置き換えます。 |
 
-`orchestrator_config`は、`timeout_per_source_seconds`および`circuit_breaker`オブジェクトを受け取り、`failure_threshold`および`cooldown_seconds`を使用します。
+`orchestrator_config` は `timeout_per_source_seconds`、`parallel_engines`、`engine_stagger_seconds`、および `failure_threshold` と `cooldown_seconds` を持つ `circuit_breaker` オブジェクトを受け取ります。新しい MCP プロファイルでは `sources.routing.enabled: true` がデフォルトで有効になります。
 
 `history_config`は`enabled`、`retention_days`、`match`、`path`を受け取ります。`retention_days`はデフォルトで`4`になります。`match`は`url`または`url+role`を受け取ります。`path`はデフォルトで`~/.sweepy/history.db`になります。
 
@@ -9286,7 +9291,7 @@ Sweepyは各ツールに対して4つのMCPアノテーションを定義して�
 3つのペイロードのうちの1つを返します：
 
 - 実行中：`sweep_status`、`job_id`、`progress`。これに`step`、`total`、`label`、`elapsed_seconds`、`debug_log`、`message`が含まれます。
-- 完了済み：`sweep_status`、`job_id`、`discovered_count`、`new_count`、`previously_seen_count`、`active_count`、`top_match`、`top_roles`、`reports`、`job_ids`、`card_count`、`assessed_count`、`assessment_mode`、`assessment_required`、`skipped_sources`、`elapsed_seconds`、`debug_log`、`message`。`top_roles`には最初の5つの役割が含まれています。
+- 完了済み：`sweep_status`、`job_id`、`discovered_count`、`new_count`、`previously_seen_count`、`active_count`、`top_match`、`top_roles`、`reports`、`job_ids`、`card_count`、`assessed_count`、`assessment_mode`、`assessment_required`、`skipped_sources`、`refusals`、`routing`、`elapsed_seconds`、`debug_log`、`message`。`top_roles`には最初の5つの役割が含まれています。
 - 失敗: `status: "error"`, `message`, `job_id`, `sweep_status: "failed"`.
 
 プロフィールパスが欠落しているか読み取れない場合、ジョブの開始前にエラーが発生します。このエラーには`job_id`というマーカーは含まれていません。
@@ -9670,7 +9675,7 @@ sources:
 
 | リーダー | コンフィギュレーションキー | オプションのシードリスト | エンドポイント | 国別動作 |
 |:-------|:-----------|:----------|:---------|:-----------------|
-| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true` | タグ付けされていないシードデータがすべてのプロフィールに対して返答される |
+| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs` | まず一覧を読み取り、一致するタイトルについてのみ `/jobs/{id}` を取得します。 |
 | アシュビー | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | タグ付けされていないシードデータがすべてのプロフィールに対して回答を返す |
 | レバー | `sources.lever` | `data/sources/lever_companies.txt` (8) | `api.lever.co/v0/postings/{company}?mode=json` | タグ付けされていないシードデータがすべてのプロフィールに対して回答を返す |
 | 実行可能 | `sources.workable` | `data/sources/workable_slugs.txt` (9) | `apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | タグ付けされていないシードデータがすべてのプロフィールに対応している |
@@ -9802,11 +9807,11 @@ Locale board MyCareersFuture serves SG; set sources.locale_boards.enabled: true 
 
 `mcf`、`bayt`、`nzgovt`、`jobswa`には特別な処理が必要であり、各読者がそれぞれのケースを処理します。`mcf`、`bayt`、`nzgovt`ではタイムアウトが延長され、`jobswa`では5つの隠しフィールドが表示され、Turbo Streamを使用して回答が送信されます。ボットチェックを返す求人サイトはエラーとして扱われ、市場がないというメッセージは表示されません。[ロケールに関する注意事項](https://pvega62.github.io/software/ja/docs/sweepy/locale-caveats.md)には各サイトの特異な動作が記載されています。
 
-最新のボードのうち3つには、そのカードを読む前に知っておくべき特徴がある：
+ボード固有のパーサーとトランスポートの癖：
 
-- **`eluta`** は、時間単価を`/hr` 接尾辞が付いた値と、接尾辞が全くない年間数値があるため、読者はその数値を単位として解釈してしまう。ボードはPythonが最初に提案するDHE暗号スイートを拒否するため、読者はセキュリティレベルを下げる代わりに、DHEを使用しないTLSコンテキストを確立する。
-- **`alberta`** 雇用主の記載はない。というのも、雇用主は州だからだ。トロントのプロフィールには決してその記載はない。委員会は次のように宣言している`regions: ("AB",)`、そして地域ゲートは、シドニーのプロフィールでジョブズWAが除外されるのと同じように、これを除外する。
-- **`bandana`** は地名ではなく境界ボックスを返すものであり、その行にはタイトルが含まれていない。読者は米国の都市中心部を特定し、その周囲のボックスを求め、最大12ページの投稿ページを読み込んでタイトルを把握する。位置を特定できない都市については、米国内のどこからでも得られる結果ではなく、何も返さない。そのため、カナダのプロフィールからはこの機能による行が得られないのだ。
+- **`eluta`** は時給に `/hr` を表示し、年収の単位を省略します。リーダーは値の大きさから単位を推測します。サーバーは Python のデフォルトの DHE 暗号スイートも拒否します。Sweepy はセキュリティレベルを下げる代わりに、DHE なしの TLS コンテキストをマウントします。
+- **`alberta`** は州が雇用主であるため、雇用主フィールドを省略します。`regions: ("AB",)` を宣言します。Toronto のプロファイルは、Sydney の Jobs WA と同じようにこれをスキップします。
+- **`bandana`** は地理的な境界ボックスでクエリし、検索結果の行からタイトルを省略します。リーダーは米国の都市中心部をジオコーディングし、最大 12 件の求人ページを読み取ってタイトルを抽出します。位置を特定できない都市や米国外の都市は 0 行を返します。
 
 ### 無料のデータフィード
 
@@ -9871,14 +9876,15 @@ Adzunaはプロフィール情報の国別インデックスを照会します�
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 sources:
+  routing:
+    enabled: true
   jobspy:
-    linkedin: true
-    indeed: true
-    glassdoor: true
-    zip_recruiter: true
+    sites: [linkedin, indeed, glassdoor, zip_recruiter]
     proxies: []          # opt-in, read from this file only
-    fetch_descriptions: true
+    fetch_descriptions: false
 ```
+
+`sources.routing.enabled: true` を設定すると、`data/sources/routing_yields.json` の学習済み歩留まりを使用して、`jobspy` と `jobdrop` の間で各共有ボードに 1 つの所有者が割り当てられます。所有者が何も返さない場合や HTTP `429` に達した場合、Sweepy は兄弟エンジンでそのボードを補完します。各補完は最大 3 タイトル、1 タイトルあたり 30 秒に制限され、同じスイープで既に `429` に達した兄弟はスキップします。
 
 #### オプションのエンジン \{#optional-engines\}
 
@@ -9968,7 +9974,7 @@ Sweepyは、ヘッドレスブラウザを使用せずにHTMLおよびJSONを読
 
 | プラットフォームの種類 | 例 | 互換性 | 注意事項 |
 |:--------------|:---------|:--------------|:--------|
-| **公開ATS（Public ATS）JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **完全にサポートされている** | 1つのペイロードでタイトルと勤務地が提供される。Greenhouse、Ashby、Lever、Workable、Personio、Recruiteeでは本文も返される。SmartRecruitersとWorkdayでは`max_details`で区切られた形で本文を取得する。Ripplingはタイトルの情報のみを取得し、後でページ全体が読み込まれる。 |
+| **公開ATS（Public ATS）JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **完全にサポートされている** | 1 つのペイロードがタイトルと場所を提供します。Ashby、Lever、Workable、Personio、Recruitee は本文も返します。Greenhouse は一致するタイトルについて `/jobs/{id}` を取得します。SmartRecruiters と Workday は本文を個別に取得し、`max_details` で制限されます。Rippling は、バックフィルがページを読み取るまでタイトルでスコアリングします。 |
 | **サーバーによってレンダリングされたHTML** | Built In NYC, Reed, Bayt, CareerJunction | **対応** | ポストの本文には`max_details`で区切られた別のリクエストが必要になる場合があります。 |
 | **認証が必要なポータルサイト** | 企業内ネットワーク | **非対応** | セッションクッキーやSSO（シングルサインオン）の認証情報が必要 |
 | **ボットによって保護された掲示板** | SEEK, CareerOne, I Work for NSW, NEOGOV, hh.ru, Wuzzuf | **拒否** | 名前付きのエラーメッセージが空の結果に代わって表示され、その掲示板は設計上アクセス不能となっている |
@@ -10211,16 +10217,19 @@ resume:
 # The wizard writes `sources`, which names the engines and the boards.
 sources:
   enabled: [jobspy, ats]
+  seed_lists:
+    enabled: false
+  routing:
+    enabled: true
 
   jobspy:
-    linkedin: true
-    indeed: true
-    glassdoor: true
-    zip_recruiter: true
+    sites: [linkedin, indeed, glassdoor, zip_recruiter]
+    request_delay_seconds: 1
+    fetch_descriptions: false
 
   greenhouse:
     enabled: true
-    boards: []           # empty reads data/sources/greenhouse_boards.txt
+    boards: []           # e.g. ["relativity", "rocketlawyer"]; empty requires seed_lists.enabled: true
   ashby:
     enabled: true
     orgs: []

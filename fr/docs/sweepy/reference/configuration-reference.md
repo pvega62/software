@@ -312,7 +312,8 @@ La ligne « | `search` | `unknown_location` | Non | `"keep"` | `keep` » conserv
 | `sources` | `jobspy.glassdoor` | Non | `true` | Effectuer une requête sur Glassdoor via `python-jobspy`. |
 | `sources` | `jobspy.zip_recruiter` | Non | `true` | Effectuer une requête à ZipRecruiter via `python-jobspy`. |
 | `sources` | `jobspy.sites` | Non | `["linkedin", "indeed", "glassdoor", "zip_recruiter"]` | JobSpy affiche les données sous forme de liste. Cela a la priorité par rapport aux valeurs booléennes définies par le style `jobspy.linkedin`. |
-| `sources` | `jobspy.fetch_descriptions` | Non | `true` | Récupérer le texte complet de l’annonce pour l’évaluation. Définir `false` pour des analyses plus rapides avec des scores plus bas. |
+| `sources` | `jobspy.fetch_descriptions` | Non | `true` | Récupère le texte complet de l'offre dans JobSpy. Sweepy désactive cette option au moment de l'exécution de `search.backfill`. |
+| `sources` | `routing.enabled` | Non | `false` | Oriente chaque site partagé vers un seul moteur (`jobspy` ou `jobdrop`) selon les rendements appris et complète les sites vides ou bridés par un `429`. |
 | `sources` | `jobspy.proxies` | Non | `[]` | Les cibles des proxy sont écrites sous la forme de `user:pass@host:port`. Les informations d’authentification du proxy restent sur votre ordinateur. |
 | `sources` | `jobspy.user_agent` | Non | `null` | Agent utilisateur pour les demandes JobSpy. Oubliez cette information pour utiliser la valeur prédefinie par Chrome. |
 | `sources` | `greenhouse.enabled` | Non | `true` | Activer ou désactiver la source du système Greenhouse. |
@@ -370,6 +371,8 @@ La ligne « | `search` | `unknown_location` | Non | `"keep"` | `keep` » conserv
 | `history` | `match` | No | `"url+role"` | `url` ne correspond qu’à une adresse de publication identique. `url+role` correspond également au même titre, à la même entreprise et à la même localisation, mais sur un autre forum. |
 | `history` | `path` | Non | `null` | Emplacement de la base de données historiques. `null` utilise `~/.sweepy/history.db`. et `SWEEPY_HISTORY_PATH` annule les deux. |
 | `orchestrator` | `timeout_per_source_seconds` | Non | `180` | Une seconde peut s’écouler avant que Sweepy ne l’arrête. |
+| `orchestrator` | `parallel_engines` | Non | `true` | Exécute la découverte ATS native et les moteurs optionnels en parallèle. |
+| `orchestrator` | `engine_stagger_seconds` | Non | `3` | Délai avant le démarrage des moteurs optionnels en parallèle de la découverte native. |
 | `orchestrator` | `circuit_breaker.failure_threshold` | Non | `5` | Si les échecs se produisent à plusieurs reprises consécutives, Sweepy ignore cette source. |
 | `orchestrator` | `circuit_breaker.cooldown_seconds` | Non | `30` | Le temps en secondes que Sweepy attend avant de réessayer une source qui a été ignorée. |
 | `report` | `style` | Non | `"cards"` | Layout du rapport : `cards` ou `legacy`. |

@@ -8388,7 +8388,8 @@ export:
 | `sources` | `jobspy.glassdoor` | 否 | `true` | 通过 `python-jobspy` 访问 Glassdoor 网站。 |
 | `sources` | `jobspy.zip_recruiter` | 否 | `true` | 通过 `python-jobspy` 查询 ZipRecruiter。 |
 | `sources` | `jobspy.sites` | 否 | `["linkedin", "indeed", "glassdoor", "zip_recruiter"]` | JobSpy 以列表形式显示数据；其优先级高于使用 `jobspy.linkedin` 格式的布尔值。 |
-| `sources` | `jobspy.fetch_descriptions` | 否 | `true` | 获取完整的招聘信息文本以进行评分。设置 `false` 可以加快评分速度（但评分结果可能较低）。 |
+| `sources` | `jobspy.fetch_descriptions` | 否 | `true` | 在 JobSpy 内抓取完整职位文本。当 `search.backfill` 运行时，Sweepy 会禁用此功能。 |
+| `sources` | `routing.enabled` | 否 | `false` | 根据学习到的产出率，将每个共享招聘板路由到一个引擎（`jobspy` 或 `jobdrop`），并对无结果或受 `429` 限流的招聘板进行补抓。 |
 | `sources` | `jobspy.proxies` | 否 | `[]` | 代理目标被写为 `user:pass@host:port` 的形式。代理凭据会保存在您的机器上。 |
 | `sources` | `jobspy.user_agent` | 否 | `null` | JobSpy 请求的用户代理（User Agent）。如果使用内置的 Chrome 值，可以忽略此字段。 |
 | `sources` | `greenhouse.enabled` | 否 | `true` | 控制 Greenhouse 源代码的开启或关闭状态。 |
@@ -8446,6 +8447,8 @@ export:
 | `history` | `match` | No | `"url+role"` | `url` 仅匹配完全相同的发布地址。`url+role` 除了匹配相同的标题和公司信息外，还会匹配该帖子在另一个论坛上的位置信息。 |
 | `history` | `path` | 否 | `null` | 历史数据数据库的位置。`null` 使用 `~/.sweepy/history.db`，而 `SWEEPY_HISTORY_PATH` 会覆盖这两者的设置。 |
 | `orchestrator` | `timeout_per_source_seconds` | 否 | `180` | Sweepy 在停止之前，允许某个源代码运行最多几秒钟。 |
+| `orchestrator` | `parallel_engines` | 否 | `true` | 并发运行原生 ATS 发现和可选引擎。 |
+| `orchestrator` | `engine_stagger_seconds` | 否 | `3` | 在原生发现的同时启动可选引擎前的延迟。 |
 | `orchestrator` | `circuit_breaker.failure_threshold` | 否 | `5` | 如果连续出现多次失败，Sweepy 将跳过该数据源。 |
 | `orchestrator` | `circuit_breaker.cooldown_seconds` | 否 | `30` | Sweepy在重试被跳过的源之前会等待的秒数。 |
 | `report` | `style` | 否 | `"cards"` | 报告布局：`cards` 或 `legacy`。 |
@@ -8598,7 +8601,8 @@ Sweepy 是一个基于 Python 的小型项目，其核心运行引擎非常简�
 | 2. 去重处理 | `swee.py` | 将处理结果合并为每个职位链接对应的单独卡片。 |
 | 2. 按地点过滤 | `engine/locations.py` | 应用国家筛选和地区筛选功能。`unknown_location` 用于确定哪些行是“不可读的”（即需要进一步处理的行）。 |
 | 2. 打捞失踪者的遗体 | `engine/backfill.py` | 读取未附带发布文本的热门职位列表中的发布文本，范围限定在`backfill_limit`. 它还会收集每个页面所指向的雇主ATS链接，供租户采集使用。 |
-| 2. 宣布主板已损坏 | `engine/board_health.py` | 记录下连续七天返回404或410响应的板卡，因此探针和扫描程序都不会再次尝试访问该板卡。返回403、429或超时的情况则不会导致该板卡被移除。 |
+| 2. 宣布主板已损坏 | `engine/board_health.py` | 将返回 404 或 410 的招聘板记录七天，并存储每个招聘板的路由产出率（`routing_yields.json`）。403、429 或超时绝不会淘汰招聘板。 |
+| 2. 路由共享招聘板 | `engine/routing.py` | 根据学习到的产出率为每个共享招聘板指定一个负责引擎，并在负责引擎无结果或遇到 429 时规划有界补抓。 |
 | 2. 扩充董事会名单 | `engine/board_discovery.py` | 从Wayback CDX索引、urlscan.io、Ashby客户页面以及磁盘上的雇主名称中筛选潜在租户。`swee.py --discover-boards` 负责运行它。 |
 | 通过“shift”和“credential”进行过滤 | `engine/filters.py` | 仅当用户资料中设置了相关条款时，才会显示该招聘信息；如果过滤条件会导致招聘列表为空，则该信息会被隐藏。 |
 | 3. 3. 验证 URL 的有效性 | `engine/validator.py` | 它会使用 “HTTP `HEAD`” 的请求来检查每个链接，并在请求失败时使用 “`GET`” 作为备用方案。同时，该系统会自动删除那些已经失效（不再有效）的帖子。 |
@@ -8630,7 +8634,7 @@ Sweepy 是一个基于 Python 的小型项目，其核心运行引擎非常简�
 | 搜索凭证的存储方式 | `engine/secrets.py` （该商店）和`engine/site_search.py` （服务提供商呼叫） |
 | 该`site:` 查询内容或论坛管理员 | `engine/site_search.py`, 然后`engine/config.py` 用于向导 |
 | 外币价格兑换成多少 | `engine/currency.py`; 快照是`data/fx/rates.json` |
-| 哪些版块被视为“在线”版块 | `engine/board_health.py`，以及`data/sources/<platform>_dead.txt` |
+| 哪些版块被视为“在线”版块 | `engine/board_health.py`、`data/sources/<platform>_dead.txt` 和 `data/sources/routing_yields.json` |
 | 命令行参数 | `swee.py` |
 | MCP工具的相关设置 | `server.py` |
 
@@ -8685,6 +8689,7 @@ Sweepy 是一个基于 Python 的小型项目，其核心运行引擎非常简�
 | `engine/timefmt.py` | 报告文件名的时区处理规则。 |
 | `engine/portfolio.py` | 用于获取个人作品集信息的来源以及针对不同项目的信息检索功能。 |
 | `engine/resolve.py` | 用于匹配职位标题和公司名称的辅助工具，这些工具被多个阅读器组件共享使用。 |
+| `engine/routing.py` | 跨 `jobspy` 和 `jobdrop` 的招聘板归属、学习到的产出率覆盖以及有界补抓规划。 |
 
 #### 确定性数据源（Deterministic Sources）
 
@@ -9106,7 +9111,7 @@ Set up Sweepy on this machine. Complete these steps in order:
 
 ###`site_search`
 
-运行配置文件的板级作用域`site:` 在所有 ATS 主机上进行搜索。这是解决“浅扫”问题的方案：发布在某块板主机上的帖子若未被任何目录收录，则原本不可见；而对该主机进行一次查询，即可覆盖其上的所有租户。
+在 ATS 主机上运行配置文件中按招聘板限定的 `site:` 搜索。针对某个 ATS 域名的一次查询，即可找到目录遗漏的雇主发布的职位。
 
 | 参数 | 类型 | 默认 | 描述 |
 |:----------|:-----|:--------|:------------|
@@ -9184,7 +9189,7 @@ Sweepy 为每个工具都定义了四个 MCP 注解（MCP annotations）。兼�
 | `sources_config` | object | `null` | 首先合并了那些额外的设置（标记为 `sources`），例如 `{"keyed_api": {"providers": ["adzuna"]}}`。 |
 | `dry_run` | 布尔值 | `false` | 验证计划内容并生成报告，但不会写入文件。 |
 
-返回 `profile_path`、`enabled_engines`、`boards_in_use`、`locale_boards`、`engines_not_enabled`、已生成的 `sources` 内容以及 `dry_run`。
+返回 `profile_path`、`enabled_engines`、`boards_in_use`、`locale_boards`、`engines_not_enabled`、`routing`、已写入的 `sources` 块以及 `dry_run`。
 
 #### `profile_interview_questions`
 
@@ -9245,7 +9250,7 @@ Sweepy 为每个工具都定义了四个 MCP 注解（MCP annotations）。兼�
 | `assessment` | 字符串 | `"agent"` | 报告门（Report Gate）。 只要任何一张卡片中包含与目标关键词重叠的文字，`agent`就会阻止该报告的生成。 `keyword` 允许仅使用关键词来生成报告。 |
 | `output_filename` | 字符串 | `null` | 自定义路径（Custom Path）。默认值为 `profiles/{name}_{title}.yaml`。Sweepy 会将路径的两部分都转换为小写，并将所有非字母数字字符替换为 `_`。 |
 
-`orchestrator_config` 接收一个包含 `timeout_per_source_seconds` 和一个包含 `circuit_breaker` 的对象，以及 `failure_threshold` 和 `cooldown_seconds` 的值。
+`orchestrator_config` 接受 `timeout_per_source_seconds`、`parallel_engines`、`engine_stagger_seconds`，以及包含 `failure_threshold` 和 `cooldown_seconds` 的 `circuit_breaker` 对象。新的 MCP 配置文件默认启用 `sources.routing.enabled: true`。
 
 `history_config` 会接收`enabled`、`retention_days`、`match`和`path`这三个输入值；`retention_days`的默认值为`4`；`match`可以接受`url`或`url+role`这两个输入值；`path`的默认值为`~/.sweepy/history.db`。
 
@@ -9288,7 +9293,7 @@ Sweepy 为每个工具都定义了四个 MCP 注解（MCP annotations）。兼�
 返回以下三种数据之一：
 
 - 运行：包括`sweep_status`、`job_id`、`progress`，以及`step`、`total`、`label`、`elapsed_seconds`、`debug_log`和`message`。
-- 已完成的任务：`sweep_status`、`job_id`、`discovered_count`、`new_count`、`previously_seen_count`、`active_count`、`top_match`、`top_roles`、`reports`、`job_ids`、`card_count`、`assessed_count`、`assessment_mode`、`assessment_required`、`skipped_sources`、`elapsed_seconds`、`debug_log` 和 `message`。`top_roles` 对应前五个角色。
+- 已完成的任务：`sweep_status`、`job_id`、`discovered_count`、`new_count`、`previously_seen_count`、`active_count`、`top_match`、`top_roles`、`reports`、`job_ids`、`card_count`、`assessed_count`、`assessment_mode`、`assessment_required`、`skipped_sources`、`refusals`、`routing`、`elapsed_seconds`、`debug_log` 和 `message`。`top_roles` 对应前五个角色。
 - 失败：`status: "error"`、`message`、`job_id` 和 `sweep_status: "failed"`。
 
 如果缺少或无法读取求职者的个人资料路径（profile path），招聘流程将无法继续进行。该错误信息中不包含任何占位符（`job_id`）。
@@ -9672,7 +9677,7 @@ sources:
 
 | 读取器 | 配置键 | 可选种子列表 | 端点 | 国家行为 |
 |:-------|:-----------|:----------|:---------|:-----------------|
-| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true` | 未标记的种子数据会用于回答所有用户资料的问题。 |
+| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs` | 先读取列表，仅对匹配的职位标题抓取 `/jobs/{id}` |
 | Ashby | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | 未标记的“种子”数据会用于回答所有用户的资料信息。 |
 | 杠杆 | `sources.lever` | `data/sources/lever_companies.txt` (8) | `api.lever.co/v0/postings/{company}?mode=json` | 未标记的种子数据会用于回答所有用户资料的问题。 |
 | 可行性 | `sources.workable` | `data/sources/workable_slugs.txt` (9) | `apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | 未标记的“种子数据”会用于回答所有用户资料的问题。 |
@@ -9804,11 +9809,11 @@ Locale board MyCareersFuture serves SG; set sources.locale_boards.enabled: true 
 
 `mcf`、`bayt`、`nzgovt` 和 `jobswa` 需要特殊处理，每个阅读器（reader）会自行处理它们各自的情况。`mcf`、`bayt` 和 `nzgovt` 会延长超时时间；`jobswa` 会显示五个隐藏字段，并通过 Turbo Stream 返回答案。如果某个系统返回“机器人检测结果”（bot check），则会抛出一个具体的错误信息，而不会简单地报告“市场为空”（empty market）。[地区相关注意事项](https://pvega62.github.io/software/zh/docs/sweepy/locale-caveats.md) 列出了各个系统/平台的独特特性或差异。
 
-在阅读这三款最新主板的规格表之前，有几点值得注意的细节：
+各招聘板的解析器与传输特殊行为：
 
-- **`eluta`** 打印每小时费率，后跟一个`/hr` 带有后缀的数值和一个完全没有后缀的年度数值，因此读者会将数值本身误认为单位。由于服务器拒绝了Python首先提供的DHE密码套件，因此读者选择建立一个不包含DHE的TLS连接，而不是降低安全级别。
-- **`alberta`** 不会显示雇主信息，因为该省就是雇主。多伦多的个人资料中从未出现过这一信息：委员会声明`regions: ("AB",)`，而区域筛选条件会将其排除，就像在筛选悉尼用户画像时会排除西澳大利亚州的乔布斯一样。
-- **`bandana`** 返回的是一个边界框，而非地名，且其各行均无标题。读者确定一个美国市中心的位置后，会请求获取该市中心的边界框，并阅读多达十二个发布页面以了解标题。对于无法定位的城市，系统会返回空结果，而非来自任何地方的美国搜索结果，这就是为什么加拿大用户档案无法从中获取任何行数据的原因。
+- **`eluta`** 在时薪后输出 `/hr`，并省略年薪的单位。读取器根据数值大小推断单位。该服务器还拒绝 Python 默认的 DHE 密码套件。Sweepy 会挂载不带 DHE 的 TLS 上下文，而不会降低安全级别。
+- **`alberta`** 省略雇主字段，因为该省本身就是雇主。它声明了 `regions: ("AB",)`。Toronto 配置文件会跳过它，就像 Jobs WA 针对 Sydney 时一样。
+- **`bandana`** 按地理边界框查询，搜索行中不包含职位标题。读取器会对美国城市中心进行地理编码，并最多读取十二个职位页面以提取标题。无法定位或非美国的城市返回零行。
 
 ### 免费数据源
 
@@ -9873,14 +9878,15 @@ Adzuna会从索引中查询用户的国籍信息。如果用户所在的国家�
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 sources:
+  routing:
+    enabled: true
   jobspy:
-    linkedin: true
-    indeed: true
-    glassdoor: true
-    zip_recruiter: true
+    sites: [linkedin, indeed, glassdoor, zip_recruiter]
     proxies: []          # opt-in, read from this file only
-    fetch_descriptions: true
+    fetch_descriptions: false
 ```
+
+设置 `sources.routing.enabled: true` 后，会依据 `data/sources/routing_yields.json` 中学习到的产出率，在 `jobspy` 和 `jobdrop` 之间为每个共享招聘板指定一个负责引擎。当负责引擎无结果或遇到 HTTP `429` 时，Sweepy 会在同级引擎上补抓该招聘板。每次补抓最多 3 个标题，每个标题限时 30 秒，并跳过在同一轮扫描中已遇到 `429` 的同级引擎。
 
 #### 可选引擎 \{#optional-engines\}
 
@@ -9970,7 +9976,7 @@ platforms:
 
 | 平台类型 | 示例 | 兼容性 | 注意事项 |
 |:--------------|:---------|:--------------|:--------|
-| **公共ATS（Application Tracking System）JSON** | Greenhouse、Ashby、Lever、Workable、SmartRecruiters、Personio、Recuritee、Rippling、Workday | **完全支持** | 单个数据包即可提供职位名称和招聘地点信息。Greenhouse、Ashby、Lever、Workable、Personio 和 Recuritee 还会返回职位描述内容；SmartRecruiters 和 Workday 则需要单独获取该内容（相关数据由 `max_details` 标识）。Rippling 会根据职位名称进行初步筛选，直到有新的数据更新为止。 |
+| **公共ATS（Application Tracking System）JSON** | Greenhouse、Ashby、Lever、Workable、SmartRecruiters、Personio、Recuritee、Rippling、Workday | **完全支持** | 一个载荷提供标题和地点。Ashby、Lever、Workable、Personio 和 Recruitee 还会返回正文。Greenhouse 会为匹配的标题抓取 `/jobs/{id}`。SmartRecruiters 和 Workday 会单独抓取正文，受 `max_details` 限制。Rippling 在回填读取页面之前仅根据标题评分。 |
 | **由服务器生成的HTML** | Built In NYC、Reed、Bayt、CareerJunction | **支持** | 帖子内容可能需要第二次请求（该请求的边界由`max_details`标识） |
 | **受身份验证保护的门户网站** | 企业内网系统 | **不支持** | 这些系统需要会话cookie或单点登录（SSO）凭证才能访问。 |
 | **被“机器人防护系统”屏蔽的招聘平台** | SEEK、CareerOne、I Work for NSW、NEOGOV、hh.ru、Wuzzuf | **被拒绝访问** | 系统会用具体的错误信息来替代空白的搜索结果；这些招聘平台被设计为无法被访问（即用户无法通过正常方式查看它们的信息）。 |
@@ -10213,16 +10219,19 @@ resume:
 # The wizard writes `sources`, which names the engines and the boards.
 sources:
   enabled: [jobspy, ats]
+  seed_lists:
+    enabled: false
+  routing:
+    enabled: true
 
   jobspy:
-    linkedin: true
-    indeed: true
-    glassdoor: true
-    zip_recruiter: true
+    sites: [linkedin, indeed, glassdoor, zip_recruiter]
+    request_delay_seconds: 1
+    fetch_descriptions: false
 
   greenhouse:
     enabled: true
-    boards: []           # empty reads data/sources/greenhouse_boards.txt
+    boards: []           # e.g. ["relativity", "rocketlawyer"]; empty requires seed_lists.enabled: true
   ashby:
     enabled: true
     orgs: []

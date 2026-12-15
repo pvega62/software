@@ -58,7 +58,7 @@
 
 ###`site_search`
 
-プロファイルのボードスコープの`site:` ATSホスト全体を検索する。これは「シン・スイープ」に対する解決策だ。ディレクトリに掲載されていない掲示板ホストへの投稿は、それ以外では見つけられないが、そのホストに対して1回のクエリを実行するだけで、そのホスト上のすべてのテナントを網羅できる。
+プロファイルのボードスコープ `site:` 検索を ATS ホスト全体で実行します。ATS ドメインに対する 1 回のクエリで、ディレクトリから漏れた雇用主の求人を検出できます。
 
 | パラメータ | 種類 | デフォルト | 説明 |
 |:----------|:-----|:--------|:------------|
@@ -136,7 +136,7 @@ Sweepyは各ツールに対して4つのMCPアノテーションを定義して�
 | `sources_config` | オブジェクト | `null` | その他の`sources`設定。`{"keyed_api": {"providers": ["adzuna"]}}`のような値を優先してマージされる。 |
 | `dry_run` | ブール値 | `false` | プランを検証し、ファイルを書き込まずにその結果を報告する。|
 
-`profile_path`、`enabled_engines`、`boards_in_use`、`locale_boards`、`engines_not_enabled`、`sources`というブロック、および`dry_run`を返す。
+`profile_path`、`enabled_engines`、`boards_in_use`、`locale_boards`、`engines_not_enabled`、`routing`、書き込まれた `sources` ブロック、および `dry_run` を返します。
 
 ### `profile_interview_questions`
 
@@ -197,7 +197,7 @@ Sweepyは各ツールに対して4つのMCPアノテーションを定義して�
 | `assessment` | ストリング | `"agent"` | レポートゲート（Report Gate） `agent`は、いずれかのカードが単独でキーワードと重複している場合にレポートの表示をブロックします。 `keyword`は、キーワードのみを使用したレポートの作成を許可します。 |
 | `output_filename` | 文字列 | `null` | カスタムのパス（Custom path）。デフォルトは`profiles/{name}_{title}.yaml`です。Sweepyは両方の部分を小文字に変換し、英数字以外のすべての文字を`_`で置き換えます。 |
 
-`orchestrator_config`は、`timeout_per_source_seconds`および`circuit_breaker`オブジェクトを受け取り、`failure_threshold`および`cooldown_seconds`を使用します。
+`orchestrator_config` は `timeout_per_source_seconds`、`parallel_engines`、`engine_stagger_seconds`、および `failure_threshold` と `cooldown_seconds` を持つ `circuit_breaker` オブジェクトを受け取ります。新しい MCP プロファイルでは `sources.routing.enabled: true` がデフォルトで有効になります。
 
 `history_config`は`enabled`、`retention_days`、`match`、`path`を受け取ります。`retention_days`はデフォルトで`4`になります。`match`は`url`または`url+role`を受け取ります。`path`はデフォルトで`~/.sweepy/history.db`になります。
 
@@ -240,7 +240,7 @@ Sweepyは各ツールに対して4つのMCPアノテーションを定義して�
 3つのペイロードのうちの1つを返します：
 
 - 実行中：`sweep_status`、`job_id`、`progress`。これに`step`、`total`、`label`、`elapsed_seconds`、`debug_log`、`message`が含まれます。
-- 完了済み：`sweep_status`、`job_id`、`discovered_count`、`new_count`、`previously_seen_count`、`active_count`、`top_match`、`top_roles`、`reports`、`job_ids`、`card_count`、`assessed_count`、`assessment_mode`、`assessment_required`、`skipped_sources`、`elapsed_seconds`、`debug_log`、`message`。`top_roles`には最初の5つの役割が含まれています。
+- 完了済み：`sweep_status`、`job_id`、`discovered_count`、`new_count`、`previously_seen_count`、`active_count`、`top_match`、`top_roles`、`reports`、`job_ids`、`card_count`、`assessed_count`、`assessment_mode`、`assessment_required`、`skipped_sources`、`refusals`、`routing`、`elapsed_seconds`、`debug_log`、`message`。`top_roles`には最初の5つの役割が含まれています。
 - 失敗: `status: "error"`, `message`, `job_id`, `sweep_status: "failed"`.
 
 プロフィールパスが欠落しているか読み取れない場合、ジョブの開始前にエラーが発生します。このエラーには`job_id`というマーカーは含まれていません。

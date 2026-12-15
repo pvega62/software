@@ -8390,7 +8390,8 @@ Sweepy falls back to the defaults below for any setting you leave out. A useful 
 | `sources` | `jobspy.glassdoor` | No | `true` | Query Glassdoor through `python-jobspy`. |
 | `sources` | `jobspy.zip_recruiter` | No | `true` | Query ZipRecruiter through `python-jobspy`. |
 | `sources` | `jobspy.sites` | No | `["linkedin", "indeed", "glassdoor", "zip_recruiter"]` | JobSpy boards as a list. Takes precedence over the `jobspy.linkedin` style booleans. |
-| `sources` | `jobspy.fetch_descriptions` | No | `true` | Fetch full posting text for scoring. Set `false` for faster sweeps with weaker scores. |
+| `sources` | `jobspy.fetch_descriptions` | No | `true` | Fetch full posting text inside JobSpy. Sweepy disables this at runtime when `search.backfill` runs. |
+| `sources` | `routing.enabled` | No | `false` | Route each shared board to one engine (`jobspy` or `jobdrop`) using learned yields and top up empty or `429`-throttled boards. |
 | `sources` | `jobspy.proxies` | No | `[]` | Proxy targets written as `user:pass@host:port`. Proxy credentials stay on your machine. |
 | `sources` | `jobspy.user_agent` | No | `null` | User agent for JobSpy requests. Leave it out to use the built-in Chrome value. |
 | `sources` | `greenhouse.enabled` | No | `true` | Gate the Greenhouse source on or off. |
@@ -8448,6 +8449,8 @@ Sweepy falls back to the defaults below for any setting you leave out. A useful 
 | `history` | `match` | No | `"url+role"` | `url` matches only an identical posting address. `url+role` also matches the same title, company, and location on another board. |
 | `history` | `path` | No | `null` | History database location. `null` uses `~/.sweepy/history.db`, and `SWEEPY_HISTORY_PATH` overrides both. |
 | `orchestrator` | `timeout_per_source_seconds` | No | `180` | Seconds one source may run before Sweepy stops it. |
+| `orchestrator` | `parallel_engines` | No | `true` | Run native ATS discovery and optional engines concurrently. |
+| `orchestrator` | `engine_stagger_seconds` | No | `3` | Delay before starting optional engines alongside native discovery. |
 | `orchestrator` | `circuit_breaker.failure_threshold` | No | `5` | Failures in a row before Sweepy skips that source. |
 | `orchestrator` | `circuit_breaker.cooldown_seconds` | No | `30` | Seconds Sweepy waits before it retries a skipped source. |
 | `report` | `style` | No | `"cards"` | Report layout: `cards` or `legacy`. |
@@ -8600,7 +8603,8 @@ Skip this page if you want to run sweeps. Start with [Installation](https://pveg
 | 2. Deduplicating | `swee.py` | Merges results into one card per job link. |
 | 2. Filtering by place | `engine/locations.py` | Applies the country gate and the area filter. `unknown_location` decides the unreadable rows. |
 | 2. Fetching missing bodies | `engine/backfill.py` | Reads posting text for the top roles that arrived without one, bounded by `backfill_limit`. It also collects the employer ATS links each page points at, for the tenant harvest. |
-| 2. Announcing a dead board | `engine/board_health.py` | Records a board that answered 404 or 410 for seven days, so neither the probes nor a sweep retries it. A 403, a 429, or a timeout never retires one. |
+| 2. Announcing a dead board | `engine/board_health.py` | Records a board that answered 404 or 410 for seven days, and stores per-board routing yields (`routing_yields.json`). A 403, a 429, or a timeout never retires a board. |
+| 2. Routing shared boards | `engine/routing.py` | Assigns each shared board one owner from learned yields and plans bounded top-ups when an owner returns nothing or hits 429. |
 | 2. Growing the board lists | `engine/board_discovery.py` | Probes candidate tenants from the Wayback CDX index, urlscan.io, the Ashby customers page, and the employer names on disk. `swee.py --discover-boards` runs it. |
 | 2. Filtering by shift and credential | `engine/filters.py` | Drops a posting only when the profile sets the terms, and backs out when the filter would empty the sweep. |
 | 3. Validating URLs | `engine/validator.py` | Checks every link with an HTTP `HEAD` request and a `GET` fallback. It prunes dead postings. |
@@ -8632,7 +8636,7 @@ Skip this page if you want to run sweeps. Start with [Installation](https://pveg
 | How a search credential is stored | `engine/secrets.py` (the store) and `engine/site_search.py` (the provider call) |
 | The `site:` query text or the board hosts | `engine/site_search.py`, then `engine/config.py` for the wizard |
 | What a foreign price converts to | `engine/currency.py`; the snapshot is `data/fx/rates.json` |
-| Which boards are considered live | `engine/board_health.py`, and `data/sources/<platform>_dead.txt` |
+| Which boards are considered live | `engine/board_health.py`, `data/sources/<platform>_dead.txt`, and `data/sources/routing_yields.json` |
 | A command-line flag | `swee.py` |
 | An MCP tool | `server.py` |
 
@@ -8687,6 +8691,7 @@ Skip this page if you want to run sweeps. Start with [Installation](https://pveg
 | `engine/timefmt.py` | Timezone resolution for report filenames. |
 | `engine/portfolio.py` | Portfolio sources, piece extraction, and the per-track lookup. |
 | `engine/resolve.py` | Title and company matching helpers shared by the reader adapters. |
+| `engine/routing.py` | Board ownership, learned yield overrides, and bounded top-up planning across `jobspy` and `jobdrop`. |
 
 #### Deterministic sources
 
@@ -9166,7 +9171,7 @@ Applies an engine and board choice to a saved profile. The adapters' preflight c
 | `sources_config` | object | `null` | Extra `sources` settings merged first, such as `{"keyed_api": {"providers": ["adzuna"]}}`. |
 | `dry_run` | boolean | `false` | Validates the plan and reports it without writing the file. |
 
-Returns `profile_path`, `enabled_engines`, `boards_in_use`, `locale_boards`, `engines_not_enabled`, the written `sources` block, and `dry_run`.
+Returns `profile_path`, `enabled_engines`, `boards_in_use`, `locale_boards`, `engines_not_enabled`, `routing`, the written `sources` block, and `dry_run`.
 
 #### `profile_interview_questions`
 
@@ -9227,7 +9232,7 @@ Validates each enabled engine, then writes the profile YAML file.
 | `assessment` | string | `"agent"` | Report gate. `agent` blocks a report while any card has keyword overlap alone. `keyword` permits keyword-only reports. |
 | `output_filename` | string | `null` | Custom YAML path. Defaults to `profiles/{name}_{title}.yaml`. Sweepy lowercases both parts and replaces every non-alphanumeric character with `_`. |
 
-`orchestrator_config` takes `timeout_per_source_seconds` and a `circuit_breaker` object with `failure_threshold` and `cooldown_seconds`.
+`orchestrator_config` takes `timeout_per_source_seconds`, `parallel_engines`, `engine_stagger_seconds`, and a `circuit_breaker` object with `failure_threshold` and `cooldown_seconds`. New MCP profiles enable `sources.routing.enabled: true` by default.
 
 `history_config` takes `enabled`, `retention_days`, `match`, and `path`. `retention_days` defaults to `4`, `match` accepts `url` or `url+role`, and `path` defaults to `~/.sweepy/history.db`.
 
@@ -9270,7 +9275,7 @@ A second call with the same profile and flags attaches to the running job instea
 Returns one of three payloads:
 
 - Running: `sweep_status`, `job_id`, `progress` with `step`, `total`, and `label`, plus `elapsed_seconds`, `debug_log`, and `message`.
-- Completed: `sweep_status`, `job_id`, `discovered_count`, `new_count`, `previously_seen_count`, `active_count`, `top_match`, `top_roles`, `reports`, `job_ids`, `card_count`, `assessed_count`, `assessment_mode`, `assessment_required`, `skipped_sources`, `elapsed_seconds`, `debug_log`, and `message`. `top_roles` holds the first five roles.
+- Completed: `sweep_status`, `job_id`, `discovered_count`, `new_count`, `previously_seen_count`, `active_count`, `top_match`, `top_roles`, `reports`, `job_ids`, `card_count`, `assessed_count`, `assessment_mode`, `assessment_required`, `skipped_sources`, `refusals`, `routing`, `elapsed_seconds`, `debug_log`, and `message`. `top_roles` holds the first five roles.
 - Failed: `status: "error"`, `message`, `job_id`, and `sweep_status: "failed"`.
 
 A missing or unreadable profile path fails before a job starts. That error has no `job_id`.
@@ -9427,7 +9432,7 @@ Returns `scope`, `cleared`, and `remaining`. Histories are per profile. Call the
 
 #### `site_search`
 
-Runs the profile's board-scoped `site:` search across ATS hosts. It is the answer to a thin sweep: a posting on a board host that no directory lists is otherwise invisible, and one query against a host covers every tenant on it.
+Runs the profile's board-scoped `site:` search across ATS hosts. One query against an ATS domain finds postings from employers omitted by directories.
 
 | Parameter | Type | Default | Description |
 |:----------|:-----|:--------|:------------|
@@ -9676,7 +9681,7 @@ The nine ATS readers open a careers system directly, and each one calls a public
 
 | Reader | Config key | Optional seed list | Endpoint | Country behavior |
 |:-------|:-----------|:----------|:---------|:-----------------|
-| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true` | Untagged seeds answer every profile |
+| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs` | Reads the listing first and fetches `/jobs/{id}` only for matching titles |
 | Ashby | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | Untagged seeds answer every profile |
 | Lever | `sources.lever` | `data/sources/lever_companies.txt` (8) | `api.lever.co/v0/postings/{company}?mode=json` | Untagged seeds answer every profile |
 | Workable | `sources.workable` | `data/sources/workable_slugs.txt` (9) | `apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | Untagged seeds answer every profile |
@@ -9808,11 +9813,11 @@ The wizard lists every national board for the profile's country, each tagged wit
 
 `mcf`, `bayt`, `nzgovt`, and `jobswa` need special handling, and each reader handles its own case. `mcf`, `bayt`, and `nzgovt` extend the timeout, and `jobswa` posts five hidden fields and answers with a Turbo Stream. A board that returns a bot check raises a named error rather than reporting an empty market. [Locale caveats](https://pvega62.github.io/software/docs/sweepy/locale-caveats.md) lists the per-board quirks.
 
-Three of the newest boards carry a quirk worth knowing before you read their cards:
+Board-specific parser and transport quirks:
 
-- **`eluta`** prints an hourly rate with a `/hr` suffix and an annual figure with no suffix at all, so the reader reads the magnitude as the unit. The board refuses the DHE cipher suite Python offers first, so the reader mounts a TLS context without DHE rather than lowering the security level.
-- **`alberta`** prints no employer, because the province is the employer. A Toronto profile never reads it: the board declares `regions: ("AB",)`, and the region gate drops it the way it drops Jobs WA for a Sydney profile.
-- **`bandana`** answers a bounding box, not a place name, and its rows carry no title. The reader resolves a US city centre, asks for the box around it, and reads up to twelve posting pages to learn the titles. A city it cannot place returns nothing rather than US results from anywhere, which is why a Canadian profile gets no rows from it.
+- **`eluta`** prints `/hr` on hourly rates and omits units on annual salaries. The reader infers the unit from magnitude. The server also refuses Python's default DHE cipher suite. Sweepy mounts a TLS context without DHE instead of lowering the security level.
+- **`alberta`** omits the employer field because the province is the employer. It declares `regions: ("AB",)`. A Toronto profile skips it just like Jobs WA for Sydney.
+- **`bandana`** queries by geographic bounding box and omits titles from search rows. The reader geocodes a US city center and reads up to twelve posting pages to extract titles. Unplaced or non-US cities return zero rows.
 
 ### Free feeds
 
@@ -9877,14 +9882,15 @@ Adzuna queries the index for the profile country. Outside its 19 countries, the 
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 sources:
+  routing:
+    enabled: true
   jobspy:
-    linkedin: true
-    indeed: true
-    glassdoor: true
-    zip_recruiter: true
+    sites: [linkedin, indeed, glassdoor, zip_recruiter]
     proxies: []          # opt-in, read from this file only
-    fetch_descriptions: true
+    fetch_descriptions: false
 ```
+
+Setting `sources.routing.enabled: true` gives each shared board one owner between `jobspy` and `jobdrop`, using learned yields in `data/sources/routing_yields.json`. When an owner returns nothing or hits HTTP `429`, Sweepy tops up that board on the sibling. Each top-up caps at 3 titles and 30 seconds per title, and skips siblings that already hit `429` in the same sweep.
 
 #### Optional engines
 
@@ -9974,7 +9980,7 @@ Sweepy reads HTML and JSON without a headless browser.
 
 | Platform type | Examples | Compatibility | Caveats |
 |:--------------|:---------|:--------------|:--------|
-| **Public ATS JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **Fully supported** | One payload supplies the title and place. Greenhouse, Ashby, Lever, Workable, Personio, and Recruitee also return the body. SmartRecruiters and Workday fetch it separately, bounded by `max_details`. Rippling scores on the title until a backfill reads the page |
+| **Public ATS JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **Fully supported** | One payload supplies the title and place. Ashby, Lever, Workable, Personio, and Recruitee also return the body. Greenhouse fetches `/jobs/{id}` for matching titles. SmartRecruiters and Workday fetch bodies separately, bounded by `max_details`. Rippling scores on the title until backfill reads the page |
 | **Server-rendered HTML** | Built In NYC, Reed, Bayt, CareerJunction | **Supported** | A posting body may need a second request, bounded by `max_details` |
 | **Auth-walled portals** | Handshake, corporate intranets | **Unsupported** | These need session cookies or SSO credentials |
 | **Bot-walled boards** | SEEK, CareerOne, I Work for NSW, NEOGOV, hh.ru, Wuzzuf | **Refused** | A named error replaces an empty result, and the board stays out by design |
@@ -10217,16 +10223,19 @@ resume:
 # The wizard writes `sources`, which names the engines and the boards.
 sources:
   enabled: [jobspy, ats]
+  seed_lists:
+    enabled: false
+  routing:
+    enabled: true
 
   jobspy:
-    linkedin: true
-    indeed: true
-    glassdoor: true
-    zip_recruiter: true
+    sites: [linkedin, indeed, glassdoor, zip_recruiter]
+    request_delay_seconds: 1
+    fetch_descriptions: false
 
   greenhouse:
     enabled: true
-    boards: []           # empty reads data/sources/greenhouse_boards.txt
+    boards: []           # e.g. ["relativity", "rocketlawyer"]; empty requires seed_lists.enabled: true
   ashby:
     enabled: true
     orgs: []

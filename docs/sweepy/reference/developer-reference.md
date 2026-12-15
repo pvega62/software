@@ -29,7 +29,8 @@ Skip this page if you want to run sweeps. Start with [Installation](https://pveg
 | 2. Deduplicating | `swee.py` | Merges results into one card per job link. |
 | 2. Filtering by place | `engine/locations.py` | Applies the country gate and the area filter. `unknown_location` decides the unreadable rows. |
 | 2. Fetching missing bodies | `engine/backfill.py` | Reads posting text for the top roles that arrived without one, bounded by `backfill_limit`. It also collects the employer ATS links each page points at, for the tenant harvest. |
-| 2. Announcing a dead board | `engine/board_health.py` | Records a board that answered 404 or 410 for seven days, so neither the probes nor a sweep retries it. A 403, a 429, or a timeout never retires one. |
+| 2. Announcing a dead board | `engine/board_health.py` | Records a board that answered 404 or 410 for seven days, and stores per-board routing yields (`routing_yields.json`). A 403, a 429, or a timeout never retires a board. |
+| 2. Routing shared boards | `engine/routing.py` | Assigns each shared board one owner from learned yields and plans bounded top-ups when an owner returns nothing or hits 429. |
 | 2. Growing the board lists | `engine/board_discovery.py` | Probes candidate tenants from the Wayback CDX index, urlscan.io, the Ashby customers page, and the employer names on disk. `swee.py --discover-boards` runs it. |
 | 2. Filtering by shift and credential | `engine/filters.py` | Drops a posting only when the profile sets the terms, and backs out when the filter would empty the sweep. |
 | 3. Validating URLs | `engine/validator.py` | Checks every link with an HTTP `HEAD` request and a `GET` fallback. It prunes dead postings. |
@@ -61,7 +62,7 @@ Skip this page if you want to run sweeps. Start with [Installation](https://pveg
 | How a search credential is stored | `engine/secrets.py` (the store) and `engine/site_search.py` (the provider call) |
 | The `site:` query text or the board hosts | `engine/site_search.py`, then `engine/config.py` for the wizard |
 | What a foreign price converts to | `engine/currency.py`; the snapshot is `data/fx/rates.json` |
-| Which boards are considered live | `engine/board_health.py`, and `data/sources/<platform>_dead.txt` |
+| Which boards are considered live | `engine/board_health.py`, `data/sources/<platform>_dead.txt`, and `data/sources/routing_yields.json` |
 | A command-line flag | `swee.py` |
 | An MCP tool | `server.py` |
 
@@ -116,6 +117,7 @@ Skip this page if you want to run sweeps. Start with [Installation](https://pveg
 | `engine/timefmt.py` | Timezone resolution for report filenames. |
 | `engine/portfolio.py` | Portfolio sources, piece extraction, and the per-track lookup. |
 | `engine/resolve.py` | Title and company matching helpers shared by the reader adapters. |
+| `engine/routing.py` | Board ownership, learned yield overrides, and bounded top-up planning across `jobspy` and `jobdrop`. |
 
 ### Deterministic sources
 

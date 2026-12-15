@@ -28,7 +28,7 @@ Los nueve lectores de sistemas de gestión de carreras (ATS) abren directamente 
 
 | Lector | Clave de configuración | Lista de semillas opcional | Punto final | Comportamiento por país |
 |:-------|:-----------|:----------|:---------|:-----------------|
-| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true` | Las semillas no etiquetadas responden a cada perfil. |
+| Greenhouse | `sources.greenhouse` | `data/sources/greenhouse_boards.txt` (30) | `boards-api.greenhouse.io/v1/boards/{board}/jobs` | Lee primero el listado y obtiene `/jobs/{id}` solo para los títulos coincidentes |
 | Ashby | `sources.ashby` | `data/sources/ashby_orgs.txt` (38) | `api.ashbyhq.com/posting-api/job-board/{org}` | Las “semillas” no etiquetadas responden a cada perfil. |
 | Palanca | `sources.lever` | `data/sources/lever_companies.txt` (8) | `api.lever.co/v0/postings/{company}?mode=json` | Las “semillas” no etiquetadas responden a cada perfil. |
 | Viable | `sources.workable` | `data/sources/workable_slugs.txt` (9) | `apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | Las respuestas generadas automáticamente („semillas“) se aplican a todos los perfiles. |
@@ -160,11 +160,11 @@ El asistente enumera todos los organismos nacionales de empleo correspondientes 
 
 `mcf`, `bayt`, `nzgovt` y `jobswa` requieren un manejo especial; cada lector debe interpretarlos según corresponda. `mcf`, `bayt` y `nzgovt` extienden el tiempo de espera (timeout). `jobswa` publica cinco campos ocultos y responde mediante un flujo de datos (stream) acelerado (Turbo Stream). Una tabla que devuelve un resultado de verificación del bot genera un error específico en lugar de indicar que el mercado está vacío. Las [advertencias relativas al entorno local](https://pvega62.github.io/software/es/docs/sweepy/locale-caveats.md) detallan las peculiaridades de cada tabla.
 
-Tres de los tableros más nuevos tienen una particularidad que conviene conocer antes de leer sus fichas:
+Particularidades del analizador y del transporte específicas de cada tablero:
 
-- **`eluta`** muestra una tarifa por hora con un `/hr` un sufijo y una cifra anual sin ningún sufijo, por lo que el lector interpreta el valor como la unidad. El servidor rechaza el conjunto de cifrado DHE que Python propone en primer lugar, así que el lector establece un contexto TLS sin DHE en lugar de reducir el nivel de seguridad.
-- **`alberta`** No aparece ningún empleador, porque el empleador es la provincia. En un perfil de Toronto nunca aparece esto: la junta declara `regions: ("AB",)`, y la selección regional lo descarta igual que descarta a Jobs WA para un perfil de Sídney.
-- **`bandana`** devuelve un rectángulo delimitador, no el nombre de un lugar, y sus filas no incluyen ningún título. El lector identifica el centro de una ciudad de EE. UU., solicita el rectángulo que lo rodea y revisa hasta doce páginas de publicaciones para averiguar los títulos. Si no puede localizar una ciudad, no devuelve ningún resultado en lugar de mostrar resultados de EE. UU. de cualquier lugar, y por eso un perfil canadiense no obtiene ninguna fila de ahí.
+- **`eluta`** muestra `/hr` en las tarifas por hora y omite las unidades en los salarios anuales. El lector infiere la unidad a partir de la magnitud. El servidor también rechaza el conjunto de cifrados DHE predeterminado de Python. Sweepy monta un contexto TLS sin DHE en lugar de bajar el nivel de seguridad.
+- **`alberta`** omite el campo del empleador porque la provincia es el empleador. Declara `regions: ("AB",)`. Un perfil de Toronto lo omite igual que Jobs WA para Sydney.
+- **`bandana`** consulta mediante un cuadro delimitador geográfico y omite los títulos de las filas de búsqueda. El lector geocodifica el centro de una ciudad de EE. UU. y lee hasta doce páginas de publicaciones para extraer los títulos. Las ciudades sin ubicar o fuera de EE. UU. devuelven cero filas.
 
 ## Feeds gratuitos
 
@@ -229,14 +229,15 @@ Desde `jobspy` hasta `python-jobspy`, se leen los datos de ocho paneles (boards)
 
 ```yaml title="profiles/paralegal_nyc.yaml"
 sources:
+  routing:
+    enabled: true
   jobspy:
-    linkedin: true
-    indeed: true
-    glassdoor: true
-    zip_recruiter: true
+    sites: [linkedin, indeed, glassdoor, zip_recruiter]
     proxies: []          # opt-in, read from this file only
-    fetch_descriptions: true
+    fetch_descriptions: false
 ```
+
+Establecer `sources.routing.enabled: true` asigna a cada tablero compartido un propietario entre `jobspy` y `jobdrop`, usando rendimientos aprendidos en `data/sources/routing_yields.json`. Cuando un propietario no devuelve nada o recibe HTTP `429`, Sweepy completa ese tablero en el motor hermano. Cada complemento se limita a 3 títulos y 30 segundos por título, y omite los hermanos que ya recibieron `429` en el mismo barrido.
 
 ### Motores opcionales \{#optional-engines\}
 
@@ -326,7 +327,7 @@ Sweepy interpreta los valores HTML y JSON sin utilizar un navegador sin interfaz
 
 | Tipo de plataforma | Ejemplos | Compatibilidad | Precauciones |
 |:--------------|:---------|:--------------|:--------|
-| **Sistemas de gestión de procesos de contratación (ATS) públicos JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **Completamente soportados** | Un único dato proporciona el título y la ubicación del puesto. Greenhouse, Ashby, Lever, Workable y Personio también devuelven el contenido del anuncio. SmartRecruiters y Workday lo obtienen de forma separada; los datos relacionados con el contenido están delimitados por `max_details`. Rippling analiza únicamente el título del puesto hasta que se recupera el contenido completo de la página. |
+| **Sistemas de gestión de procesos de contratación (ATS) públicos JSON** | Greenhouse, Ashby, Lever, Workable, SmartRecruiters, Personio, Recruitee, Rippling, Workday | **Completamente soportados** | Una carga útil proporciona el título y el lugar. Ashby, Lever, Workable, Personio y Recruitee también devuelven el cuerpo. Greenhouse obtiene `/jobs/{id}` para los títulos coincidentes. SmartRecruiters y Workday obtienen los cuerpos por separado, limitados por `max_details`. Rippling puntúa según el título hasta que el relleno lee la página |
 | **Renderizado por el servidor HTML** | Built In NYC, Reed, Bayt, CareerJunction | **Soportado** | El cuerpo del anuncio puede requerir una segunda solicitud, limitada por `max_details` |
 | **Portales con autenticación restringida** | Intranets corporativos | **No soportado** | Requieren cookies de sesión o credenciales de autenticación unificada (SSO). |
 | **Tableros protegidos por bot** | SEEK, CareerOne, I Work for NSW, NEOGOV, hh.ru, Wuzzuf | **Rechazado** | Un mensaje de error específico reemplaza el resultado vacío, y el tablero se mantiene fuera del sistema por diseño. |
