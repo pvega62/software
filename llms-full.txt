@@ -1541,7 +1541,7 @@ Browse the samples by deliverable type and domain:
 - [Sweepy command and configuration reference](/docs/category/command-and-configuration-reference). Lists every command, profile setting, and supported job source.
 - [Sweepy job sectors](/docs/sweepy/reference/sectors). Covers the 23 SOC-based sector files and the 190 queries and 1,005 role names they supply.
 - [Sweepy MCP integration](/docs/sweepy/reference/mcp-integration). Connects the built-in MCP server to Antigravity, Claude Desktop, or VS Code.
-- [Sweepy MCP tool reference](/docs/sweepy/reference/mcp-tool-reference). Documents all seventeen tools, their parameters, and their return payloads.
+- [Sweepy MCP tool reference](/docs/sweepy/reference/mcp-tool-reference). Documents all eighteen tools, their parameters, and their return payloads.
 
 The [Sweepy documentation index](/docs/category/automated-job-search-with-sweepy) collects every page, including installation, the first sweep, developer notes, and the UX writing case study.
 
