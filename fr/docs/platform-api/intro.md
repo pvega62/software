@@ -56,7 +56,7 @@ Vérifiez les signatures des événements envoyés par la plateforme, et testez 
 
 | Environnement | URL de base | But |
 |---|---|---|
-| Portail de sandbox | `https://sandbox.bludhaven-pets.workers.dev` | Répond à toutes les opérations avec des enregistrements représentatifs et gère le serveur d’autorisation OAuth 2.0. Les autorisations et les paiements sont simulés ; la réserve temporaire est annulée lorsque le système est réinitialisé. |
+| Portail de sandbox | `https://sandbox.vega-lab.workers.dev` | Répond à toutes les opérations avec des enregistrements représentatifs et gère le serveur d’autorisation OAuth 2.0. Les autorisations et les paiements sont simulés ; la réserve temporaire est annulée lorsque le système est réinitialisé. |
 | Démo pour navigateur | `/software/api-mock` | Permet d’explorer les fonctionnalités du service sans avoir de compte. |
 | Portail de production | `https://api.bludhavenpets.com/v1` | Synchronisation en temps réel des données de vente en magasin et gestion des processus d’adoption. Exige des identifiants contractuels. |
 

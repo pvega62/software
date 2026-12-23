@@ -79,3 +79,30 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [纽约尼克斯队是你们的世界冠军！](https://pvega62.github.io/software/zh/blog/knicks-champs.md): 我心爱的纽约尼克斯队是世界冠军！
 - [纽约尼克斯队称霸世界——一年后的那个夏天](https://pvega62.github.io/software/zh/blog/knicks-summer-later.md): 在三个月后，回顾尼克斯队历史性的2026年NBA总冠军夺冠时刻。
 - [开发AI文档助手教会我的技术写作心得](https://pvega62.github.io/software/zh/blog/building-artie.md): 开发Artie的过程中，我对检索增强生成和作为写作技能的提示工程有了新的认识。
+
+## Category indexes
+
+- [概念](https://pvega62.github.io/software/zh/docs/category/concepts)
+- [简历与匹配分数](https://pvega62.github.io/software/zh/docs/category/resumes-and-match-scores)
+- [快速开始](https://pvega62.github.io/software/zh/docs/category/quickstart)
+- [命令与配置参考](https://pvega62.github.io/software/zh/docs/category/command-and-configuration-reference)
+- [日志与大语言模型可观测性](https://pvega62.github.io/software/zh/docs/category/log-and-llm-observability)
+- [使用Sweepy进行自动化求职](https://pvega62.github.io/software/zh/docs/category/automated-job-search-with-sweepy)
+- [提交与拉取请求说明](https://pvega62.github.io/software/zh/docs/category/commit-and-pr-write-ups)
+- [退款 API](https://pvega62.github.io/software/zh/docs/category/refund-apis)
+- [余额 API](https://pvega62.github.io/software/zh/docs/category/balance-apis)
+- [支付意向 API](https://pvega62.github.io/software/zh/docs/category/payment-intent-apis)
+- [Blüdhaven Pets API](https://pvega62.github.io/software/zh/docs/category/blüdhaven-pets-api): 企业级伴侣动物管理、市政许可、兽医检疫许可、领养预留与零售库存同步。浏览交互式 API 参考、领域模型与集成指南。
+- [SDK 参考](https://pvega62.github.io/software/zh/docs/category/sdk-reference)
+- [Stripe API](https://pvega62.github.io/software/zh/docs/category/stripe-api): 以 Stripe 为蓝本的金融 API 文档：每个页面介绍一个端点，采用密钥认证，包含参数表和 JSON 载荷。
+- [Sui TypeScript SDK 端到端指南](https://pvega62.github.io/software/zh/docs/category/sui-typescript-sdk-end-to-end)
+
+## Available Languages
+
+- [English](https://pvega62.github.io/software/llms.txt)
+- [Español](https://pvega62.github.io/software/es/llms.txt)
+- [Français](https://pvega62.github.io/software/fr/llms.txt)
+- [العربية](https://pvega62.github.io/software/ar/llms.txt)
+- [普通话](https://pvega62.github.io/software/zh/llms.txt)
+- [日本語](https://pvega62.github.io/software/ja/llms.txt)
+- [हिन्दी](https://pvega62.github.io/software/hi/llms.txt)

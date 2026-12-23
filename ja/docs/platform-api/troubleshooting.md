@@ -97,7 +97,7 @@ WWW-Authenticate: Bearer realm="bludhaven", error="insufficient_scope", scope="w
 古いデプロイメントが原因です。ゲートウェイが読み込んだコントラクトを確認してください。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 最新のデプロイメントでは`operations: 24`および`secured: 19`が返されます。返される値が小さい場合は、エッジサーバーが古いレスポンステーブルを使用している可能性があります。再デプロイによって問題を解決できます（[バージョニング](./versioning.md）。

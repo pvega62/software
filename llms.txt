@@ -79,3 +79,30 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [The New York Knicks are your champions of the world!](https://pvega62.github.io/software/blog/knicks-champs.md): My beloved New York Knicks are champions of the world!
 - [The New York Knicks win the world—one summer later](https://pvega62.github.io/software/blog/knicks-summer-later.md): Reflecting on the Knicks' historic 2026 NBA Championship win three months later.
 - [What building an AI documentation assistant taught me about technical writing](https://pvega62.github.io/software/blog/building-artie.md): What I learned building Artie about retrieval-augmented generation and prompt engineering as a writing discipline.
+
+## Category indexes
+
+- [Automated job search with Sweepy](https://pvega62.github.io/software/docs/category/automated-job-search-with-sweepy): Automate your job search across 79 boards, 21 national job sites, and 42 countries with Sweepy. It reads public boards directly, so you pay for no API key. Follow along with Alex, a recent grad looking for Paralegal roles in NYC.
+- [Balance APIs](https://pvega62.github.io/software/docs/category/balance-apis): Inspect real-time account balances and historical ledger movements. This guide details how to query available or pending funds across payment types and drill into individual balance transactions.
+- [Blüdhaven Pets API](https://pvega62.github.io/software/docs/category/blüdhaven-pets-api): Enterprise companion animal management, municipal licensing, veterinary clearances, adoption reservation holds, and retail inventory synchronization. Explore the interactive API reference, domain model, and integration guides.
+- [Command and configuration reference](https://pvega62.github.io/software/docs/category/command-and-configuration-reference): Look up every command, configuration key, and job source Sweepy supports, plus the tools it exposes to AI assistants.
+- [Commit and PR write-ups](https://pvega62.github.io/software/docs/category/commit-and-pr-write-ups): Commit messages and pull request descriptions I wrote for two patches supplied in a take-home exercise. Each sample works through the problem, the root cause, the fix, and the tests.
+- [Concepts](https://pvega62.github.io/software/docs/category/concepts): Shared behavior behind every Stripe endpoint. These pages cover the money lifecycle, request authentication, retry safety, list pagination, object expansion, version pinning, and test mode.
+- [Log and LLM observability](https://pvega62.github.io/software/docs/category/log-and-llm-observability): Master the architectural design and operational routing of modern observability pipelines. This collection showcases event-driven data flows through a combination of detailed ingestion API references, high-fidelity visual diagrams, and standard operating procedures for building resilient event streams.
+- [Payment intent APIs](https://pvega62.github.io/software/docs/category/payment-intent-apis): Orchestrate customer checkout flows and track payment lifecycles. Review endpoints to initialize Payment Intents, handle multi-step customer authentication, query charge statuses, and search historical records.
+- [Quickstart](https://pvega62.github.io/software/docs/category/quickstart): End-to-end walkthroughs that connect the concepts to a working integration: collect a card payment, then fulfill the order from a webhook.
+- [Refund APIs](https://pvega62.github.io/software/docs/category/refund-apis): Reverse captured charges. Issue full or partial refunds, list refunds newest first with cursor pagination, retrieve one refund, and update refund metadata.
+- [Resumes and match scores](https://pvega62.github.io/software/docs/category/resumes-and-match-scores): Shape a resume that Sweepy reads cleanly, then understand how the engine turns it into a match percentage.
+- [SDK reference](https://pvega62.github.io/software/docs/category/sdk-reference): SDK reference documentation for the Sui TypeScript SDK methods, including parameter schemas, response envelopes, and code examples.
+- [Stripe API](https://pvega62.github.io/software/docs/category/stripe-api): Financial API documentation modeled on Stripe: one endpoint per page, secret-key authentication, parameter tables, and JSON payloads.
+- [Sui TypeScript SDK, end to end](https://pvega62.github.io/software/docs/category/sui-typescript-sdk-end-to-end): A hands-on series for the Sui TypeScript SDK. Configure SuiClient, select a network, read on-chain objects, and send signed transactions, with a method-level reference for the query APIs.
+
+## Available Languages
+
+- [English](https://pvega62.github.io/software/llms.txt)
+- [Español](https://pvega62.github.io/software/es/llms.txt)
+- [Français](https://pvega62.github.io/software/fr/llms.txt)
+- [العربية](https://pvega62.github.io/software/ar/llms.txt)
+- [普通话](https://pvega62.github.io/software/zh/llms.txt)
+- [日本語](https://pvega62.github.io/software/ja/llms.txt)
+- [हिन्दी](https://pvega62.github.io/software/hi/llms.txt)

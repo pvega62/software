@@ -79,3 +79,30 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [Les New York Knicks sont vos champions du monde !](https://pvega62.github.io/software/fr/blog/knicks-champs.md): Mes chers New York Knicks sont champions du monde !
 - [Les Knicks de New York remportent le titre mondial—un été plus tard](https://pvega62.github.io/software/fr/blog/knicks-summer-later.md): Retour sur la victoire historique des Knicks au championnat NBA de 2026, trois mois plus tard.
 - [Ce que la création d’un assistant de documentation IA m’a appris sur la rédaction technique](https://pvega62.github.io/software/fr/blog/building-artie.md): Ce que la création d’Artie m’a appris sur la génération augmentée par la recherche et sur l’ingénierie des prompts comme discipline rédactionnelle.
+
+## Category indexes
+
+- [API Blüdhaven Pets](https://pvega62.github.io/software/fr/docs/category/blüdhaven-pets-api)
+- [API de remboursement](https://pvega62.github.io/software/fr/docs/category/refund-apis)
+- [API de solde](https://pvega62.github.io/software/fr/docs/category/balance-apis)
+- [API Payment Intent](https://pvega62.github.io/software/fr/docs/category/payment-intent-apis)
+- [API Stripe](https://pvega62.github.io/software/fr/docs/category/stripe-api)
+- [Comptes rendus de commits et de pull requests](https://pvega62.github.io/software/fr/docs/category/commit-and-pr-write-ups)
+- [Concepts](https://pvega62.github.io/software/fr/docs/category/concepts): Comportement commun à tous les endpoints Stripe. Ces pages couvrent le cycle de vie des fonds, l'authentification des requêtes, la sûreté des nouvelles tentatives, la pagination des listes, l'expansion des objets, l'épinglage de version et le mode test.
+- [Démarrage rapide](https://pvega62.github.io/software/fr/docs/category/quickstart)
+- [Observabilité des logs et LLM](https://pvega62.github.io/software/fr/docs/category/log-and-llm-observability)
+- [Recherche d'emploi automatisée avec Sweepy](https://pvega62.github.io/software/fr/docs/category/automated-job-search-with-sweepy)
+- [Référence des commandes et de la configuration](https://pvega62.github.io/software/fr/docs/category/command-and-configuration-reference)
+- [Référence du SDK](https://pvega62.github.io/software/fr/docs/category/sdk-reference)
+- [Résumés et scores de correspondance](https://pvega62.github.io/software/fr/docs/category/resumes-and-match-scores)
+- [SDK TypeScript Sui de bout en bout](https://pvega62.github.io/software/fr/docs/category/sui-typescript-sdk-end-to-end)
+
+## Available Languages
+
+- [English](https://pvega62.github.io/software/llms.txt)
+- [Español](https://pvega62.github.io/software/es/llms.txt)
+- [Français](https://pvega62.github.io/software/fr/llms.txt)
+- [العربية](https://pvega62.github.io/software/ar/llms.txt)
+- [普通话](https://pvega62.github.io/software/zh/llms.txt)
+- [日本語](https://pvega62.github.io/software/ja/llms.txt)
+- [हिन्दी](https://pvega62.github.io/software/hi/llms.txt)

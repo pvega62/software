@@ -58,7 +58,7 @@ Removal happens only at a major boundary. A field marked deprecated inside `v1` 
 The sandbox gateway reports the contract it serves.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 ```json

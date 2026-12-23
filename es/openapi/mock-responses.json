@@ -169,7 +169,7 @@
    "body": {
     "photo_id": "pht_9c41ab",
     "animal_id": "pet_krypto_210",
-    "upload_url": "https://sandbox.bludhaven-pets.workers.dev/uploads/photos/pht_9c41ab?animal_id=pet_krypto_210&exp=1795123456&sig=7a8b9c...",
+    "upload_url": "https://sandbox.vega-lab.workers.dev/uploads/photos/pht_9c41ab?animal_id=pet_krypto_210&exp=1795123456&sig=7a8b9c...",
     "method": "PUT",
     "public_url": "https://images.bludhavenpets.com/animals/pet_krypto_210/pht_9c41ab.jpg",
     "expires_at": "2026-11-19T13:34:11Z",

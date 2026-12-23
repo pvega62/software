@@ -97,7 +97,7 @@ WWW-Authenticate: Bearer realm="bludhaven", error="insufficient_scope", scope="w
 سبب ذلك هو أن النسخة المستخدمة قديمة؛ تأكد من أن البوابة قد قامت بتحميل الإعدادات الصحيحة.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 النسخة الحالية من النظام تُرجع القيمتين `operations: 24` و`secured: 19`؛ أي قيمة أقل تعني أن النظام يستخدم جدول استجابات قديمًا، وإعادة التنشيط ستحل المشكلة ([الإصدارات](https://pvega62.github.io/software/ar/docs/platform-api/versioning.md)).

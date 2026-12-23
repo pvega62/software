@@ -56,7 +56,7 @@ Verifique las firmas en los eventos que envía la plataforma y pruebe las entreg
 
 | Entorno | URL base | Propósito |
 |---|---|---|
-| Puerta de enlace del entorno de pruebas (Sandbox) | `https://sandbox.bludhaven-pets.workers.dev` | Responde a cada solicitud con registros representativos y ejecuta el servidor de autorización OAuth 2.0. Las autorizaciones y los pagos son simulados; la suspensión de una solicitud se reinicia cuando el sistema se recicla. |
+| Puerta de enlace del entorno de pruebas (Sandbox) | `https://sandbox.vega-lab.workers.dev` | Responde a cada solicitud con registros representativos y ejecuta el servidor de autorización OAuth 2.0. Las autorizaciones y los pagos son simulados; la suspensión de una solicitud se reinicia cuando el sistema se recicla. |
 | Demostración para navegadores (Browser demo) | `/software/api-mock` | Permite explorar las funciones del servicio sin necesidad de cuenta. |
 | Puerta de enlace de producción (Production Gateway) | `https://api.bludhavenpets.com/v1` | Sincronización en tiempo real de datos con los puntos de venta (POS) y gestión de solicitudes de adopción. Requiere credenciales contractuales. |
 

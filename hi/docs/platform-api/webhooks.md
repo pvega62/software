@@ -121,7 +121,7 @@ def verify_webhook(raw_bytes: bytes, sig_header: str, secret: str, tolerance: in
 संदर्भ कंसोल, उसी कॉल को **Webhooks** के अंतर्गत सूचीबद्ध करता है। **Browser demo** सर्वर का चयन करें एवं उस पर डेटा भेजें। डेमो, अनुरोध के समय प्रकाशित सीक्रेट के साथ हस्ताक्षर करता है; इसलिए कंसोल से कॉपी किया गया हेडर, `whsec_sandbox_bludhaven_test_secret_9981` के साथ मिलाने पर सही प्रमाणित होता है। संग्रहीत फिक्स्चर में पुराना टाइमस्टैम्प एवं डाइजेस्ट होता है।
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
+curl -X POST https://sandbox.vega-lab.workers.dev/webhooks/test-dispatch \
   -H "Content-Type: application/json" \
   -o webhook-dispatch.json
 ```

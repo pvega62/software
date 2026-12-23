@@ -58,7 +58,7 @@
 サンドボックスゲートウェイは、自身が提供しているコントラクトについて報告します。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 ```json

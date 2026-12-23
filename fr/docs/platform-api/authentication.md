@@ -28,10 +28,10 @@ L’écran de consentement reste affiché sur la passerelle pendant le processus
 
 Le gateway publie les deux points de terminaison (endpoints), et le contrat les déclare sous la mention `bludhaven_oauth`.
 
-1. Processus d’autorisation : Le client génère un “verifier” et envoie `code_challenge` accompagné du hash SHA-256 de ce dernier à `https://sandbox.bludhaven-pets.workers.dev/oauth/authorize`.
+1. Processus d’autorisation : Le client génère un “verifier” et envoie `code_challenge` accompagné du hash SHA-256 de ce dernier à `https://sandbox.vega-lab.workers.dev/oauth/authorize`.
 2. La passerelle redirige alors le client vers une page contenant le code d’autorisation, valable pendant deux minutes.
 3. La passerelle redirige le client vers une page contenant un code d'autorisation, valable pendant deux minutes.
-4. Le client envoie le code et le vérificateur d'origine à l'adresse `https://sandbox.bludhaven-pets.workers.dev/oauth/token`.
+4. Le client envoie le code et le vérificateur d'origine à l'adresse `https://sandbox.vega-lab.workers.dev/oauth/token`.
 5. Réponse de l’api : La réponse contient `access_token`, `token_type`, `expires_in`, le jeton `scope` accordé, ainsi que des informations relatives à `refresh_token`.
 
 PKCE est important ici car l’intégration avec un partenaire se déroule sur un appareil que personne ne contrôle. Un code intercepté est inutile sans le vérificateur correspondant.
@@ -43,7 +43,7 @@ L’ID du client est `bludhaven-staff-portal`. Une démo publique ne peut pas co
 Un script ne dispose pas de navigateur pour valider l’écran de consentement. Les informations d’authentification du client permettent de créer un jeton en une seule opération.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   -d "client_id=bludhaven-staff-portal" \
@@ -64,7 +64,7 @@ Si l’ID du client (`scope`) est omis, le passerelle accorde les quatre droits 
 Chaque appel ultérieur inclut le jeton dans son en-tête.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/health-records \
+curl https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210/health-records \
   -H "Authorization: Bearer <ACCESS_TOKEN>"
 ```
 
@@ -75,7 +75,7 @@ Cette route nécessite l’ID du client (`read:animals`) ; un jeton contenant un
 Envoyer le jeton de rafraîchissement avant qu’il n’expire. Le passerelle fournit une nouvelle paire de jetons, et l’ancien jeton d’accès devient obsolète.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=refresh_token" \
   -d "refresh_token=<REFRESH_TOKEN>" \
@@ -98,14 +98,14 @@ Le environnement de test (sandbox) publie deux clés utilisables. Les informatio
 Envoyez la clé dans l’en-tête et sautez chaque étape liée aux tokens
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
 La clé permet de consulter les stocks et de passer des commandes d’approvisionnement ; si cette même clé est utilisée pour modifier les informations d’un animal, le système refuse l’opération
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4" \
   -H "Content-Type: application/json" \
   -d '{"name": "Orion", "species": "dog", "microchip_id": "985141002348999", "intake_branch_id": "loc_harbor_04"}'
@@ -172,7 +172,7 @@ Chaque portée autorise l’accès à des fonctionnalités spécifiques. Il faut
 Le candidat ne voit jamais les détails précis de l’adoption ; le portail public échange son e-mail et son mot de passe contre un jeton temporaire.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/sessions \
+curl -X POST https://sandbox.vega-lab.workers.dev/sessions \
   -H "Content-Type: application/json" \
   -d '{"email": "nadia.okafor@fastmail.com", "password": "<PASSWORD>"}'
 ```

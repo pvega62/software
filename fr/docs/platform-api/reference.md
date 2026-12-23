@@ -8,7 +8,7 @@ La plateforme Blüdhaven Pets publie un contrat OpenAPI 3.1 qui couvre les opér
 
 Scalar identifie chaque serveur par son adresse ; la liste affiche trois URL.
 
-La première entrée est `https://sandbox.bludhaven-pets.workers.dev`. Elle figure en tête de la liste et correspond à une véritable entrée HTTP. Les routes publiques acceptent les appels anonymes ; les routes sécurisées nécessitent une authentification provenant du serveur d’autorisation du sandbox.
+La première entrée est `https://sandbox.vega-lab.workers.dev`. Elle figure en tête de la liste et correspond à une véritable entrée HTTP. Les routes publiques acceptent les appels anonymes ; les routes sécurisées nécessitent une authentification provenant du serveur d’autorisation du sandbox.
 
 La deuxième entrée se termine également par `/software/api-mock` et lance la démo en ligne. Les requêtes sont traitées directement depuis la page, sans nécessité d’authentification. La page affiche la réponse de la démo lors de la première visite ; il s’agit de données publiées, et non de l’état réel des systèmes. De plus, la démo ignore les paramètres de requête tels que `limit`.
 

@@ -58,7 +58,7 @@
 يقوم بوابة الساندبوكس (sandbox gateway) بالإبلاغ عن العقد (contract) الذي تخدمه.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 ```json

@@ -79,3 +79,30 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [نيويورك نيكس هم أبطالكم في العالم!](https://pvega62.github.io/software/ar/blog/knicks-champs.md): فريقي المحبوب نيويورك نيكس بطل العالم!
 - [فريق نيويورك نيكس يفوز باللقب العالمي—بعد صيف واحد](https://pvega62.github.io/software/ar/blog/knicks-summer-later.md): استعراض لفوز فريق «نيكس» التاريخي ببطولة الدوري الأمريكي للمحترفين (NBA) لعام 2026 بعد مرور ثلاثة أشهر على ذلك.
 - [ما علّمني إياه بناء مساعد توثيق بالذكاء الاصطناعي عن الكتابة التقنية](https://pvega62.github.io/software/ar/blog/building-artie.md): ما تعلمته أثناء بناء Artie عن التوليد المعزز بالاسترجاع وعن هندسة المطالبات كفرع من فروع الكتابة.
+
+## Category indexes
+
+- [البدء السريع](https://pvega62.github.io/software/ar/docs/category/quickstart)
+- [المفاهيم](https://pvega62.github.io/software/ar/docs/category/concepts)
+- [إمكانية ملاحظة السجلات ونماذج اللغة الكبيرة](https://pvega62.github.io/software/ar/docs/category/log-and-llm-observability)
+- [بحث آلي عن وظائف باستخدام Sweepy](https://pvega62.github.io/software/ar/docs/category/automated-job-search-with-sweepy)
+- [تقارير الالتزام وطلبات السحب](https://pvega62.github.io/software/ar/docs/category/commit-and-pr-write-ups)
+- [مرجع الأوامر والإعدادات](https://pvega62.github.io/software/ar/docs/category/command-and-configuration-reference)
+- [مرجع SDK](https://pvega62.github.io/software/ar/docs/category/sdk-reference)
+- [ملخصات السيرة الذاتية ودرجات المطابقة](https://pvega62.github.io/software/ar/docs/category/resumes-and-match-scores)
+- [واجهات برمجة التطبيقات (API) الخاصة بالرصيد](https://pvega62.github.io/software/ar/docs/category/balance-apis)
+- [واجهات برمجة التطبيقات الخاصة بالاسترداد](https://pvega62.github.io/software/ar/docs/category/refund-apis)
+- [واجهات برمجة تطبيقات (API) لـ Payment Intent](https://pvega62.github.io/software/ar/docs/category/payment-intent-apis)
+- [واجهة برمجة تطبيقات Stripe](https://pvega62.github.io/software/ar/docs/category/stripe-api)
+- [واجهة Blüdhaven Pets](https://pvega62.github.io/software/ar/docs/category/blüdhaven-pets-api)
+- [Sui TypeScript SDK من البداية إلى النهاية](https://pvega62.github.io/software/ar/docs/category/sui-typescript-sdk-end-to-end)
+
+## Available Languages
+
+- [English](https://pvega62.github.io/software/llms.txt)
+- [Español](https://pvega62.github.io/software/es/llms.txt)
+- [Français](https://pvega62.github.io/software/fr/llms.txt)
+- [العربية](https://pvega62.github.io/software/ar/llms.txt)
+- [普通话](https://pvega62.github.io/software/zh/llms.txt)
+- [日本語](https://pvega62.github.io/software/ja/llms.txt)
+- [हिन्दी](https://pvega62.github.io/software/hi/llms.txt)

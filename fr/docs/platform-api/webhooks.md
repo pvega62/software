@@ -121,7 +121,7 @@ Le portail de sandbox fournit un point d’arrivée (endpoint) pour les tests. I
 La console de référence liste la même appel sous **Webhooks**. Sélectionnez le serveur **Browser demo** et envoyez-y l’information correspondante. La démo effectue la signature au moment de la demande à l’aide du secret publié ; l’en-tête que vous copiez depuis la console doit donc correspondre à `whsec_sandbox_bludhaven_test_secret_9981`. Un fichier de test stocké contiendrait un timestamp obsolète ainsi qu’un digest basé sur des données incorrectes.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
+curl -X POST https://sandbox.vega-lab.workers.dev/webhooks/test-dispatch \
   -H "Content-Type: application/json" \
   -o webhook-dispatch.json
 ```

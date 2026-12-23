@@ -79,3 +79,30 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [¡Los New York Knicks son sus campeones del mundo!](https://pvega62.github.io/software/es/blog/knicks-champs.md): ¡Mis queridos New York Knicks son campeones del mundo!
 - [Los New York Knicks ganan el campeonato—un verano después](https://pvega62.github.io/software/es/blog/knicks-summer-later.md): Reflexionando, tres meses después, sobre la histórica victoria de los Knicks en el Campeonato de la NBA de 2026.
 - [Lo que me enseñó crear un asistente de documentación con IA sobre la redacción técnica](https://pvega62.github.io/software/es/blog/building-artie.md): Lo que aprendí al crear a Artie sobre la generación aumentada por recuperación y la ingeniería de prompts como disciplina de redacción.
+
+## Category indexes
+
+- [API de Blüdhaven Pets](https://pvega62.github.io/software/es/docs/category/blüdhaven-pets-api)
+- [API de Payment Intent](https://pvega62.github.io/software/es/docs/category/payment-intent-apis)
+- [API de reembolsos](https://pvega62.github.io/software/es/docs/category/refund-apis)
+- [API de saldo](https://pvega62.github.io/software/es/docs/category/balance-apis)
+- [API de Stripe](https://pvega62.github.io/software/es/docs/category/stripe-api)
+- [Búsqueda automática de empleo con Sweepy](https://pvega62.github.io/software/es/docs/category/automated-job-search-with-sweepy)
+- [Conceptos](https://pvega62.github.io/software/es/docs/category/concepts)
+- [Currículums y puntuaciones de coincidencia](https://pvega62.github.io/software/es/docs/category/resumes-and-match-scores)
+- [Descripciones de commits y pull requests](https://pvega62.github.io/software/es/docs/category/commit-and-pr-write-ups)
+- [Inicio rápido](https://pvega62.github.io/software/es/docs/category/quickstart)
+- [Observabilidad de logs y LLM](https://pvega62.github.io/software/es/docs/category/log-and-llm-observability)
+- [Referencia de comandos y configuración](https://pvega62.github.io/software/es/docs/category/command-and-configuration-reference)
+- [Referencia del SDK](https://pvega62.github.io/software/es/docs/category/sdk-reference)
+- [SDK de TypeScript para Sui de principio a fin](https://pvega62.github.io/software/es/docs/category/sui-typescript-sdk-end-to-end)
+
+## Available Languages
+
+- [English](https://pvega62.github.io/software/llms.txt)
+- [Español](https://pvega62.github.io/software/es/llms.txt)
+- [Français](https://pvega62.github.io/software/fr/llms.txt)
+- [العربية](https://pvega62.github.io/software/ar/llms.txt)
+- [普通话](https://pvega62.github.io/software/zh/llms.txt)
+- [日本語](https://pvega62.github.io/software/ja/llms.txt)
+- [हिन्दी](https://pvega62.github.io/software/hi/llms.txt)

@@ -1644,10 +1644,10 @@ Linux では、Chrome はデスクトップの GTK または Qt の設定に従�
 
 ゲートウェイは両方のエンドポイントを公開しており、契約書ではこれらが`bludhaven_oauth`の下で定義されています。
 
-1. クライアントは検証器を生成し、その検証器のSHA-256ハッシュと共に`code_challenge`を`https://sandbox.bludhaven-pets.workers.dev/oauth/authorize`へ送信する。
+1. クライアントは検証器を生成し、その検証器のSHA-256ハッシュと共に`code_challenge`を`https://sandbox.vega-lab.workers.dev/oauth/authorize`へ送信する。
 2. 担当者は、同意画面で申請された範囲を承認します。
 3. スタッフメンバーが同意画面で要求された権限範囲を承認します。
-4. クライアントはコードと元の検証器を`https://sandbox.bludhaven-pets.workers.dev/oauth/token`に投稿します。
+4. クライアントはコードと元の検証器を`https://sandbox.vega-lab.workers.dev/oauth/token`に投稿します。
 5. レスポンスには`access_token`、`token_type`、`expires_in`、付与された`scope`、および`refresh_token`が含まれます。
 
 PKCE が重要となるのは、パートナー連携が誰も管理できないデバイス上で動作するためです。傍受されたコードは、検証器がなければ役に立ちません。
@@ -1659,7 +1659,7 @@ PKCE が重要となるのは、パートナー連携が誰も管理できない
 スクリプトには同意画面を承認するためのブラウザがなく、クライアントの認証情報により1回のPOSTでトークンが生成されます。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   -d "client_id=bludhaven-staff-portal" \
@@ -1680,7 +1680,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 以降のすべての呼び出しではヘッダー内でトークンを再利用します。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/health-records \
+curl https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210/health-records \
   -H "Authorization: Bearer <ACCESS_TOKEN>"
 ```
 
@@ -1691,7 +1691,7 @@ curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/health-re
 アクセストトークンが有効期限切れになる前にリフレッシュトークンを送信します。ゲートウェイは新しいトークンペアを返し、古いアクセストトークンは無効になります。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=refresh_token" \
   -d "refresh_token=<REFRESH_TOKEN>" \
@@ -1714,14 +1714,14 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 ヘッダー内にキーを送信し、すべてのトークン処理をスキップする
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
 このレジスターキーは在庫情報を読み取り、供給注文を行う。同じキーを動物情報の更新に使用するとゲートウェイが拒否する
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4" \
   -H "Content-Type: application/json" \
   -d '{"name": "Orion", "species": "dog", "microchip_id": "985141002348999", "intake_branch_id": "loc_harbor_04"}'
@@ -1788,7 +1788,7 @@ WWW-Authenticate: ApiKey realm="bludhaven", error="invalid_key"
 申請者はスコープ（処理内容）を確認することはできない。パブリックポータルではメールアドレスとパスワードを使って一時的なトークンを取得する
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/sessions \
+curl -X POST https://sandbox.vega-lab.workers.dev/sessions \
   -H "Content-Type: application/json" \
   -d '{"email": "nadia.okafor@fastmail.com", "password": "<PASSWORD>"}'
 ```
@@ -2394,7 +2394,7 @@ Blüdhaven PetsプラットフォームはOpenAPI 3.1契約を公開しており
 
 Scalarは各サーバーをそのアドレスで識別しています。ピッカーには3つのURLが表示されます。
 
-最初のエントリは`https://sandbox.bludhaven-pets.workers.dev`で、リストの先頭にあり、実際のHTTPにリダイレクトします。パブリックルートは匿名の呼び出しを受け付けますが、セキュリティで保護されたルートではサンドボックス認証サーバーからの認証情報が必要です。
+最初のエントリは`https://sandbox.vega-lab.workers.dev`で、リストの先頭にあり、実際のHTTPにリダイレクトします。パブリックルートは匿名の呼び出しを受け付けますが、セキュリティで保護されたルートではサンドボックス認証サーバーからの認証情報が必要です。
 
 2番目のエントリも`/software/api-mock`で終わり、ブラウザデモが実行されます。このデモは認証情報なしでページ内で処理され、初回アクセス時にデモの応答データが表示されます。ただし、実際のリアルタイムのデータではなく公開されているサンプルデータが表示されます。また、`limit`のようなクエリパラメータは無視されます。
 
@@ -2466,7 +2466,7 @@ RFC 9457の仕様を確認した後、プラットフォームが返す9種類�
 
 | 環境 | ベースURL | 目的 |
 |---|---|---|
-| サンドボックスゲートウェイ | `https://sandbox.bludhaven-pets.workers.dev` | すべての操作に対して代表的なデータを返し、OAuth 2.0認証サーバーを実行する。承認処理や支払いはシミュレートされており、エッジサーバーが再起動すると一時保留状態が解除される。 |
+| サンドボックスゲートウェイ | `https://sandbox.vega-lab.workers.dev` | すべての操作に対して代表的なデータを返し、OAuth 2.0認証サーバーを実行する。承認処理や支払いはシミュレートされており、エッジサーバーが再起動すると一時保留状態が解除される。 |
 | ブラウザデモ | `/software/api-mock` | 参考ページ内でのAPI呼び出しに応答する。アカウントなしで契約内容を確認できる。 |
 | プロダクションゲートウェイ | `https://api.bludhavenpets.com/v1` | リアルタイムでの店頭POSシステムとのデータ同期や採用処理を行う。契約に基づく認証情報が必要。 |
 
@@ -2787,7 +2787,7 @@ def call_with_retry(request, attempts=4):
 シェルからの操作ではこのパネルが省略され、ヘッダーが直接送信される。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
@@ -2820,20 +2820,20 @@ curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
 **サンドボックスゲートウェイ**は実際のHTTPと同じデータを提供します。ブラウザを使用せずにすべての操作が処理されます。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210
+curl https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210
 ```
 
 安全なルートにはこのゲートウェイが署名したトークン、または認識可能なキーが必要です。キーパスにはヘッダーのみが必要で、交換処理は不要です。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
 トークンパスは「mint」で始まります。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   -d "client_id=bludhaven-staff-portal" \
@@ -2843,7 +2843,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 レスポンスから`access_token`を次の呼び出しにコピーしてください。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"name": "Orion", "species": "dog", "microchip_id": "985141002348999", "intake_branch_id": "loc_harbor_04"}'
@@ -2863,7 +2863,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
 
 ```bash
 # 1. Request presigned upload URL (needs write:animals scope)
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/photos \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210/photos \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"content_type": "image/jpeg", "caption": "Krypto in harbor yard"}'
@@ -2885,7 +2885,7 @@ curl -X PUT "<UPLOAD_URL>" \
 署名済みのWebhookイベントを送信し、ローカルにあるHMAC受信者を検証してください。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
+curl -X POST https://sandbox.vega-lab.workers.dev/webhooks/test-dispatch \
   -H "Content-Type: application/json" \
   -o webhook-dispatch.json
 ```
@@ -3019,7 +3019,7 @@ WWW-Authenticate: Bearer realm="bludhaven", error="insufficient_scope", scope="w
 古いデプロイメントが原因です。ゲートウェイが読み込んだコントラクトを確認してください。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 最新のデプロイメントでは`operations: 24`および`secured: 19`が返されます。返される値が小さい場合は、エッジサーバーが古いレスポンステーブルを使用している可能性があります。再デプロイによって問題を解決できます（[バージョニング](./versioning.md）。
@@ -3102,7 +3102,7 @@ curl https://sandbox.bludhaven-pets.workers.dev/health
 サンドボックスゲートウェイは、自身が提供しているコントラクトについて報告します。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 ```json
@@ -3246,7 +3246,7 @@ def verify_webhook(raw_bytes: bytes, sig_header: str, secret: str, tolerance: in
 参考コンソールでは、同じ呼び出しが「**Webhooks**」の下にリストアップされています。**Browser demo**サーバーを選択してそちらに送信してください。デモはリクエスト時に公開されたシークレットを使って署名を行うため、コンソールからコピーしたヘッダーは`whsec_sandbox_bludhaven_test_secret_9981`と照合されます。保存されたファクトス（fixture）には古いタイムスタンプやディジットが含まれています。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
+curl -X POST https://sandbox.vega-lab.workers.dev/webhooks/test-dispatch \
   -H "Content-Type: application/json" \
   -o webhook-dispatch.json
 ```

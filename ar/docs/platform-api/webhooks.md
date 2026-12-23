@@ -121,7 +121,7 @@ def verify_webhook(raw_bytes: bytes, sig_header: str, secret: str, tolerance: in
 تُعرض نفس الدعوة في وحدة “Webhooks” ضمن واجهة التحكم. قم باختيار خادم “Browser demo” وأرسل البيانات إليه. يتم توقيع النموذج التوضيحي في وقت الطلب باستخدام السر المنشور، لذا يجب أن يتطابق الرأس (header) الذي تنسخه من واجهة التحكم مع القيمة `whsec_sandbox_bludhaven_test_secret_9981`. أما البيانات المخزنة مسبقًا فإنها تحتوي على توقيت زمني قديم وقيمة مختلفة (digest).
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
+curl -X POST https://sandbox.vega-lab.workers.dev/webhooks/test-dispatch \
   -H "Content-Type: application/json" \
   -o webhook-dispatch.json
 ```

@@ -72,7 +72,7 @@ externalDocs:
   description: Integration guides, domain model, and adoption lifecycle documentation
   url: https://pvega62.github.io/software/docs/platform-api/intro
 servers:
-  - url: https://sandbox.bludhaven-pets.workers.dev
+  - url: https://sandbox.vega-lab.workers.dev
     description: Sandbox gateway. Real HTTP with real credentials. Answers every operation with representative records.
   - url: /software/api-mock
     description: Browser demo. Answers inside this page from the published contract. Try It needs no account and no outbound request.
@@ -1132,9 +1132,9 @@ components:
         route requires returns `403`.
       flows:
         authorizationCode:
-          authorizationUrl: https://sandbox.bludhaven-pets.workers.dev/oauth/authorize
-          tokenUrl: https://sandbox.bludhaven-pets.workers.dev/oauth/token
-          refreshUrl: https://sandbox.bludhaven-pets.workers.dev/oauth/token
+          authorizationUrl: https://sandbox.vega-lab.workers.dev/oauth/authorize
+          tokenUrl: https://sandbox.vega-lab.workers.dev/oauth/token
+          refreshUrl: https://sandbox.vega-lab.workers.dev/oauth/token
           x-scalar-client-id: bludhaven-staff-portal
           x-usePkce: SHA-256
           scopes:
@@ -1149,7 +1149,7 @@ components:
             write:retail: Place and cancel supply orders.
             admin:adoptions: Override hold conflicts and issue refunds on any cost line.
         clientCredentials:
-          tokenUrl: https://sandbox.bludhaven-pets.workers.dev/oauth/token
+          tokenUrl: https://sandbox.vega-lab.workers.dev/oauth/token
           x-scalar-client-id: bludhaven-staff-portal
           # Scalar sends client_id in the body only when the flow declares where
           # the credential goes. Without this key the token endpoint receives no
@@ -1751,7 +1751,7 @@ components:
           type: string
           format: uri
           description: Presigned HTTPS PUT destination on Cloudflare R2 / S3 storage.
-          example: https://sandbox.bludhaven-pets.workers.dev/uploads/photos/pht_9c41ab?animal_id=pet_krypto_210&exp=1795123456&sig=7a8b9c...
+          example: https://sandbox.vega-lab.workers.dev/uploads/photos/pht_9c41ab?animal_id=pet_krypto_210&exp=1795123456&sig=7a8b9c...
         method:
           type: string
           enum: [PUT]

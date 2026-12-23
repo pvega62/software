@@ -121,7 +121,7 @@ The sandbox gateway provides a test dispatch endpoint. It signs a real payload a
 The reference console lists the same call under **Webhooks**. Select the **Browser demo** server and send it there. The demo signs at request time with the published secret, so the header you copy out of the console verifies against `whsec_sandbox_bludhaven_test_secret_9981`. A stored fixture would carry a stale timestamp and a digest over different bytes.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
+curl -X POST https://sandbox.vega-lab.workers.dev/webhooks/test-dispatch \
   -H "Content-Type: application/json" \
   -o webhook-dispatch.json
 ```

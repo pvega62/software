@@ -28,10 +28,10 @@
 
 网关发布了这两个端点，而合约则在 `bludhaven_oauth` 下声明了它们。
 
-1. 客户端生成验证器（verifier）：客户端会生成该验证器的 SHA-256 哈希值，并通过 `code_challenge` 发送给 `https://sandbox.bludhaven-pets.workers.dev/oauth/authorize`。
+1. 客户端生成验证器（verifier）：客户端会生成该验证器的 SHA-256 哈希值，并通过 `code_challenge` 发送给 `https://sandbox.vega-lab.workers.dev/oauth/authorize`。
 2. 网关会向客户端发送一个有效期为两分钟的授权码。
 3. 网关会将授权码重定向至客户端，该授权码有效期为两分钟。
-4. 客户端将代码和原始验证器发布到 `https://sandbox.bludhaven-pets.workers.dev/oauth/token`。
+4. 客户端将代码和原始验证器发布到 `https://sandbox.vega-lab.workers.dev/oauth/token`。
 5. 响应内容：响应中包含 `access_token`、`token_type`、`expires_in`、被授予的权限范围（`scope`）以及 `refresh_token`。
 
 PKCE 在此处很重要，因为合作伙伴集成运行在无人控制的设备上。没有验证器，被截获的代码就毫无用处。
@@ -43,7 +43,7 @@ PKCE 在此处很重要，因为合作伙伴集成运行在无人控制的设备
 该脚本没有浏览器来处理用户同意流程；客户端凭据可在一次请求中生成令牌（即在一个POST操作中完成）。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   -d "client_id=bludhaven-staff-portal" \
@@ -64,7 +64,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 后续的所有请求都必须在请求头中包含该令牌。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/health-records \
+curl https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210/health-records \
   -H "Authorization: Bearer <ACCESS_TOKEN>"
 ```
 
@@ -75,7 +75,7 @@ curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/health-re
 在访问令牌过期前重新生成令牌；网关会返回新的令牌对，旧的访问令牌将失效。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=refresh_token" \
   -d "refresh_token=<REFRESH_TOKEN>" \
@@ -98,14 +98,14 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 将密钥作为请求头发送，并跳过所有中间处理步骤；
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
 该密钥用于读取库存信息并下达采购订单；若将同一密钥用于动物记录的更新操作，系统会拒绝请求；
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4" \
   -H "Content-Type: application/json" \
   -d '{"name": "Orion", "species": "dog", "microchip_id": "985141002348999", "intake_branch_id": "loc_harbor_04"}'
@@ -172,7 +172,7 @@ WWW-Authenticate: ApiKey realm="bludhaven", error="invalid_key"
 申请者永远看不到该范围。公共门户会将电子邮件和密码兑换为一个短效令牌。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/sessions \
+curl -X POST https://sandbox.vega-lab.workers.dev/sessions \
   -H "Content-Type: application/json" \
   -d '{"email": "nadia.okafor@fastmail.com", "password": "<PASSWORD>"}'
 ```

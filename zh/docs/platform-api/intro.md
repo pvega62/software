@@ -56,7 +56,7 @@ Blüdhaven Pets将三个实体收容所及零售设施与一个在线领养平�
 
 | 环境 | 基本URL | 用途 |
 |---|---|---|
-| 沙箱网关 | `https://sandbox.bludhaven-pets.workers.dev` | 用示例数据响应所有请求，并运行OAuth 2.0授权服务器；模拟清算和支付流程；当边缘节点重启时，相关功能会重置。 |
+| 沙箱网关 | `https://sandbox.vega-lab.workers.dev` | 用示例数据响应所有请求，并运行OAuth 2.0授权服务器；模拟清算和支付流程；当边缘节点重启时，相关功能会重置。 |
 | 浏览器演示 | `/software/api-mock` | 在参考页面内使用，无需账号即可查看系统功能。 |
 | 生产环境网关 | `https://api.bludhavenpets.com/v1` | 实时同步店铺POS数据并处理用户申请；需要使用合同规定的凭证。 |
 

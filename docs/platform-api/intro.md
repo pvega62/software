@@ -56,7 +56,7 @@ Verify HMAC-SHA256 signatures on outbound platform events and test deliveries wi
 
 | Environment | Base URL | Purpose |
 |---|---|---|
-| Sandbox gateway | `https://sandbox.bludhaven-pets.workers.dev` | Answers every operation with representative records, and runs the OAuth 2.0 authorization server. Clearances and payments are simulated, and an adoption hold resets when the edge recycles. |
+| Sandbox gateway | `https://sandbox.vega-lab.workers.dev` | Answers every operation with representative records, and runs the OAuth 2.0 authorization server. Clearances and payments are simulated, and an adoption hold resets when the edge recycles. |
 | Browser demo | `/software/api-mock` | Answers calls inside the reference page. Use it to explore the contract with no account. |
 | Production Gateway | `https://api.bludhavenpets.com/v1` | Live store POS synchronization and adoption placements. Requires contracted credentials. |
 

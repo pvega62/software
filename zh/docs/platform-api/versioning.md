@@ -58,7 +58,7 @@
 沙箱网关会报告其所服务的合约信息。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 ```json

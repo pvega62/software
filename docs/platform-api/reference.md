@@ -8,7 +8,7 @@ The Blüdhaven Pets platform publishes an OpenAPI 3.1 contract. It covers animal
 
 Scalar labels each server by its address. The picker shows three URLs.
 
-The first entry is `https://sandbox.bludhaven-pets.workers.dev`. It leads the list and answers over real HTTP. Public routes accept anonymous calls. Secured routes require a credential from the sandbox authorization server.
+The first entry is `https://sandbox.vega-lab.workers.dev`. It leads the list and answers over real HTTP. Public routes accept anonymous calls. Secured routes require a credential from the sandbox authorization server.
 
 The second entry ends in `/software/api-mock` and runs the browser demo. Requests resolve inside the page without a credential. The page loads the demo's response table on first visit. Expect the published example records, not live state. The demo also ignores query parameters such as `limit`.
 

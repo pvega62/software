@@ -121,7 +121,7 @@ def verify_webhook(raw_bytes: bytes, sig_header: str, secret: str, tolerance: in
 参考コンソールでは、同じ呼び出しが「**Webhooks**」の下にリストアップされています。**Browser demo**サーバーを選択してそちらに送信してください。デモはリクエスト時に公開されたシークレットを使って署名を行うため、コンソールからコピーしたヘッダーは`whsec_sandbox_bludhaven_test_secret_9981`と照合されます。保存されたファクトス（fixture）には古いタイムスタンプやディジットが含まれています。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
+curl -X POST https://sandbox.vega-lab.workers.dev/webhooks/test-dispatch \
   -H "Content-Type: application/json" \
   -o webhook-dispatch.json
 ```

@@ -1644,10 +1644,10 @@ Chrome 的默认新标签页包含此快捷方式。
 
 网关发布了这两个端点，而合约则在 `bludhaven_oauth` 下声明了它们。
 
-1. 客户端生成验证器（verifier）：客户端会生成该验证器的 SHA-256 哈希值，并通过 `code_challenge` 发送给 `https://sandbox.bludhaven-pets.workers.dev/oauth/authorize`。
+1. 客户端生成验证器（verifier）：客户端会生成该验证器的 SHA-256 哈希值，并通过 `code_challenge` 发送给 `https://sandbox.vega-lab.workers.dev/oauth/authorize`。
 2. 网关会向客户端发送一个有效期为两分钟的授权码。
 3. 网关会将授权码重定向至客户端，该授权码有效期为两分钟。
-4. 客户端将代码和原始验证器发布到 `https://sandbox.bludhaven-pets.workers.dev/oauth/token`。
+4. 客户端将代码和原始验证器发布到 `https://sandbox.vega-lab.workers.dev/oauth/token`。
 5. 响应内容：响应中包含 `access_token`、`token_type`、`expires_in`、被授予的权限范围（`scope`）以及 `refresh_token`。
 
 PKCE 在此处很重要，因为合作伙伴集成运行在无人控制的设备上。没有验证器，被截获的代码就毫无用处。
@@ -1659,7 +1659,7 @@ PKCE 在此处很重要，因为合作伙伴集成运行在无人控制的设备
 该脚本没有浏览器来处理用户同意流程；客户端凭据可在一次请求中生成令牌（即在一个POST操作中完成）。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   -d "client_id=bludhaven-staff-portal" \
@@ -1680,7 +1680,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 后续的所有请求都必须在请求头中包含该令牌。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/health-records \
+curl https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210/health-records \
   -H "Authorization: Bearer <ACCESS_TOKEN>"
 ```
 
@@ -1691,7 +1691,7 @@ curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/health-re
 在访问令牌过期前重新生成令牌；网关会返回新的令牌对，旧的访问令牌将失效。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=refresh_token" \
   -d "refresh_token=<REFRESH_TOKEN>" \
@@ -1714,14 +1714,14 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 将密钥作为请求头发送，并跳过所有中间处理步骤；
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
 该密钥用于读取库存信息并下达采购订单；若将同一密钥用于动物记录的更新操作，系统会拒绝请求；
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4" \
   -H "Content-Type: application/json" \
   -d '{"name": "Orion", "species": "dog", "microchip_id": "985141002348999", "intake_branch_id": "loc_harbor_04"}'
@@ -1788,7 +1788,7 @@ WWW-Authenticate: ApiKey realm="bludhaven", error="invalid_key"
 申请者永远看不到该范围。公共门户会将电子邮件和密码兑换为一个短效令牌。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/sessions \
+curl -X POST https://sandbox.vega-lab.workers.dev/sessions \
   -H "Content-Type: application/json" \
   -d '{"email": "nadia.okafor@fastmail.com", "password": "<PASSWORD>"}'
 ```
@@ -2394,7 +2394,7 @@ Blüdhaven Pets 平台发布了 OpenAPI 3.1 合同，涵盖了动物接收、市
 
 Scalar 会根据服务器地址对它们进行标记；选择器会显示三个 URL。
 
-第一个条目是`https://sandbox.bludhaven-pets.workers.dev`。它位于列表开头，并通过真实的HTTP进行响应。公共路由接受匿名调用。受保护路由需要来自沙箱授权服务器的凭证。
+第一个条目是`https://sandbox.vega-lab.workers.dev`。它位于列表开头，并通过真实的HTTP进行响应。公共路由接受匿名调用。受保护路由需要来自沙箱授权服务器的凭证。
 
 第二条记录的编号也是`/software/api-mock`，用于启动浏览器演示（browser demo）。这些请求在页面内部进行处理，无需任何认证凭证。用户首次访问该页面时，页面会加载演示程序生成的响应数据（response table）。请注意：展示的内容仅为示例数据，并非实时状态；此外，演示程序会忽略所有查询参数（如`limit`）。
 
@@ -2466,7 +2466,7 @@ Blüdhaven Pets将三个实体收容所及零售设施与一个在线领养平�
 
 | 环境 | 基本URL | 用途 |
 |---|---|---|
-| 沙箱网关 | `https://sandbox.bludhaven-pets.workers.dev` | 用示例数据响应所有请求，并运行OAuth 2.0授权服务器；模拟清算和支付流程；当边缘节点重启时，相关功能会重置。 |
+| 沙箱网关 | `https://sandbox.vega-lab.workers.dev` | 用示例数据响应所有请求，并运行OAuth 2.0授权服务器；模拟清算和支付流程；当边缘节点重启时，相关功能会重置。 |
 | 浏览器演示 | `/software/api-mock` | 在参考页面内使用，无需账号即可查看系统功能。 |
 | 生产环境网关 | `https://api.bludhavenpets.com/v1` | 实时同步店铺POS数据并处理用户申请；需要使用合同规定的凭证。 |
 
@@ -2787,7 +2787,7 @@ def call_with_retry(request, attempts=4):
 在命令行环境下，系统会跳过同意页面并直接发送请求头。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
@@ -2820,20 +2820,20 @@ curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
 **沙箱网关** 会为所有请求提供相同的响应内容；该网关通过非浏览器方式处理所有操作请求。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210
+curl https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210
 ```
 
 安全路由需要经过沙箱网关签名的令牌或网关能够识别的密钥；密钥路径仅接收一个请求头信息，无需任何数据交换。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
 令牌路径以 “mint” 开头。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   -d "client_id=bludhaven-staff-portal" \
@@ -2843,7 +2843,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 从响应中复制 `access_token` 并将其用于下一次调用。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"name": "Orion", "species": "dog", "microchip_id": "985141002348999", "intake_branch_id": "loc_harbor_04"}'
@@ -2863,7 +2863,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
 
 ```bash
 # 1. Request presigned upload URL (needs write:animals scope)
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/photos \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210/photos \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"content_type": "image/jpeg", "caption": "Krypto in harbor yard"}'
@@ -2885,7 +2885,7 @@ curl -X PUT "<UPLOAD_URL>" \
 向本地接收方发送一个已签名的 Webhook 事件，以验证您的 HMAC 接收器是否正常工作。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
+curl -X POST https://sandbox.vega-lab.workers.dev/webhooks/test-dispatch \
   -H "Content-Type: application/json" \
   -o webhook-dispatch.json
 ```
@@ -3019,7 +3019,7 @@ WWW-Authenticate: Bearer realm="bludhaven", error="insufficient_scope", scope="w
 这可能是由于部署版本过旧导致的；请确认网关加载的合约版本是否正确。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 当前版本的部署会返回 `operations: 24` 和 `secured: 19`；如果返回的数值较低，说明边缘节点仍在使用旧版本的响应数据，重新部署即可解决问题（参见 [版本控制](https://pvega62.github.io/software/zh/docs/platform-api/versioning.md)。
@@ -3102,7 +3102,7 @@ curl https://sandbox.bludhaven-pets.workers.dev/health
 沙箱网关会报告其所服务的合约信息。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 ```json
@@ -3246,7 +3246,7 @@ def verify_webhook(raw_bytes: bytes, sig_header: str, secret: str, tolerance: in
 参考控制台将相同的调用记录在“Webhooks”类别下。请选择“Browser demo”服务器并将请求发送到该服务器。该演示功能会在接收到请求时使用已发布的签名密钥进行签名；因此，您从控制台复制的请求头信息需要与`whsec_sandbox_bludhaven_test_secret_9981`中的内容进行比对。如果使用的是存储的测试数据（fixture），则其中的时间戳和摘要信息可能会失效（因为数据已经过时）。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
+curl -X POST https://sandbox.vega-lab.workers.dev/webhooks/test-dispatch \
   -H "Content-Type: application/json" \
   -o webhook-dispatch.json
 ```

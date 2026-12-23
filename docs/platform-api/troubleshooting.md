@@ -97,7 +97,7 @@ Send a token the gateway minted on any route outside the five open ones. Build o
 A stale deployment explains it. Confirm the contract the gateway loaded.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 A current deployment reports `operations: 24` and `secured: 19`. Any lower count means the edge runs an older response table, and a redeploy fixes it ([versioning](https://pvega62.github.io/software/docs/platform-api/versioning.md)).

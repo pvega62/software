@@ -79,3 +79,30 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [ニューヨーク・ニックスが世界チャンピオンに輝きました！](https://pvega62.github.io/software/ja/blog/knicks-champs.md): 私の愛するニューヨーク・ニックスが世界チャンピオンになりました！
 - [ニューヨーク・ニックスが世界制覇を果たす――その夏から1年後](https://pvega62.github.io/software/ja/blog/knicks-summer-later.md): 3か月後、ニックスの歴史的な2026年NBAチャンピオンシップ優勝を振り返る。
 - [AIドキュメントアシスタントの開発を通じて学んだテクニカルライティング](https://pvega62.github.io/software/ja/blog/building-artie.md): Artieの開発を通じて、検索強化生成と、執筆の技法としてのプロンプトエンジニアリングについて学んだこと。
+
+## Category indexes
+
+- [Blüdhaven Pets API](https://pvega62.github.io/software/ja/docs/category/blüdhaven-pets-api): コンパニオンアニマルのエンタープライズ管理、自治体ライセンス、獣医検疫許可、譲渡予約、小売在庫の同期。インタラクティブな API リファレンス、ドメインモデル、統合ガイドをご覧ください。
+- [Payment Intent API](https://pvega62.github.io/software/ja/docs/category/payment-intent-apis)
+- [SDK リファレンス](https://pvega62.github.io/software/ja/docs/category/sdk-reference)
+- [Stripe API](https://pvega62.github.io/software/ja/docs/category/stripe-api): Stripe をモデルにした金融 API ドキュメントです。1ページにつき1エンドポイント、シークレットキー認証、パラメータ表、JSON ペイロードで構成します。
+- [Sui TypeScript SDK エンドツーエンド](https://pvega62.github.io/software/ja/docs/category/sui-typescript-sdk-end-to-end)
+- [Sweepyによる自動求職](https://pvega62.github.io/software/ja/docs/category/automated-job-search-with-sweepy)
+- [クイックスタート](https://pvega62.github.io/software/ja/docs/category/quickstart)
+- [コマンドおよび設定リファレンス](https://pvega62.github.io/software/ja/docs/category/command-and-configuration-reference)
+- [コミットとプルリクエストの解説](https://pvega62.github.io/software/ja/docs/category/commit-and-pr-write-ups)
+- [ログとLLMのオブザーバビリティ](https://pvega62.github.io/software/ja/docs/category/log-and-llm-observability)
+- [概念](https://pvega62.github.io/software/ja/docs/category/concepts)
+- [経歴書とマッチスコア](https://pvega62.github.io/software/ja/docs/category/resumes-and-match-scores)
+- [残高 API](https://pvega62.github.io/software/ja/docs/category/balance-apis)
+- [払い戻しAPI](https://pvega62.github.io/software/ja/docs/category/refund-apis)
+
+## Available Languages
+
+- [English](https://pvega62.github.io/software/llms.txt)
+- [Español](https://pvega62.github.io/software/es/llms.txt)
+- [Français](https://pvega62.github.io/software/fr/llms.txt)
+- [العربية](https://pvega62.github.io/software/ar/llms.txt)
+- [普通话](https://pvega62.github.io/software/zh/llms.txt)
+- [日本語](https://pvega62.github.io/software/ja/llms.txt)
+- [हिन्दी](https://pvega62.github.io/software/hi/llms.txt)

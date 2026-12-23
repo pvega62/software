@@ -79,3 +79,30 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [न्यूयॉर्क निक्स आपके विश्व चैंपियन हैं!](https://pvega62.github.io/software/hi/blog/knicks-champs.md): मेरी प्यारी न्यूयॉर्क निक्स टीम दुनिया की चैंपियन है!
 - [न्यूयॉर्क निक्स ने जीता विश्व—एक गर्मियों बाद](https://pvega62.github.io/software/hi/blog/knicks-summer-later.md): तीन महीने बाद निक्स की ऐतिहासिक 2026 एनबीए चैंपियनशिप जीत पर विचार करते हुए।
 - [एक AI दस्तावेज़ीकरण सहायक बनाने ने मुझे तकनीकी लेखन के बारे में क्या सिखाया](https://pvega62.github.io/software/hi/blog/building-artie.md): आर्टी बनाते समय मैंने रिट्रीवल-ऑगमेंटेड जनरेशन और लेखन-अनुशासन के रूप में प्रॉम्प्ट इंजीनियरिंग के बारे में जो सीखा।
+
+## Category indexes
+
+- [अवधारणाएँ](https://pvega62.github.io/software/hi/docs/category/concepts)
+- [कमांड और कॉन्फ़िगरेशन संदर्भ](https://pvega62.github.io/software/hi/docs/category/command-and-configuration-reference)
+- [कमिट और पुल रिक्वेस्ट विवरण](https://pvega62.github.io/software/hi/docs/category/commit-and-pr-write-ups)
+- [क्विकस्टार्ट](https://pvega62.github.io/software/hi/docs/category/quickstart)
+- [बैलेंस एपीआई](https://pvega62.github.io/software/hi/docs/category/balance-apis)
+- [भुगतान इरादा एपीआई](https://pvega62.github.io/software/hi/docs/category/payment-intent-apis)
+- [रिज़्यूमे और मैच स्कोर](https://pvega62.github.io/software/hi/docs/category/resumes-and-match-scores)
+- [रिफंड एपीआई](https://pvega62.github.io/software/hi/docs/category/refund-apis)
+- [लॉग और LLM अवलोकनीयता](https://pvega62.github.io/software/hi/docs/category/log-and-llm-observability)
+- [Blüdhaven Pets API](https://pvega62.github.io/software/hi/docs/category/blüdhaven-pets-api): साथी पशुओं का एंटरप्राइज़ प्रबंधन, नगरपालिका लाइसेंस, पशु चिकित्सा अनुमतियाँ, गोद लेने की बुकिंग और रिटेल इन्वेंटरी सिंक। इंटरैक्टिव API संदर्भ, डोमेन मॉडल और एकीकरण मार्गदर्शिकाएँ देखें।
+- [SDK संदर्भ](https://pvega62.github.io/software/hi/docs/category/sdk-reference)
+- [Stripe API](https://pvega62.github.io/software/hi/docs/category/stripe-api): Stripe के आधार पर बनाया गया वित्तीय API दस्तावेज़ीकरण: हर पेज पर एक एंडपॉइंट, सीक्रेट-की प्रमाणीकरण, पैरामीटर तालिकाएँ और JSON पेलोड।
+- [Sui TypeScript SDK, शुरू से अंत तक](https://pvega62.github.io/software/hi/docs/category/sui-typescript-sdk-end-to-end)
+- [Sweepy के साथ स्वचालित नौकरी खोज](https://pvega62.github.io/software/hi/docs/category/automated-job-search-with-sweepy)
+
+## Available Languages
+
+- [English](https://pvega62.github.io/software/llms.txt)
+- [Español](https://pvega62.github.io/software/es/llms.txt)
+- [Français](https://pvega62.github.io/software/fr/llms.txt)
+- [العربية](https://pvega62.github.io/software/ar/llms.txt)
+- [普通话](https://pvega62.github.io/software/zh/llms.txt)
+- [日本語](https://pvega62.github.io/software/ja/llms.txt)
+- [हिन्दी](https://pvega62.github.io/software/hi/llms.txt)

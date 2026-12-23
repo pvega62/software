@@ -1644,10 +1644,10 @@ L’écran de consentement reste affiché sur la passerelle pendant le processus
 
 Le gateway publie les deux points de terminaison (endpoints), et le contrat les déclare sous la mention `bludhaven_oauth`.
 
-1. Processus d’autorisation : Le client génère un “verifier” et envoie `code_challenge` accompagné du hash SHA-256 de ce dernier à `https://sandbox.bludhaven-pets.workers.dev/oauth/authorize`.
+1. Processus d’autorisation : Le client génère un “verifier” et envoie `code_challenge` accompagné du hash SHA-256 de ce dernier à `https://sandbox.vega-lab.workers.dev/oauth/authorize`.
 2. La passerelle redirige alors le client vers une page contenant le code d’autorisation, valable pendant deux minutes.
 3. La passerelle redirige le client vers une page contenant un code d'autorisation, valable pendant deux minutes.
-4. Le client envoie le code et le vérificateur d'origine à l'adresse `https://sandbox.bludhaven-pets.workers.dev/oauth/token`.
+4. Le client envoie le code et le vérificateur d'origine à l'adresse `https://sandbox.vega-lab.workers.dev/oauth/token`.
 5. Réponse de l’api : La réponse contient `access_token`, `token_type`, `expires_in`, le jeton `scope` accordé, ainsi que des informations relatives à `refresh_token`.
 
 PKCE est important ici car l’intégration avec un partenaire se déroule sur un appareil que personne ne contrôle. Un code intercepté est inutile sans le vérificateur correspondant.
@@ -1659,7 +1659,7 @@ L’ID du client est `bludhaven-staff-portal`. Une démo publique ne peut pas co
 Un script ne dispose pas de navigateur pour valider l’écran de consentement. Les informations d’authentification du client permettent de créer un jeton en une seule opération.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   -d "client_id=bludhaven-staff-portal" \
@@ -1680,7 +1680,7 @@ Si l’ID du client (`scope`) est omis, le passerelle accorde les quatre droits 
 Chaque appel ultérieur inclut le jeton dans son en-tête.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/health-records \
+curl https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210/health-records \
   -H "Authorization: Bearer <ACCESS_TOKEN>"
 ```
 
@@ -1691,7 +1691,7 @@ Cette route nécessite l’ID du client (`read:animals`) ; un jeton contenant un
 Envoyer le jeton de rafraîchissement avant qu’il n’expire. Le passerelle fournit une nouvelle paire de jetons, et l’ancien jeton d’accès devient obsolète.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=refresh_token" \
   -d "refresh_token=<REFRESH_TOKEN>" \
@@ -1714,14 +1714,14 @@ Le environnement de test (sandbox) publie deux clés utilisables. Les informatio
 Envoyez la clé dans l’en-tête et sautez chaque étape liée aux tokens
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
 La clé permet de consulter les stocks et de passer des commandes d’approvisionnement ; si cette même clé est utilisée pour modifier les informations d’un animal, le système refuse l’opération
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4" \
   -H "Content-Type: application/json" \
   -d '{"name": "Orion", "species": "dog", "microchip_id": "985141002348999", "intake_branch_id": "loc_harbor_04"}'
@@ -1788,7 +1788,7 @@ Chaque portée autorise l’accès à des fonctionnalités spécifiques. Il faut
 Le candidat ne voit jamais les détails précis de l’adoption ; le portail public échange son e-mail et son mot de passe contre un jeton temporaire.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/sessions \
+curl -X POST https://sandbox.vega-lab.workers.dev/sessions \
   -H "Content-Type: application/json" \
   -d '{"email": "nadia.okafor@fastmail.com", "password": "<PASSWORD>"}'
 ```
@@ -2394,7 +2394,7 @@ La plateforme Blüdhaven Pets publie un contrat OpenAPI 3.1 qui couvre les opér
 
 Scalar identifie chaque serveur par son adresse ; la liste affiche trois URL.
 
-La première entrée est `https://sandbox.bludhaven-pets.workers.dev`. Elle figure en tête de la liste et correspond à une véritable entrée HTTP. Les routes publiques acceptent les appels anonymes ; les routes sécurisées nécessitent une authentification provenant du serveur d’autorisation du sandbox.
+La première entrée est `https://sandbox.vega-lab.workers.dev`. Elle figure en tête de la liste et correspond à une véritable entrée HTTP. Les routes publiques acceptent les appels anonymes ; les routes sécurisées nécessitent une authentification provenant du serveur d’autorisation du sandbox.
 
 La deuxième entrée se termine également par `/software/api-mock` et lance la démo en ligne. Les requêtes sont traitées directement depuis la page, sans nécessité d’authentification. La page affiche la réponse de la démo lors de la première visite ; il s’agit de données publiées, et non de l’état réel des systèmes. De plus, la démo ignore les paramètres de requête tels que `limit`.
 
@@ -2466,7 +2466,7 @@ Vérifiez les signatures des événements envoyés par la plateforme, et testez 
 
 | Environnement | URL de base | But |
 |---|---|---|
-| Portail de sandbox | `https://sandbox.bludhaven-pets.workers.dev` | Répond à toutes les opérations avec des enregistrements représentatifs et gère le serveur d’autorisation OAuth 2.0. Les autorisations et les paiements sont simulés ; la réserve temporaire est annulée lorsque le système est réinitialisé. |
+| Portail de sandbox | `https://sandbox.vega-lab.workers.dev` | Répond à toutes les opérations avec des enregistrements représentatifs et gère le serveur d’autorisation OAuth 2.0. Les autorisations et les paiements sont simulés ; la réserve temporaire est annulée lorsque le système est réinitialisé. |
 | Démo pour navigateur | `/software/api-mock` | Permet d’explorer les fonctionnalités du service sans avoir de compte. |
 | Portail de production | `https://api.bludhavenpets.com/v1` | Synchronisation en temps réel des données de vente en magasin et gestion des processus d’adoption. Exige des identifiants contractuels. |
 
@@ -2787,7 +2787,7 @@ La clé d’autorisation couvre les routes dédiées au commerce de détail. Pou
 Un shell contourne le panneau et envoie directement l'en-tête :
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
@@ -2820,20 +2820,20 @@ Envoyez `GET /animals/pet_krypto_210/notes`. Aucune opération ne correspond à 
 Le **portail Sandbox** transmet les mêmes données via le protocole HTTP. Un interpréteur (shell) exécute chaque opération directement, sans l’aide d’un navigateur web.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210
+curl https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210
 ```
 
 Une route sécurisée nécessite un jeton signé par ce passerelle, ou une clé qu’il reconnaît. Le chemin de la clé ne comporte qu’un en-tête et aucun échange de données.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
 Le chemin du token commence par “mint”.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   -d "client_id=bludhaven-staff-portal" \
@@ -2843,7 +2843,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 Copiez la valeur `access_token` de la réponse et utilisez-la dans l’appel suivant.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"name": "Orion", "species": "dog", "microchip_id": "985141002348999", "intake_branch_id": "loc_harbor_04"}'
@@ -2863,7 +2863,7 @@ Générez une URL de téléchargement signée, puis transférez directement les 
 
 ```bash
 # 1. Request presigned upload URL (needs write:animals scope)
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/photos \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210/photos \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"content_type": "image/jpeg", "caption": "Krypto in harbor yard"}'
@@ -2885,7 +2885,7 @@ Une signature modifiée ou expirée retourne « `403` ». Un téléchargement r�
 Envoyez un événement webhook signé pour vérifier votre récepteur HMAC localement :
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
+curl -X POST https://sandbox.vega-lab.workers.dev/webhooks/test-dispatch \
   -H "Content-Type: application/json" \
   -o webhook-dispatch.json
 ```
@@ -3019,7 +3019,7 @@ Envoyez un token généré par le portail depuis une route autre que celles auto
 Un déploiement obsolète est probablement à l’origine du problème ; vérifiez le contrat chargé par le portail.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 Un déploiement actuel retournera les valeurs `operations: 24` et `secured: 19`. Un nombre inférieur à ces valeurs indique que l’environnement d’exécution utilise une ancienne version des données de réponse ; un redéploiement résoudra ce problème ([versionning](https://pvega62.github.io/software/fr/docs/platform-api/versioning.md)).
@@ -3102,7 +3102,7 @@ La suppression n’a lieu que lors d’un changement majeur dans la structure du
 Le portail de sandbox rapporte le contrat qu’il gère.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 ```json
@@ -3246,7 +3246,7 @@ Le portail de sandbox fournit un point d’arrivée (endpoint) pour les tests. I
 La console de référence liste la même appel sous **Webhooks**. Sélectionnez le serveur **Browser demo** et envoyez-y l’information correspondante. La démo effectue la signature au moment de la demande à l’aide du secret publié ; l’en-tête que vous copiez depuis la console doit donc correspondre à `whsec_sandbox_bludhaven_test_secret_9981`. Un fichier de test stocké contiendrait un timestamp obsolète ainsi qu’un digest basé sur des données incorrectes.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
+curl -X POST https://sandbox.vega-lab.workers.dev/webhooks/test-dispatch \
   -H "Content-Type: application/json" \
   -o webhook-dispatch.json
 ```

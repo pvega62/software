@@ -58,7 +58,7 @@ La suppression n’a lieu que lors d’un changement majeur dans la structure du
 Le portail de sandbox rapporte le contrat qu’il gère.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 ```json

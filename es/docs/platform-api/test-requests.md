@@ -57,7 +57,7 @@ La clave de registro se aplica a las rutas relacionadas con el comercio minorist
 Un shell omite el panel y envía el encabezado directamente:
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
@@ -90,20 +90,20 @@ Envía `GET /animals/pet_krypto_210/notes`. Ninguna operación corresponde a ese
 El **puente de conexión al entorno de pruebas** proporciona los mismos datos que se enviarían mediante HTTP en un entorno real, pero sin necesidad de utilizar un navegador.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210
+curl https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210
 ```
 
 Las rutas seguras requieren un token firmado por este puente de conexión o una clave reconocida por él; el camino de acceso a dicha clave incluye únicamente un encabezado de solicitud, sin ningún intercambio adicional de datos.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
 La ruta del token comienza con “mint”.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   -d "client_id=bludhaven-staff-portal" \
@@ -113,7 +113,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 Copie el contenido de `access_token` de la respuesta y utilícelo en la siguiente llamada.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"name": "Orion", "species": "dog", "microchip_id": "985141002348999", "intake_branch_id": "loc_harbor_04"}'
@@ -133,7 +133,7 @@ Genera una URL de subida firmada y, a continuación, envía los bytes binarios d
 
 ```bash
 # 1. Request presigned upload URL (needs write:animals scope)
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/photos \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210/photos \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"content_type": "image/jpeg", "caption": "Krypto in harbor yard"}'
@@ -155,7 +155,7 @@ Una firma que ha sido manipulada o ha expirado devuelve el valor `403`. Un carga
 Envía un evento de webhook firmado para verificar tu receptor HMAC de forma local.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
+curl -X POST https://sandbox.vega-lab.workers.dev/webhooks/test-dispatch \
   -H "Content-Type: application/json" \
   -o webhook-dispatch.json
 ```

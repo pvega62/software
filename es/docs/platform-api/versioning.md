@@ -58,7 +58,7 @@ La eliminación de algún elemento solo se realiza en momentos de cambios signif
 La puerta de enlace del entorno de pruebas (sandbox) informa sobre el contrato al que sirve.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 ```json

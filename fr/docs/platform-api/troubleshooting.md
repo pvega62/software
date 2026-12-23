@@ -97,7 +97,7 @@ Envoyez un token généré par le portail depuis une route autre que celles auto
 Un déploiement obsolète est probablement à l’origine du problème ; vérifiez le contrat chargé par le portail.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 Un déploiement actuel retournera les valeurs `operations: 24` et `secured: 19`. Un nombre inférieur à ces valeurs indique que l’environnement d’exécution utilise une ancienne version des données de réponse ; un redéploiement résoudra ce problème ([versionning](https://pvega62.github.io/software/fr/docs/platform-api/versioning.md)).

@@ -97,7 +97,7 @@ Envíe un token generado por el portal a través de cualquier ruta que no esté 
 Una implementación obsoleta es la causa del problema; confirme qué contrato fue cargado por el portal.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 Una implementación actual devolverá los valores `operations: 24` y `secured: 19`. Cualquier valor inferior indica que el sistema está utilizando una versión antigua de los datos de respuesta; una nueva implementación resolverá este problema ([versióning](https://pvega62.github.io/software/es/docs/platform-api/versioning.md)).

@@ -121,7 +121,7 @@ def verify_webhook(raw_bytes: bytes, sig_header: str, secret: str, tolerance: in
 参考控制台将相同的调用记录在“Webhooks”类别下。请选择“Browser demo”服务器并将请求发送到该服务器。该演示功能会在接收到请求时使用已发布的签名密钥进行签名；因此，您从控制台复制的请求头信息需要与`whsec_sandbox_bludhaven_test_secret_9981`中的内容进行比对。如果使用的是存储的测试数据（fixture），则其中的时间戳和摘要信息可能会失效（因为数据已经过时）。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
+curl -X POST https://sandbox.vega-lab.workers.dev/webhooks/test-dispatch \
   -H "Content-Type: application/json" \
   -o webhook-dispatch.json
 ```
