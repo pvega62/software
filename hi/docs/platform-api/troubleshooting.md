@@ -97,7 +97,7 @@ WWW-Authenticate: Bearer realm="bludhaven", error="insufficient_scope", scope="w
 पुराने डिप्लॉयमेंट (deployment) के कारण ऐसी प्रतिक्रिया आ रही है… गेटवे द्वारा लोड किए गए कॉन्ट्रैक्ट (contract) की पुष्टि करें।
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 वर्तमान डिप्लॉयमेंट `operations: 24` एवं `secured: 19` लौटा रहा है। कम संख्या का मतलब है कि “एज” (edge) पुरानी प्रतिक्रिया तालिका (response table) का उपयोग कर रहा है… पुनः डिप्लॉयमेंट करने से समस्या ठीक हो जाएगी ([संस्करण नियंत्रण (versioning)](https://pvega62.github.io/software/hi/docs/platform-api/versioning.md))।

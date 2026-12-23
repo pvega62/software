@@ -28,10 +28,10 @@
 
 تنشر البوابة كلا النقطتين النهائيتين (endpoints)، ويتم ذكرهما في العقد تحت رمز `bludhaven_oauth`.
 
-1. يقوم العميل بإنشاء أداة تحقق (verifier) وإرسال رمز `code_challenge` مع هاش SHA-256 الخاص بها إلى النقطة النهائية `https://sandbox.bludhaven-pets.workers.dev/oauth/authorize`.
+1. يقوم العميل بإنشاء أداة تحقق (verifier) وإرسال رمز `code_challenge` مع هاش SHA-256 الخاص بها إلى النقطة النهائية `https://sandbox.vega-lab.workers.dev/oauth/authorize`.
 2. تقوم البوابة بإعادة توجيه العميل إلى صفحة تحتوي على رمز التفويض الساري لمدة دقيقتين.
 3. تقوم البوابة بإعادة التوجيه إلى العميل مع رمز ترخيص صالح لمدة دقيقتين.
-4. يقوم العميل بنشر الشفرة وبرنامج التحقق الأصلي على `https://sandbox.bludhaven-pets.workers.dev/oauth/token`.
+4. يقوم العميل بنشر الشفرة وبرنامج التحقق الأصلي على `https://sandbox.vega-lab.workers.dev/oauth/token`.
 5. تحتوي الاستجابة على رموز `access_token`، `token_type`، `expires_in`، والصلاحيات الممنوحة باستخدام رمز `scope`، بالإضافة إلى رمز `refresh_token`.
 
 PKCE مهم هنا لأن عملية التكامل مع الشريك تتم على جهاز لا يسيطر عليه أحد؛ الكود المخترق بدون أداة التحقق لا فائدة منه.
@@ -43,7 +43,7 @@ PKCE مهم هنا لأن عملية التكامل مع الشريك تتم ع�
 السكريبت لا يحتاج إلى متصفح للموافقة على شاشة الموافقة؛ بيانات اعتماد العميل تسمح بإصدار رمز توثيق في غضون ثانية واحدة.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   -d "client_id=bludhaven-staff-portal" \
@@ -64,7 +64,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 كل دعوة لاحقة تحتوي على رمز التوثيق المستخدم في الرأس (header).
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/health-records \
+curl https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210/health-records \
   -H "Authorization: Bearer <ACCESS_TOKEN>"
 ```
 
@@ -75,7 +75,7 @@ curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/health-re
 يجب إرسال رمز التجديد قبل انتهاء صلاحية رمز الوصول (access token)؛ البوابة تُرجع زوجًا جديدًا من الرموز، ويصبح رمز الوصول القديم غير مهم.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=refresh_token" \
   -d "refresh_token=<REFRESH_TOKEN>" \
@@ -98,14 +98,14 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 أرسل المفتاح في الرأس (header) وتخطى كل خطوة تتعلق بالرموز؛
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
 يقوم مفتاح الجهاز بقراءة المخزون وإصدار طلبات التوريد. عند استخدام نفس المفتاح لتسجيل بيانات حيوان، يرفض النظام ذلك؛
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4" \
   -H "Content-Type: application/json" \
   -d '{"name": "Orion", "species": "dog", "microchip_id": "985141002348999", "intake_branch_id": "loc_harbor_04"}'
@@ -172,7 +172,7 @@ WWW-Authenticate: ApiKey realm="bludhaven", error="invalid_key"
 لا يرى المتقدم أي تفاصيل حول عملية التبني؛ يتم تبادل البريد الإلكتروني وكلمة المرور مع البوابة العامة مقابل رمز مؤقت (token).
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/sessions \
+curl -X POST https://sandbox.vega-lab.workers.dev/sessions \
   -H "Content-Type: application/json" \
   -d '{"email": "nadia.okafor@fastmail.com", "password": "<PASSWORD>"}'
 ```

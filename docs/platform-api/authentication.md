@@ -28,10 +28,10 @@ The consent screen lives on the gateway, so the flow leaves the page for a momen
 
 The gateway publishes both endpoints, and the contract declares them under `bludhaven_oauth`.
 
-1. The client generates a verifier and sends `code_challenge` with the SHA-256 hash of that verifier to `https://sandbox.bludhaven-pets.workers.dev/oauth/authorize`.
+1. The client generates a verifier and sends `code_challenge` with the SHA-256 hash of that verifier to `https://sandbox.vega-lab.workers.dev/oauth/authorize`.
 2. The staff member approves the requested scopes on the consent screen.
 3. The gateway redirects to the client with an authorization code, valid for two minutes.
-4. The client posts the code and the original verifier to `https://sandbox.bludhaven-pets.workers.dev/oauth/token`.
+4. The client posts the code and the original verifier to `https://sandbox.vega-lab.workers.dev/oauth/token`.
 5. The response carries `access_token`, `token_type`, `expires_in`, the granted `scope`, and a `refresh_token`.
 
 PKCE matters here because a partner integration runs on a device nobody controls. An intercepted code is useless without the verifier.
@@ -43,7 +43,7 @@ The client ID is `bludhaven-staff-portal`. A public demo can't keep a secret, so
 A script has no browser to approve a consent screen. The client credentials grant mints a token in one POST.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   -d "client_id=bludhaven-staff-portal" \
@@ -64,7 +64,7 @@ Omit `scope` and the gateway grants the four read scopes. Ask for a scope outsid
 Every later call repeats the token in the header.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/health-records \
+curl https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210/health-records \
   -H "Authorization: Bearer <ACCESS_TOKEN>"
 ```
 
@@ -75,7 +75,7 @@ That route wants `read:animals`, so the token above opens it. A token holding on
 Post the refresh token before the access token expires. The gateway returns a new pair and the old access token stops mattering.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=refresh_token" \
   -d "refresh_token=<REFRESH_TOKEN>" \
@@ -98,14 +98,14 @@ The sandbox publishes two working keys. A test credential has to be copyable, so
 Send the key in the header and skip every token step:
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
 The register key reads stock and places supply orders. Point the same key at an animal write and the gateway refuses:
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4" \
   -H "Content-Type: application/json" \
   -d '{"name": "Orion", "species": "dog", "microchip_id": "985141002348999", "intake_branch_id": "loc_harbor_04"}'
@@ -172,7 +172,7 @@ Each scope grants one job. Request the narrow set a workflow needs, because a pa
 An applicant never sees a scope. The public portal exchanges email and password for a short-lived token.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/sessions \
+curl -X POST https://sandbox.vega-lab.workers.dev/sessions \
   -H "Content-Type: application/json" \
   -d '{"email": "nadia.okafor@fastmail.com", "password": "<PASSWORD>"}'
 ```

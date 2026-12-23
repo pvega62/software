@@ -57,7 +57,7 @@
 शेल (shell) पैनल (panel) को छोड़कर सीधे हेडर (header) को भेज देती है।
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
@@ -90,20 +90,20 @@ curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
 **सैंडबॉक्स गेटवे**, बिना ब्राउज़र के हर प्रक्रिया को संचालित करता है।
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210
+curl https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210
 ```
 
 सुरक्षित रूटों के लिए टोकन (token) या पहचान-कुंजी (key) आवश्यक है; कुंजी पाथ में हेडर के रूप में होती है एवं कोई अन्य आदान-प्रदान नहीं होता।
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
 टोकन पथ (token path) “mint” से शुरू होता है।
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   -d "client_id=bludhaven-staff-portal" \
@@ -113,7 +113,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 प्रतिक्रिया (response) से `access_token` को अगले कॉल (call) में कॉपी करें।
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"name": "Orion", "species": "dog", "microchip_id": "985141002348999", "intake_branch_id": "loc_harbor_04"}'
@@ -133,7 +133,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
 
 ```bash
 # 1. Request presigned upload URL (needs write:animals scope)
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/photos \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210/photos \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"content_type": "image/jpeg", "caption": "Krypto in harbor yard"}'
@@ -155,7 +155,7 @@ curl -X PUT "<UPLOAD_URL>" \
 एक हस्ताक्षरित वेबफिक इवेंट (signed webhook event) भेजें ताकि यह सुनिश्चित हो सके कि आपका HMAC प्राप्तकर्ता (receiver) स्थानीय रूप से कार्य कर रहा है।
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
+curl -X POST https://sandbox.vega-lab.workers.dev/webhooks/test-dispatch \
   -H "Content-Type: application/json" \
   -o webhook-dispatch.json
 ```

@@ -8,7 +8,7 @@ Blüdhaven Pets 平台发布了 OpenAPI 3.1 合同，涵盖了动物接收、市
 
 Scalar 会根据服务器地址对它们进行标记；选择器会显示三个 URL。
 
-第一个条目是`https://sandbox.bludhaven-pets.workers.dev`。它位于列表开头，并通过真实的HTTP进行响应。公共路由接受匿名调用。受保护路由需要来自沙箱授权服务器的凭证。
+第一个条目是`https://sandbox.vega-lab.workers.dev`。它位于列表开头，并通过真实的HTTP进行响应。公共路由接受匿名调用。受保护路由需要来自沙箱授权服务器的凭证。
 
 第二条记录的编号也是`/software/api-mock`，用于启动浏览器演示（browser demo）。这些请求在页面内部进行处理，无需任何认证凭证。用户首次访问该页面时，页面会加载演示程序生成的响应数据（response table）。请注意：展示的内容仅为示例数据，并非实时状态；此外，演示程序会忽略所有查询参数（如`limit`）。
 

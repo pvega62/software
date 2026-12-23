@@ -21,7 +21,7 @@
   },
   "servers": [
     {
-      "url": "https://sandbox.bludhaven-pets.workers.dev",
+      "url": "https://sandbox.vega-lab.workers.dev",
       "description": "Sandbox gateway. Real HTTP with real credentials. Answers every operation with representative records."
     },
     {
@@ -1653,9 +1653,9 @@
         "description": "OAuth 2.0 token issued by the sandbox authorization server. The\nauthorization code flow with PKCE backs the Connect button in this\nreference. The client credentials grant mints a token for a script.\nA token past its `exp` returns `401`, and a token without a scope the\nroute requires returns `403`.\n",
         "flows": {
           "authorizationCode": {
-            "authorizationUrl": "https://sandbox.bludhaven-pets.workers.dev/oauth/authorize",
-            "tokenUrl": "https://sandbox.bludhaven-pets.workers.dev/oauth/token",
-            "refreshUrl": "https://sandbox.bludhaven-pets.workers.dev/oauth/token",
+            "authorizationUrl": "https://sandbox.vega-lab.workers.dev/oauth/authorize",
+            "tokenUrl": "https://sandbox.vega-lab.workers.dev/oauth/token",
+            "refreshUrl": "https://sandbox.vega-lab.workers.dev/oauth/token",
             "x-scalar-client-id": "bludhaven-staff-portal",
             "x-usePkce": "SHA-256",
             "scopes": {
@@ -1672,7 +1672,7 @@
             }
           },
           "clientCredentials": {
-            "tokenUrl": "https://sandbox.bludhaven-pets.workers.dev/oauth/token",
+            "tokenUrl": "https://sandbox.vega-lab.workers.dev/oauth/token",
             "x-scalar-client-id": "bludhaven-staff-portal",
             "x-scalar-credentials-location": "body",
             "scopes": {
@@ -2517,7 +2517,7 @@
             "type": "string",
             "format": "uri",
             "description": "Presigned HTTPS PUT destination on Cloudflare R2 / S3 storage.",
-            "example": "https://sandbox.bludhaven-pets.workers.dev/uploads/photos/pht_9c41ab?animal_id=pet_krypto_210&exp=1795123456&sig=7a8b9c..."
+            "example": "https://sandbox.vega-lab.workers.dev/uploads/photos/pht_9c41ab?animal_id=pet_krypto_210&exp=1795123456&sig=7a8b9c..."
           },
           "method": {
             "type": "string",

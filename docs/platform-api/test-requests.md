@@ -57,7 +57,7 @@ The register key covers retail routes. For an animal write, paste `bpk_sandbox_o
 A shell skips the panel and sends the header directly:
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
@@ -90,20 +90,20 @@ Send `GET /animals/pet_krypto_210/notes`. No operation matches that path, so the
 The **Sandbox gateway** serves the same bodies over real HTTP. A shell reaches every operation without a browser.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210
+curl https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210
 ```
 
 A secured route needs a token this gateway signed, or a key it recognizes. The key path takes one header and no exchange:
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
 The token path starts with a mint:
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   -d "client_id=bludhaven-staff-portal" \
@@ -113,7 +113,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 Copy the `access_token` from the response into the next call:
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"name": "Orion", "species": "dog", "microchip_id": "985141002348999", "intake_branch_id": "loc_harbor_04"}'
@@ -133,7 +133,7 @@ Generate a signed upload URL, then stream binary bytes straight to storage witho
 
 ```bash
 # 1. Request presigned upload URL (needs write:animals scope)
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/photos \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210/photos \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"content_type": "image/jpeg", "caption": "Krypto in harbor yard"}'
@@ -155,7 +155,7 @@ A tampered or expired signature returns `403`. Successful upload returns `200` w
 Dispatch a signed webhook event to verify your HMAC receiver locally:
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
+curl -X POST https://sandbox.vega-lab.workers.dev/webhooks/test-dispatch \
   -H "Content-Type: application/json" \
   -o webhook-dispatch.json
 ```

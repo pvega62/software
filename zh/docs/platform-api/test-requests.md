@@ -57,7 +57,7 @@
 在命令行环境下，系统会跳过同意页面并直接发送请求头。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
@@ -90,20 +90,20 @@ curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
 **沙箱网关** 会为所有请求提供相同的响应内容；该网关通过非浏览器方式处理所有操作请求。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210
+curl https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210
 ```
 
 安全路由需要经过沙箱网关签名的令牌或网关能够识别的密钥；密钥路径仅接收一个请求头信息，无需任何数据交换。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
 令牌路径以 “mint” 开头。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   -d "client_id=bludhaven-staff-portal" \
@@ -113,7 +113,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 从响应中复制 `access_token` 并将其用于下一次调用。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"name": "Orion", "species": "dog", "microchip_id": "985141002348999", "intake_branch_id": "loc_harbor_04"}'
@@ -133,7 +133,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
 
 ```bash
 # 1. Request presigned upload URL (needs write:animals scope)
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/photos \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210/photos \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"content_type": "image/jpeg", "caption": "Krypto in harbor yard"}'
@@ -155,7 +155,7 @@ curl -X PUT "<UPLOAD_URL>" \
 向本地接收方发送一个已签名的 Webhook 事件，以验证您的 HMAC 接收器是否正常工作。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
+curl -X POST https://sandbox.vega-lab.workers.dev/webhooks/test-dispatch \
   -H "Content-Type: application/json" \
   -o webhook-dispatch.json
 ```

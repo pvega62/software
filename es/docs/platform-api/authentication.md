@@ -28,10 +28,10 @@ La pantalla de consentimiento permanece activa en el gateway, por lo que el proc
 
 El portal publica ambos tipos de puntos finales (endpoints); el contrato los especifica bajo la etiqueta `bludhaven_oauth`.
 
-1. El cliente genera un verificador y envía `code_challenge` junto con el hash SHA-256 de dicho verificador a `https://sandbox.bludhaven-pets.workers.dev/oauth/authorize`.
+1. El cliente genera un verificador y envía `code_challenge` junto con el hash SHA-256 de dicho verificador a `https://sandbox.vega-lab.workers.dev/oauth/authorize`.
 2. El gateway redirige al cliente con un código de autorización, válido durante dos minutos.
 3. La pasarela redirige al cliente con un código de autorización válido durante dos minutos.
-4. El cliente envía el código y el verificador original a `https://sandbox.bludhaven-pets.workers.dev/oauth/token`.
+4. El cliente envía el código y el verificador original a `https://sandbox.vega-lab.workers.dev/oauth/token`.
 5. La respuesta incluye los datos de autenticación (`access_token`, `token_type`, `expires_in`), el token otorgado (`scope`) y otros detalles (`refresh_token`).
 
 PKCE es importante aquí porque la integración con un socio se ejecuta en un dispositivo que nadie controla. Un código interceptado no tiene utilidad sin el verificador.
@@ -43,7 +43,7 @@ El ID del cliente es `bludhaven-staff-portal`. Una demo pública no puede manten
 Un script no cuenta con un navegador para aprobar la pantalla de consentimiento. Las credenciales del cliente permiten generar un token en un solo paso (POST).
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   -d "client_id=bludhaven-staff-portal" \
@@ -64,7 +64,7 @@ Si se omite `scope`, el gateway otorga los cuatro permisos de lectura. Si se sol
 Cada llamada posterior debe incluir el token en el encabezado de la solicitud.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/health-records \
+curl https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210/health-records \
   -H "Authorization: Bearer <ACCESS_TOKEN>"
 ```
 
@@ -75,7 +75,7 @@ Esa ruta requiere el uso de `read:animals`; por lo tanto, un token que contenga 
 Publicar el token de actualización antes de que expire el token de acceso. El gateway proporcionará una nueva pareja de tokens, y el antiguo token de acceso dejará de ser válido.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=refresh_token" \
   -d "refresh_token=<REFRESH_TOKEN>" \
@@ -98,14 +98,14 @@ El entorno de pruebas (sandbox) publica dos claves activas. Las credenciales de 
 Envíe la clave en el encabezado y omita cada paso relacionado con los tokens.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
 La clave de la caja registradora lee los datos de inventario y realiza pedidos de suministro; si se utiliza para registrar información sobre animales, el sistema rechaza la solicitud.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4" \
   -H "Content-Type: application/json" \
   -d '{"name": "Orion", "species": "dog", "microchip_id": "985141002348999", "intake_branch_id": "loc_harbor_04"}'
@@ -172,7 +172,7 @@ Cada alcance permite realizar una acción específica. Solicite únicamente los 
 El solicitante nunca ve los detalles del proceso de adopción; el portal público intercambia el correo electrónico y la contraseña por un token de corta duración.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/sessions \
+curl -X POST https://sandbox.vega-lab.workers.dev/sessions \
   -H "Content-Type: application/json" \
   -d '{"email": "nadia.okafor@fastmail.com", "password": "<PASSWORD>"}'
 ```

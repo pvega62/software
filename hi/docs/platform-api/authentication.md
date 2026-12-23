@@ -28,10 +28,10 @@
 
 गेटवे दोनों एंडपॉइंट्स (Endpoints) को प्रकाशित करता है, एवं अनुबंध (Contract) उन्हें “`bludhaven_oauth`” के तहत घोषित करता है।
 
-1. क्लाइंट एक “वेरिफायर” (verifier) तैयार करता है एवं उस वेरिफायर का SHA-256 हैश `code_challenge` के साथ `https://sandbox.bludhaven-pets.workers.dev/oauth/authorize` पर भेजता है।
+1. क्लाइंट एक “वेरिफायर” (verifier) तैयार करता है एवं उस वेरिफायर का SHA-256 हैश `code_challenge` के साथ `https://sandbox.vega-lab.workers.dev/oauth/authorize` पर भेजता है।
 2. कर्मचारी सहमति स्क्रीन पर मांगे गए दायरों को स्वीकार करता है।
 3. गेटवे क्लाइंट को एक प्राधिकरण कोड (authorization code) भेजता है; यह कोड दो मिनट तक वैध रहता है।
-4. क्लाइंट कोड एवं मूल वेरिफायर को `https://sandbox.bludhaven-pets.workers.dev/oauth/token` पर पोस्ट करता है।
+4. क्लाइंट कोड एवं मूल वेरिफायर को `https://sandbox.vega-lab.workers.dev/oauth/token` पर पोस्ट करता है।
 5. प्रतिक्रिया (Response) में “`access_token`”, “`token_type`”, “`expires_in`”, प्रदत्त “`scope`”, एवं “`refresh_token`” शामिल होते हैं।
 
 PKCE यहाँ महत्वपूर्ण है, क्योंकि पार्टनर एकीकरण (partner integration) ऐसे उपकरण पर चलता है जिस पर कोई नियंत्रण नहीं रखता; इंटरसेप्ट किया गया कोड वेरिफायर के बिना अनुपयोगी होता है।
@@ -43,7 +43,7 @@ PKCE यहाँ महत्वपूर्ण है, क्योंकि �
 स्क्रिप्ट के पास सहमति स्क्रीन को स्वीकृत करने के लिए कोई ब्राउज़र नहीं होता। क्लाइंट क्रेडेंशियल्स का उपयोग करके एक टोकन बनाया जाता है।
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   -d "client_id=bludhaven-staff-portal" \
@@ -64,7 +64,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 हर बाद के कॉल में हेडर में टोकन दोहराया जाता है।
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/health-records \
+curl https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210/health-records \
   -H "Authorization: Bearer <ACCESS_TOKEN>"
 ```
 
@@ -75,7 +75,7 @@ curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/health-re
 एक्सेस टोकन समाप्त होने से पहले रिफ्रेश टोकन को पोस्ट करें। गेटवे एक नया टोकन जोड़ता है, और पुराना एक्सेस टोकन अब महत्वहीन हो जाता है।
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=refresh_token" \
   -d "refresh_token=<REFRESH_TOKEN>" \
@@ -98,14 +98,14 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 कुंजी को हेडर में भेजें एवं प्रत्येक टोकन चरण को छोड़ दें:
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
 रजिस्टर कुंजी स्टॉक की जानकारी पढ़ती है एवं आपूर्ति आदेश जारी करती है; यदि इसी कुंजी का उपयोग जानवरों के रिकॉर्डों पर किया जाए, तो गेटवे इसे अस्वीकार कर देता है:
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4" \
   -H "Content-Type: application/json" \
   -d '{"name": "Orion", "species": "dog", "microchip_id": "985141002348999", "intake_branch_id": "loc_harbor_04"}'
@@ -172,7 +172,7 @@ WWW-Authenticate: ApiKey realm="bludhaven", error="invalid_key"
 आवेदक को कभी भी वास्तविक जानकारी नहीं दी जाती; सार्वजनिक पोर्टल ईमेल एवं पासवर्ड के बदले एक अस्थायी टोकन देता है।
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/sessions \
+curl -X POST https://sandbox.vega-lab.workers.dev/sessions \
   -H "Content-Type: application/json" \
   -d '{"email": "nadia.okafor@fastmail.com", "password": "<PASSWORD>"}'
 ```

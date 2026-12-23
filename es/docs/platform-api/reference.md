@@ -8,7 +8,7 @@ La plataforma Blüdhaven Pets publica un contrato OpenAPI 3.1 que abarca el ingr
 
 Se asigna una etiqueta escalar a cada servidor según su dirección. El selector muestra tres URL.
 
-La primera entrada es `https://sandbox.bludhaven-pets.workers.dev`. Encabeza la lista y se refiere a las rutas públicas, que aceptan llamadas anónimas. Las rutas seguras requieren una credencial del servidor de autorización del entorno de pruebas (sandbox).
+La primera entrada es `https://sandbox.vega-lab.workers.dev`. Encabeza la lista y se refiere a las rutas públicas, que aceptan llamadas anónimas. Las rutas seguras requieren una credencial del servidor de autorización del entorno de pruebas (sandbox).
 
 La segunda entrada termina con `/software/api-mock` y ejecuta la demostración del navegador. Las solicitudes se procesan directamente dentro de la página sin necesidad de credenciales. La página carga la tabla de respuesta de la demostración la primera vez que se visita; se deben considerar los registros publicados, no el estado en tiempo real. Además, la demostración ignora parámetros de consulta como `limit`.
 

@@ -97,7 +97,7 @@ WWW-Authenticate: Bearer realm="bludhaven", error="insufficient_scope", scope="w
 这可能是由于部署版本过旧导致的；请确认网关加载的合约版本是否正确。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 当前版本的部署会返回 `operations: 24` 和 `secured: 19`；如果返回的数值较低，说明边缘节点仍在使用旧版本的响应数据，重新部署即可解决问题（参见 [版本控制](https://pvega62.github.io/software/zh/docs/platform-api/versioning.md)。

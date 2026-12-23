@@ -121,7 +121,7 @@ La puerta de enlace del entorno de pruebas (sandbox) proporciona un punto final 
 La consola de referencia lista la misma llamada bajo **Webhooks**. Seleccione el servidor **Browser demo** y envíela allí. La demostración se firma en el momento de la solicitud con la clave secreta publicada; por lo tanto, el encabezado que copia de la consola debe coincidir con `whsec_sandbox_bludhaven_test_secret_9981`. Un archivo de prueba almacenado contendría una marca de tiempo obsoleta y un resumen (digest) incorrecto.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
+curl -X POST https://sandbox.vega-lab.workers.dev/webhooks/test-dispatch \
   -H "Content-Type: application/json" \
   -o webhook-dispatch.json
 ```

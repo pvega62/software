@@ -58,7 +58,7 @@
 सैंडबॉक्स गेटवे (Sandbox Gateway), उस कॉन्ट्रैक्ट (Contract) की जानकारी प्रदान करता है जिसकी सेवा यह प्रदान कर रहा है।
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 ```json

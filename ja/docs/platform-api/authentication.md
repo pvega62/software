@@ -28,10 +28,10 @@
 
 ゲートウェイは両方のエンドポイントを公開しており、契約書ではこれらが`bludhaven_oauth`の下で定義されています。
 
-1. クライアントは検証器を生成し、その検証器のSHA-256ハッシュと共に`code_challenge`を`https://sandbox.bludhaven-pets.workers.dev/oauth/authorize`へ送信する。
+1. クライアントは検証器を生成し、その検証器のSHA-256ハッシュと共に`code_challenge`を`https://sandbox.vega-lab.workers.dev/oauth/authorize`へ送信する。
 2. 担当者は、同意画面で申請された範囲を承認します。
 3. スタッフメンバーが同意画面で要求された権限範囲を承認します。
-4. クライアントはコードと元の検証器を`https://sandbox.bludhaven-pets.workers.dev/oauth/token`に投稿します。
+4. クライアントはコードと元の検証器を`https://sandbox.vega-lab.workers.dev/oauth/token`に投稿します。
 5. レスポンスには`access_token`、`token_type`、`expires_in`、付与された`scope`、および`refresh_token`が含まれます。
 
 PKCE が重要となるのは、パートナー連携が誰も管理できないデバイス上で動作するためです。傍受されたコードは、検証器がなければ役に立ちません。
@@ -43,7 +43,7 @@ PKCE が重要となるのは、パートナー連携が誰も管理できない
 スクリプトには同意画面を承認するためのブラウザがなく、クライアントの認証情報により1回のPOSTでトークンが生成されます。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   -d "client_id=bludhaven-staff-portal" \
@@ -64,7 +64,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 以降のすべての呼び出しではヘッダー内でトークンを再利用します。
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/health-records \
+curl https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210/health-records \
   -H "Authorization: Bearer <ACCESS_TOKEN>"
 ```
 
@@ -75,7 +75,7 @@ curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/health-re
 アクセストトークンが有効期限切れになる前にリフレッシュトークンを送信します。ゲートウェイは新しいトークンペアを返し、古いアクセストトークンは無効になります。
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=refresh_token" \
   -d "refresh_token=<REFRESH_TOKEN>" \
@@ -98,14 +98,14 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 ヘッダー内にキーを送信し、すべてのトークン処理をスキップする
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
 このレジスターキーは在庫情報を読み取り、供給注文を行う。同じキーを動物情報の更新に使用するとゲートウェイが拒否する
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4" \
   -H "Content-Type: application/json" \
   -d '{"name": "Orion", "species": "dog", "microchip_id": "985141002348999", "intake_branch_id": "loc_harbor_04"}'
@@ -172,7 +172,7 @@ WWW-Authenticate: ApiKey realm="bludhaven", error="invalid_key"
 申請者はスコープ（処理内容）を確認することはできない。パブリックポータルではメールアドレスとパスワードを使って一時的なトークンを取得する
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/sessions \
+curl -X POST https://sandbox.vega-lab.workers.dev/sessions \
   -H "Content-Type: application/json" \
   -d '{"email": "nadia.okafor@fastmail.com", "password": "<PASSWORD>"}'
 ```

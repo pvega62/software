@@ -1644,10 +1644,10 @@ sequenceDiagram
 
 تنشر البوابة كلا النقطتين النهائيتين (endpoints)، ويتم ذكرهما في العقد تحت رمز `bludhaven_oauth`.
 
-1. يقوم العميل بإنشاء أداة تحقق (verifier) وإرسال رمز `code_challenge` مع هاش SHA-256 الخاص بها إلى النقطة النهائية `https://sandbox.bludhaven-pets.workers.dev/oauth/authorize`.
+1. يقوم العميل بإنشاء أداة تحقق (verifier) وإرسال رمز `code_challenge` مع هاش SHA-256 الخاص بها إلى النقطة النهائية `https://sandbox.vega-lab.workers.dev/oauth/authorize`.
 2. تقوم البوابة بإعادة توجيه العميل إلى صفحة تحتوي على رمز التفويض الساري لمدة دقيقتين.
 3. تقوم البوابة بإعادة التوجيه إلى العميل مع رمز ترخيص صالح لمدة دقيقتين.
-4. يقوم العميل بنشر الشفرة وبرنامج التحقق الأصلي على `https://sandbox.bludhaven-pets.workers.dev/oauth/token`.
+4. يقوم العميل بنشر الشفرة وبرنامج التحقق الأصلي على `https://sandbox.vega-lab.workers.dev/oauth/token`.
 5. تحتوي الاستجابة على رموز `access_token`، `token_type`، `expires_in`، والصلاحيات الممنوحة باستخدام رمز `scope`، بالإضافة إلى رمز `refresh_token`.
 
 PKCE مهم هنا لأن عملية التكامل مع الشريك تتم على جهاز لا يسيطر عليه أحد؛ الكود المخترق بدون أداة التحقق لا فائدة منه.
@@ -1659,7 +1659,7 @@ PKCE مهم هنا لأن عملية التكامل مع الشريك تتم ع�
 السكريبت لا يحتاج إلى متصفح للموافقة على شاشة الموافقة؛ بيانات اعتماد العميل تسمح بإصدار رمز توثيق في غضون ثانية واحدة.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   -d "client_id=bludhaven-staff-portal" \
@@ -1680,7 +1680,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 كل دعوة لاحقة تحتوي على رمز التوثيق المستخدم في الرأس (header).
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/health-records \
+curl https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210/health-records \
   -H "Authorization: Bearer <ACCESS_TOKEN>"
 ```
 
@@ -1691,7 +1691,7 @@ curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/health-re
 يجب إرسال رمز التجديد قبل انتهاء صلاحية رمز الوصول (access token)؛ البوابة تُرجع زوجًا جديدًا من الرموز، ويصبح رمز الوصول القديم غير مهم.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=refresh_token" \
   -d "refresh_token=<REFRESH_TOKEN>" \
@@ -1714,14 +1714,14 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 أرسل المفتاح في الرأس (header) وتخطى كل خطوة تتعلق بالرموز؛
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
 يقوم مفتاح الجهاز بقراءة المخزون وإصدار طلبات التوريد. عند استخدام نفس المفتاح لتسجيل بيانات حيوان، يرفض النظام ذلك؛
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4" \
   -H "Content-Type: application/json" \
   -d '{"name": "Orion", "species": "dog", "microchip_id": "985141002348999", "intake_branch_id": "loc_harbor_04"}'
@@ -1788,7 +1788,7 @@ WWW-Authenticate: ApiKey realm="bludhaven", error="invalid_key"
 لا يرى المتقدم أي تفاصيل حول عملية التبني؛ يتم تبادل البريد الإلكتروني وكلمة المرور مع البوابة العامة مقابل رمز مؤقت (token).
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/sessions \
+curl -X POST https://sandbox.vega-lab.workers.dev/sessions \
   -H "Content-Type: application/json" \
   -d '{"email": "nadia.okafor@fastmail.com", "password": "<PASSWORD>"}'
 ```
@@ -2394,7 +2394,7 @@ curl -X DELETE https://api.bludhavenpets.com/v1/adoptions/holds/hld_77a28f \
 
 تقوم شركة Scalar بتسمية كل خادم حسب عنوانه، ويعرض الخيار المختار ثلاث عناوين URL.
 
-الخيار الأول هو `https://sandbox.bludhaven-pets.workers.dev`؛ يُظهر هذا الخيار أولاً في القائمة ويعمل على الخادم الفعلي. الروابط العامة تقبل الطلبات المجهولة الهوية، بينما تتطلب الروابط المحمية بيانات اعتماد من خادم التصريحات.
+الخيار الأول هو `https://sandbox.vega-lab.workers.dev`؛ يُظهر هذا الخيار أولاً في القائمة ويعمل على الخادم الفعلي. الروابط العامة تقبل الطلبات المجهولة الهوية، بينما تتطلب الروابط المحمية بيانات اعتماد من خادم التصريحات.
 
 الخيار الثاني ينتهي بـ `/software/api-mock` ويقوم بتشغيل عرض توضيحي في المتصفح؛ تتم معالجة الطلبات داخل الصفحة دون الحاجة إلى بيانات اعتماد، وتقوم الصفحة بتحميل جدول الاستجابات التوضيحية عند الزيارة الأولى. يجب أن تتوقع رؤية السجلات المنشورة وليس الحالة الفعلية للنظام. كما أن العرض التوضيحي يتجاهل معاملات الاستعلام مثل `limit`.
 
@@ -2466,7 +2466,7 @@ curl -X DELETE https://api.bludhavenpets.com/v1/adoptions/holds/hld_77a28f \
 
 | البيئة | العنوان الأساسي للواجهة (Base URL) | الغرض |
 |---|---|---|
-| بوابة البيئة التجريبية (Sandbox Gateway) | `https://sandbox.bludhaven-pets.workers.dev` | تستجيب لكل طلب ببيانات تمثيلية، وتدير خادم التفويض OAuth 2.0؛ عمليات الموافقة والدفع محاكاة، ويتم إعادة تعيين حالة الانتظار عند إعادة تشغيل النظام. |
+| بوابة البيئة التجريبية (Sandbox Gateway) | `https://sandbox.vega-lab.workers.dev` | تستجيب لكل طلب ببيانات تمثيلية، وتدير خادم التفويض OAuth 2.0؛ عمليات الموافقة والدفع محاكاة، ويتم إعادة تعيين حالة الانتظار عند إعادة تشغيل النظام. |
 | عرض توضيحي للمتصفح (Browser Demo) | `/software/api-mock` | تستجيب للطلبات داخل الصفحة المرجعية؛ يمكن استخدامها لاستكشاف المعلومات دون الحاجة إلى حساب. |
 | بوابة الإنتاج (Production Gateway) | `https://api.bludhavenpets.com/v1` | تتم مزامنة بيانات نقاط البيع في المتجر بشكل فوري، وتتطلب بيانات اعتماد متعاقد عليها. |
 
@@ -2787,7 +2787,7 @@ def call_with_retry(request, attempts=4):
 الواجهة الخارجية (shell) تتجاهل شاشة الموافقة وترسل البيانات مباشرةً.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
@@ -2820,20 +2820,20 @@ curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
 **بوابة الاختبار** تقدم نفس البيانات المستخدمة في الطلبات الحقيقية (HTTP)، وتتصل بكل العمليات دون الحاجة إلى متصفح.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210
+curl https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210
 ```
 
 تتطلب العمليات المشفرة رمز توثيق (token) موقع من قبل هذه البوابة أو مفتاحًا معترف بها؛ يتم استخدام هذا المفتاح في رأس الطلب دون أي تبادل بيانات.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/retail/inventory \
+curl https://sandbox.vega-lab.workers.dev/retail/inventory \
   -H "X-API-Key: bpk_sandbox_pos_7f3a91c4"
 ```
 
 مسار الرمز (token path) يبدأ بـ “mint”.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
+curl -X POST https://sandbox.vega-lab.workers.dev/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   -d "client_id=bludhaven-staff-portal" \
@@ -2843,7 +2843,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/oauth/token \
 انسخ قيمة `access_token` من الاستجابة واستخدمها في الاستدعاء التالي.
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"name": "Orion", "species": "dog", "microchip_id": "985141002348999", "intake_branch_id": "loc_harbor_04"}'
@@ -2863,7 +2863,7 @@ curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals \
 
 ```bash
 # 1. Request presigned upload URL (needs write:animals scope)
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/animals/pet_krypto_210/photos \
+curl -X POST https://sandbox.vega-lab.workers.dev/animals/pet_krypto_210/photos \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"content_type": "image/jpeg", "caption": "Krypto in harbor yard"}'
@@ -2885,7 +2885,7 @@ curl -X PUT "<UPLOAD_URL>" \
 أرسل حدث ويبكوت (webhook) موقع عليه للتحقق من مستقبل الرسالة الخاص بك محليًا:
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
+curl -X POST https://sandbox.vega-lab.workers.dev/webhooks/test-dispatch \
   -H "Content-Type: application/json" \
   -o webhook-dispatch.json
 ```
@@ -3019,7 +3019,7 @@ WWW-Authenticate: Bearer realm="bludhaven", error="insufficient_scope", scope="w
 سبب ذلك هو أن النسخة المستخدمة قديمة؛ تأكد من أن البوابة قد قامت بتحميل الإعدادات الصحيحة.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 النسخة الحالية من النظام تُرجع القيمتين `operations: 24` و`secured: 19`؛ أي قيمة أقل تعني أن النظام يستخدم جدول استجابات قديمًا، وإعادة التنشيط ستحل المشكلة ([الإصدارات](https://pvega62.github.io/software/ar/docs/platform-api/versioning.md)).
@@ -3102,7 +3102,7 @@ curl https://sandbox.bludhaven-pets.workers.dev/health
 يقوم بوابة الساندبوكس (sandbox gateway) بالإبلاغ عن العقد (contract) الذي تخدمه.
 
 ```bash
-curl https://sandbox.bludhaven-pets.workers.dev/health
+curl https://sandbox.vega-lab.workers.dev/health
 ```
 
 ```json
@@ -3246,7 +3246,7 @@ def verify_webhook(raw_bytes: bytes, sig_header: str, secret: str, tolerance: in
 تُعرض نفس الدعوة في وحدة “Webhooks” ضمن واجهة التحكم. قم باختيار خادم “Browser demo” وأرسل البيانات إليه. يتم توقيع النموذج التوضيحي في وقت الطلب باستخدام السر المنشور، لذا يجب أن يتطابق الرأس (header) الذي تنسخه من واجهة التحكم مع القيمة `whsec_sandbox_bludhaven_test_secret_9981`. أما البيانات المخزنة مسبقًا فإنها تحتوي على توقيت زمني قديم وقيمة مختلفة (digest).
 
 ```bash
-curl -X POST https://sandbox.bludhaven-pets.workers.dev/webhooks/test-dispatch \
+curl -X POST https://sandbox.vega-lab.workers.dev/webhooks/test-dispatch \
   -H "Content-Type: application/json" \
   -o webhook-dispatch.json
 ```
